@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
+
 import { AllocationDashboardView } from "./AllocationDashboardView";
 
 const meta: Meta<typeof AllocationDashboardView> = {
@@ -16,42 +18,24 @@ export const Empty: Story = {
   },
 };
 
-export const AllAtTarget: Story = {
+export const WithTargets: Story = {
   args: {
     accounts: [
-      {
+      makeInvestmentAccount({
         id: "acc-stocks",
         name: "Stocks",
-        currentPercent: 60,
         targetPercent: 60,
-      },
-      { id: "acc-bonds", name: "Bonds", currentPercent: 30, targetPercent: 30 },
-      {
+      }),
+      makeInvestmentAccount({
+        id: "acc-bonds",
+        name: "Bonds",
+        targetPercent: 30,
+      }),
+      makeInvestmentAccount({
         id: "acc-intl",
         name: "International",
-        currentPercent: 10,
         targetPercent: 10,
-      },
-    ],
-  },
-};
-
-export const WithDeviations: Story = {
-  args: {
-    accounts: [
-      {
-        id: "acc-stocks",
-        name: "Stocks",
-        currentPercent: 65,
-        targetPercent: 60,
-      },
-      { id: "acc-bonds", name: "Bonds", currentPercent: 25, targetPercent: 30 },
-      {
-        id: "acc-intl",
-        name: "International",
-        currentPercent: 10,
-        targetPercent: 10,
-      },
+      }),
     ],
   },
 };

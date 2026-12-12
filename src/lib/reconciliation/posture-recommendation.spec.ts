@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 
-import { applyPostureAdjustment } from "./posture-recommendation";
+import {
+  applyPostureAdjustment,
+  postureCanUseMargin,
+} from "./posture-recommendation";
 
 describe("applyPostureAdjustment — Aggressive posture", () => {
   it("returns buy recommendation unchanged when margin is positive", () => {
@@ -203,4 +206,22 @@ describe("applyPostureAdjustment — zero base recommendation", () => {
       }),
     ).toBe(0);
   });
+});
+
+describe("postureCanUseMargin", () => {
+  it.each([
+    ["a Balanced buy", Posture.Balanced, 300, true],
+    ["a Balanced sell", Posture.Balanced, -300, true],
+    ["a Conservative buy", Posture.Conservative, 300, true],
+    ["a Conservative sell", Posture.Conservative, -300, false],
+    ["an Aggressive buy", Posture.Aggressive, 300, false],
+    ["a hold", Posture.Balanced, 0, false],
+  ] as const)(
+    "for %s is %s",
+    (_label, posture, baseRecommendation, expected) => {
+      expect(postureCanUseMargin({ baseRecommendation, posture })).toBe(
+        expected,
+      );
+    },
+  );
 });

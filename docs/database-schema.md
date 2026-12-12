@@ -63,6 +63,9 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       name              string        Display name (e.g. "Electric Bill")
       type              string        "statement-balance" | "running-balance"
       typicalAmount     number        Expected typical charge amount
+
+  settings/
+    reconciliationPosture  string     Optional. "conservative" | "balanced" | "aggressive"; absent or unknown reads as "balanced"
 ```
 
 ## Security Rules

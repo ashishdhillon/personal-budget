@@ -48,3 +48,15 @@ describe("PostureCard — active posture is highlighted", () => {
     expect(pill.getAttribute("aria-current")).toBe("true");
   });
 });
+
+describe("PostureCard — margin", () => {
+  it("shows the margin when known", () => {
+    render(<PostureCard posture={Posture.Balanced} margin={-125} />);
+    expect(screen.getByText("-$125.00")).toBeDefined();
+  });
+
+  it("omits the margin row when unknown", () => {
+    render(<PostureCard posture={Posture.Balanced} />);
+    expect(screen.queryByText(POSTURE_CARD_COPY.margin)).toBeNull();
+  });
+});

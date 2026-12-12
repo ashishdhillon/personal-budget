@@ -71,15 +71,25 @@ function assertStagingProject(projectId) {
 /**
  * The per-account data subtrees, keyed by account `key`, shaped exactly as the
  * Firebase layer stores them under `/users/{uid}/` (see docs/database-schema.md).
- * Deterministic keys + fixed timestamps keep re-runs byte-identical.
+ * Deterministic keys + fixed timestamps keep re-runs byte-identical, except the
+ * active user's current-month deposit, which is dated in the month the seed runs.
  */
 function buildProfiles() {
+  // The Investments page summarizes the current month, so one deposit is dated
+  // in the local month the seed runs (the page asks for the browser's local
+  // month), on the 1st at UTC midnight as deposits are stored. Re-running in a
+  // later month moves it.
+  const now = new Date();
+  const thisMonth = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), 1),
+  ).toISOString();
   return {
     new: {},
     active: {
       budgetLedgers: {
         "car-maintenance": { name: "Car Maintenance", cashCap: 2000 },
         "emergency-fund": { name: "Emergency Fund" },
+        "long-term": { name: "Long-term Savings", cashCap: 1000 },
       },
       budgetLedgerTransactions: {
         "car-maintenance": {
@@ -104,7 +114,30 @@ function buildProfiles() {
             description: "Initial funding",
           },
         },
+        "long-term": {
+          "tx-1": {
+            type: "deposit",
+            date: "2026-01-10T00:00:00.000Z",
+            amount: 3000,
+            description: "Opening balance",
+          },
+          "tx-2": {
+            type: "deposit",
+            date: thisMonth,
+            amount: 600,
+            description: "Monthly contribution",
+          },
+        },
       },
+      investmentAccounts: {
+        "us-stocks": {
+          name: "US Stocks (VTI)",
+          currentPercent: 55,
+          targetPercent: 60,
+        },
+        bonds: { name: "Bonds (BND)", currentPercent: 45, targetPercent: 40 },
+      },
+      settings: { reconciliationPosture: "balanced" },
       budgetLedgerSavingsGoals: {
         "emergency-fund": {
           "three-month-buffer": {

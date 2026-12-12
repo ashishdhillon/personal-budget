@@ -1,101 +1,194 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
+import {
+  makeInvestmentAccount,
+  makeInvestmentsSummary,
+  makeLedgerMonthFigures,
+} from "@/lib/reconciliation/fixtures";
 
 import {
+  HOLDING_SPLIT_COPY,
   INVESTMENTS_VIEW_COPY,
   LEDGER_INVESTMENT_TABLE_COPY,
-  POSTURE_CARD_COPY,
+  RECOMMENDATION_CARD_COPY,
+  TARGET_ALLOCATION_COPY,
 } from "./copy";
-import { INVESTMENTS_PLACEHOLDER_FIXTURE } from "./fixtures";
-import { InvestmentsView } from "./InvestmentsView";
+import { InvestmentsView, type InvestmentsViewProps } from "./InvestmentsView";
 
 afterEach(cleanup);
 
-const baseProps = {
-  accounts: [],
-  allocation: [],
-  posture: Posture.Balanced,
-  isLoading: false,
-  onApplyRebalance: vi.fn(),
-};
+function makeProps(
+  overrides: Partial<InvestmentsViewProps> = {},
+): InvestmentsViewProps {
+  return {
+    accounts: [makeInvestmentAccount()],
+    isLoading: false,
+    ledgerFigures: [makeLedgerMonthFigures()],
+    posture: Posture.Balanced,
+    summary: makeInvestmentsSummary(),
+    ...overrides,
+  };
+}
 
-describe("InvestmentsView — title", () => {
-  it("renders the Investments heading", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(INVESTMENTS_VIEW_COPY.title)).toBeDefined();
+describe("InvestmentsView — header", () => {
+  it("summarizes the total invested across ledgers", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          ledgerFigures: [
+            makeLedgerMonthFigures(),
+            makeLedgerMonthFigures({ ledgerId: "ledger-2" }),
+          ],
+          summary: makeInvestmentsSummary({ totalInvested: 7250 }),
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(INVESTMENTS_VIEW_COPY.titleSummary("$7,250.00", 2)),
+    ).toBeDefined();
   });
 });
 
-describe("InvestmentsView — top cards", () => {
-  it("renders the Recommended this month card", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(/Recommended this month/)).toBeDefined();
+describe("InvestmentsView — with data", () => {
+  it("renders the recommendation", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ recommendedAmount: 412 }),
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(RECOMMENDATION_CARD_COPY.buy("$412.00")),
+    ).toBeDefined();
   });
 
-  it("renders the Posture card", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(POSTURE_CARD_COPY.title)).toBeDefined();
+  it("asks for balances in place of the holding split", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ holdingSplit: undefined }),
+        })}
+      />,
+    );
+    expect(screen.getByText(HOLDING_SPLIT_COPY.needsBalances)).toBeDefined();
   });
 
-  it("renders the Aggregate buy / sell card", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(/Aggregate buy \/ sell/)).toBeDefined();
-  });
-});
-
-describe("InvestmentsView — middle section", () => {
-  it("renders the Target allocation section", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(/Target allocation/)).toBeDefined();
-  });
-
-  it("renders the monthly distribution section", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(/This month's distribution/)).toBeDefined();
-  });
-});
-
-describe("InvestmentsView — ledger table", () => {
-  it("renders the per-ledger investment portion section", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(/Per-ledger investment portion/)).toBeDefined();
+  it("renders the per-ledger table", () => {
+    render(<InvestmentsView {...makeProps()} />);
+    expect(screen.getByText(LEDGER_INVESTMENT_TABLE_COPY.title)).toBeDefined();
   });
 });
 
-describe("InvestmentsView — no runtime errors with empty data", () => {
-  it("renders without crashing when all data arrays are empty", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(screen.getByText(INVESTMENTS_VIEW_COPY.title)).toBeDefined();
+describe("InvestmentsView — margin note", () => {
+  it("passes a pending margin through to the recommendation", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ marginPending: true }),
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
+    ).toBeDefined();
+  });
+
+  it("omits the note when margin is not pending", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({ marginPending: false }),
+        })}
+      />,
+    );
+    expect(
+      screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
+    ).toBeNull();
+  });
+});
+
+describe("InvestmentsView — no investment accounts", () => {
+  const props = makeProps({ accounts: [] });
+
+  it("explains that no investment accounts are set up", () => {
+    render(<InvestmentsView {...props} />);
+    expect(
+      screen.getByText(INVESTMENTS_VIEW_COPY.noInvestmentAccounts),
+    ).toBeDefined();
+  });
+
+  it("still shows the ledgers' recommendation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
+  });
+
+  it("hides the target allocation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(TARGET_ALLOCATION_COPY.title)).toBeNull();
+  });
+});
+
+describe("InvestmentsView — no ledgers", () => {
+  const props = makeProps({ ledgerFigures: [] });
+
+  it("links to ledgers", () => {
+    render(<InvestmentsView {...props} />);
+    const link = screen.getByText(INVESTMENTS_VIEW_COPY.noLedgers);
+    expect(link.closest("a")?.getAttribute("href")).toBe("/ledgers");
+  });
+
+  it("hides the recommendation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  });
+
+  it("hides the holding split", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(HOLDING_SPLIT_COPY.title)).toBeNull();
+  });
+
+  it("hides the invested summary", () => {
+    render(<InvestmentsView {...props} />);
+    expect(
+      screen.queryByText(INVESTMENTS_VIEW_COPY.titleSummary("$6,400.00", 0)),
+    ).toBeNull();
+  });
+
+  it("does not mention investment accounts", () => {
+    render(<InvestmentsView {...props} />);
+    expect(
+      screen.queryByText(INVESTMENTS_VIEW_COPY.noInvestmentAccounts),
+    ).toBeNull();
+  });
+});
+
+describe("InvestmentsView — load failure", () => {
+  it("shows the load error", () => {
+    render(<InvestmentsView {...makeProps({ loadFailed: true })} />);
+    expect(screen.getByText(INVESTMENTS_VIEW_COPY.loadFailed)).toBeDefined();
+  });
+
+  it("does not show figures that may be wrong", () => {
+    render(<InvestmentsView {...makeProps({ loadFailed: true })} />);
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
   });
 });
 
 describe("InvestmentsView — loading state", () => {
   it("does not render the title when isLoading is true", () => {
-    render(<InvestmentsView {...baseProps} isLoading={true} />);
+    render(<InvestmentsView {...makeProps({ isLoading: true })} />);
     expect(screen.queryByText(INVESTMENTS_VIEW_COPY.title)).toBeNull();
   });
 
   it("renders skeleton placeholders when isLoading is true", () => {
     const { container } = render(
-      <InvestmentsView {...baseProps} isLoading={true} />,
+      <InvestmentsView {...makeProps({ isLoading: true })} />,
     );
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(
       0,
     );
-  });
-});
-
-describe("InvestmentsView — ledger view all link", () => {
-  it("renders the View all link in the ledger table", () => {
-    render(<InvestmentsView {...baseProps} />);
-    expect(
-      screen.getByText(
-        LEDGER_INVESTMENT_TABLE_COPY.viewAllLink(
-          INVESTMENTS_PLACEHOLDER_FIXTURE.totalLedgerCount,
-        ),
-      ),
-    ).toBeDefined();
   });
 });

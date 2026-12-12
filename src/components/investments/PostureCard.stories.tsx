@@ -23,3 +23,7 @@ export const Balanced: Story = {
 export const Aggressive: Story = {
   args: { posture: Posture.Aggressive },
 };
+
+export const WithMargin: Story = {
+  args: { margin: 420, posture: Posture.Balanced },
+};

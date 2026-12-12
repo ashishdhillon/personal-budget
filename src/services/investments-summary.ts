@@ -1,0 +1,20 @@
+import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
+
+/**
+ * Client access to the Investments page's figures through `/api/investments`.
+ * The user is derived server-side from the session cookie. `month` is
+ * `YYYY-MM`; its bounds are UTC.
+ */
+export async function getInvestmentsSummary(
+  month: string,
+): Promise<InvestmentsSummaryData> {
+  const response = await fetch(
+    `/api/investments?month=${encodeURIComponent(month)}`,
+  );
+  if (!response.ok) {
+    throw new Error(`Investments request failed: ${String(response.status)}`);
+  }
+  const { accounts, ledgerFigures, posture, summary } =
+    (await response.json()) as InvestmentsSummaryData;
+  return { accounts, ledgerFigures, posture, summary };
+}

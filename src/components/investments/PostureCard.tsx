@@ -2,11 +2,13 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { currencyFormatter } from "@/lib/formatters";
 
 import { POSTURE_CARD_COPY } from "./copy";
-import { INVESTMENTS_PLACEHOLDER_FIXTURE } from "./fixtures";
 
 export interface PostureCardProps {
+  /** Actual minus theoretical invested; omitted when not yet known. */
+  margin?: number;
   posture: Posture;
 }
 
@@ -22,7 +24,7 @@ const ALL_POSTURES = [
   Posture.Aggressive,
 ];
 
-export function PostureCard({ posture }: PostureCardProps) {
+export function PostureCard({ margin, posture }: PostureCardProps) {
   return (
     <Card className="flex flex-col gap-3 p-4">
       <CardHeader className="p-0">
@@ -47,32 +49,16 @@ export function PostureCard({ posture }: PostureCardProps) {
           ))}
         </div>
 
-        <dl className="flex flex-col gap-1 text-sm">
-          <div className="flex justify-between">
+        {margin !== undefined && (
+          <dl className="flex justify-between text-sm">
             <dt className="text-muted-foreground">
-              {POSTURE_CARD_COPY.targetMargin}
+              {POSTURE_CARD_COPY.margin}
             </dt>
             <dd className="font-mono font-medium">
-              {INVESTMENTS_PLACEHOLDER_FIXTURE.targetMargin}
+              {currencyFormatter.format(margin)}
             </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">
-              {POSTURE_CARD_COPY.availableMargin}
-            </dt>
-            <dd className="font-mono font-medium">
-              {INVESTMENTS_PLACEHOLDER_FIXTURE.marginAvailable}
-            </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">
-              {POSTURE_CARD_COPY.aggregateNet}
-            </dt>
-            <dd className="font-mono font-medium">
-              {INVESTMENTS_PLACEHOLDER_FIXTURE.aggregateNet}
-            </dd>
-          </div>
-        </dl>
+          </dl>
+        )}
       </CardContent>
     </Card>
   );

@@ -7,6 +7,21 @@ export interface PostureRecommendationInput {
 }
 
 /**
+ * Whether `posture` can adjust `baseRecommendation` by margin at all: never
+ * under Aggressive, never for a Conservative sell, and never for a hold.
+ */
+export function postureCanUseMargin({
+  baseRecommendation,
+  posture,
+}: Omit<PostureRecommendationInput, "margin">): boolean {
+  return (
+    baseRecommendation !== 0 &&
+    posture !== Posture.Aggressive &&
+    !(posture === Posture.Conservative && baseRecommendation < 0)
+  );
+}
+
+/**
  * Adjusts a base monthly investment recommendation according to the user's
  * selected reconciliation posture and the current investment margin.
  *
@@ -24,7 +39,7 @@ export function applyPostureAdjustment({
   margin,
   posture,
 }: PostureRecommendationInput): number {
-  if (posture === Posture.Aggressive) {
+  if (!postureCanUseMargin({ baseRecommendation, posture })) {
     return baseRecommendation;
   }
 

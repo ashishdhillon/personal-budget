@@ -15,11 +15,11 @@ states. It never touches production — see [Safety](#safety).
 
 ## Accounts
 
-| Email                   | Profile                                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                       |
-| `active@staging.test`   | **Active user** — two ledgers (one cash-capped), transactions, two savings goals, two annuities, and reconciliation accounts + expenses. |
-| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                          |
+| Email                   | Profile                                                                                                                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                 |
+| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month), transactions, two savings goals, two annuities, reconciliation accounts + expenses, two investment accounts and a Balanced posture. |
+| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                    |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin
@@ -57,7 +57,9 @@ its `/users/{uid}` subtree is written with a single `set()`.
 Re-running is safe: profiles use deterministic child keys and each user's subtree
 is written with one `set()`, so a re-run upserts the same nodes rather than
 duplicating — and resets the account to its known profile (any manual edits made
-while testing are overwritten).
+while testing are overwritten). The one moving part is the active user's
+current-month deposit, dated in whichever month the seed runs so the Investments
+page has this month's activity to show.
 
 ## Safety
 
