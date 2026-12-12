@@ -1,4 +1,3 @@
-export { useAccounts } from "./use-accounts";
 export { useAllSavingsGoals } from "./use-all-savings-goals";
 export { useAnnuities } from "./use-annuities";
 export { useAnnuityPayments } from "./use-annuity-payments";

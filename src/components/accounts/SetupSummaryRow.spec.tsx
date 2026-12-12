@@ -13,7 +13,7 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={3}
-          sublabel="Short-term · Reserve"
+          sublabel="1 Short-term · 1 Reserve"
         />,
       );
       expect(screen.getByText("Accounts")).toBeDefined();
@@ -26,7 +26,7 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={5}
-          sublabel="Short-term · Reserve"
+          sublabel="1 Short-term · 1 Reserve"
         />,
       );
       expect(
@@ -39,7 +39,7 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={0}
-          sublabel="Short-term · Reserve"
+          sublabel="1 Short-term · 1 Reserve"
         />,
       );
       expect(
@@ -54,12 +54,19 @@ describe("SetupSummaryRow", () => {
         <SetupSummaryRow
           label="Accounts"
           count={0}
-          sublabel="Short-term · Reserve · Long-term · Investment"
+          sublabel="2 Short-term · 1 Reserve"
         />,
       );
-      expect(
-        screen.getByText("Short-term · Reserve · Long-term · Investment"),
-      ).toBeDefined();
+      expect(screen.getByText("2 Short-term · 1 Reserve")).toBeDefined();
+    });
+
+    it("shows no line without a sublabel", () => {
+      const { container } = render(
+        <SetupSummaryRow label="Accounts" count={0} />,
+      );
+      expect(container.textContent).toBe(
+        `Accounts${ACCOUNTS_PAGE_COPY.configuredCount(0)}`,
+      );
     });
   });
 });

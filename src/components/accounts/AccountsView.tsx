@@ -1,23 +1,43 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import type { Account, RecurringExpense } from "@/lib/firebase/schema/accounts";
+import {
+  type ReconciliationAccount,
+  ReconciliationAccountTier,
+} from "@/lib/firebase/schema/reconciliation-accounts";
+import { currencyFormatter } from "@/lib/formatters";
 
 import { ACCOUNTS_PAGE_COPY } from "./copy";
 import { SetupSummaryRow } from "./SetupSummaryRow";
 
+/** Most to least liquid: the order the account types are counted in. */
+const TIER_ORDER = [
+  ReconciliationAccountTier.ShortTerm,
+  ReconciliationAccountTier.Reserve,
+  ReconciliationAccountTier.LongTerm,
+  ReconciliationAccountTier.Investment,
+];
+
 export interface AccountsViewProps {
-  accounts: Account[];
-  recurringExpenses: RecurringExpense[];
+  accounts: ReconciliationAccount[];
+  /** The accounts subscription failed. */
+  hasError?: boolean;
+  /** The accounts are still loading. */
+  isLoading?: boolean;
   onAddAccount: () => void;
 }
 
 export function AccountsView({
   accounts,
-  recurringExpenses,
+  hasError = false,
+  isLoading = false,
   onAddAccount,
 }: AccountsViewProps) {
-  const missingCount = 0; // TODO: compute from recurringExpenses in epic #17
+  const typeCounts = TIER_ORDER.map((tier) => ({
+    count: accounts.filter((account) => account.tier === tier).length,
+    tier,
+  })).filter(({ count }) => count > 0);
+  const isReady = !isLoading && !hasError;
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
@@ -35,46 +55,82 @@ export function AccountsView({
         </Button>
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xs font-semibold tracking-widest text-muted-foreground">
-          {ACCOUNTS_PAGE_COPY.setupSectionHeading}
-        </h2>
+      {hasError && (
+        <p role="alert" className="text-sm text-destructive">
+          {ACCOUNTS_PAGE_COPY.loadError}
+        </p>
+      )}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {isLoading && !hasError && (
+        <p className="text-sm text-muted-foreground">
+          {ACCOUNTS_PAGE_COPY.loading}
+        </p>
+      )}
+
+      {isReady && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xs font-semibold tracking-widest text-muted-foreground">
+            {ACCOUNTS_PAGE_COPY.setupSectionHeading}
+          </h2>
+
           <SetupSummaryRow
             label={ACCOUNTS_PAGE_COPY.accountsLabel}
             count={accounts.length}
-            sublabel={ACCOUNTS_PAGE_COPY.accountsSublabel}
+            sublabel={
+              typeCounts.length > 0
+                ? ACCOUNTS_PAGE_COPY.accountsSublabel(typeCounts)
+                : undefined
+            }
           />
-          <SetupSummaryRow
-            label={ACCOUNTS_PAGE_COPY.recurringExpensesLabel}
-            count={recurringExpenses.length}
-            sublabel={ACCOUNTS_PAGE_COPY.recurringExpensesSublabel(
-              missingCount,
-            )}
-          />
-        </div>
 
-        {accounts.length === 0 && (
-          <div className="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center">
-            <p className="text-sm font-medium">
-              {ACCOUNTS_PAGE_COPY.emptyStateHeading}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {ACCOUNTS_PAGE_COPY.emptyStateBody}
-            </p>
-            <Button variant="outline" className="mt-4" onClick={onAddAccount}>
-              {ACCOUNTS_PAGE_COPY.addAccountButton}
-            </Button>
-          </div>
-        )}
+          {accounts.length === 0 && (
+            <div className="rounded-lg border border-border bg-muted/40 px-4 py-6 text-center">
+              <p className="text-sm font-medium">
+                {ACCOUNTS_PAGE_COPY.emptyStateHeading}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {ACCOUNTS_PAGE_COPY.emptyStateBody}
+              </p>
+              <Button variant="outline" className="mt-4" onClick={onAddAccount}>
+                {ACCOUNTS_PAGE_COPY.addAccountButton}
+              </Button>
+            </div>
+          )}
 
-        {accounts.length > 0 && (
-          <Button variant="outline" className="w-full" onClick={onAddAccount}>
-            {ACCOUNTS_PAGE_COPY.addAccountButton}
-          </Button>
-        )}
-      </section>
+          {accounts.length > 0 && (
+            <>
+              <ul
+                aria-label={ACCOUNTS_PAGE_COPY.accountsLabel}
+                className="divide-y rounded-lg border"
+              >
+                {accounts.map((account) => (
+                  <li
+                    key={account.id}
+                    className="flex justify-between gap-4 px-4 py-3 text-sm"
+                  >
+                    <span className="font-medium">{account.name}</span>
+                    <span className="shrink-0 text-muted-foreground">
+                      {ACCOUNTS_PAGE_COPY.accountDetail(
+                        ACCOUNTS_PAGE_COPY.tierLabels[account.tier],
+                        account.targetFloat === undefined
+                          ? undefined
+                          : currencyFormatter.format(account.targetFloat),
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={onAddAccount}
+              >
+                {ACCOUNTS_PAGE_COPY.addAccountButton}
+              </Button>
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

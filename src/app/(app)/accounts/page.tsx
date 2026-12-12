@@ -1,25 +1,47 @@
 "use client";
 
+import { useState } from "react";
+
 import { AccountsView } from "@/components/accounts/AccountsView";
-import { useAccounts } from "@/hooks/use-accounts";
+import type { CreateAccountInput } from "@/components/accounts/CreateAccountDialog";
+import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { useAuth } from "@/hooks/use-auth";
+import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
+import { createReconciliationAccount } from "@/services/reconciliation-accounts";
 
 export default function AccountsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
-  const { accounts, recurringExpenses } = useAccounts(uid);
+  const accountsQuery = useReconciliationAccounts(uid);
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
 
   if (authLoading || !user) {
     return null;
   }
 
+  async function handleCreateAccount(input: CreateAccountInput) {
+    await createReconciliationAccount(uid, {
+      name: input.name,
+      targetFloat: input.targetFloat,
+      tier: input.type,
+    });
+  }
+
   return (
-    <AccountsView
-      accounts={accounts}
-      recurringExpenses={recurringExpenses}
-      onAddAccount={() => {
-        // TODO: open add account dialog in epic #17 (Account & Expense Setup)
-      }}
-    />
+    <>
+      <AccountsView
+        accounts={accountsQuery.reconciliationAccounts}
+        hasError={accountsQuery.error !== undefined}
+        isLoading={accountsQuery.isLoading}
+        onAddAccount={() => {
+          setAccountDialogOpen(true);
+        }}
+      />
+      <CreateAccountDialog
+        open={accountDialogOpen}
+        onOpenChange={setAccountDialogOpen}
+        onSubmit={handleCreateAccount}
+      />
+    </>
   );
 }

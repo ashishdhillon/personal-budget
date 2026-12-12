@@ -14,7 +14,6 @@ export const AccountsEmpty: Story = {
   args: {
     label: "Accounts",
     count: 0,
-    sublabel: "Short-term · Reserve · Long-term · Investment",
   },
 };
 
@@ -22,22 +21,6 @@ export const AccountsPopulated: Story = {
   args: {
     label: "Accounts",
     count: 4,
-    sublabel: "Short-term · Reserve · Long-term · Investment",
-  },
-};
-
-export const RecurringExpensesEmpty: Story = {
-  args: {
-    label: "Recurring expenses",
-    count: 0,
-    sublabel: "0 missing this month",
-  },
-};
-
-export const RecurringExpensesPopulated: Story = {
-  args: {
-    label: "Recurring expenses",
-    count: 12,
-    sublabel: "2 missing this month",
+    sublabel: "2 Short-term · 1 Reserve · 1 Long-term",
   },
 };

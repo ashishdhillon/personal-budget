@@ -1,16 +1,32 @@
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+
+const TIER_LABELS = {
+  [ReconciliationAccountTier.Investment]: "Investment",
+  [ReconciliationAccountTier.LongTerm]: "Long-term",
+  [ReconciliationAccountTier.Reserve]: "Reserve",
+  [ReconciliationAccountTier.ShortTerm]: "Short-term",
+} as const;
+
 export const ACCOUNTS_PAGE_COPY = {
+  accountDetail: (tierLabel: string, targetFloat: string | undefined) =>
+    targetFloat === undefined ? tierLabel : `${tierLabel} · ${targetFloat}`,
   accountsLabel: "Accounts",
-  accountsSublabel: "Short-term · Reserve · Long-term · Investment",
+  accountsSublabel: (
+    typeCounts: { count: number; tier: ReconciliationAccountTier }[],
+  ) =>
+    typeCounts
+      .map(({ count, tier }) => `${String(count)} ${TIER_LABELS[tier]}`)
+      .join(" · "),
   addAccountButton: "+ Add account",
   configuredCount: (n: number) => `${String(n)} configured`,
   emptyStateBody:
     "Organize your money across four tiers: Short-term (checking), Reserve (savings), Long-term (money market), and Investment (brokerage / retirement). Add your first account to get started.",
   emptyStateHeading: "No accounts yet",
   headerAddButton: "+",
-  recurringExpensesLabel: "Recurring expenses",
-  recurringExpensesSublabel: (missingCount: number) =>
-    `${String(missingCount)} missing this month`,
+  loadError: "Couldn't load your accounts. Refresh the page to try again.",
+  loading: "Loading accounts…",
   setupSectionHeading: "SETUP",
+  tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;
 

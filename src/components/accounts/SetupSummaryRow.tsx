@@ -7,7 +7,7 @@ import { ACCOUNTS_PAGE_COPY } from "./copy";
 export interface SetupSummaryRowProps {
   label: string;
   count: number;
-  sublabel: string;
+  sublabel?: string;
 }
 
 export function SetupSummaryRow({
@@ -23,7 +23,9 @@ export function SetupSummaryRow({
       <p className="text-3xl font-bold tabular-nums">
         {ACCOUNTS_PAGE_COPY.configuredCount(count)}
       </p>
-      <p className="text-sm text-muted-foreground">{sublabel}</p>
+      {sublabel !== undefined && (
+        <p className="text-sm text-muted-foreground">{sublabel}</p>
+      )}
     </Card>
   );
 }
