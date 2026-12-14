@@ -108,7 +108,10 @@ describe("reconcileSharedSignIn", () => {
     vi.mocked(getClientAuth).mockReturnValue(makeAuth("user-1") as never);
     respond(200, { uid: "user-2", expiresAt: 5 });
     finishSignIn(undefined as never);
-    await first;
-    expect(await second).toEqual({ status: "stale" });
+    await Promise.all([first, second]);
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      "/api/auth/session/exchange",
+      expect.objectContaining({ body: '{"currentUid":"user-1"}' }),
+    );
   });
 });
