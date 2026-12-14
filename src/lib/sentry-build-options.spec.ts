@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 describe("Source maps are not included in the browser-downloadable build output", () => {
-  it("makeSentryBuildOptions returns deleteSourcemapsAfterUpload: true", async () => {
+  it("makeSentryBuildOptions returns sourcemaps.delete: true", async () => {
     const { makeSentryBuildOptions } = await import("./sentry-build-options");
     const opts = makeSentryBuildOptions();
-    expect(opts.sourcemaps).toMatchObject({
-      deleteSourcemapsAfterUpload: true,
-    });
+    expect(opts.sourcemaps).toMatchObject({ delete: true });
   });
 });
 

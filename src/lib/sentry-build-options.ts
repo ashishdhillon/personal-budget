@@ -11,9 +11,10 @@ export function makeSentryBuildOptions(): SentryBuildOptions {
     silent: true,
 
     sourcemaps: {
-      // Upload source maps during build and delete them from the output so
-      // they are never served to the browser.
-      deleteSourcemapsAfterUpload: true,
+      // Delete every client source map from the build output, after the upload
+      // step and even when nothing was uploaded, so none is ever served to the
+      // browser. Leaving this unset would keep any map Sentry did not turn on.
+      delete: true,
     },
 
     /**
