@@ -29,7 +29,7 @@ describe("setSessionCookie", () => {
       httpOnly: true,
       maxAge: 60,
       path: "/",
-      sameSite: "strict",
+      sameSite: "lax",
       secure: true,
     });
   });

@@ -28,6 +28,9 @@ async function writeSessionCookie(
   cookieStore.set(PREVIEW_SESSION_COOKIE_NAME, value, {
     ...options,
     domain: PREVIEW_COOKIE_DOMAIN,
+    // Strict would withhold the cookie when a preview is opened from a link on
+    // another site, such as its PR comment, and show the sign-in page.
+    sameSite: "lax",
   });
   // Nothing on this host reads the host-only cookie any more; drop any leftover.
   cookieStore.set(SESSION_COOKIE_NAME, "", { ...options, maxAge: 0 });

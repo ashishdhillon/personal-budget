@@ -1,5 +1,7 @@
+import { PAGE_USER_HEADER } from "@/lib/auth/page-user-header";
 import { sessionCookieName } from "@/lib/auth/shared-sign-in-scope";
 import { getAdminAuth } from "@/lib/firebase/admin";
+import { SHARED_SESSION_CLAIM } from "@/server/auth/shared-session-claim";
 
 /**
  * The one identity seam shared by every server caller. A request is normalized
@@ -18,6 +20,11 @@ export async function verifyBearerToken(
 ): Promise<Identity | undefined> {
   try {
     const decoded = await getAdminAuth().verifyIdToken(token);
+    // A sign-in exchanged from a session cookie outlives that cookie, so it
+    // can't stand in for it here; the UI sends the cookie itself.
+    if (decoded[SHARED_SESSION_CLAIM] === true) {
+      return undefined;
+    }
     return { uid: decoded.uid };
   } catch {
     return undefined;
@@ -67,7 +74,11 @@ export async function resolveIdentity(
   }
   const cookie = sessionCookieFrom(request);
   if (cookie) {
-    return verifySessionCookie(cookie);
+    const identity = await verifySessionCookie(cookie);
+    const pageUser = request.headers.get(PAGE_USER_HEADER);
+    return pageUser === null || pageUser === identity?.uid
+      ? identity
+      : undefined;
   }
   return undefined;
 }

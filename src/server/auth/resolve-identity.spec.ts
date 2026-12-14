@@ -30,9 +30,36 @@ describe("verifyBearerToken", () => {
     expect(verifyIdToken).toHaveBeenCalledWith("id-token");
   });
 
+  it("refuses a token from a sign-in exchanged from a cookie", async () => {
+    verifyIdToken.mockResolvedValue({ uid: "user-1", sharedSession: true });
+    expect(await verifyBearerToken("id-token")).toBeUndefined();
+  });
+
   it("returns undefined when verification throws", async () => {
     verifyIdToken.mockRejectedValue(new Error("expired"));
     expect(await verifyBearerToken("id-token")).toBeUndefined();
+  });
+});
+
+describe("resolveIdentity with the page's user", () => {
+  function makePageRequest(pageUser: string): Request {
+    return new Request("https://example.test/api/ledgers", {
+      headers: { cookie: "session=cookie-value", "x-page-user": pageUser },
+    });
+  }
+
+  beforeEach(() => {
+    verifySessionCookie.mockResolvedValue({ uid: "user-2" });
+  });
+
+  it("resolves when the page shows the cookie's user", async () => {
+    expect(await resolveIdentity(makePageRequest("user-2"))).toEqual({
+      uid: "user-2",
+    });
+  });
+
+  it("refuses when the page still shows another user", async () => {
+    expect(await resolveIdentity(makePageRequest("user-1"))).toBeUndefined();
   });
 });
 

@@ -13,8 +13,10 @@ import { SHARED_SESSION_CLAIM } from "@/server/auth/shared-session-claim";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 // The cookie itself is no good, as opposed to Firebase being unreachable.
+// `auth/argument-error` is left out because the Admin SDK also reports a failure
+// to fetch Google's public keys that way. Otherwise it means a malformed or badly
+// signed cookie, which the middleware already turns away.
 const COOKIE_REJECTION_CODES = new Set([
-  "auth/argument-error",
   "auth/session-cookie-expired",
   "auth/session-cookie-revoked",
   "auth/user-disabled",
@@ -26,7 +28,7 @@ function isSameOrigin(request: NextRequest, host: string | null): boolean {
   if (fetchSite !== null && fetchSite !== "same-origin") {
     return false;
   }
-  // Previews are same-site with each other, so SameSite=Strict isn't enough.
+  // Previews are same-site with each other, so SameSite isn't enough.
   const origin = request.headers.get("origin");
   return (
     host !== null &&

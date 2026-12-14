@@ -31,7 +31,7 @@ Things to know:
 - Vercel's own login in front of previews is separate and still applies.
 - A signed-in page that stays blank with "Could not restore the shared sign-in" in
   the console means the exchange failed (for example, Firebase was unreachable).
-  Reload to retry.
+  It retries every minute; reload to retry sooner.
 
 ## How it works
 
@@ -42,7 +42,8 @@ Firebase user in the browser, which live database subscriptions use.
   and read only that cookie. The separate name means a leftover host-only
   `session` cookie can't win over it, and previews without this feature ignore it.
   Local servers keep the usual `session` cookie, which browsers already share
-  between ports.
+  between ports. The preview cookie is `SameSite=Lax` rather than `Strict`, so a
+  preview opened from a link in its PR still receives it.
 - **Firebase user.** On these hosts the Firebase client keeps its user in memory
   only. Each page load asks `POST /api/auth/session/exchange` who the cookie
   belongs to and signs in with the custom token it returns, so the cookie alone
@@ -50,7 +51,9 @@ Firebase user in the browser, which live database subscriptions use.
 - **Staying in step.** An open page asks again on each navigation, on focus and
   when the session expires. If the cookie is gone or is another user's, the page
   reloads: the middleware sends it to `/sign-in`, or it starts again as the new
-  user.
+  user. Until then, its API requests name the user the page is showing
+  (`x-page-user`) and the server refuses them if the cookie is someone else's, so
+  a page never mixes two users.
 
 ## Limits that keep it safe
 
@@ -59,13 +62,16 @@ Firebase user in the browser, which live database subscriptions use.
   `NEXT_PUBLIC_APP_ENV` is `preview`, or a local host under `next dev`. Anything
   else, including a missing value, is off: the exchange returns 404 and cookies
   stay on their own host. Staging shares Vercel's Preview environment with
-  previews, so `VERCEL_ENV` can't be used to tell them apart.
+  previews, so `VERCEL_ENV` can't be used to tell them apart. The exchange also
+  requires the server's own `FIREBASE_PROJECT_ID` to be staging.
 - **Who may call it.** Same-origin requests only. The cookie is checked for
-  revocation, and one that is expired, revoked or invalid is cleared. Responses
+  revocation, and one that is expired or revoked is cleared. Responses
   are `no-store`.
 - **How long it lasts.** The exchange never issues or extends a cookie. Its tokens
   carry a `sharedSession` claim, and `POST /api/auth/session` refuses ID tokens
-  that have it, so an exchanged sign-in can't start a new five-day session.
+  that have it, so an exchanged sign-in can't start a new five-day session. API
+  routes refuse them as `Bearer` tokens too.
 
-**Accepted tradeoff:** code in any PR preview can use the shared sign-in. Previews
-reach only the staging Firebase project and sit behind Vercel's login.
+**Accepted tradeoff:** code in any PR preview can use the shared sign-in. Code written
+to misuse it could also keep the Firebase sign-in it receives, which reaches the
+staging database directly, after the cookie has gone. Previews reach only the staging Firebase project and sit behind Vercel's login.

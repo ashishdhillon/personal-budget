@@ -6,7 +6,8 @@ import {
   reconcileSharedSignIn,
 } from "@/services/shared-sign-in";
 
-// Keeps a browser clock running ahead of the server's from re-checking in a loop.
+// Also the retry delay after a failure. The minimum keeps a browser clock running
+// ahead of the server's from re-checking in a loop.
 const MIN_RECHECK_MS = 60_000;
 
 /**
@@ -25,29 +26,35 @@ export function useSharedSignIn(pathname: string): boolean {
     if (isPublicPath(pathname) || !isSharedSignInEnabled()) {
       return;
     }
-    let isActive = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     let isRunning = false;
-    let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+    let recheckTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function scheduleRecheck(delay: number) {
+      clearTimeout(recheckTimer);
+      recheckTimer = setTimeout(() => void reconcile(), delay);
+    }
 
     async function reconcile() {
       if (isRunning) return;
       isRunning = true;
       try {
-        const result = await reconcileSharedSignIn();
-        if (!isActive) return;
+        const result = await reconcileSharedSignIn(signal);
+        if (signal.aborted) return;
         if (result.status === "stale") {
           setIsReloading(true);
           window.location.reload();
           return;
         }
-        clearTimeout(expiryTimer);
-        expiryTimer = setTimeout(
-          () => void reconcile(),
+        scheduleRecheck(
           Math.max(result.expiresAt - Date.now(), MIN_RECHECK_MS),
         );
       } catch {
-        // No error detail: it could carry the token. Focusing the tab retries.
+        if (signal.aborted) return;
+        // No error detail: it could carry the token.
         console.error("Could not restore the shared sign-in. Reload to retry.");
+        scheduleRecheck(MIN_RECHECK_MS);
       } finally {
         isRunning = false;
       }
@@ -60,8 +67,8 @@ export function useSharedSignIn(pathname: string): boolean {
     void reconcile();
     window.addEventListener("focus", handleFocus);
     return () => {
-      isActive = false;
-      clearTimeout(expiryTimer);
+      controller.abort();
+      clearTimeout(recheckTimer);
       window.removeEventListener("focus", handleFocus);
     };
   }, [pathname]);

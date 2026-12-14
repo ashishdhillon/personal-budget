@@ -7,6 +7,7 @@ import {
   inMemoryPersistence,
 } from "firebase/auth";
 
+import { sendPageUser } from "@/lib/auth/page-user-header";
 import { sharedSignInScope } from "@/lib/auth/shared-sign-in-scope";
 
 const firebaseConfig = {
@@ -36,10 +37,12 @@ function createClientAuth(): Auth {
   // Where sign-in is shared, the session cookie is the only lasting record of
   // who is signed in. Keeping the Firebase user in memory means a page load can
   // never start from a user stored earlier on this host (docs/shared-sign-in.md).
-  return initializeAuth(getClientApp(), {
+  const auth = initializeAuth(getClientApp(), {
     persistence: inMemoryPersistence,
     popupRedirectResolver: browserPopupRedirectResolver,
   });
+  sendPageUser(auth);
+  return auth;
 }
 
 export function getClientAuth(): Auth {

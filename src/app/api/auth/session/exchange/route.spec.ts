@@ -161,7 +161,6 @@ describe("POST /api/auth/session/exchange with an unusable cookie", () => {
   });
 
   it.each([
-    "argument-error",
     "session-cookie-expired",
     "session-cookie-revoked",
     "user-disabled",
@@ -189,11 +188,12 @@ describe("POST /api/auth/session/exchange with an unusable cookie", () => {
     );
   });
 
-  it("keeps the cookie when Firebase itself fails", async () => {
-    const outage = new FirebaseAuthError({
-      code: "internal-error",
-      message: "unavailable",
-    });
+  it.each([
+    "internal-error",
+    // How the Admin SDK reports a failure to fetch Google's public keys.
+    "argument-error",
+  ])("keeps the cookie when Firebase fails with %s", async (code) => {
+    const outage = new FirebaseAuthError({ code, message: "unavailable" });
     verifySessionCookie.mockRejectedValue(outage);
     await expect(POST(makeRequest())).rejects.toBe(outage);
     expect(setCookie).not.toHaveBeenCalled();

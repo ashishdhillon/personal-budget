@@ -26,8 +26,11 @@ export function isSharedSignInEnabled(): boolean {
 /**
  * Bring the Firebase client in line with the shared session cookie: sign it in
  * as the cookie's user if it has none, or report that it no longer matches.
+ * Aborting stops a superseded check from signing in an out-of-date user.
  */
-export async function reconcileSharedSignIn(): Promise<SharedSignInResult> {
+export async function reconcileSharedSignIn(
+  signal: AbortSignal,
+): Promise<SharedSignInResult> {
   const auth = getClientAuth();
   await auth.authStateReady();
   const currentUid = auth.currentUser?.uid;
@@ -37,6 +40,7 @@ export async function reconcileSharedSignIn(): Promise<SharedSignInResult> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ currentUid }),
     cache: "no-store",
+    signal,
   });
   if (response.status === 401) {
     return { status: "stale" };
@@ -47,6 +51,7 @@ export async function reconcileSharedSignIn(): Promise<SharedSignInResult> {
 
   const { uid, expiresAt, customToken } =
     (await response.json()) as ExchangeResponse;
+  signal.throwIfAborted();
   if (customToken !== undefined) {
     await signInWithCustomToken(auth, customToken);
   } else if (uid !== currentUid) {

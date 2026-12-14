@@ -10,6 +10,7 @@ import { getClientAuth } from "@/lib/firebase/client";
 import { reconcileSharedSignIn } from "./shared-sign-in";
 
 const fetchMock = vi.fn();
+const { signal } = new AbortController();
 
 function makeAuth(uid?: string) {
   return {
@@ -37,14 +38,14 @@ describe("reconcileSharedSignIn", () => {
     const auth = makeAuth();
     vi.mocked(getClientAuth).mockReturnValue(auth as never);
     respond(200, { uid: "user-1", expiresAt: 5, customToken: "token" });
-    await reconcileSharedSignIn();
+    await reconcileSharedSignIn(signal);
     expect(signInWithCustomToken).toHaveBeenCalledWith(auth, "token");
   });
 
   it("reports signed-in when the cookie is the current user's", async () => {
     vi.mocked(getClientAuth).mockReturnValue(makeAuth("user-1") as never);
     respond(200, { uid: "user-1", expiresAt: 5 });
-    expect(await reconcileSharedSignIn()).toEqual({
+    expect(await reconcileSharedSignIn(signal)).toEqual({
       status: "signed-in",
       expiresAt: 5,
     });
@@ -53,7 +54,7 @@ describe("reconcileSharedSignIn", () => {
   it("sends the current user so the server issues no token", async () => {
     vi.mocked(getClientAuth).mockReturnValue(makeAuth("user-1") as never);
     respond(200, { uid: "user-1", expiresAt: 5 });
-    await reconcileSharedSignIn();
+    await reconcileSharedSignIn(signal);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/session/exchange",
       expect.objectContaining({ body: '{"currentUid":"user-1"}' }),
@@ -63,18 +64,30 @@ describe("reconcileSharedSignIn", () => {
   it("is stale when the cookie belongs to another user", async () => {
     vi.mocked(getClientAuth).mockReturnValue(makeAuth("user-1") as never);
     respond(200, { uid: "user-2", expiresAt: 5 });
-    expect(await reconcileSharedSignIn()).toEqual({ status: "stale" });
+    expect(await reconcileSharedSignIn(signal)).toEqual({ status: "stale" });
   });
 
   it("is stale when the cookie is missing or rejected", async () => {
     respond(401);
-    expect(await reconcileSharedSignIn()).toEqual({ status: "stale" });
+    expect(await reconcileSharedSignIn(signal)).toEqual({ status: "stale" });
   });
 
   it("throws when the exchange fails for another reason", async () => {
     respond(500);
-    await expect(reconcileSharedSignIn()).rejects.toThrow(
+    await expect(reconcileSharedSignIn(signal)).rejects.toThrow(
       "Failed to exchange the shared session",
     );
+  });
+
+  it("does not sign in once superseded by a newer check", async () => {
+    const controller = new AbortController();
+    fetchMock.mockImplementation(() => {
+      controller.abort();
+      return Promise.resolve(
+        Response.json({ uid: "user-1", expiresAt: 5, customToken: "token" }),
+      );
+    });
+    await expect(reconcileSharedSignIn(controller.signal)).rejects.toThrow();
+    expect(signInWithCustomToken).not.toHaveBeenCalled();
   });
 });

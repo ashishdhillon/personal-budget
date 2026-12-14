@@ -27,14 +27,13 @@ function Probe() {
 }
 
 async function renderProvider() {
-  await act(async () => {
-    render(
-      <AuthProvider>
-        <Probe />
-      </AuthProvider>,
-    );
-    await Promise.resolve();
-  });
+  const view = render(
+    <AuthProvider>
+      <Probe />
+    </AuthProvider>,
+  );
+  await act(() => Promise.resolve());
+  return view;
 }
 
 function stubFirebaseUser(uid?: string) {
@@ -139,5 +138,23 @@ describe("AuthProvider where sign-in is shared", () => {
     await renderProvider();
     await act(() => vi.advanceTimersByTimeAsync(120_000));
     expect(reconcileSharedSignIn).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries after a failed exchange", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(reconcileSharedSignIn).mockRejectedValueOnce(
+      new Error("offline"),
+    );
+    await renderProvider();
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(reconcileSharedSignIn).toHaveBeenCalledTimes(2);
+  });
+
+  it("abandons a check in flight when the page changes", async () => {
+    const view = await renderProvider();
+    const signal = vi.mocked(reconcileSharedSignIn).mock.calls[0]?.[0];
+    view.unmount();
+    expect(signal?.aborted).toBe(true);
   });
 });
