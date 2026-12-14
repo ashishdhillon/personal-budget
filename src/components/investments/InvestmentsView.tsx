@@ -21,18 +21,33 @@ import { RecommendationCard } from "./RecommendationCard";
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];
   isLoading: boolean;
+  isSavingPosture?: boolean;
   ledgerFigures: LedgerMonthFigures[];
   loadFailed?: boolean;
+  onAddHolding: () => void;
+  onDeleteHolding: (holding: InvestmentAccount) => void;
+  onEditHolding: (holding: InvestmentAccount) => void;
+  onPostureChange: (posture: Posture) => void;
   posture: Posture;
+  postureError?: string;
+  /** The figures shown are the last good ones and may be out of date. */
+  refreshFailed?: boolean;
   summary: InvestmentsSummary;
 }
 
 export function InvestmentsView({
   accounts,
   isLoading,
+  isSavingPosture = false,
   ledgerFigures,
   loadFailed = false,
+  onAddHolding,
+  onDeleteHolding,
+  onEditHolding,
+  onPostureChange,
   posture,
+  postureError,
+  refreshFailed = false,
   summary,
 }: InvestmentsViewProps) {
   const hasLedgers = ledgerFigures.length > 0;
@@ -69,45 +84,61 @@ export function InvestmentsView({
 
       {loadFailed && (
         <Card>
-          <CardContent className="text-sm text-destructive">
+          <CardContent role="alert" className="pt-6 text-sm text-destructive">
             {INVESTMENTS_VIEW_COPY.loadFailed}
           </CardContent>
         </Card>
       )}
 
-      {!loadFailed && (!hasLedgers || !hasAccounts) && (
+      {refreshFailed && (
         <Card>
-          <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
-            {!hasLedgers && (
-              <p>
-                <Link href="/ledgers" className="text-primary hover:underline">
-                  {INVESTMENTS_VIEW_COPY.noLedgers}
-                </Link>
-              </p>
-            )}
-            {!hasAccounts && (
-              <p>{INVESTMENTS_VIEW_COPY.noInvestmentAccounts}</p>
-            )}
+          <CardContent role="alert" className="pt-6 text-sm text-destructive">
+            {INVESTMENTS_VIEW_COPY.refreshFailed}
           </CardContent>
         </Card>
       )}
 
-      {!loadFailed && hasLedgers && (
+      {!loadFailed && !hasLedgers && (
+        <Card>
+          <CardContent className="pt-6 text-sm">
+            <Link href="/ledgers" className="text-primary hover:underline">
+              {INVESTMENTS_VIEW_COPY.noLedgers}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {!loadFailed && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <RecommendationCard
-            buysTotal={summary.buysTotal}
-            marginPending={summary.marginPending}
-            recommendedAmount={summary.recommendedAmount}
-            sellsTotal={summary.sellsTotal}
+          {hasLedgers && (
+            <RecommendationCard
+              buysTotal={summary.buysTotal}
+              marginPending={summary.marginPending}
+              recommendedAmount={summary.recommendedAmount}
+              sellsTotal={summary.sellsTotal}
+            />
+          )}
+          <PostureCard
+            error={postureError}
+            isSaving={isSavingPosture}
+            margin={summary.margin}
+            onPostureChange={onPostureChange}
+            posture={posture}
           />
-          <PostureCard margin={summary.margin} posture={posture} />
         </div>
       )}
 
-      {!loadFailed && hasAccounts && (
+      {!loadFailed && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <AllocationDashboardView accounts={accounts} />
-          {hasLedgers && <HoldingSplitView rows={summary.holdingSplit} />}
+          <AllocationDashboardView
+            accounts={accounts}
+            onAdd={onAddHolding}
+            onDelete={onDeleteHolding}
+            onEdit={onEditHolding}
+          />
+          {hasLedgers && hasAccounts && (
+            <HoldingSplitView rows={summary.holdingSplit} />
+          )}
         </div>
       )}
 

@@ -71,6 +71,10 @@ const base = {
   accounts,
   isLoading: false,
   ledgerFigures,
+  onAddHolding: () => undefined,
+  onDeleteHolding: () => undefined,
+  onEditHolding: () => undefined,
+  onPostureChange: () => undefined,
   posture: Posture.Balanced,
   summary,
 };
@@ -114,6 +118,10 @@ export const NoLedgers: Story = {
       totalInvested: 0,
     }),
   },
+};
+
+export const RefreshFailed: Story = {
+  args: { ...base, refreshFailed: true },
 };
 
 export const LoadFailed: Story = {

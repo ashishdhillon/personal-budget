@@ -28,14 +28,24 @@ describe("applyPostureAdjustment — Aggressive posture", () => {
     ).toBe(500);
   });
 
-  it("returns sell recommendation unchanged when margin is negative", () => {
+  it("reduces sell recommendation when margin is negative", () => {
     expect(
       applyPostureAdjustment({
-        baseRecommendation: -300,
-        margin: -100,
+        baseRecommendation: -100,
+        margin: -80,
         posture: Posture.Aggressive,
       }),
-    ).toBe(-300);
+    ).toBe(-20);
+  });
+
+  it("clamps sell recommendation to zero when negative margin exceeds it", () => {
+    expect(
+      applyPostureAdjustment({
+        baseRecommendation: -75,
+        margin: -80,
+        posture: Posture.Aggressive,
+      }),
+    ).toBe(0);
   });
 
   it("returns sell recommendation unchanged when margin is positive", () => {
@@ -215,6 +225,7 @@ describe("postureCanUseMargin", () => {
     ["a Conservative buy", Posture.Conservative, 300, true],
     ["a Conservative sell", Posture.Conservative, -300, false],
     ["an Aggressive buy", Posture.Aggressive, 300, false],
+    ["an Aggressive sell", Posture.Aggressive, -300, true],
     ["a hold", Posture.Balanced, 0, false],
   ] as const)(
     "for %s is %s",

@@ -2,11 +2,13 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 
+import { POSTURE_CARD_COPY } from "./copy";
 import { PostureCard } from "./PostureCard";
 
 const meta: Meta<typeof PostureCard> = {
   component: PostureCard,
   title: "Investments/PostureCard",
+  args: { onPostureChange: () => undefined },
 };
 
 export default meta;
@@ -26,4 +28,12 @@ export const Aggressive: Story = {
 
 export const WithMargin: Story = {
   args: { margin: 420, posture: Posture.Balanced },
+};
+
+export const Saving: Story = {
+  args: { isSaving: true, posture: Posture.Balanced },
+};
+
+export const SaveFailed: Story = {
+  args: { error: POSTURE_CARD_COPY.saveError, posture: Posture.Balanced },
 };

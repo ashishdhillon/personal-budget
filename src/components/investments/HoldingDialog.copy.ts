@@ -1,0 +1,15 @@
+export const HOLDING_DIALOG_COPY = {
+  addTitle: "Add holding",
+  cancelButton: "Cancel",
+  editTitle: "Edit holding",
+  nameLabel: "Name",
+  namePlaceholder: "e.g. US Stocks (VTI)",
+  nameRequiredError: "Name is required.",
+  saveButton: "Save",
+  savingButton: "Saving…",
+  submitError: "Failed to save holding. Please try again.",
+  targetPercentInvalidError: "Target must be between 0 and 100.",
+  targetPercentLabel: "Target %",
+  targetPercentPlaceholder: "e.g. 60",
+  targetPercentRequiredError: "Target is required.",
+} as const;

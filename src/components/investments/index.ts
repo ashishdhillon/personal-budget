@@ -1,5 +1,9 @@
 export type { AllocationDashboardViewProps } from "./AllocationDashboardView";
 export { AllocationDashboardView } from "./AllocationDashboardView";
+export type { DeleteHoldingDialogProps } from "./DeleteHoldingDialog";
+export { DeleteHoldingDialog } from "./DeleteHoldingDialog";
+export type { HoldingDialogProps, HoldingInput } from "./HoldingDialog";
+export { HoldingDialog } from "./HoldingDialog";
 export type { HoldingSplitViewProps } from "./HoldingSplitView";
 export { HoldingSplitView } from "./HoldingSplitView";
 export type { InvestmentsViewProps } from "./InvestmentsView";

@@ -7,8 +7,8 @@ export interface PostureRecommendationInput {
 }
 
 /**
- * Whether `posture` can adjust `baseRecommendation` by margin at all: never
- * under Aggressive, never for a Conservative sell, and never for a hold.
+ * Whether `posture` can adjust `baseRecommendation` by margin at all: never for
+ * an Aggressive buy, never for a Conservative sell, and never for a hold.
  */
 export function postureCanUseMargin({
   baseRecommendation,
@@ -16,7 +16,7 @@ export function postureCanUseMargin({
 }: Omit<PostureRecommendationInput, "margin">): boolean {
   return (
     baseRecommendation !== 0 &&
-    posture !== Posture.Aggressive &&
+    !(posture === Posture.Aggressive && baseRecommendation > 0) &&
     !(posture === Posture.Conservative && baseRecommendation < 0)
   );
 }
@@ -26,7 +26,8 @@ export function postureCanUseMargin({
  * selected reconciliation posture and the current investment margin.
  *
  * Posture rules:
- * - Aggressive: always return the base recommendation unchanged.
+ * - Aggressive: buy recommendations are always returned at the full base
+ *   amount; offset sell recommendations by negative margin (user is behind).
  * - Balanced: offset buy recommendations by positive margin (user is ahead);
  *   offset sell recommendations by negative margin (user is behind).
  * - Conservative: offset buy recommendations by positive margin;
@@ -44,12 +45,12 @@ export function applyPostureAdjustment({
   }
 
   if (baseRecommendation > 0 && margin > 0) {
-    // Both Balanced and Conservative offset buy recommendations by positive margin
+    // Only Balanced and Conservative buys get here
     return Math.max(0, baseRecommendation - margin);
   }
 
-  if (baseRecommendation < 0 && margin < 0 && posture === Posture.Balanced) {
-    // Only Balanced offsets sell recommendations by negative margin
+  if (baseRecommendation < 0 && margin < 0) {
+    // Only Balanced and Aggressive sells get here
     return Math.min(0, baseRecommendation - margin);
   }
 

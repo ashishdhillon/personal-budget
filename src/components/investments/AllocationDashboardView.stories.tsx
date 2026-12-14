@@ -7,6 +7,11 @@ import { AllocationDashboardView } from "./AllocationDashboardView";
 const meta: Meta<typeof AllocationDashboardView> = {
   component: AllocationDashboardView,
   title: "Investments/AllocationDashboardView",
+  args: {
+    onAdd: () => undefined,
+    onDelete: () => undefined,
+    onEdit: () => undefined,
+  },
 };
 
 export default meta;
@@ -15,6 +20,18 @@ type Story = StoryObj<typeof AllocationDashboardView>;
 export const Empty: Story = {
   args: {
     accounts: [],
+  },
+};
+
+export const TargetsNotFull: Story = {
+  args: {
+    accounts: [
+      makeInvestmentAccount({
+        id: "acc-stocks",
+        name: "Stocks",
+        targetPercent: 60,
+      }),
+    ],
   },
 };
 

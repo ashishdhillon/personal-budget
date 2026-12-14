@@ -49,7 +49,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
   investmentAccounts/
     {accountId}/
       name              string        Display name (e.g. "Vanguard Brokerage")
-      currentPercent    number        Current share of the portfolio, as a percentage
+      currentPercent    number        Current share of the portfolio, as a percentage. Not displayed or asked for; holdings added in the app store 0
       targetPercent     number        Target share of the portfolio, as a percentage
 
   reconciliationAccounts/

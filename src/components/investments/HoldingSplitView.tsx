@@ -37,7 +37,7 @@ export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
                 <th className="px-4 py-2 font-medium">
-                  {HOLDING_SPLIT_COPY.columnAccount}
+                  {HOLDING_SPLIT_COPY.columnHolding}
                 </th>
                 <th className="px-4 py-2 text-right font-medium">
                   {HOLDING_SPLIT_COPY.columnAmount}

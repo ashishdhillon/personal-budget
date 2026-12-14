@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
@@ -12,6 +12,7 @@ import {
   HOLDING_SPLIT_COPY,
   INVESTMENTS_VIEW_COPY,
   LEDGER_INVESTMENT_TABLE_COPY,
+  POSTURE_CARD_COPY,
   RECOMMENDATION_CARD_COPY,
   TARGET_ALLOCATION_COPY,
 } from "./copy";
@@ -26,6 +27,10 @@ function makeProps(
     accounts: [makeInvestmentAccount()],
     isLoading: false,
     ledgerFigures: [makeLedgerMonthFigures()],
+    onAddHolding: vi.fn(),
+    onDeleteHolding: vi.fn(),
+    onEditHolding: vi.fn(),
+    onPostureChange: vi.fn(),
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary(),
     ...overrides,
@@ -113,11 +118,9 @@ describe("InvestmentsView — margin note", () => {
 describe("InvestmentsView — no investment accounts", () => {
   const props = makeProps({ accounts: [] });
 
-  it("explains that no investment accounts are set up", () => {
+  it("offers to add the first holding", () => {
     render(<InvestmentsView {...props} />);
-    expect(
-      screen.getByText(INVESTMENTS_VIEW_COPY.noInvestmentAccounts),
-    ).toBeDefined();
+    expect(screen.getByText(TARGET_ALLOCATION_COPY.noHoldings)).toBeDefined();
   });
 
   it("still shows the ledgers' recommendation", () => {
@@ -125,9 +128,9 @@ describe("InvestmentsView — no investment accounts", () => {
     expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
   });
 
-  it("hides the target allocation", () => {
+  it("hides the holding split", () => {
     render(<InvestmentsView {...props} />);
-    expect(screen.queryByText(TARGET_ALLOCATION_COPY.title)).toBeNull();
+    expect(screen.queryByText(HOLDING_SPLIT_COPY.title)).toBeNull();
   });
 });
 
@@ -157,11 +160,14 @@ describe("InvestmentsView — no ledgers", () => {
     ).toBeNull();
   });
 
-  it("does not mention investment accounts", () => {
+  it("still lets the user choose a posture", () => {
     render(<InvestmentsView {...props} />);
-    expect(
-      screen.queryByText(INVESTMENTS_VIEW_COPY.noInvestmentAccounts),
-    ).toBeNull();
+    expect(screen.getByText(POSTURE_CARD_COPY.title)).toBeDefined();
+  });
+
+  it("still lets the user add a holding", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.getByText(TARGET_ALLOCATION_COPY.addButton)).toBeDefined();
   });
 });
 
@@ -174,6 +180,18 @@ describe("InvestmentsView — load failure", () => {
   it("does not show figures that may be wrong", () => {
     render(<InvestmentsView {...makeProps({ loadFailed: true })} />);
     expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  });
+});
+
+describe("InvestmentsView — refresh failure", () => {
+  it("says the figures may be out of date", () => {
+    render(<InvestmentsView {...makeProps({ refreshFailed: true })} />);
+    expect(screen.getByText(INVESTMENTS_VIEW_COPY.refreshFailed)).toBeDefined();
+  });
+
+  it("keeps showing the last good figures", () => {
+    render(<InvestmentsView {...makeProps({ refreshFailed: true })} />);
+    expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
   });
 });
 

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,6 +7,7 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
+  makeInvestmentsSummaryData,
   makeLedgerMonthFigures,
 } from "@/lib/reconciliation/fixtures";
 import * as investmentsService from "@/services/investments-summary";
@@ -61,7 +62,7 @@ async function loadThenFailRefetch() {
         ?.status,
     ).toBe("error");
   });
-  return { result };
+  return { queryClient, result, spy };
 }
 
 describe("useInvestmentsSummary", () => {
@@ -124,6 +125,43 @@ describe("useInvestmentsSummary", () => {
   it("does not report a failed load when a refetch fails", async () => {
     const { result } = await loadThenFailRefetch();
     expect(result.current.loadFailed).toBe(false);
+  });
+
+  it("reports a failed refresh when a refetch fails", async () => {
+    const { result } = await loadThenFailRefetch();
+    expect(result.current.refreshFailed).toBe(true);
+  });
+
+  it("keeps reporting a failed refresh while the next refetch is under way", async () => {
+    const { queryClient, result, spy } = await loadThenFailRefetch();
+    spy.mockReturnValue(new Promise(() => undefined));
+    act(() => {
+      void queryClient.refetchQueries();
+    });
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(1);
+    });
+    expect(result.current.refreshFailed).toBe(true);
+  });
+
+  it("reports a failed refresh before the retries finish", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retryDelay: 60_000 } },
+    });
+    queryClient.setQueryData(
+      ["investments-summary", "uid-1", "2026-03"],
+      makeInvestmentsSummaryData(),
+    );
+    vi.spyOn(investmentsService, "getInvestmentsSummary").mockRejectedValue(
+      new Error("Investments request failed: 500"),
+    );
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: ({ children }: { children: React.ReactNode }) =>
+        createElement(QueryClientProvider, { client: queryClient }, children),
+    });
+    await waitFor(() => {
+      expect(result.current.refreshFailed).toBe(true);
+    });
   });
 
   it("reports a failed load", async () => {

@@ -105,7 +105,7 @@ describe("computeInvestmentsSummary — margin and posture", () => {
     expect(computeInvestmentsSummary(ahead).recommendedAmount).toBe(0);
   });
 
-  it("ignores margin under Aggressive", () => {
+  it("ignores positive margin for a buy under Aggressive", () => {
     expect(
       computeInvestmentsSummary({ ...ahead, posture: Posture.Aggressive })
         .recommendedAmount,
@@ -166,6 +166,7 @@ describe("computeInvestmentsSummary — margin pending", () => {
     ["a Conservative buy", Posture.Conservative, 300, true],
     ["a Conservative sell", Posture.Conservative, -300, false],
     ["an Aggressive buy", Posture.Aggressive, 300, false],
+    ["an Aggressive sell", Posture.Aggressive, -300, true],
     ["a Balanced hold", Posture.Balanced, 0, false],
   ] as const)(
     "for %s without balances is %s",

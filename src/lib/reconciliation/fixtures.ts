@@ -1,8 +1,12 @@
-import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import {
+  type InvestmentAccount,
+  Posture,
+} from "@/lib/firebase/schema/investments";
 
 import type {
   HoldingSplitRow,
   InvestmentsSummary,
+  InvestmentsSummaryData,
 } from "./investments-summary";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
 
@@ -54,6 +58,18 @@ export function makeInvestmentsSummary(
     recommendedAmount: 330,
     sellsTotal: 120,
     totalInvested: 6400,
+    ...overrides,
+  };
+}
+
+export function makeInvestmentsSummaryData(
+  overrides: Partial<InvestmentsSummaryData> = {},
+): InvestmentsSummaryData {
+  return {
+    accounts: [makeInvestmentAccount()],
+    ledgerFigures: [makeLedgerMonthFigures()],
+    posture: Posture.Balanced,
+    summary: makeInvestmentsSummary(),
     ...overrides,
   };
 }
