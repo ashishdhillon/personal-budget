@@ -128,12 +128,12 @@ describe("AccountsView", () => {
     expect(onAddAccount).toHaveBeenCalledTimes(1);
   });
 
-  it("shows an account's target float next to its tier", () => {
-    renderView({ accounts: [makeAccount({ targetFloat: 2000 })] });
+  it.each([2000, 0])("shows a target float of %d next to the tier", (float) => {
+    renderView({ accounts: [makeAccount({ targetFloat: float })] });
     const list = screen.getByRole("list", {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
-    expect(list.textContent).toContain(currencyFormatter.format(2000));
+    expect(list.textContent).toContain(currencyFormatter.format(float));
   });
 
   it("calls onEditAccount with the account of the clicked row", () => {

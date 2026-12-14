@@ -1,0 +1,82 @@
+import type {
+  InvestmentAccount,
+  Posture,
+} from "@/lib/firebase/schema/investments";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+
+import type { AllocationResult } from "./allocation-distribution";
+import type { DataCompletenessResult } from "./data-completeness";
+import type { LedgerMonthFigures } from "./ledger-month-figures";
+import type { TierTargets } from "./tier-targets";
+import type { TierCurrentBalances, TierTransfer } from "./tier-transfers";
+
+/** One ledger's figures for the month, balances as of the month's end. */
+export type ReconciliationLedgerFigures = Pick<
+  LedgerMonthFigures,
+  "cashBalance" | "investmentBalance" | "ledgerId" | "monthlyInvestmentTarget"
+>;
+
+/** An investment holding and its target share of the portfolio. */
+export type ReconciliationHolding = Pick<
+  InvestmentAccount,
+  "id" | "targetPercent"
+>;
+
+export interface ReconciliationInputs {
+  /** Entered balances of the cash accounts, keyed by account id. */
+  accountBalances: Record<string, number | undefined>;
+  /** Accounts outside the cash tiers are ignored. */
+  accounts: ReconciliationAccount[];
+  /** Contributions already made to investment holdings this month. */
+  alreadyInvestedThisMonth: number;
+  expenseAmounts: Record<string, number | undefined>;
+  expenses: ReconciliationExpense[];
+  /** Entered actual balances of the holdings, keyed by holding id. */
+  holdingBalances: Record<string, number | undefined>;
+  holdings: ReconciliationHolding[];
+  ledgers: ReconciliationLedgerFigures[];
+  posture: Posture;
+}
+
+export interface ReconciliationResult {
+  /** Entered balances summed per cash tier. */
+  cashBalances: TierCurrentBalances;
+  /**
+   * Cash still missing after the recommended trade, as a positive amount. The
+   * tier targets less this add up to the cash available.
+   */
+  cashGap: number;
+  /** Sum of every ledger's investment target for the month. */
+  grossInvestmentTarget: number;
+  /** How a recommended buy splits across holdings (empty for a sell). */
+  holdingAllocations: AllocationResult[];
+  /**
+   * Holdings balance less this month's contributions, minus the ledgers'
+   * month-start investment portions: the market movement.
+   */
+  investmentMargin: number;
+  /**
+   * Ledger cash portions at the month's end, earmarked in long-term cash. An
+   * overspent ledger counts as zero.
+   */
+  ledgerCash: number;
+  /** Still to invest this month (+ buy) or to sell (−), after posture. */
+  recommendedInvestment: number;
+  tierTargets: TierTargets;
+  tierTransfers: TierTransfer[];
+  /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
+  unallocatedCash: number;
+}
+
+export interface ReconciliationOutcome {
+  completeness: DataCompletenessResult;
+  /** The ledgers hold investment money but no holdings are set up. */
+  holdingsNeeded: boolean;
+  missingHoldingIds: string[];
+  /**
+   * Present only when there is at least one cash account, holdings exist for
+   * any ledger investment money, and every balance and amount is entered.
+   */
+  result: ReconciliationResult | undefined;
+}

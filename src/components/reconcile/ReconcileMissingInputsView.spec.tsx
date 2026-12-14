@@ -1,0 +1,152 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+
+import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
+
+afterEach(cleanup);
+
+const accounts = [
+  { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
+  { id: "a2", name: "Savings", tier: ReconciliationAccountTier.Reserve },
+];
+const expenses = [
+  {
+    id: "e1",
+    name: "Rent",
+    type: ReconciliationExpenseType.StatementBalance,
+    typicalAmount: 1500,
+  },
+];
+
+const holdings = [
+  { currentPercent: 50, id: "h1", name: "Bonds", targetPercent: 40 },
+];
+
+describe("ReconcileMissingInputsView", () => {
+  it("lists only the accounts whose balance is missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        completeness={{
+          isComplete: false,
+          missingAccountIds: ["a2"],
+          missingExpenseIds: [],
+        }}
+        expenses={expenses}
+        holdings={holdings}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByRole("list", {
+        name: RECONCILE_MISSING_INPUTS_VIEW_COPY.accountsLabel,
+      }).textContent,
+    ).toBe("Savings");
+  });
+
+  it("lists the expenses whose amount is missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        completeness={{
+          isComplete: false,
+          missingAccountIds: [],
+          missingExpenseIds: ["e1"],
+        }}
+        expenses={expenses}
+        holdings={holdings}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByRole("list", {
+        name: RECONCILE_MISSING_INPUTS_VIEW_COPY.expensesLabel,
+      }).textContent,
+    ).toBe("Rent");
+  });
+
+  it("omits the account list when no balance is missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        completeness={{
+          isComplete: false,
+          missingAccountIds: [],
+          missingExpenseIds: ["e1"],
+        }}
+        expenses={expenses}
+        holdings={holdings}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByRole("list", {
+        name: RECONCILE_MISSING_INPUTS_VIEW_COPY.accountsLabel,
+      }),
+    ).toBeNull();
+  });
+
+  it("lists the holdings whose balance is missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={expenses}
+        holdings={holdings}
+        missingHoldingIds={["h1"]}
+      />,
+    );
+    expect(
+      screen.getByRole("list", {
+        name: RECONCILE_MISSING_INPUTS_VIEW_COPY.holdingsLabel,
+      }).textContent,
+    ).toBe("Bonds");
+  });
+
+  it("prompts to add holdings when they are needed", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={expenses}
+        holdings={[]}
+        holdingsNeeded
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noHoldings),
+    ).toBeDefined();
+  });
+
+  it("prompts to add a cash account when there are none", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={[]}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={[]}
+        holdings={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noAccounts),
+    ).toBeDefined();
+  });
+});

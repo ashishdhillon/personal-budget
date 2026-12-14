@@ -1,0 +1,151 @@
+"use client";
+
+import type {
+  InvestmentAccount,
+  Posture,
+} from "@/lib/firebase/schema/investments";
+import { currencyFormatter } from "@/lib/formatters";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy";
+import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
+
+export interface ReconcileResultsViewProps {
+  holdings: InvestmentAccount[];
+  posture: Posture;
+  result: ReconciliationResult;
+}
+
+export function ReconcileResultsView({
+  holdings,
+  posture,
+  result,
+}: ReconcileResultsViewProps) {
+  const hasGap = result.cashGap > 0;
+  const isSell = result.recommendedInvestment < 0;
+  const figures = [
+    {
+      label: isSell ? COPY.toSell : COPY.toInvest,
+      value: Math.abs(result.recommendedInvestment),
+    },
+    { label: COPY.grossInvestmentTarget, value: result.grossInvestmentTarget },
+    { label: COPY.investmentMargin, value: result.investmentMargin },
+    { label: COPY.ledgerCash, value: result.ledgerCash },
+    { label: COPY.unallocatedCash, value: result.unallocatedCash },
+  ];
+  const tiers = [
+    {
+      current: result.cashBalances.shortTerm,
+      label: COPY.shortTerm,
+      target: result.tierTargets.shortTerm,
+    },
+    {
+      current: result.cashBalances.reserve,
+      label: COPY.reserve,
+      target: result.tierTargets.reserve,
+    },
+    {
+      current: result.cashBalances.longTerm,
+      label: COPY.longTerm,
+      target: result.tierTargets.longTerm,
+    },
+  ];
+
+  const allocations = result.holdingAllocations
+    .filter((a) => a.allocatedAmount > 0)
+    .map((a) => ({
+      amount: a.allocatedAmount,
+      id: a.accountId,
+      name: holdings.find((h) => h.id === a.accountId)?.name ?? a.accountId,
+    }));
+
+  return (
+    <section className="space-y-6">
+      <h2 className="text-lg font-semibold">{COPY.heading}</h2>
+
+      <dl className="divide-y rounded-lg border text-sm">
+        <div className="flex justify-between px-4 py-2">
+          <dt className="text-muted-foreground">{COPY.posture}</dt>
+          <dd>{COPY.postureLabels[posture]}</dd>
+        </div>
+        {figures.map((figure) => (
+          <div key={figure.label} className="flex justify-between px-4 py-2">
+            <dt className="text-muted-foreground">{figure.label}</dt>
+            <dd className="font-medium tabular-nums">
+              {currencyFormatter.format(figure.value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {allocations.length > 0 && (
+        <div>
+          <h3 className="mb-2 text-sm font-semibold">
+            {COPY.allocationsHeading}
+          </h3>
+          <ul
+            aria-label={COPY.allocationsHeading}
+            className="space-y-1 text-sm"
+          >
+            {allocations.map((allocation) => (
+              <li key={allocation.id} className="flex justify-between">
+                <span>{allocation.name}</span>
+                <span className="tabular-nums">
+                  {currencyFormatter.format(allocation.amount)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">
+          {COPY.tierTargetsHeading}
+        </h3>
+        <table className="w-full text-sm">
+          <thead className="text-left text-muted-foreground">
+            <tr>
+              <th className="py-1 font-normal">{COPY.tier}</th>
+              <th className="py-1 text-right font-normal">{COPY.current}</th>
+              <th className="py-1 text-right font-normal">{COPY.target}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tiers.map((tier) => (
+              <tr key={tier.label} className="border-t">
+                <td className="py-1">{tier.label}</td>
+                <td className="py-1 text-right tabular-nums">
+                  {currencyFormatter.format(tier.current)}
+                </td>
+                <td className="py-1 text-right tabular-nums">
+                  {currencyFormatter.format(tier.target)}
+                </td>
+              </tr>
+            ))}
+            {hasGap && (
+              <tr className="border-t font-medium text-destructive">
+                <td className="py-1">{COPY.gap}</td>
+                <td />
+                <td className="py-1 text-right tabular-nums">
+                  {currencyFormatter.format(-result.cashGap)}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {hasGap && (
+          <p className="mt-2 text-sm text-muted-foreground">{COPY.gapHint}</p>
+        )}
+      </div>
+
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
+        <ReconcileTierTransfersView
+          hasGap={hasGap}
+          transfers={result.tierTransfers}
+        />
+      </div>
+    </section>
+  );
+}

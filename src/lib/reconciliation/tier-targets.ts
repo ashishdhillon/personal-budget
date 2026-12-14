@@ -7,6 +7,8 @@ export interface TierTargetInputs {
   accounts: ReconciliationAccount[];
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
+  /** What long-term cash must hold: see `calculateLongTermMinimum`. */
+  longTermMinimum: number;
   totalCash: number;
 }
 
@@ -16,11 +18,32 @@ export interface TierTargets {
   shortTerm: number;
 }
 
+function sumFloats(
+  accounts: ReconciliationAccount[],
+  tier: ReconciliationAccountTier,
+): number {
+  return accounts
+    .filter((a) => a.tier === tier)
+    .reduce((sum, a) => sum + (a.targetFloat ?? 0), 0);
+}
+
+/**
+ * The least long-term cash should hold: its accounts' optional floats plus the
+ * ledgers' cash portions.
+ */
+export function calculateLongTermMinimum(
+  accounts: ReconciliationAccount[],
+  ledgerCash: number,
+): number {
+  return sumFloats(accounts, ReconciliationAccountTier.LongTerm) + ledgerCash;
+}
+
 /**
  * Calculates the target balance for each cash account tier:
  *  - Short-term: sum of ShortTerm account targetFloats + StatementBalance expense amounts
  *  - Reserve: sum of Reserve account targetFloats + RunningBalance expense amounts
- *  - Long-term: totalCash − shortTerm − reserve (the remainder)
+ *  - Long-term: totalCash − shortTerm − reserve (the remainder), but never less
+ *    than its minimum. `calculateCashGap` gives any shortfall.
  *
  * NotSetAside expenses are covered elsewhere and count toward no target.
  * For the others, uses the entered expenseAmount when available, falling back to typicalAmount.
@@ -29,15 +52,15 @@ export function calculateTierTargets({
   accounts,
   expenseAmounts,
   expenses,
+  longTermMinimum,
   totalCash,
 }: TierTargetInputs): TierTargets {
-  const shortTermFloat = accounts
-    .filter((a) => a.tier === ReconciliationAccountTier.ShortTerm)
-    .reduce((sum, a) => sum + (a.targetFloat ?? 0), 0);
+  const shortTermFloat = sumFloats(
+    accounts,
+    ReconciliationAccountTier.ShortTerm,
+  );
 
-  const reserveFloat = accounts
-    .filter((a) => a.tier === ReconciliationAccountTier.Reserve)
-    .reduce((sum, a) => sum + (a.targetFloat ?? 0), 0);
+  const reserveFloat = sumFloats(accounts, ReconciliationAccountTier.Reserve);
 
   const statementBillsTotal = expenses
     .filter((e) => e.type === ReconciliationExpenseType.StatementBalance)
@@ -49,7 +72,7 @@ export function calculateTierTargets({
 
   const shortTerm = shortTermFloat + statementBillsTotal;
   const reserve = reserveFloat + runningBillsTotal;
-  const longTerm = totalCash - shortTerm - reserve;
+  const longTerm = Math.max(totalCash - shortTerm - reserve, longTermMinimum);
 
   return { longTerm, reserve, shortTerm };
 }

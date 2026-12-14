@@ -52,20 +52,24 @@ export async function createReconciliationAccount(
   return { id: newRef.key, ...data };
 }
 
+/** Updates the given fields. An undefined `targetFloat` removes the stored one. */
 export async function updateReconciliationAccount(
   uid: string,
   id: string,
   data: Partial<Omit<ReconciliationAccount, "id">>,
 ): Promise<void> {
-  const updates: Partial<FirebaseReconciliationAccount> = {};
+  const updates: Partial<Omit<FirebaseReconciliationAccount, "targetFloat">> & {
+    targetFloat?: number | null;
+  } = {};
   if (data.name !== undefined) {
     updates.name = data.name;
   }
   if (data.tier !== undefined) {
     updates.tier = data.tier;
   }
-  if (data.targetFloat !== undefined) {
-    updates.targetFloat = data.targetFloat;
+  if ("targetFloat" in data) {
+    // RTDB deletes a key written as null.
+    updates.targetFloat = data.targetFloat ?? null;
   }
   await update(reconciliationAccountRef(uid, id), updates);
 }

@@ -5,7 +5,8 @@ import { useState } from "react";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
-import { CreateAccountDialogView, isCashTier } from "./CreateAccountDialogView";
+import { CreateAccountDialogView } from "./CreateAccountDialogView";
+import { type ParsedTargetFloat, parseTargetFloat } from "./parse-target-float";
 
 export type { CreateAccountDialogViewProps } from "./CreateAccountDialogView";
 export { CreateAccountDialogView } from "./CreateAccountDialogView";
@@ -13,6 +14,7 @@ export { CreateAccountDialogView } from "./CreateAccountDialogView";
 export interface CreateAccountInput {
   name: string;
   type: ReconciliationAccountTier;
+  /** Absent for a Long-term account without one. */
   targetFloat: number | undefined;
 }
 
@@ -56,13 +58,22 @@ export function CreateAccountDialog({
     onOpenChange(nextOpen);
   }
 
+  function handleAccountTypeChange(nextType: ReconciliationAccountTier) {
+    setAccountType(nextType);
+    setTargetFloatError(undefined);
+  }
+
+  function handleTargetFloatChange(value: string) {
+    setTargetFloat(value);
+    setTargetFloatError(undefined);
+  }
+
   async function handleSubmit() {
     if (isSubmitting) return;
     setSubmitError(undefined);
     let valid = true;
     let validatedName = "";
     let validatedType: ReconciliationAccountTier | undefined;
-    let parsedTargetFloat: number | undefined;
 
     if (name.trim() === "") {
       setNameError(CREATE_ACCOUNT_DIALOG_COPY.nameRequiredError);
@@ -80,27 +91,12 @@ export function CreateAccountDialog({
       validatedType = accountType;
     }
 
-    if (validatedType !== undefined && isCashTier(validatedType)) {
-      if (targetFloat.trim() === "") {
-        setTargetFloatError(
-          CREATE_ACCOUNT_DIALOG_COPY.targetFloatRequiredError,
-        );
-        valid = false;
-      } else {
-        const parsed = parseFloat(targetFloat);
-        if (isNaN(parsed) || parsed <= 0) {
-          setTargetFloatError(
-            CREATE_ACCOUNT_DIALOG_COPY.targetFloatInvalidError,
-          );
-          valid = false;
-        } else {
-          setTargetFloatError(undefined);
-          parsedTargetFloat = parsed;
-        }
-      }
-    } else {
-      setTargetFloatError(undefined);
-    }
+    const parsedTargetFloat: ParsedTargetFloat =
+      accountType === undefined
+        ? {}
+        : parseTargetFloat(targetFloat, accountType);
+    setTargetFloatError(parsedTargetFloat.error);
+    if (parsedTargetFloat.error !== undefined) valid = false;
 
     if (!valid || validatedType === undefined) return;
 
@@ -109,7 +105,7 @@ export function CreateAccountDialog({
       await onSubmit({
         name: validatedName,
         type: validatedType,
-        targetFloat: parsedTargetFloat,
+        targetFloat: parsedTargetFloat.value,
       });
       handleOpenChange(false);
     } catch {
@@ -126,9 +122,9 @@ export function CreateAccountDialog({
       name={name}
       onNameChange={setName}
       accountType={accountType}
-      onAccountTypeChange={setAccountType}
+      onAccountTypeChange={handleAccountTypeChange}
       targetFloat={targetFloat}
-      onTargetFloatChange={setTargetFloat}
+      onTargetFloatChange={handleTargetFloatChange}
       nameError={nameError}
       accountTypeError={accountTypeError}
       targetFloatError={targetFloatError}

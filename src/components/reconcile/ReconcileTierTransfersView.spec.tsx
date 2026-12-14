@@ -16,6 +16,13 @@ describe("ReconcileTierTransfersView — empty state", () => {
     ).toBeDefined();
   });
 
+  it("says there is nothing to move when cash is short", () => {
+    render(<ReconcileTierTransfersView hasGap transfers={[]} />);
+    expect(
+      screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove),
+    ).toBeDefined();
+  });
+
   it("does not show the empty state message when transfers are provided", () => {
     render(
       <ReconcileTierTransfersView
@@ -66,7 +73,7 @@ describe("ReconcileTierTransfersView — transfer display", () => {
         ]}
       />,
     );
-    expect(screen.getByText("$2,500")).toBeDefined();
+    expect(screen.getByText("$2,500.00")).toBeDefined();
   });
 
   it("renders one row per transfer", () => {
@@ -86,7 +93,7 @@ describe("ReconcileTierTransfersView — transfer display", () => {
         ]}
       />,
     );
-    expect(screen.getByText("$1,000")).toBeDefined();
-    expect(screen.getByText("$500")).toBeDefined();
+    expect(screen.getByText("$1,000.00")).toBeDefined();
+    expect(screen.getByText("$500.00")).toBeDefined();
   });
 });

@@ -113,6 +113,15 @@ describe("updateReconciliationAccount", () => {
     expect(update).toHaveBeenCalledWith(mockRef, { targetFloat: 3000 });
   });
 
+  it.each([
+    ["stores a target float of 0", 0, 0],
+    ["removes a cleared target float", undefined, null],
+  ])("%s", async (_name, targetFloat, stored) => {
+    vi.mocked(update).mockResolvedValue(undefined);
+    await updateReconciliationAccount("uid-1", "account-1", { targetFloat });
+    expect(update).toHaveBeenLastCalledWith(mockRef, { targetFloat: stored });
+  });
+
   it("writes a new tier to the existing account", async () => {
     vi.mocked(update).mockResolvedValue(undefined);
     await updateReconciliationAccount("uid-1", "account-1", {

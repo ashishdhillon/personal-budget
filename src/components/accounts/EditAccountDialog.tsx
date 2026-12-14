@@ -6,14 +6,14 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
 import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
 import { EditAccountDialogView } from "./EditAccountDialogView";
+import { parseTargetFloat } from "./parse-target-float";
 
 export interface EditAccountInput {
   name: string;
-  /** Absent for a type that has no target float. */
+  /** Absent for an account without one; saving that removes a stored float. */
   targetFloat: number | undefined;
   tier: ReconciliationAccountTier;
 }
@@ -54,12 +54,21 @@ export function EditAccountDialog({
     onOpenChange(nextOpen);
   }
 
+  function handleTierChange(nextTier: ReconciliationAccountTier) {
+    setTier(nextTier);
+    setTargetFloatError(undefined);
+  }
+
+  function handleTargetFloatChange(value: string) {
+    setTargetFloat(value);
+    setTargetFloatError(undefined);
+  }
+
   async function handleSubmit() {
     if (isSubmitting || account === undefined) return;
     setSubmitError(undefined);
     let valid = true;
     let validatedName = "";
-    let parsedTargetFloat: number | undefined;
 
     if (name.trim() === "") {
       setNameError(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError);
@@ -69,21 +78,9 @@ export function EditAccountDialog({
       validatedName = name.trim();
     }
 
-    if (CASH_TIERS.has(tier)) {
-      if (targetFloat.trim() === "") {
-        setTargetFloatError(EDIT_ACCOUNT_DIALOG_COPY.targetFloatRequiredError);
-        valid = false;
-      } else {
-        const parsed = parseFloat(targetFloat);
-        if (isNaN(parsed) || parsed <= 0) {
-          setTargetFloatError(EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError);
-          valid = false;
-        } else {
-          setTargetFloatError(undefined);
-          parsedTargetFloat = parsed;
-        }
-      }
-    }
+    const parsedTargetFloat = parseTargetFloat(targetFloat, tier);
+    setTargetFloatError(parsedTargetFloat.error);
+    if (parsedTargetFloat.error !== undefined) valid = false;
 
     if (!valid) return;
 
@@ -91,7 +88,7 @@ export function EditAccountDialog({
     try {
       await onSubmit(account.id, {
         name: validatedName,
-        targetFloat: parsedTargetFloat,
+        targetFloat: parsedTargetFloat.value,
         tier,
       });
       handleOpenChange(false);
@@ -109,9 +106,9 @@ export function EditAccountDialog({
       name={name}
       onNameChange={setName}
       targetFloat={targetFloat}
-      onTargetFloatChange={setTargetFloat}
+      onTargetFloatChange={handleTargetFloatChange}
       tier={tier}
-      onTierChange={setTier}
+      onTierChange={handleTierChange}
       savedTier={savedTier}
       nameError={nameError}
       targetFloatError={targetFloatError}

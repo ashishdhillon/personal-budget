@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -69,14 +70,13 @@ describe("EditAccountDialog — validation", () => {
     const { onSave } = renderContainer({
       account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
     });
-    fireEvent.change(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      { target: { value: "-5" } },
-    );
+    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
+      target: { value: "-5" },
+    });
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     expect(onSave).not.toHaveBeenCalled();
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError),
+      screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
     ).toBeDefined();
   });
 
@@ -84,14 +84,13 @@ describe("EditAccountDialog — validation", () => {
     const { onSave } = renderContainer({
       account: makeAccount({ tier: ReconciliationAccountTier.ShortTerm }),
     });
-    fireEvent.change(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      { target: { value: "" } },
-    );
+    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
+      target: { value: "" },
+    });
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     expect(onSave).not.toHaveBeenCalled();
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatRequiredError),
+      screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
     ).toBeDefined();
   });
 });
@@ -107,7 +106,7 @@ describe("EditAccountDialog — changing an Investment account to a cash type", 
     changeType(ReconciliationAccountTier.Reserve);
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatRequiredError),
+      screen.getByText(TARGET_FLOAT_FIELD_COPY.requiredError),
     ).toBeDefined();
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -127,10 +126,9 @@ describe("EditAccountDialog — submit", () => {
       screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.nameLabel),
       { target: { value: "Updated Savings" } },
     );
-    fireEvent.change(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      { target: { value: "3000" } },
-    );
+    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
+      target: { value: "3000" },
+    });
     fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("account-42", {

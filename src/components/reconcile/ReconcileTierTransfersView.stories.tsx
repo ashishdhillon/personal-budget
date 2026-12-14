@@ -16,6 +16,10 @@ export const EmptyState: Story = {
   args: { transfers: [] },
 };
 
+export const NothingToMove: Story = {
+  args: { hasGap: true, transfers: [] },
+};
+
 export const SingleTransfer: Story = {
   args: {
     transfers: [

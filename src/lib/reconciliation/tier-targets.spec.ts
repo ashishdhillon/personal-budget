@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
-import { calculateTierTargets } from "./tier-targets";
+import { calculateLongTermMinimum, calculateTierTargets } from "./tier-targets";
 
 function makeAccount(
   id: string,
@@ -30,6 +30,7 @@ describe("calculateTierTargets — short-term target", () => {
       ],
       expenseAmounts: {},
       expenses: [],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(1500);
@@ -43,6 +44,7 @@ describe("calculateTierTargets — short-term target", () => {
         makeExpense("e1", ReconciliationExpenseType.StatementBalance, 100),
         makeExpense("e2", ReconciliationExpenseType.StatementBalance, 90),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(200);
@@ -55,6 +57,7 @@ describe("calculateTierTargets — short-term target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.StatementBalance, 150),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(150);
@@ -67,6 +70,7 @@ describe("calculateTierTargets — short-term target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.RunningBalance, 500),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(0);
@@ -77,6 +81,7 @@ describe("calculateTierTargets — short-term target", () => {
       accounts: [makeAccount("a1", ReconciliationAccountTier.ShortTerm)],
       expenseAmounts: {},
       expenses: [],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.shortTerm).toBe(0);
@@ -92,6 +97,7 @@ describe("calculateTierTargets — reserve target", () => {
       ],
       expenseAmounts: {},
       expenses: [],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(5000);
@@ -105,6 +111,7 @@ describe("calculateTierTargets — reserve target", () => {
         makeExpense("e1", ReconciliationExpenseType.RunningBalance, 850),
         makeExpense("e2", ReconciliationExpenseType.RunningBalance, 420),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(1200);
@@ -117,6 +124,7 @@ describe("calculateTierTargets — reserve target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.RunningBalance, 600),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(600);
@@ -129,6 +137,7 @@ describe("calculateTierTargets — reserve target", () => {
       expenses: [
         makeExpense("e1", ReconciliationExpenseType.StatementBalance, 120),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.reserve).toBe(0);
@@ -144,6 +153,7 @@ describe("calculateTierTargets — long-term target", () => {
       ],
       expenseAmounts: {},
       expenses: [],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result.longTerm).toBe(6000);
@@ -154,9 +164,26 @@ describe("calculateTierTargets — long-term target", () => {
       accounts: [],
       expenseAmounts: {},
       expenses: [],
+      longTermMinimum: 0,
       totalCash: 5000,
     });
     expect(result.longTerm).toBe(5000);
+  });
+});
+
+describe("calculateTierTargets — not enough cash", () => {
+  it.each([
+    ["is zero when the other targets take all the cash", 0, 0],
+    ["never goes below its minimum", 250, 250],
+  ])("long-term %s", (_name, longTermMinimum, expected) => {
+    const result = calculateTierTargets({
+      accounts: [makeAccount("a1", ReconciliationAccountTier.ShortTerm, 2000)],
+      expenseAmounts: {},
+      expenses: [],
+      longTermMinimum,
+      totalCash: 1000,
+    });
+    expect(result.longTerm).toBe(expected);
   });
 });
 
@@ -172,8 +199,24 @@ describe("calculateTierTargets — expenses that aren't set aside", () => {
         makeExpense("e1", ReconciliationExpenseType.NotSetAside, 250),
         makeExpense("e2", ReconciliationExpenseType.NotSetAside, 75),
       ],
+      longTermMinimum: 0,
       totalCash: 10000,
     });
     expect(result).toEqual({ longTerm: 7000, reserve: 2000, shortTerm: 1000 });
+  });
+});
+
+describe("calculateLongTermMinimum", () => {
+  it("adds long-term floats to the ledgers' cash, counting a missing one as zero", () => {
+    expect(
+      calculateLongTermMinimum(
+        [
+          makeAccount("a1", ReconciliationAccountTier.LongTerm, 700),
+          makeAccount("a2", ReconciliationAccountTier.LongTerm),
+          makeAccount("a3", ReconciliationAccountTier.Reserve, 3000),
+        ],
+        250,
+      ),
+    ).toBe(950);
   });
 });

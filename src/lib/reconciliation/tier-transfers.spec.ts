@@ -12,6 +12,7 @@ describe("calculateTierTransfers — short-term deficit", () => {
         reserve: 8000,
         shortTerm: 2000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 4000, reserve: 8000, shortTerm: 3000 },
     });
     expect(transfers).toEqual([
@@ -30,6 +31,7 @@ describe("calculateTierTransfers — short-term deficit", () => {
         reserve: 500,
         shortTerm: 1000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 4000, reserve: 500, shortTerm: 3000 },
     });
     expect(transfers).toEqual([
@@ -48,6 +50,7 @@ describe("calculateTierTransfers — short-term deficit", () => {
         reserve: 800,
         shortTerm: 1000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 4200, reserve: 800, shortTerm: 3000 },
     });
     expect(transfers).toHaveLength(1);
@@ -67,6 +70,7 @@ describe("calculateTierTransfers — short-term surplus", () => {
         reserve: 6000,
         shortTerm: 5000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 2000, reserve: 8000, shortTerm: 3000 },
     });
     expect(transfers).toEqual([
@@ -85,6 +89,7 @@ describe("calculateTierTransfers — short-term surplus", () => {
         reserve: 8000,
         shortTerm: 5000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 6000, reserve: 8000, shortTerm: 3000 },
     });
     expect(transfers).toEqual([
@@ -105,6 +110,7 @@ describe("calculateTierTransfers — reserve deficit with short-term at target",
         reserve: 5000,
         shortTerm: 3000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 5000, reserve: 7000, shortTerm: 3000 },
     });
     expect(transfers).toEqual([
@@ -125,6 +131,7 @@ describe("calculateTierTransfers — reserve surplus with short-term at target",
         reserve: 10000,
         shortTerm: 3000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 6000, reserve: 7000, shortTerm: 3000 },
     });
     expect(transfers).toEqual([
@@ -145,8 +152,72 @@ describe("calculateTierTransfers — all at target", () => {
         reserve: 8000,
         shortTerm: 3000,
       },
+      recommendedInvestment: 0,
       targets: { longTerm: 5000, reserve: 8000, shortTerm: 3000 },
     });
     expect(transfers).toEqual([]);
+  });
+});
+
+describe("calculateTierTransfers — limited by the cash there is", () => {
+  const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
+
+  it("moves nothing out of an empty long-term tier", () => {
+    expect(
+      calculateTierTransfers({
+        currentBalances: { longTerm: 0, reserve: 0, shortTerm: 1000 },
+        recommendedInvestment: 0,
+        targets: { longTerm: 0, reserve: 4010, shortTerm: 2000 },
+      }),
+    ).toEqual([]);
+  });
+
+  it("funds short-term first, then what it can of reserve", () => {
+    expect(
+      calculateTierTransfers({
+        currentBalances: { longTerm: 1500, reserve: 0, shortTerm: 1000 },
+        recommendedInvestment: 0,
+        targets: { longTerm: 0, reserve: 4000, shortTerm: 2000 },
+      }),
+    ).toEqual([
+      { amount: 1000, from: LongTerm, to: ShortTerm },
+      { amount: 500, from: LongTerm, to: Reserve },
+    ]);
+  });
+
+  it("sends a reserve surplus straight to short-term", () => {
+    expect(
+      calculateTierTransfers({
+        currentBalances: { longTerm: 0, reserve: 3000, shortTerm: 500 },
+        recommendedInvestment: 0,
+        targets: { longTerm: 500, reserve: 2000, shortTerm: 1000 },
+      }),
+    ).toEqual([
+      { amount: 500, from: Reserve, to: ShortTerm },
+      { amount: 500, from: Reserve, to: LongTerm },
+    ]);
+  });
+
+  it.each([
+    ["keeps back what a buy uses", 600, 400],
+    ["includes what a sale brings in", -600, 1600],
+    ["has nothing to give when a buy takes it all", 1500, undefined],
+  ])("long-term %s", (_name, recommendedInvestment, expected) => {
+    const transfers = calculateTierTransfers({
+      currentBalances: { longTerm: 1000, reserve: 0, shortTerm: 0 },
+      recommendedInvestment,
+      targets: { longTerm: 0, reserve: 0, shortTerm: 5000 },
+    });
+    expect(transfers[0]?.amount).toBe(expected);
+  });
+
+  it("takes nothing from an overdrawn tier", () => {
+    expect(
+      calculateTierTransfers({
+        currentBalances: { longTerm: -200, reserve: 0, shortTerm: 0 },
+        recommendedInvestment: 0,
+        targets: { longTerm: 0, reserve: 0, shortTerm: 500 },
+      }),
+    ).toEqual([]);
   });
 });

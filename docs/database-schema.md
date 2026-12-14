@@ -56,7 +56,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
     {accountId}/
       name              string        Display name (e.g. "Chase Checking")
       tier              string        "short-term" | "reserve" | "long-term" | "investment"
-      targetFloat       number|absent Target balance to maintain in this account; absent for investment accounts
+      targetFloat       number|absent Balance to always keep in this account, 0 or more; optional for long-term accounts, absent for investment accounts
 
   reconciliationExpenses/
     {expenseId}/

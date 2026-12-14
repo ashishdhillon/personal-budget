@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 import { CREATE_ACCOUNT_DIALOG_COPY } from "../copy";
@@ -44,9 +45,7 @@ describe("EditAccountDialogView — rendering", () => {
         tier={ReconciliationAccountTier.ShortTerm}
       />,
     );
-    expect(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-    ).toBeDefined();
+    expect(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeDefined();
   });
 
   it("hides the target float field for investment accounts", () => {
@@ -56,9 +55,7 @@ describe("EditAccountDialogView — rendering", () => {
         tier={ReconciliationAccountTier.Investment}
       />,
     );
-    expect(
-      screen.queryByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-    ).toBeNull();
+    expect(screen.queryByLabelText(TARGET_FLOAT_FIELD_COPY.label)).toBeNull();
   });
 
   it("renders the submit button", () => {
@@ -161,10 +158,9 @@ describe("EditAccountDialogView — target float field", () => {
         onTargetFloatChange={onTargetFloatChange}
       />,
     );
-    fireEvent.change(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      { target: { value: "3000" } },
-    );
+    fireEvent.change(screen.getByLabelText(TARGET_FLOAT_FIELD_COPY.label), {
+      target: { value: "3000" },
+    });
     expect(onTargetFloatChange).toHaveBeenCalledWith("3000");
   });
 
@@ -172,11 +168,11 @@ describe("EditAccountDialogView — target float field", () => {
     render(
       <EditAccountDialogView
         {...baseProps}
-        targetFloatError={EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError}
+        targetFloatError={TARGET_FLOAT_FIELD_COPY.invalidError}
       />,
     );
     expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError),
+      screen.getByText(TARGET_FLOAT_FIELD_COPY.invalidError),
     ).toBeDefined();
   });
 });

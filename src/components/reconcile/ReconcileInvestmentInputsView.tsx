@@ -1,0 +1,88 @@
+"use client";
+
+import { useId } from "react";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "./ReconcileInvestmentInputsView.copy";
+
+function parseAmount(raw: string): number | undefined {
+  return raw === "" ? undefined : Number(raw);
+}
+
+export interface ReconcileInvestmentInputsViewProps {
+  alreadyInvested: number | undefined;
+  holdingBalances: Record<string, number | undefined>;
+  holdings: InvestmentAccount[];
+  onAlreadyInvestedChange: (amount: number | undefined) => void;
+  onHoldingBalanceChange: (
+    holdingId: string,
+    balance: number | undefined,
+  ) => void;
+}
+
+export function ReconcileInvestmentInputsView({
+  alreadyInvested,
+  holdingBalances,
+  holdings,
+  onAlreadyInvestedChange,
+  onHoldingBalanceChange,
+}: ReconcileInvestmentInputsViewProps) {
+  const instanceId = useId();
+  const alreadyInvestedId = `${instanceId}-already-invested`;
+
+  return (
+    <section className="space-y-3">
+      <h3 className="text-sm font-semibold">{COPY.heading}</h3>
+      {holdings.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{COPY.emptyState}</p>
+      ) : (
+        <ul className="space-y-3">
+          {holdings.map((holding) => (
+            <li key={holding.id} className="flex items-center gap-3">
+              <Label
+                htmlFor={`${instanceId}-holding-${holding.id}`}
+                className="min-w-0 flex-1 truncate text-sm"
+              >
+                {holding.name}
+              </Label>
+              <Input
+                id={`${instanceId}-holding-${holding.id}`}
+                type="number"
+                aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
+                className="w-36 text-right"
+                value={holdingBalances[holding.id] ?? ""}
+                onChange={(e) => {
+                  onHoldingBalanceChange(
+                    holding.id,
+                    parseAmount(e.target.value),
+                  );
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-center gap-3">
+        <Label htmlFor={alreadyInvestedId} className="min-w-0 flex-1 text-sm">
+          {COPY.alreadyInvestedLabel}
+        </Label>
+        <Input
+          id={alreadyInvestedId}
+          type="number"
+          min={0}
+          className="w-36 text-right"
+          value={alreadyInvested ?? ""}
+          onChange={(e) => {
+            const amount = parseAmount(e.target.value);
+            if (amount === undefined || amount >= 0) {
+              onAlreadyInvestedChange(amount);
+            }
+          }}
+        />
+      </div>
+    </section>
+  );
+}

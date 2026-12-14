@@ -13,6 +13,7 @@ import {
   applyPostureAdjustment,
   postureCanUseMargin,
 } from "./posture-recommendation";
+import { toCents } from "./to-cents";
 
 export interface InvestmentsSummaryInput {
   /**
@@ -55,8 +56,6 @@ export interface InvestmentsSummaryData {
   posture: Posture;
   summary: InvestmentsSummary;
 }
-
-const toCents = (amount: number) => Math.round(amount * 100) / 100;
 
 /**
  * Composes the reconciliation engine into the Investments page's figures from

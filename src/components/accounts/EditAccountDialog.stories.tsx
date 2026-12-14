@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 import { EditAccountDialogView } from "./EditAccountDialogView";
+import { TARGET_FLOAT_FIELD_COPY } from "./TargetFloatField.copy";
 
 const meta: Meta<typeof EditAccountDialogView> = {
   component: EditAccountDialogView,
@@ -35,6 +36,20 @@ export const CashAccount: Story = {
   },
 };
 
+export const LongTermAccount: Story = {
+  args: {
+    ...baseProps,
+    name: "Money Market",
+    savedTier: ReconciliationAccountTier.LongTerm,
+    targetFloat: "",
+    tier: ReconciliationAccountTier.LongTerm,
+  },
+};
+
+export const LongTermAccountWithFloat: Story = {
+  args: { ...LongTermAccount.args, targetFloat: "750" },
+};
+
 export const InvestmentAccount: Story = {
   args: {
     ...baseProps,
@@ -49,7 +64,7 @@ export const WithValidationErrors: Story = {
     ...baseProps,
     tier: ReconciliationAccountTier.ShortTerm,
     nameError: "Name is required.",
-    targetFloatError: "Target float must be a positive number.",
+    targetFloatError: TARGET_FLOAT_FIELD_COPY.requiredError,
   },
 };
 

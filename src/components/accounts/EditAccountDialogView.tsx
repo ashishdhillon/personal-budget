@@ -14,8 +14,10 @@ import { Select } from "@/components/ui/select";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
+import { AdvancedTargetFloat } from "./AdvancedTargetFloat";
 import { ACCOUNTS_PAGE_COPY, CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
+import { TargetFloatField } from "./TargetFloatField";
 
 const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
   CREATE_ACCOUNT_DIALOG_COPY.typeOptions;
@@ -54,7 +56,9 @@ export function EditAccountDialogView({
   targetFloatError,
   tier,
 }: EditAccountDialogViewProps) {
-  const showTargetFloat = CASH_TIERS.has(tier);
+  const showTargetFloat =
+    tier === ReconciliationAccountTier.Reserve ||
+    tier === ReconciliationAccountTier.ShortTerm;
   // Investment is being retired, so only an account that has it can keep it.
   const tierOptions = Object.values(ReconciliationAccountTier).filter(
     (option) => CASH_TIERS.has(option) || option === savedTier,
@@ -126,39 +130,20 @@ export function EditAccountDialogView({
               </div>
 
               {showTargetFloat && (
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="edit-account-target-float">
-                    {EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel}
-                  </Label>
-                  <Input
-                    id="edit-account-target-float"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={targetFloat}
-                    onChange={(e) => {
-                      onTargetFloatChange(e.target.value);
-                    }}
-                    placeholder={
-                      EDIT_ACCOUNT_DIALOG_COPY.targetFloatPlaceholder
-                    }
-                    aria-invalid={targetFloatError !== undefined}
-                    aria-describedby={
-                      targetFloatError !== undefined
-                        ? "edit-account-target-float-error"
-                        : undefined
-                    }
-                  />
-                  {targetFloatError !== undefined && (
-                    <p
-                      id="edit-account-target-float-error"
-                      role="alert"
-                      className="text-sm text-destructive"
-                    >
-                      {targetFloatError}
-                    </p>
-                  )}
-                </div>
+                <TargetFloatField
+                  error={targetFloatError}
+                  id="edit-account-target-float"
+                  onChange={onTargetFloatChange}
+                  value={targetFloat}
+                />
+              )}
+              {tier === ReconciliationAccountTier.LongTerm && (
+                <AdvancedTargetFloat
+                  error={targetFloatError}
+                  id="edit-account-target-float"
+                  onChange={onTargetFloatChange}
+                  value={targetFloat}
+                />
               )}
             </div>
 

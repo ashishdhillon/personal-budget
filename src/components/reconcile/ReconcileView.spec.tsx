@@ -1,86 +1,205 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconcileView } from "./ReconcileView";
+import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
+
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
+import { ReconcileView, type ReconcileViewProps } from "./ReconcileView";
 import { RECONCILE_VIEW_COPY } from "./ReconcileView.copy";
 
 afterEach(cleanup);
 
-describe("ReconcileView — page header", () => {
+const incomplete: ReconciliationOutcome = {
+  completeness: {
+    isComplete: false,
+    missingAccountIds: ["a1"],
+    missingExpenseIds: [],
+  },
+  holdingsNeeded: false,
+  missingHoldingIds: [],
+  result: undefined,
+};
+
+const complete: ReconciliationOutcome = {
+  completeness: {
+    isComplete: true,
+    missingAccountIds: [],
+    missingExpenseIds: [],
+  },
+  holdingsNeeded: false,
+  missingHoldingIds: [],
+  result: {
+    cashBalances: { longTerm: 0, reserve: 0, shortTerm: 500 },
+    cashGap: 0,
+    grossInvestmentTarget: 0,
+    holdingAllocations: [],
+    investmentMargin: 0,
+    ledgerCash: 0,
+    recommendedInvestment: 0,
+    tierTargets: { longTerm: 0, reserve: 0, shortTerm: 500 },
+    tierTransfers: [],
+    unallocatedCash: 0,
+  },
+};
+
+function renderView(props: Partial<ReconcileViewProps> = {}) {
+  return render(
+    <ReconcileView
+      accountBalances={{}}
+      accounts={[
+        {
+          id: "a1",
+          name: "Checking",
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+      ]}
+      alreadyInvested={undefined}
+      expenseAmounts={{}}
+      expenses={[]}
+      holdingBalances={{}}
+      holdings={[]}
+      month="2026-05"
+      onAccountBalanceChange={() => undefined}
+      onAlreadyInvestedChange={() => undefined}
+      onExpenseAmountChange={() => undefined}
+      onHoldingBalanceChange={() => undefined}
+      onMonthChange={() => undefined}
+      outcome={incomplete}
+      posture={Posture.Balanced}
+      {...props}
+    />,
+  );
+}
+
+describe("ReconcileView", () => {
   it("renders the Reconcile heading", () => {
-    render(<ReconcileView />);
+    renderView();
     expect(
       screen.getByRole("heading", { name: RECONCILE_VIEW_COPY.pageHeading }),
     ).toBeDefined();
   });
 
-  it("renders the tagline", () => {
-    render(<ReconcileView />);
-    expect(screen.getByText(RECONCILE_VIEW_COPY.tagline)).toBeDefined();
-  });
-});
-
-describe("ReconcileView — summary tiles", () => {
-  it("renders the Cash surplus tile", () => {
-    render(<ReconcileView />);
-    expect(screen.getByText(RECONCILE_VIEW_COPY.tileCashSurplus)).toBeDefined();
-  });
-
-  it("renders the To invest tile", () => {
-    render(<ReconcileView />);
-    expect(screen.getByText(RECONCILE_VIEW_COPY.tileToInvest)).toBeDefined();
-  });
-
-  it("renders the Inter-tier transfer tile", () => {
-    render(<ReconcileView />);
+  it("shows the selected month", () => {
+    renderView({ month: "2026-05" });
     expect(
-      screen.getByText(RECONCILE_VIEW_COPY.tileInterTierTransfer),
+      screen.getByLabelText(RECONCILE_VIEW_COPY.monthLabel).textContent,
+    ).toBe("2026-05");
+  });
+
+  it("reports the previous month", () => {
+    const onMonthChange = vi.fn();
+    renderView({ month: "2026-01", onMonthChange });
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.previousMonth }),
+    );
+    expect(onMonthChange).toHaveBeenCalledWith("2025-12");
+  });
+
+  it("reports the next month", () => {
+    const onMonthChange = vi.fn();
+    renderView({ month: "2026-05", onMonthChange });
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
+    );
+    expect(onMonthChange).toHaveBeenCalledWith("2026-06");
+  });
+
+  it("reports the amount already invested", () => {
+    const onAlreadyInvestedChange = vi.fn();
+    renderView({ onAlreadyInvestedChange });
+    fireEvent.change(
+      screen.getByLabelText(
+        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+      ),
+      { target: { value: "125" } },
+    );
+    expect(onAlreadyInvestedChange).toHaveBeenCalledWith(125);
+  });
+
+  it("shows the missing inputs when the reconciliation is incomplete", () => {
+    renderView({ outcome: incomplete });
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.heading),
     ).toBeDefined();
   });
 
-  it("renders the To assign to ledgers tile", () => {
-    render(<ReconcileView />);
-    expect(
-      screen.getByText(RECONCILE_VIEW_COPY.tileAssignToLedgers),
-    ).toBeDefined();
+  it("shows the recommendation when the reconciliation is complete", () => {
+    renderView({ accountBalances: { a1: 500 }, outcome: complete });
+    expect(screen.getByText(RECONCILE_RESULTS_VIEW_COPY.heading)).toBeDefined();
   });
-});
 
-describe("ReconcileView — inputs needed section", () => {
-  it("renders the Inputs needed heading", () => {
-    render(<ReconcileView />);
-    expect(
-      screen.getByText(RECONCILE_VIEW_COPY.inputsNeededHeading),
-    ).toBeDefined();
+  it("shows the loading message while data loads", () => {
+    renderView({ isLoading: true });
+    expect(screen.getByText(RECONCILE_VIEW_COPY.loading)).toBeDefined();
   });
-});
 
-describe("ReconcileView — investment explanation panel", () => {
-  it("renders the Why this investment amount? heading", () => {
-    render(<ReconcileView />);
+  it("hides the missing inputs while data loads", () => {
+    renderView({ isLoading: true });
     expect(
-      screen.getByText(RECONCILE_VIEW_COPY.investmentExplanationHeading),
-    ).toBeDefined();
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.heading),
+    ).toBeNull();
   });
-});
 
-describe("ReconcileView — New expense button", () => {
-  it("renders the New expense button when onNewExpense is provided", () => {
-    render(<ReconcileView onNewExpense={vi.fn()} />);
-    expect(
-      screen.getByText(RECONCILE_VIEW_COPY.actionNewExpense),
-    ).toBeDefined();
+  it("shows the load error when a subscription fails", () => {
+    renderView({ hasError: true });
+    expect(screen.getByRole("alert").textContent).toBe(
+      RECONCILE_VIEW_COPY.loadError,
+    );
+  });
+
+  it("calls onNewExpense when New expense is clicked", () => {
+    const onNewExpense = vi.fn();
+    renderView({ onNewExpense });
+    fireEvent.click(screen.getByText(RECONCILE_VIEW_COPY.actionNewExpense));
+    expect(onNewExpense).toHaveBeenCalledTimes(1);
   });
 
   it("does not render the New expense button when onNewExpense is undefined", () => {
-    render(<ReconcileView />);
+    renderView({ onNewExpense: undefined });
     expect(screen.queryByText(RECONCILE_VIEW_COPY.actionNewExpense)).toBeNull();
   });
 
-  it("calls onNewExpense when the New expense button is clicked", () => {
-    const onNewExpense = vi.fn();
-    render(<ReconcileView onNewExpense={onNewExpense} />);
-    fireEvent.click(screen.getByText(RECONCILE_VIEW_COPY.actionNewExpense));
-    expect(onNewExpense).toHaveBeenCalled();
+  it("notes that Investment-tier accounts aren't counted", () => {
+    renderView({
+      accounts: [
+        {
+          id: "brokerage",
+          name: "Brokerage",
+          tier: ReconciliationAccountTier.Investment,
+        },
+      ],
+    });
+    expect(
+      screen.getByText(RECONCILE_VIEW_COPY.investmentTierNote),
+    ).toBeDefined();
+  });
+
+  it("shows no Investment-tier note when every account is a cash account", () => {
+    renderView();
+    expect(
+      screen.queryByText(RECONCILE_VIEW_COPY.investmentTierNote),
+    ).toBeNull();
+  });
+
+  it("offers balance inputs only for cash-tier accounts", () => {
+    renderView({
+      accounts: [
+        {
+          id: "a1",
+          name: "Checking",
+          tier: ReconciliationAccountTier.ShortTerm,
+        },
+        {
+          id: "legacy",
+          name: "Old brokerage",
+          tier: ReconciliationAccountTier.Investment,
+        },
+      ],
+    });
+    expect(screen.queryByText("Old brokerage")).toBeNull();
   });
 });

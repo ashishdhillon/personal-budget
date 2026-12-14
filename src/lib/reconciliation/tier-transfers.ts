@@ -1,5 +1,7 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
+import { toCents } from "./to-cents";
+
 /** Target cash balance for each tier, as produced by calculateTierTargets. */
 export interface TierTargets {
   longTerm: number;
@@ -21,76 +23,57 @@ export interface TierTransfer {
 
 export interface TierTransferInputs {
   currentBalances: TierCurrentBalances;
+  /**
+   * The recommended investment trade, which long-term cash settles: a buy (+)
+   * uses it and a sale (−) adds to it.
+   */
+  recommendedInvestment: number;
   targets: TierTargets;
 }
 
+/** What a tier holds above its target; an overdrawn tier has nothing to give. */
+function spareCash(balance: number, target: number): number {
+  return Math.max(0, Math.min(balance, balance - target));
+}
+
 /**
- * Calculates recommended cash transfers between account tiers to reach target balances.
+ * Recommends cash transfers that bring the tiers toward their targets without
+ * taking any tier below zero, so when cash is short they may cover only part.
  *
- * Priority order: short-term is funded first (from long-term), then reserve (from long-term).
- * Short-term surpluses fill reserve deficits before going to long-term.
+ * Short-term is funded first, then reserve. Each takes the other's surplus
+ * before drawing on long-term, which gives all it holds after the recommended
+ * trade: bills come before the cash the ledgers hold there. Surplus nobody
+ * needs goes to long-term.
  */
 export function calculateTierTransfers({
   currentBalances,
+  recommendedInvestment,
   targets,
 }: TierTransferInputs): TierTransfer[] {
-  const transfers: TierTransfer[] = [];
+  const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
+  const spare = {
+    [LongTerm]: Math.max(0, currentBalances.longTerm - recommendedInvestment),
+    [Reserve]: spareCash(currentBalances.reserve, targets.reserve),
+    [ShortTerm]: spareCash(currentBalances.shortTerm, targets.shortTerm),
+  };
+  const needed = {
+    [LongTerm]: Infinity,
+    [Reserve]: Math.max(0, targets.reserve - currentBalances.reserve),
+    [ShortTerm]: Math.max(0, targets.shortTerm - currentBalances.shortTerm),
+  };
+  const routes = [
+    { from: Reserve, to: ShortTerm },
+    { from: ShortTerm, to: Reserve },
+    { from: LongTerm, to: ShortTerm },
+    { from: LongTerm, to: Reserve },
+    { from: ShortTerm, to: LongTerm },
+    { from: Reserve, to: LongTerm },
+  ] as const;
 
-  const shortTermDelta = currentBalances.shortTerm - targets.shortTerm;
-  const reserveDelta = currentBalances.reserve - targets.reserve;
-
-  // Track how much the reserve deficit is already covered by short-term surplus.
-  let reserveCoveredByShortTerm = 0;
-
-  if (shortTermDelta < 0) {
-    // Short-term needs funding — draw from long-term.
-    transfers.push({
-      amount: -shortTermDelta,
-      from: ReconciliationAccountTier.LongTerm,
-      to: ReconciliationAccountTier.ShortTerm,
-    });
-  } else if (shortTermDelta > 0) {
-    if (reserveDelta < 0) {
-      // Route short-term surplus to reserve first, remainder to long-term.
-      const toReserve = Math.min(shortTermDelta, -reserveDelta);
-      transfers.push({
-        amount: toReserve,
-        from: ReconciliationAccountTier.ShortTerm,
-        to: ReconciliationAccountTier.Reserve,
-      });
-      reserveCoveredByShortTerm = toReserve;
-      const remainder = shortTermDelta - toReserve;
-      if (remainder > 0) {
-        transfers.push({
-          amount: remainder,
-          from: ReconciliationAccountTier.ShortTerm,
-          to: ReconciliationAccountTier.LongTerm,
-        });
-      }
-    } else {
-      transfers.push({
-        amount: shortTermDelta,
-        from: ReconciliationAccountTier.ShortTerm,
-        to: ReconciliationAccountTier.LongTerm,
-      });
-    }
-  }
-
-  // Settle remaining reserve vs long-term after accounting for short-term's contribution.
-  const remainingReserveDelta = reserveDelta + reserveCoveredByShortTerm;
-  if (remainingReserveDelta < 0) {
-    transfers.push({
-      amount: -remainingReserveDelta,
-      from: ReconciliationAccountTier.LongTerm,
-      to: ReconciliationAccountTier.Reserve,
-    });
-  } else if (remainingReserveDelta > 0) {
-    transfers.push({
-      amount: remainingReserveDelta,
-      from: ReconciliationAccountTier.Reserve,
-      to: ReconciliationAccountTier.LongTerm,
-    });
-  }
-
-  return transfers;
+  return routes.flatMap(({ from, to }) => {
+    const amount = toCents(Math.min(spare[from], needed[to]));
+    spare[from] -= amount;
+    needed[to] -= amount;
+    return amount > 0 ? [{ amount, from, to }] : [];
+  });
 }
