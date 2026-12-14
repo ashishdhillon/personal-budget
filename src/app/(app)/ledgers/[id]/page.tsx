@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
+import { toLoadState } from "@/components/ledger-detail/load-state";
 import {
   AddExpenseDialog,
   EditTransactionDialog,
@@ -35,14 +36,26 @@ export default function LedgerDetailPage() {
   const uid = user?.uid ?? "";
   const queryClient = useQueryClient();
 
-  const { ledgers, isLoading: ledgersLoading } = useLedgers(uid);
-  const { transactions, isLoading: txLoading } = useTransactions(uid, id);
+  const {
+    ledgers,
+    isLoading: ledgersLoading,
+    error: ledgersError,
+  } = useLedgers(uid);
+  const {
+    transactions,
+    isLoading: txLoading,
+    error: txError,
+  } = useTransactions(uid, id);
   const { addExpense, isSubmitting: isExpenseSubmitting } =
     useCreateTransaction(uid, id);
   const { mutateAsync: createDeposit, isPending: isDepositPending } =
     useCreateDeposit(uid, id);
   const { mutate: deleteTransaction } = useDeleteTransaction(uid, id);
-  const { savingsGoals } = useSavingsGoals(uid, id);
+  const {
+    savingsGoals,
+    isLoading: goalsLoading,
+    error: goalsError,
+  } = useSavingsGoals(uid, id);
   const { editGoal, reorderGoal } = useUpdateSavingsGoal(uid, id);
   const { mutate: deleteGoal } = useDeleteSavingsGoal(uid, id);
   const { mutateAsync: updateTransaction, isPending: isUpdatePending } =
@@ -65,7 +78,6 @@ export default function LedgerDetailPage() {
         }),
       }
     : undefined;
-  const isLoading = authLoading || ledgersLoading || txLoading;
 
   const handleAddDeposit = async (data: DepositInput): Promise<void> => {
     await createDeposit(data);
@@ -101,7 +113,13 @@ export default function LedgerDetailPage() {
         ledger={ledger}
         transactions={transactions}
         savingsGoals={savingsGoals}
-        isLoading={isLoading}
+        // A failed ledgers refetch still leaves the cached ledger to show.
+        ledgerState={toLoadState(
+          ledgersLoading,
+          ledgersError !== null && ledger === undefined,
+        )}
+        transactionsState={toLoadState(txLoading, txError !== undefined)}
+        goalsState={toLoadState(goalsLoading, goalsError !== undefined)}
         onSaveLedger={handleSaveLedger}
         onAddExpense={() => {
           setExpenseDialogOpen(true);

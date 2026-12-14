@@ -1,6 +1,7 @@
 "use client";
 
 import { MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import {
@@ -34,6 +35,8 @@ import { EditLedgerDialog } from "./EditLedgerDialog";
 
 export interface LedgerListItemViewProps {
   ledger: Ledger;
+  /** Show the investment and cap usage cells. */
+  showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   deleteDialogOpen: boolean;
   onDeleteDialogOpenChange: (open: boolean) => void;
@@ -43,6 +46,7 @@ export interface LedgerListItemViewProps {
 
 export function LedgerListItemView({
   ledger,
+  showSplit = false,
   onEdit,
   deleteDialogOpen,
   onDeleteDialogOpenChange,
@@ -64,32 +68,40 @@ export function LedgerListItemView({
 
   return (
     <tr className="border-b last:border-b-0">
-      <td className="w-[30%] px-4 py-3 font-medium">{ledger.name}</td>
+      <td className="w-[30%] px-4 py-3 font-medium">
+        <Link href={`/ledgers/${ledger.id}`} className="hover:underline">
+          {ledger.name}
+        </Link>
+      </td>
       <td className="px-4 py-3 text-right font-mono text-sm">
         {currencyFormatter.format(ledger.cashBalance)}
       </td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
-        {currencyFormatter.format(ledger.investmentBalance)}
-      </td>
-      <td className="w-[25%] px-4 py-3">
-        {ledger.cashCap != null ? (
-          <div className="flex items-center gap-2">
-            <Bar
-              value={capUsagePercent}
-              className="max-w-24"
-              aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
-            />
-            <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-              {currencyFormatter.format(ledger.cashBalance)} /{" "}
-              {currencyFormatter.format(ledger.cashCap)}
-            </span>
-          </div>
-        ) : (
-          <span className="text-sm text-muted-foreground">
-            {LEDGERS_PAGE_COPY.noCashCapLabel}
-          </span>
-        )}
-      </td>
+      {showSplit && (
+        <>
+          <td className="px-4 py-3 text-right font-mono text-sm">
+            {currencyFormatter.format(ledger.investmentBalance)}
+          </td>
+          <td className="w-[25%] px-4 py-3">
+            {ledger.cashCap != null ? (
+              <div className="flex items-center gap-2">
+                <Bar
+                  value={capUsagePercent}
+                  className="max-w-24"
+                  aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(ledger.name)}
+                />
+                <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                  {currencyFormatter.format(ledger.cashBalance)} /{" "}
+                  {currencyFormatter.format(ledger.cashCap)}
+                </span>
+              </div>
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                {LEDGERS_PAGE_COPY.noCashCapLabel}
+              </span>
+            )}
+          </td>
+        </>
+      )}
       <td className="px-4 py-3 text-right font-mono text-sm">
         {currencyFormatter.format(totalBalance)}
       </td>
@@ -178,12 +190,14 @@ export function LedgerListItemView({
 
 interface LedgerListItemProps {
   ledger: Ledger;
+  showSplit?: boolean;
   onEdit: (id: string, data: UpdateLedgerInput) => Promise<void>;
   onDelete: (id: string) => void;
 }
 
 export function LedgerListItem({
   ledger,
+  showSplit = false,
   onEdit,
   onDelete,
 }: LedgerListItemProps) {
@@ -201,6 +215,7 @@ export function LedgerListItem({
   return (
     <LedgerListItemView
       ledger={ledger}
+      showSplit={showSplit}
       onEdit={onEdit}
       deleteDialogOpen={deleteDialogOpen}
       onDeleteDialogOpenChange={setDeleteDialogOpen}

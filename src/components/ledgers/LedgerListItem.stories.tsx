@@ -25,6 +25,7 @@ const meta: Meta<typeof LedgerListItemView> = {
   ],
   args: {
     ledger: sampleLedger,
+    showSplit: true,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onEdit: async () => {},
     deleteDialogOpen: false,
@@ -48,6 +49,13 @@ export const WithNoCashCap: Story = {
       ...sampleLedger,
       cashCap: undefined,
     },
+  },
+};
+
+export const WithoutSplit: Story = {
+  args: {
+    ledger: { ...sampleLedger, cashCap: undefined, investmentBalance: 0 },
+    showSplit: false,
   },
 };
 

@@ -30,18 +30,36 @@ afterEach(() => {
 
 describe("CreateLedgerDialogContainer", () => {
   it("renders CreateLedgerDialog when open", () => {
-    render(<CreateLedgerDialogContainer open={true} onClose={vi.fn()} />);
+    render(
+      <CreateLedgerDialogContainer
+        open={true}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />,
+    );
     expect(screen.getByText(CREATE_LEDGER_DIALOG_COPY.title)).toBeDefined();
   });
 
   it("does not render CreateLedgerDialog content when closed", () => {
-    render(<CreateLedgerDialogContainer open={false} onClose={vi.fn()} />);
+    render(
+      <CreateLedgerDialogContainer
+        open={false}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />,
+    );
     expect(screen.queryByText(CREATE_LEDGER_DIALOG_COPY.title)).toBeNull();
   });
 
   it("calls mutateAsync with CreateLedgerInput on valid submission", async () => {
-    mockMutateAsync.mockResolvedValue(undefined);
-    render(<CreateLedgerDialogContainer open={true} onClose={vi.fn()} />);
+    mockMutateAsync.mockResolvedValue({ id: "ledger-9" });
+    render(
+      <CreateLedgerDialogContainer
+        open={true}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />,
+    );
 
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
@@ -52,37 +70,20 @@ describe("CreateLedgerDialogContainer", () => {
     await waitFor(() => {
       expect(mockMutateAsync).toHaveBeenCalledWith({
         name: "My New Ledger",
-        cashCap: undefined,
-      });
-    });
-  });
-
-  it("calls mutateAsync with name and cashCap when cashCap is provided", async () => {
-    mockMutateAsync.mockResolvedValue(undefined);
-    render(<CreateLedgerDialogContainer open={true} onClose={vi.fn()} />);
-
-    fireEvent.change(
-      screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
-      { target: { value: "Savings" } },
-    );
-    fireEvent.change(
-      screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.cashCapLabel),
-      { target: { value: "1000" } },
-    );
-    fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
-
-    await waitFor(() => {
-      expect(mockMutateAsync).toHaveBeenCalledWith({
-        name: "Savings",
-        cashCap: 1000,
       });
     });
   });
 
   it("calls onClose after a successful submission", async () => {
-    mockMutateAsync.mockResolvedValue(undefined);
+    mockMutateAsync.mockResolvedValue({ id: "ledger-9" });
     const onClose = vi.fn();
-    render(<CreateLedgerDialogContainer open={true} onClose={onClose} />);
+    render(
+      <CreateLedgerDialogContainer
+        open={true}
+        onClose={onClose}
+        onCreated={vi.fn()}
+      />,
+    );
 
     fireEvent.change(
       screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
@@ -93,5 +94,48 @@ describe("CreateLedgerDialogContainer", () => {
     await waitFor(() => {
       expect(onClose).toHaveBeenCalled();
     });
+  });
+
+  it("calls onCreated with the new ledger's id after a successful submission", async () => {
+    mockMutateAsync.mockResolvedValue({ id: "ledger-9" });
+    const onCreated = vi.fn();
+    render(
+      <CreateLedgerDialogContainer
+        open={true}
+        onClose={vi.fn()}
+        onCreated={onCreated}
+      />,
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+      { target: { value: "Budget" } },
+    );
+    fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
+
+    await waitFor(() => {
+      expect(onCreated).toHaveBeenCalledWith("ledger-9");
+    });
+  });
+
+  it("does not call onCreated when creating fails", async () => {
+    mockMutateAsync.mockRejectedValue(new Error("Network error"));
+    const onCreated = vi.fn();
+    render(
+      <CreateLedgerDialogContainer
+        open={true}
+        onClose={vi.fn()}
+        onCreated={onCreated}
+      />,
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+      { target: { value: "Budget" } },
+    );
+    fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
+
+    await screen.findByText(CREATE_LEDGER_DIALOG_COPY.submitError);
+    expect(onCreated).not.toHaveBeenCalled();
   });
 });

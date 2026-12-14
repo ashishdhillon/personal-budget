@@ -31,6 +31,36 @@ export const Loading: Story = {
   },
 };
 
+export const LoadError: Story = {
+  args: {
+    ledgers: [],
+    hasError: true,
+    isLoading: false,
+  },
+};
+
+export const WithoutSplit: Story = {
+  args: {
+    isLoading: false,
+    ledgers: [
+      {
+        id: "1",
+        name: "Everyday Spending",
+        cashBalance: 1250.0,
+        investmentBalance: 0,
+        goalsCount: 1,
+      },
+      {
+        id: "2",
+        name: "Vacation",
+        cashBalance: 300.5,
+        investmentBalance: 0,
+        goalsCount: 0,
+      },
+    ],
+  },
+};
+
 export const Populated: Story = {
   args: {
     isLoading: false,

@@ -43,7 +43,7 @@ describe("CreateLedgerDialog", () => {
       ).toBeDefined();
     });
 
-    it("renders the cash cap field", () => {
+    it("asks only for a name", () => {
       render(
         <CreateLedgerDialog
           open={true}
@@ -52,9 +52,12 @@ describe("CreateLedgerDialog", () => {
           isSubmitting={false}
         />,
       );
-      expect(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.cashCapLabel),
-      ).toBeDefined();
+      const inputs = screen
+        .getByRole("dialog")
+        .querySelectorAll("input, select, textarea");
+      expect([...inputs]).toEqual([
+        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
+      ]);
     });
 
     it("renders the submit button", () => {
@@ -122,40 +125,10 @@ describe("CreateLedgerDialog", () => {
         expect(mockSubmit).not.toHaveBeenCalled();
       });
     });
-
-    it("shows cash cap invalid error when submitting with negative cash cap", async () => {
-      render(
-        <CreateLedgerDialog
-          open={true}
-          onSubmit={onSubmit}
-          onClose={onClose}
-          isSubmitting={false}
-        />,
-      );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
-        {
-          target: { value: "Test Ledger" },
-        },
-      );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.cashCapLabel),
-        { target: { value: "-100" } },
-      );
-      const submitBtn = screen.getByText(
-        CREATE_LEDGER_DIALOG_COPY.submitButton,
-      );
-      fireEvent.click(submitBtn);
-      await waitFor(() => {
-        expect(
-          screen.getByText(CREATE_LEDGER_DIALOG_COPY.cashCapInvalidError),
-        ).toBeDefined();
-      });
-    });
   });
 
   describe("submission", () => {
-    it("calls onSubmit with name and no cashCap when cash cap is empty", async () => {
+    it("calls onSubmit with the trimmed name", async () => {
       const mockSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <CreateLedgerDialog
@@ -168,44 +141,12 @@ describe("CreateLedgerDialog", () => {
       fireEvent.change(
         screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
         {
-          target: { value: "My Ledger" },
+          target: { value: "  My Ledger " },
         },
       );
       fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
       await waitFor(() => {
-        expect(mockSubmit).toHaveBeenCalledWith({
-          name: "My Ledger",
-          cashCap: undefined,
-        });
-      });
-    });
-
-    it("calls onSubmit with name and numeric cashCap when provided", async () => {
-      const mockSubmit = vi.fn().mockResolvedValue(undefined);
-      render(
-        <CreateLedgerDialog
-          open={true}
-          onSubmit={mockSubmit}
-          onClose={onClose}
-          isSubmitting={false}
-        />,
-      );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.nameLabel),
-        {
-          target: { value: "Savings" },
-        },
-      );
-      fireEvent.change(
-        screen.getByLabelText(CREATE_LEDGER_DIALOG_COPY.cashCapLabel),
-        { target: { value: "500" } },
-      );
-      fireEvent.click(screen.getByText(CREATE_LEDGER_DIALOG_COPY.submitButton));
-      await waitFor(() => {
-        expect(mockSubmit).toHaveBeenCalledWith({
-          name: "Savings",
-          cashCap: 500,
-        });
+        expect(mockSubmit).toHaveBeenCalledWith({ name: "My Ledger" });
       });
     });
 

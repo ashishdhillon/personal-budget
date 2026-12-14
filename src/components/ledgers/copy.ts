@@ -1,8 +1,5 @@
 export const CREATE_LEDGER_DIALOG_COPY = {
   cancelButton: "Cancel",
-  cashCapInvalidError: "Cash cap must be a positive number.",
-  cashCapLabel: "Cash Cap (optional)",
-  cashCapPlaceholder: "e.g. 1000",
   createButton: "Creating…",
   nameLabel: "Name",
   namePlaceholder: "e.g. Everyday Spending",
@@ -50,10 +47,14 @@ export const LEDGERS_PAGE_COPY = {
   columnInvestment: "Investment",
   columnLedger: "Ledger",
   columnTotal: "Total",
+  emptyStateCreateButton: "Create a ledger",
+  emptyStateDescription:
+    "A ledger tracks the money you set aside for one purpose, like everyday spending or a vacation.",
   emptyStateMessage: "You don't have any ledgers yet.",
   headerSummary: (count: number, total: string) =>
     `${String(count)} active · ${total} total`,
   importButton: "Import",
+  loadError: "Couldn't load your ledgers. Refresh the page to try again.",
   loadingMessage: "Loading ledgers…",
   mobileTotalLabel: "Total",
   newLedgerButton: "+ New ledger",

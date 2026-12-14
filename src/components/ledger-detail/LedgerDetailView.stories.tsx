@@ -61,7 +61,9 @@ const meta: Meta<typeof LedgerDetailView> = {
     ledger: mockLedger,
     transactions: mockTransactions,
     savingsGoals: mockGoals,
-    isLoading: false,
+    ledgerState: "ready",
+    transactionsState: "ready",
+    goalsState: "ready",
     onSaveLedger: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddExpense: () => {},
@@ -98,9 +100,44 @@ export const EmptyState: Story = {
   },
 };
 
+export const WithoutSplit: Story = {
+  args: {
+    ledger: { ...mockLedger, cashCap: undefined, investmentBalance: 0 },
+  },
+};
+
+export const NewLedger: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 0,
+      investmentBalance: 0,
+    },
+    transactions: [],
+    savingsGoals: [],
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    ledger: undefined,
+    transactions: [],
+    savingsGoals: [],
+    ledgerState: "error",
+    transactionsState: "error",
+    goalsState: "error",
+  },
+};
+
 export const Loading: Story = {
   args: {
-    isLoading: true,
+    ledger: undefined,
+    transactions: [],
+    savingsGoals: [],
+    ledgerState: "loading",
+    transactionsState: "loading",
+    goalsState: "loading",
   },
 };
 

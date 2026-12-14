@@ -1,56 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import type { Ledger } from "@/lib/types";
-
-import { LEDGER_DETAIL_COPY } from "./copy";
-import { LedgerDetailView } from "./LedgerDetailView";
+import { LEDGER_DETAIL_COPY } from "../copy";
+import { LedgerDetailView } from "../LedgerDetailView";
+import { baseProps, makeGoal, makeLedger, makeSimpleLedger } from "./fixtures";
 
 afterEach(cleanup);
 
-function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
-  return {
-    id: "ledger-1",
-    name: "Test Ledger",
-    cashBalance: 500,
-    investmentBalance: 200,
-    cashCap: 1000,
-    goalsCount: 0,
-    ...overrides,
-  };
-}
-
-function makeGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
-  return {
-    id: "goal-1",
-    ledgerId: "ledger-1",
-    name: "Emergency Fund",
-    targetAmount: 5000,
-    fundedAmount: 1000,
-    priority: 1,
-    ...overrides,
-  };
-}
-
-const baseProps = {
-  transactions: [],
-  savingsGoals: [],
-  isLoading: false,
-  onSaveLedger: vi.fn().mockResolvedValue(undefined),
-  onAddExpense: vi.fn(),
-  onAddDeposit: vi.fn(),
-  onAddGoal: vi.fn(),
-  onDeleteTransaction: vi.fn(),
-  onEditTransaction: vi.fn(),
-  onDeleteGoal: vi.fn(),
-  onEditGoal: vi.fn().mockResolvedValue(undefined),
-  onReorderGoal: vi.fn().mockResolvedValue(undefined),
-};
-
-describe("LedgerDetailView", () => {
+describe("LedgerDetailView — content", () => {
   describe("breadcrumb", () => {
     it("renders a link back to /ledgers", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
@@ -165,6 +122,38 @@ describe("LedgerDetailView", () => {
       );
       expect(screen.getByText("Emergency Fund")).toBeDefined();
       expect(screen.getByText("Vacation")).toBeDefined();
+    });
+  });
+
+  describe("cash and investment split", () => {
+    it("is hidden without a cash cap or investment balance", () => {
+      render(<LedgerDetailView {...baseProps} ledger={makeSimpleLedger()} />);
+      expect(
+        screen.queryByText(LEDGER_DETAIL_COPY.splitSectionTitle),
+      ).toBeNull();
+    });
+
+    it("leaves the cash cap out of the header when hidden", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeSimpleLedger()}
+          savingsGoals={[makeGoal()]}
+        />,
+      );
+      expect(screen.getByText(LEDGER_DETAIL_COPY.headerGoals(1))).toBeDefined();
+    });
+
+    it("is shown with a negative investment balance and no cash cap", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeSimpleLedger({ investmentBalance: -40 })}
+        />,
+      );
+      expect(
+        screen.getByText(LEDGER_DETAIL_COPY.splitSectionTitle),
+      ).toBeDefined();
     });
   });
 });

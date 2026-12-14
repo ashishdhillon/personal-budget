@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Ledger } from "@/lib/types";
@@ -40,8 +40,10 @@ describe("LedgerList", () => {
         screen.getByText(LEDGERS_PAGE_COPY.emptyStateMessage),
       ).toBeDefined();
     });
+  });
 
-    it("renders the New Ledger button in empty state", () => {
+  describe("empty state guidance", () => {
+    it("explains what a ledger is", () => {
       render(
         <LedgerList
           ledgers={[]}
@@ -51,7 +53,115 @@ describe("LedgerList", () => {
           onDeleteLedger={onDeleteLedger}
         />,
       );
-      expect(screen.getByText(LEDGERS_PAGE_COPY.newLedgerButton)).toBeDefined();
+      expect(
+        screen.getByText(LEDGERS_PAGE_COPY.emptyStateDescription),
+      ).toBeDefined();
+    });
+
+    it("calls onNewLedger from the create button", () => {
+      const onNewLedger = vi.fn();
+      render(
+        <LedgerList
+          ledgers={[]}
+          isLoading={false}
+          onNewLedger={onNewLedger}
+          onEditLedger={onEditLedger}
+          onDeleteLedger={onDeleteLedger}
+        />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: LEDGERS_PAGE_COPY.emptyStateCreateButton,
+        }),
+      );
+      expect(onNewLedger).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("error state", () => {
+    it("renders the load error", () => {
+      render(
+        <LedgerList
+          ledgers={[]}
+          hasError={true}
+          isLoading={false}
+          onNewLedger={onNewLedger}
+          onEditLedger={onEditLedger}
+          onDeleteLedger={onDeleteLedger}
+        />,
+      );
+      expect(screen.getByRole("alert").textContent).toBe(
+        LEDGERS_PAGE_COPY.loadError,
+      );
+    });
+
+    it("does not render the empty state message", () => {
+      render(
+        <LedgerList
+          ledgers={[]}
+          hasError={true}
+          isLoading={false}
+          onNewLedger={onNewLedger}
+          onEditLedger={onEditLedger}
+          onDeleteLedger={onDeleteLedger}
+        />,
+      );
+      expect(
+        screen.queryByText(LEDGERS_PAGE_COPY.emptyStateMessage),
+      ).toBeNull();
+    });
+  });
+
+  describe("investment and cap usage columns", () => {
+    const simple = makeLedger({ id: "simple", investmentBalance: 0 });
+
+    function renderedHeaders(ledgers: Ledger[]) {
+      render(
+        <LedgerList
+          ledgers={ledgers}
+          isLoading={false}
+          onNewLedger={onNewLedger}
+          onEditLedger={onEditLedger}
+          onDeleteLedger={onDeleteLedger}
+        />,
+      );
+      return screen
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent);
+    }
+
+    it("are hidden while no ledger has a cash cap or investment balance", () => {
+      expect(renderedHeaders([simple])).toEqual([
+        LEDGERS_PAGE_COPY.columnLedger,
+        LEDGERS_PAGE_COPY.columnCash,
+        LEDGERS_PAGE_COPY.columnTotal,
+        LEDGERS_PAGE_COPY.columnGoals,
+        LEDGERS_PAGE_COPY.columnActivity,
+        "",
+      ]);
+    });
+
+    it("are shown when one of the ledgers has a cash cap", () => {
+      const capped = makeLedger({
+        id: "capped",
+        cashCap: 500,
+        investmentBalance: 0,
+      });
+      expect(renderedHeaders([simple, capped])).toEqual([
+        LEDGERS_PAGE_COPY.columnLedger,
+        LEDGERS_PAGE_COPY.columnCash,
+        LEDGERS_PAGE_COPY.columnInvestment,
+        LEDGERS_PAGE_COPY.columnCapUsage,
+        LEDGERS_PAGE_COPY.columnTotal,
+        LEDGERS_PAGE_COPY.columnGoals,
+        LEDGERS_PAGE_COPY.columnActivity,
+        "",
+      ]);
+    });
+
+    it("are matched by as many cells in each row", () => {
+      const headers = renderedHeaders([simple]);
+      expect(screen.getAllByRole("cell")).toHaveLength(headers.length);
     });
   });
 
@@ -102,6 +212,22 @@ describe("LedgerList", () => {
   });
 
   describe("populated state", () => {
+    it("links the mobile entry to the ledger's page", () => {
+      render(
+        <LedgerList
+          ledgers={[makeLedger({ id: "ledger-7", name: "Vacation" })]}
+          isLoading={false}
+          onNewLedger={onNewLedger}
+          onEditLedger={onEditLedger}
+          onDeleteLedger={onDeleteLedger}
+        />,
+      );
+      const link = screen
+        .getAllByRole("link", { name: "Vacation" })
+        .find((candidate) => candidate.closest("li") !== null);
+      expect(link?.getAttribute("href")).toBe("/ledgers/ledger-7");
+    });
+
     it("renders each ledger name", () => {
       const ledgers = [
         makeLedger({ id: "1", name: "Everyday Spending" }),
