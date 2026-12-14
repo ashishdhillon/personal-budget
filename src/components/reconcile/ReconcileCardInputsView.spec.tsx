@@ -18,6 +18,11 @@ function renderView(onCardBalancesChange = vi.fn()) {
 }
 
 describe("ReconcileCardInputsView", () => {
+  it("explains how the balances count", () => {
+    renderView();
+    expect(screen.getByText(COPY.hint)).toBeDefined();
+  });
+
   it("shows the entered balance", () => {
     renderView();
     expect(

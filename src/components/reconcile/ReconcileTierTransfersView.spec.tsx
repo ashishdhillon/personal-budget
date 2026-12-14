@@ -12,16 +12,40 @@ describe("ReconcileTierTransfersView — empty state", () => {
   it("shows the empty state message when transfers is empty", () => {
     render(<ReconcileTierTransfersView transfers={[]} />);
     expect(
-      screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState),
+      screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState.none),
     ).toBeDefined();
   });
 
   it("says there is nothing to move when cash is short", () => {
     render(<ReconcileTierTransfersView hasGap transfers={[]} />);
     expect(
-      screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove),
+      screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove.none),
     ).toBeDefined();
   });
+
+  it.each(["buy", "sell"] as const)(
+    "says the tiers reach their targets after a %s",
+    (trade) => {
+      render(<ReconcileTierTransfersView trade={trade} transfers={[]} />);
+      expect(
+        screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState[trade]),
+      ).toBeDefined();
+    },
+  );
+
+  it.each(["buy", "sell"] as const)(
+    "says no tier has cash to spare after a %s",
+    (trade) => {
+      render(
+        <ReconcileTierTransfersView hasGap trade={trade} transfers={[]} />,
+      );
+      expect(
+        screen.getByText(
+          RECONCILE_TIER_TRANSFERS_VIEW_COPY.nothingToMove[trade],
+        ),
+      ).toBeDefined();
+    },
+  );
 
   it("does not show the empty state message when transfers are provided", () => {
     render(
@@ -36,7 +60,7 @@ describe("ReconcileTierTransfersView — empty state", () => {
       />,
     );
     expect(
-      screen.queryByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState),
+      screen.queryByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState.none),
     ).toBeNull();
   });
 });

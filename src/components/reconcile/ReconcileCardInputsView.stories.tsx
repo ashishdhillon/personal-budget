@@ -31,3 +31,13 @@ export const Entered: Story = {
     },
   },
 };
+
+export const PartlyPaid: Story = {
+  args: {
+    ...Blank.args,
+    cardBalances: {
+      store: { statementBalance: 80, totalBalance: 0 },
+      visa: { statementBalance: 500, totalBalance: 120 },
+    },
+  },
+};

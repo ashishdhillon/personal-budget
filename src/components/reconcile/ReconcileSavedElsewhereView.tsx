@@ -43,7 +43,7 @@ export function ReconcileSavedElsewhereView({
 
   useEffect(() => {
     // An open dialog keeps the focus: this is behind it.
-    if (previous?.closest('[role="dialog"]')) return;
+    if (previous?.closest('[role="dialog"], [role="alertdialog"]')) return;
     // Not a button, so a key pressed while typing can't choose.
     containerRef.current?.focus();
     return () => {

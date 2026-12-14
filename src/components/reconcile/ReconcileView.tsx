@@ -128,6 +128,7 @@ export function ReconcileView({
         <div className="flex items-end gap-2">
           <ReconcileMonthPickerView
             disabled={saveBar.isSaving}
+            hasUnsavedChanges={saveBar.hasUnsavedChanges}
             month={month}
             onMonthChange={onMonthChange}
           />

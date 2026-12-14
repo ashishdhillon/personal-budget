@@ -121,10 +121,10 @@ describe("ReconcileSavedElsewhereView", () => {
       expect(document.activeElement).toBe(screen.getByRole("alert"));
     });
 
-    it("stays in an open dialog", () => {
+    it.each(["alertdialog", "dialog"])("stays in an open %s", (role) => {
       const dialogPage = (asking: boolean) => (
         <>
-          <div role="dialog">
+          <div role={role}>
             <input aria-label="Name" />
           </div>
           {page(asking)}

@@ -6,6 +6,11 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
+import {
+  buyFunding,
+  transfersNeedSale,
+} from "@/lib/reconciliation/trade-funding";
 
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy";
 import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
@@ -23,11 +28,20 @@ export function ReconcileResultsView({
   result,
 }: ReconcileResultsViewProps) {
   const hasGap = result.cashGap > 0;
-  const isSell = result.recommendedInvestment < 0;
+  // Older saved months can hold a fraction of a cent, which isn't a trade.
+  const trade = toCents(result.recommendedInvestment);
+  const isSell = trade < 0;
+  const isBuy = trade > 0;
+  const tradeAmount = Math.abs(trade);
+  const tradeHint = isBuy
+    ? COPY.buyHint[buyFunding(result)]
+    : COPY.sellHint[
+        transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
+      ];
   const figures = [
     {
       label: isSell ? COPY.toSell : COPY.toInvest,
-      value: Math.abs(result.recommendedInvestment),
+      value: tradeAmount,
     },
     { label: COPY.grossInvestmentTarget, value: result.grossInvestmentTarget },
     { label: COPY.investmentMargin, value: result.investmentMargin },
@@ -138,6 +152,11 @@ export function ReconcileResultsView({
             )}
           </tbody>
         </table>
+        {(isBuy || isSell) && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {tradeHint(currencyFormatter.format(tradeAmount))}
+          </p>
+        )}
         {hasGap && (
           <p className="mt-2 text-sm text-muted-foreground">{COPY.gapHint}</p>
         )}
@@ -147,6 +166,7 @@ export function ReconcileResultsView({
         <h3 className="mb-2 text-sm font-semibold">{COPY.transfersHeading}</h3>
         <ReconcileTierTransfersView
           hasGap={hasGap}
+          trade={isBuy ? "buy" : isSell ? "sell" : "none"}
           transfers={result.tierTransfers}
         />
       </div>

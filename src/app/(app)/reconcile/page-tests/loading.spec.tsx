@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
@@ -163,6 +164,11 @@ describe("ReconcilePage — loading a month", () => {
     fireEvent.click(
       screen.getByRole("button", {
         name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY.actionDiscard,
       }),
     );
     await waitFor(() => {

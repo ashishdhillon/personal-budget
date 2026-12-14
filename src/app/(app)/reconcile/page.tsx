@@ -179,7 +179,8 @@ export default function ReconcilePage() {
         refreshFailed={refreshFailed}
         saveBar={{
           canUpdateResult: status.canUpdateResult,
-          hasUnsavedChanges: status.hasUnsavedChanges,
+          // Until a month has loaded, the values are still another month's.
+          hasUnsavedChanges: isLoaded && status.hasUnsavedChanges,
           isComplete: (savedResult ?? result) !== undefined,
           isSaving: saveMutation.isPending,
           resultNowAvailable: status.resultNowAvailable,

@@ -3,6 +3,16 @@ import { Posture } from "@/lib/firebase/schema/investments";
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
+  buyHint: {
+    afterTransfers: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash, so make the transfers below first. The targets are for after you invest it.`,
+    covered: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash. The targets are for after you invest it.`,
+    short: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it. The targets are for after you invest it.`,
+    shortAfterTransfers: (amount: string) =>
+      `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it, even after the transfers below. The targets are for after you invest it.`,
+  },
   current: "Current",
   deletedHolding: HOLDING_SPLIT_COPY.deletedHolding,
   gap: "Gap",
@@ -19,6 +29,12 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     [Posture.Conservative]: "Conservative",
   },
   reserve: "Reserve",
+  sellHint: {
+    beforeTransfers: (amount: string) =>
+      `The ${amount} you sell goes into Long-term cash, so sell it before you make the transfers below. The targets are for after you sell it.`,
+    inAnyOrder: (amount: string) =>
+      `The ${amount} you sell goes into Long-term cash. The targets are for after you sell it.`,
+  },
   shortTerm: "Short-term",
   target: "Target",
   tier: "Tier",

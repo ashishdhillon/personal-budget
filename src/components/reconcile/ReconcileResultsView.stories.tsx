@@ -56,6 +56,50 @@ export const DeletedHolding: Story = {
   args: { ...Buy.args, holdings: [] },
 };
 
+export const BuyAfterTransfers: Story = {
+  args: {
+    holdings,
+    posture: Posture.Aggressive,
+    result: {
+      cashBalances: { longTerm: 100, reserve: 2000, shortTerm: 3000 },
+      cashGap: 0,
+      grossInvestmentTarget: 230,
+      holdingAllocations: [{ accountId: "bonds", allocatedAmount: 230 }],
+      investmentMargin: 0,
+      ledgerCash: 250,
+      recommendedInvestment: 230,
+      tierTargets: { longTerm: 270, reserve: 2000, shortTerm: 2600 },
+      tierTransfers: [
+        {
+          amount: 400,
+          from: ReconciliationAccountTier.ShortTerm,
+          to: ReconciliationAccountTier.LongTerm,
+        },
+      ],
+      unallocatedCash: 20,
+    },
+  },
+};
+
+export const BuyWithoutEnoughCash: Story = {
+  args: {
+    holdings,
+    posture: Posture.Aggressive,
+    result: {
+      cashBalances: { longTerm: 0, reserve: 2000, shortTerm: 2600 },
+      cashGap: 500,
+      grossInvestmentTarget: 500,
+      holdingAllocations: [{ accountId: "bonds", allocatedAmount: 500 }],
+      investmentMargin: 0,
+      ledgerCash: 0,
+      recommendedInvestment: 500,
+      tierTargets: { longTerm: 0, reserve: 2000, shortTerm: 2600 },
+      tierTransfers: [],
+      unallocatedCash: 0,
+    },
+  },
+};
+
 export const Sell: Story = {
   args: {
     holdings,
@@ -71,6 +115,31 @@ export const Sell: Story = {
       tierTargets: { longTerm: 1300, reserve: 2000, shortTerm: 2600 },
       tierTransfers: [],
       unallocatedCash: 1300,
+    },
+  },
+};
+
+export const SellBeforeTransfers: Story = {
+  args: {
+    holdings,
+    posture: Posture.Aggressive,
+    result: {
+      cashBalances: { longTerm: 100, reserve: 2000, shortTerm: 0 },
+      cashGap: 0,
+      grossInvestmentTarget: 0,
+      holdingAllocations: [],
+      investmentMargin: 900,
+      ledgerCash: 0,
+      recommendedInvestment: -500,
+      tierTargets: { longTerm: 0, reserve: 2000, shortTerm: 600 },
+      tierTransfers: [
+        {
+          amount: 600,
+          from: ReconciliationAccountTier.LongTerm,
+          to: ReconciliationAccountTier.ShortTerm,
+        },
+      ],
+      unallocatedCash: 0,
     },
   },
 };

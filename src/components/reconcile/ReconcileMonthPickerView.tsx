@@ -1,15 +1,18 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
+import { ReconcileDiscardChangesDialogView } from "./ReconcileDiscardChangesDialogView";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY as COPY } from "./ReconcileMonthPickerView.copy";
 
 export interface ReconcileMonthPickerViewProps {
   disabled?: boolean;
+  /** Changing month would lose entered values, so it asks first. */
+  hasUnsavedChanges?: boolean;
   /** `YYYY-MM` */
   month: string;
   onMonthChange: (month: string) => void;
@@ -17,10 +20,19 @@ export interface ReconcileMonthPickerViewProps {
 
 export function ReconcileMonthPickerView({
   disabled = false,
+  hasUnsavedChanges = false,
   month,
   onMonthChange,
 }: ReconcileMonthPickerViewProps) {
   const labelId = useId();
+  // The month asked for, while the user decides whether to lose their changes.
+  const [pendingMonth, setPendingMonth] = useState<string>();
+
+  const step = (months: number) => {
+    const nextMonth = shiftReconciliationMonth(month, months);
+    if (hasUnsavedChanges) setPendingMonth(nextMonth);
+    else onMonthChange(nextMonth);
+  };
 
   return (
     <div className="space-y-1">
@@ -35,7 +47,7 @@ export function ReconcileMonthPickerView({
           aria-label={COPY.previousMonth}
           disabled={disabled}
           onClick={() => {
-            onMonthChange(shiftReconciliationMonth(month, -1));
+            step(-1);
           }}
         >
           <ChevronLeft />
@@ -53,12 +65,23 @@ export function ReconcileMonthPickerView({
           aria-label={COPY.nextMonth}
           disabled={disabled}
           onClick={() => {
-            onMonthChange(shiftReconciliationMonth(month, 1));
+            step(1);
           }}
         >
           <ChevronRight />
         </Button>
       </div>
+      <ReconcileDiscardChangesDialogView
+        month={month}
+        onDiscard={() => {
+          setPendingMonth(undefined);
+          if (pendingMonth !== undefined) onMonthChange(pendingMonth);
+        }}
+        onStay={() => {
+          setPendingMonth(undefined);
+        }}
+        open={pendingMonth !== undefined}
+      />
     </div>
   );
 }

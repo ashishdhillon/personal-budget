@@ -16,10 +16,10 @@ export const POSTURE_CARD_COPY = {
     "Keep as much invested as possible. Buy the full amount your ledgers call for, even if that leaves you short of cash. In a month they call for no buy, sell only as much as you need for cash, and never more than your investments are ahead of your ledgers by, counting this month's ledger activity.",
   postureBalanced: "Balanced",
   postureBalancedDescription:
-    "Buy less when your investments are ahead of your ledgers. Sell only when your ledgers call for it, and less when your investments are behind.",
+    "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell only when your ledgers call for it, and less when your investments are behind.",
   postureConservative: "Conservative",
   postureConservativeDescription:
-    "Buy less when your investments are ahead of your ledgers. Sell everything they are ahead by, counting this month's ledger activity, even if you don't need the cash, and never less than your ledgers call for.",
+    "Buy what your ledgers call for, but only up to your ledger balances, so a gain means a smaller buy. Sell everything your investments are ahead by, counting this month's ledger activity, even if you don't need the cash, and never less than your ledgers call for.",
   saveError: "Failed to save your posture. Please try again.",
   title: "Posture",
 } as const;

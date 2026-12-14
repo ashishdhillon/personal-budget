@@ -67,6 +67,152 @@ describe("ReconcileResultsView", () => {
     );
   });
 
+  it("says a buy comes out of Long-term cash", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult()}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.covered(
+          currencyFormatter.format(175),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says to make the transfers that pay for a buy first", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({
+          cashBalances: { longTerm: 100, reserve: 1000, shortTerm: 3000 },
+          tierTransfers: [
+            {
+              amount: 75,
+              from: ReconciliationAccountTier.ShortTerm,
+              to: ReconciliationAccountTier.LongTerm,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.afterTransfers(
+          currencyFormatter.format(175),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says when the cash for a buy isn't there", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({
+          cashBalances: { longTerm: 100, reserve: 1000, shortTerm: 3000 },
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.buyHint.short(
+          currencyFormatter.format(175),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says a sale goes into Long-term cash", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ recommendedInvestment: -80 })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.sellHint.inAnyOrder(
+          currencyFormatter.format(80),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says to sell before transfers that need the proceeds", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Aggressive}
+        result={makeResult({
+          cashBalances: { longTerm: 100, reserve: 2000, shortTerm: 0 },
+          recommendedInvestment: -500,
+          tierTransfers: [
+            {
+              amount: 600,
+              from: ReconciliationAccountTier.LongTerm,
+              to: ReconciliationAccountTier.ShortTerm,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_RESULTS_VIEW_COPY.sellHint.beforeTransfers(
+          currencyFormatter.format(500),
+        ),
+      ),
+    ).toBeDefined();
+  });
+
+  it.each([
+    ["there is none", 0],
+    ["it is under a cent", 1e-13],
+  ])("doesn't mention a trade when %s", (_name, recommendedInvestment) => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ recommendedInvestment })}
+      />,
+    );
+    const zero = currencyFormatter.format(0);
+    expect(
+      [
+        ...Object.values(RECONCILE_RESULTS_VIEW_COPY.buyHint),
+        ...Object.values(RECONCILE_RESULTS_VIEW_COPY.sellHint),
+      ].map((hint) => screen.queryByText(hint(zero))),
+    ).toEqual([null, null, null, null, null, null]);
+  });
+
+  it.each([
+    ["buy", 175],
+    ["sell", -80],
+    ["none", 0],
+  ] as const)(
+    "explains an empty transfer list when the trade is %s",
+    (trade, recommendedInvestment) => {
+      render(
+        <ReconcileResultsView
+          holdings={holdings}
+          posture={Posture.Balanced}
+          result={makeResult({ recommendedInvestment })}
+        />,
+      );
+      expect(
+        screen.getByText(RECONCILE_TIER_TRANSFERS_VIEW_COPY.emptyState[trade]),
+      ).toBeDefined();
+    },
+  );
+
   it("shows the unallocated cash", () => {
     render(
       <ReconcileResultsView

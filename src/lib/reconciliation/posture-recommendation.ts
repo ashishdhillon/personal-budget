@@ -28,10 +28,13 @@ export interface TradeRecommendationInput {
  *   and never sells in a month they call for a buy, even once it is made. In
  *   other months it sells only what cash needs and investments can spare: the
  *   smaller of the cash gap and the amount ahead.
- * - Balanced buys less when ahead. It sells only when the ledgers call for it,
+ * - Balanced buys what the ledgers call for, but only up to their balances, so
+ *   being ahead means a smaller buy. It sells only when the ledgers call for it,
  *   and less when behind.
- * - Conservative buys less when ahead. It sells everything ahead, and never
- *   less than the ledgers call for.
+ * - Conservative buys the same way. It sells everything ahead, and never less
+ *   than the ledgers call for.
+ *
+ * Being behind never makes a buy larger than the ledgers call for.
  *
  * "Ahead" is how far investments would be above the ledgers' month-end
  * investment portions had nothing been invested yet this month. Money already
