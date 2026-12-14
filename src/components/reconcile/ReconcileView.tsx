@@ -4,17 +4,20 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
+import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
 import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";
 import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
 import { ReconcileResultsView } from "./ReconcileResultsView";
@@ -28,13 +31,15 @@ export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   alreadyInvested: number | undefined;
+  cardBalances: Record<string, CardBalances | undefined>;
+  cards: CreditCard[];
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** Loading any of the data failed. */
   hasError?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
-  /** Accounts, expenses, ledgers, posture or the saved month are still loading. */
+  /** Accounts, cards, expenses, ledgers, posture or the saved month are still loading. */
   isLoading?: boolean;
   /** `YYYY-MM` */
   month: string;
@@ -43,6 +48,7 @@ export interface ReconcileViewProps {
     balance: number | undefined,
   ) => void;
   onAlreadyInvestedChange: (amount: number | undefined) => void;
+  onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
   onExpenseAmountChange: (
     expenseId: string,
     amount: number | undefined,
@@ -56,8 +62,8 @@ export interface ReconcileViewProps {
   outcome: ReconciliationOutcome;
   posture: Posture;
   /**
-   * The result shown is the one saved for the month, and today's accounts,
-   * ledgers or posture would give a different one.
+   * The result shown is the one saved for the month, and today's setup
+   * would give a different one.
    */
   resultChangedSinceSave?: boolean;
   /** Save state of the month's entries. */
@@ -68,6 +74,8 @@ export function ReconcileView({
   accountBalances,
   accounts,
   alreadyInvested,
+  cardBalances,
+  cards,
   expenseAmounts,
   expenses,
   hasError = false,
@@ -77,6 +85,7 @@ export function ReconcileView({
   month,
   onAccountBalanceChange,
   onAlreadyInvestedChange,
+  onCardBalancesChange,
   onExpenseAmountChange,
   onHoldingBalanceChange,
   onMonthChange,
@@ -180,6 +189,13 @@ export function ReconcileView({
               onAccountBalanceChange={onAccountBalanceChange}
               onExpenseAmountChange={onExpenseAmountChange}
             />
+            {cards.length > 0 && (
+              <ReconcileCardInputsView
+                cardBalances={cardBalances}
+                cards={cards}
+                onCardBalancesChange={onCardBalancesChange}
+              />
+            )}
             <ReconcileInvestmentInputsView
               alreadyInvested={alreadyInvested}
               holdingBalances={holdingBalances}
@@ -193,10 +209,12 @@ export function ReconcileView({
           {outcome.result === undefined ? (
             <ReconcileMissingInputsView
               accounts={cashAccounts}
+              cards={cards}
               completeness={outcome.completeness}
               expenses={expenses}
               holdings={holdings}
               holdingsNeeded={outcome.holdingsNeeded}
+              missingCardIds={outcome.missingCardIds}
               missingHoldingIds={outcome.missingHoldingIds}
             />
           ) : (

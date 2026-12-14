@@ -1,9 +1,11 @@
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 
 import type { AllocationResult } from "./allocation-distribution";
 import type { DataCompletenessResult } from "./data-completeness";
@@ -30,6 +32,9 @@ export interface ReconciliationInputs {
   accounts: ReconciliationAccount[];
   /** Contributions already made to investment holdings this month. */
   alreadyInvestedThisMonth: number;
+  /** Entered card balances, keyed by card id. Money owed, never cash. */
+  cardBalances: Record<string, CardBalances | undefined>;
+  cards: CreditCard[];
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** Entered actual balances of the holdings, keyed by holding id. */
@@ -73,6 +78,8 @@ export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded: boolean;
+  /** Cards with either balance still to enter. */
+  missingCardIds: string[];
   missingHoldingIds: string[];
   /**
    * Present only when there is at least one cash account, holdings exist for

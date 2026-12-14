@@ -8,6 +8,7 @@ const meta: Meta<typeof ExpensesView> = {
   component: ExpensesView,
   title: "Expenses/ExpensesView",
   args: {
+    cards: [{ id: "visa", name: "Visa" }],
     expenses: [],
     onAddExpense: () => undefined,
     onDeleteExpense: () => undefined,
@@ -34,16 +35,30 @@ export const Populated: Story = {
         typicalAmount: 120,
       },
       {
+        cardId: "visa",
         id: "2",
+        name: "Streaming",
+        type: ReconciliationExpenseType.NotSetAside,
+        typicalAmount: 15,
+      },
+    ],
+  },
+};
+
+export const OlderSettings: Story = {
+  args: {
+    expenses: [
+      {
+        id: "1",
         name: "Credit card",
         type: ReconciliationExpenseType.RunningBalance,
         typicalAmount: 850,
       },
       {
-        id: "3",
-        name: "Streaming",
+        id: "2",
+        name: "Gym",
         type: ReconciliationExpenseType.NotSetAside,
-        typicalAmount: 15,
+        typicalAmount: 40,
       },
     ],
   },

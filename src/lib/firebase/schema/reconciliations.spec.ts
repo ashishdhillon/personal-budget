@@ -48,6 +48,16 @@ describe("reconciliationToFirebase", () => {
 });
 
 describe("firebaseToReconciliation", () => {
+  it("reads a month saved before cards existed as having no card balances", () => {
+    const stored = reconciliationToFirebase(makeReconciliation());
+    expect(
+      firebaseToReconciliation("2026-09", {
+        ...stored,
+        cardBalances: undefined,
+      }).cardBalances,
+    ).toEqual({});
+  });
+
   it("round-trips a saved reconciliation", () => {
     const reconciliation = makeReconciliation({ month: "2026-09" });
     expect(

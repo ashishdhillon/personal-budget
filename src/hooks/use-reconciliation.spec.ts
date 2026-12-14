@@ -7,8 +7,13 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import {
+  type ReconciliationExpense,
+  ReconciliationExpenseType,
+} from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
 import { useReconciliation } from "./use-reconciliation";
@@ -24,17 +29,33 @@ const mockAccounts = vi.fn(() => ({
   isLoading: false,
   reconciliationAccounts: [checking],
 }));
+const mockCards = vi.fn(() => ({
+  creditCards: [] as CreditCard[],
+  error: undefined as Error | undefined,
+  isLoading: false,
+  loadedCards: [] as CreditCard[] | undefined,
+}));
+const cardsArgs = vi.fn();
 const mockGetLedgerMonthFigures = vi.fn();
+
+vi.mock("./use-credit-cards", () => ({
+  useCreditCards: (...args: unknown[]) => {
+    cardsArgs(...args);
+    return mockCards();
+  },
+}));
 
 vi.mock("./use-reconciliation-accounts", () => ({
   useReconciliationAccounts: () => mockAccounts(),
 }));
 
+const mockExpenses = vi.fn(() => [] as ReconciliationExpense[]);
+
 vi.mock("./use-reconciliation-expenses", () => ({
   useReconciliationExpenses: () => ({
     error: undefined,
     isLoading: false,
-    reconciliationExpenses: [],
+    reconciliationExpenses: mockExpenses(),
   }),
 }));
 
@@ -77,6 +98,7 @@ function wrapper({ children }: { children: ReactNode }) {
 const entries = {
   accountBalances: { checking: 1000 },
   alreadyInvestedThisMonth: 0,
+  cardBalances: {},
   expenseAmounts: {},
   holdingBalances: { stocks: 300 },
 };
@@ -119,6 +141,93 @@ describe("useReconciliation", () => {
       { wrapper },
     );
     expect(result.current.outcome.missingHoldingIds).toEqual(["stocks"]);
+  });
+
+  it("reports a card with a balance missing", () => {
+    mockCards.mockReturnValue({
+      creditCards: [{ id: "visa", name: "Visa" }],
+      error: undefined,
+      isLoading: false,
+      loadedCards: [{ id: "visa", name: "Visa" }],
+    });
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.outcome.missingCardIds).toEqual(["visa"]);
+  });
+
+  it("asks for the amount of an expense charged to a deleted card", () => {
+    mockExpenses.mockReturnValue([
+      {
+        cardId: "gone",
+        id: "gym",
+        name: "Gym",
+        type: ReconciliationExpenseType.NotSetAside,
+        typicalAmount: 40,
+      },
+    ]);
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.outcome.completeness.missingExpenseIds).toEqual([
+      "gym",
+    ]);
+  });
+
+  it("checks the cards against the expenses", () => {
+    const expenses = [
+      {
+        cardId: "visa",
+        id: "gym",
+        name: "Gym",
+        type: ReconciliationExpenseType.NotSetAside,
+        typicalAmount: 40,
+      },
+    ];
+    mockExpenses.mockReturnValue(expenses);
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    renderHook(() => useReconciliation("uid-1", "2026-05", entries), {
+      wrapper,
+    });
+    expect(cardsArgs).toHaveBeenLastCalledWith("uid-1", expenses);
+  });
+
+  it("surfaces an error loading the cards", () => {
+    const error = new Error("cards failed");
+    mockCards.mockReturnValue({
+      creditCards: [],
+      error,
+      isLoading: false,
+      loadedCards: undefined,
+    });
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.error).toBe(error);
+  });
+
+  it("is loading while the cards load", async () => {
+    mockCards.mockReturnValue({
+      creditCards: [],
+      error: undefined,
+      isLoading: true,
+      loadedCards: undefined,
+    });
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(mockGetLedgerMonthFigures).toHaveResolved();
+    });
+    expect(result.current.isLoading).toBe(true);
   });
 
   it("surfaces a subscription error", () => {

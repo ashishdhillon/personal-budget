@@ -5,6 +5,7 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
+import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "./ReconcileCardInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
@@ -21,6 +22,7 @@ const incomplete: ReconciliationOutcome = {
     missingExpenseIds: [],
   },
   holdingsNeeded: false,
+  missingCardIds: [],
   missingHoldingIds: [],
   result: undefined,
 };
@@ -32,6 +34,7 @@ const complete: ReconciliationOutcome = {
     missingExpenseIds: [],
   },
   holdingsNeeded: false,
+  missingCardIds: [],
   missingHoldingIds: [],
   result: {
     cashBalances: { longTerm: 0, reserve: 0, shortTerm: 500 },
@@ -59,6 +62,8 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
         },
       ]}
       alreadyInvested={undefined}
+      cardBalances={{}}
+      cards={[]}
       expenseAmounts={{}}
       expenses={[]}
       holdingBalances={{}}
@@ -66,6 +71,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       month="2026-05"
       onAccountBalanceChange={() => undefined}
       onAlreadyInvestedChange={() => undefined}
+      onCardBalancesChange={() => undefined}
       onExpenseAmountChange={() => undefined}
       onHoldingBalanceChange={() => undefined}
       onMonthChange={() => undefined}
@@ -90,6 +96,20 @@ describe("ReconcileView", () => {
     expect(
       screen.getByLabelText(RECONCILE_VIEW_COPY.monthLabel).textContent,
     ).toBe("2026-05");
+  });
+
+  it("leaves the card section out when there are no cards", () => {
+    renderView({ cards: [] });
+    expect(
+      screen.queryByText(RECONCILE_CARD_INPUTS_VIEW_COPY.heading),
+    ).toBeNull();
+  });
+
+  it("shows the card section when there are cards", () => {
+    renderView({ cards: [{ id: "visa", name: "Visa" }] });
+    expect(
+      screen.getByText(RECONCILE_CARD_INPUTS_VIEW_COPY.heading),
+    ).toBeDefined();
   });
 
   it("reports the previous month", () => {

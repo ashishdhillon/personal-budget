@@ -1,0 +1,52 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
+import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "./ReconcileCardInputsView.copy";
+
+afterEach(cleanup);
+
+function renderView(onCardBalancesChange = vi.fn()) {
+  render(
+    <ReconcileCardInputsView
+      cardBalances={{ visa: { statementBalance: 500 } }}
+      cards={[{ id: "visa", name: "Visa" }]}
+      onCardBalancesChange={onCardBalancesChange}
+    />,
+  );
+  return onCardBalancesChange;
+}
+
+describe("ReconcileCardInputsView", () => {
+  it("shows the entered balance", () => {
+    renderView();
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        COPY.statementBalanceAriaLabel("Visa"),
+      ).value,
+    ).toBe("500");
+  });
+
+  it("keeps the other balance when one is entered", () => {
+    const onCardBalancesChange = renderView();
+    fireEvent.change(
+      screen.getByLabelText(COPY.totalBalanceAriaLabel("Visa")),
+      { target: { value: "720.5" } },
+    );
+    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("visa", {
+      statementBalance: 500,
+      totalBalance: 720.5,
+    });
+  });
+
+  it("reports a cleared balance as undefined", () => {
+    const onCardBalancesChange = renderView();
+    fireEvent.change(
+      screen.getByLabelText(COPY.statementBalanceAriaLabel("Visa")),
+      { target: { value: "" } },
+    );
+    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("visa", {
+      statementBalance: undefined,
+    });
+  });
+});

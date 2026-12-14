@@ -1,5 +1,6 @@
 "use client";
 
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -9,25 +10,30 @@ import { RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY } from "./ReconcileMissingIn
 
 export interface ReconcileMissingInputsViewProps {
   accounts: ReconciliationAccount[];
+  cards: CreditCard[];
   completeness: DataCompletenessResult;
   expenses: ReconciliationExpense[];
   holdings: InvestmentAccount[];
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded?: boolean;
+  missingCardIds: string[];
   missingHoldingIds: string[];
 }
 
 export function ReconcileMissingInputsView({
   accounts,
+  cards,
   completeness,
   expenses,
   holdings,
   holdingsNeeded = false,
+  missingCardIds,
   missingHoldingIds,
 }: ReconcileMissingInputsViewProps) {
   const missingAccounts = accounts.filter((a) =>
     completeness.missingAccountIds.includes(a.id),
   );
+  const missingCards = cards.filter((c) => missingCardIds.includes(c.id));
   const missingExpenses = expenses.filter((e) =>
     completeness.missingExpenseIds.includes(e.id),
   );
@@ -60,6 +66,16 @@ export function ReconcileMissingInputsView({
           <ul aria-label={COPY.expensesLabel} className="list-disc pl-5">
             {missingExpenses.map((expense) => (
               <li key={expense.id}>{expense.name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {missingCards.length > 0 && (
+        <div>
+          <h3 className="font-medium">{COPY.cardsLabel}</h3>
+          <ul aria-label={COPY.cardsLabel} className="list-disc pl-5">
+            {missingCards.map((card) => (
+              <li key={card.id}>{card.name}</li>
             ))}
           </ul>
         </div>

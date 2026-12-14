@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import type {
+  CardBalances,
+  Reconciliation,
+} from "@/lib/firebase/schema/reconciliations";
 
 import type {
   ReconciliationInputs,
@@ -22,6 +25,14 @@ const idSchema = z
   .regex(/^[^.$#[\]/]+$/, "id must be a valid RTDB key");
 
 const amountsSchema = z.record(idSchema, z.number());
+
+const cardBalancesSchema = z.record(
+  idSchema,
+  z.object({
+    statementBalance: z.number().optional(),
+    totalBalance: z.number().optional(),
+  }),
+);
 
 const tierAmountsSchema = z.object({
   longTerm: z.number(),
@@ -53,6 +64,7 @@ const resultSchema = z.object({
 export const saveReconciliationSchema = z.object({
   accountBalances: amountsSchema,
   alreadyInvestedThisMonth: z.number().nonnegative(),
+  cardBalances: cardBalancesSchema.default({}),
   expenseAmounts: amountsSchema,
   holdingBalances: amountsSchema,
   result: resultSchema.optional(),
@@ -65,6 +77,7 @@ export type ReconciliationEntryValues = Pick<
   ReconciliationInputs,
   | "accountBalances"
   | "alreadyInvestedThisMonth"
+  | "cardBalances"
   | "expenseAmounts"
   | "holdingBalances"
 >;
@@ -79,6 +92,16 @@ function enteredAmounts(
   );
 }
 
+function enteredCardBalances(
+  cardBalances: Record<string, CardBalances | undefined>,
+): Record<string, CardBalances> {
+  return Object.fromEntries(
+    Object.entries(cardBalances)
+      .map(([id, balances]) => [id, enteredAmounts({ ...balances })] as const)
+      .filter(([, balances]) => Object.keys(balances).length > 0),
+  );
+}
+
 /** The save payload for the entries; blank values are left out. */
 export function toSaveReconciliationInput(
   entries: ReconciliationEntryValues,
@@ -87,6 +110,7 @@ export function toSaveReconciliationInput(
   return {
     accountBalances: enteredAmounts(entries.accountBalances),
     alreadyInvestedThisMonth: entries.alreadyInvestedThisMonth,
+    cardBalances: enteredCardBalances(entries.cardBalances),
     expenseAmounts: enteredAmounts(entries.expenseAmounts),
     holdingBalances: enteredAmounts(entries.holdingBalances),
     ...(result !== undefined ? { result } : {}),
@@ -99,6 +123,7 @@ export function hasEntries(entries: ReconciliationEntryValues): boolean {
   return (
     input.alreadyInvestedThisMonth !== 0 ||
     Object.keys(input.accountBalances).length > 0 ||
+    Object.keys(input.cardBalances).length > 0 ||
     Object.keys(input.expenseAmounts).length > 0 ||
     Object.keys(input.holdingBalances).length > 0
   );
@@ -143,8 +168,7 @@ export function sameResult(
 /**
  * Whether the entries are the ones the month was saved with. Only the entries
  * count: a saved month is a record of that month, so a result that would
- * differ today (accounts, ledgers or posture changed since) doesn't make it
- * unsaved.
+ * differ today, because the setup has changed since, doesn't make it unsaved.
  */
 export function entriesMatchSaved(
   entries: ReconciliationEntryValues,
@@ -154,6 +178,7 @@ export function entriesMatchSaved(
   return (
     input.alreadyInvestedThisMonth === saved.alreadyInvestedThisMonth &&
     sameAmounts(input.accountBalances, saved.accountBalances) &&
+    canonicalJson(input.cardBalances) === canonicalJson(saved.cardBalances) &&
     sameAmounts(input.expenseAmounts, saved.expenseAmounts) &&
     sameAmounts(input.holdingBalances, saved.holdingBalances)
   );

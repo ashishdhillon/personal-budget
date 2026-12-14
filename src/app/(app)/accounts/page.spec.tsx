@@ -23,6 +23,11 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 
+// Has its own spec and loads its own data.
+vi.mock("@/components/credit-cards/CreditCardSection", () => ({
+  CreditCardSection: () => null,
+}));
+
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),
 }));

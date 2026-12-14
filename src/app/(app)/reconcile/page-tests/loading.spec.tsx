@@ -60,6 +60,7 @@ describe("ReconcilePage — loading a month", () => {
       makeReconciliation({
         accountBalances: { a1: 1800 },
         alreadyInvestedThisMonth: 60,
+        cardBalances: { visa: { statementBalance: 310, totalBalance: 450 } },
         expenseAmounts: { e1: 90 },
         holdingBalances: { h1: 4000 },
       }),
@@ -69,6 +70,7 @@ describe("ReconcilePage — loading a month", () => {
       expect(lastEntries()).toEqual({
         accountBalances: { a1: 1800 },
         alreadyInvestedThisMonth: 60,
+        cardBalances: { visa: { statementBalance: 310, totalBalance: 450 } },
         expenseAmounts: { e1: 90 },
         holdingBalances: { h1: 4000 },
       });
@@ -159,6 +161,7 @@ describe("ReconcilePage — loading a month", () => {
       expect(lastEntries()).toEqual({
         accountBalances: {},
         alreadyInvestedThisMonth: 0,
+        cardBalances: {},
         expenseAmounts: {},
         holdingBalances: {},
       });

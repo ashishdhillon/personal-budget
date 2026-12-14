@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { ExpenseTypeField } from "@/components/expenses/ExpenseTypeField";
+import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "./CreateExpenseDialog.copy";
 
@@ -20,8 +20,10 @@ export interface CreateExpenseDialogViewProps {
   onOpenChange: (open: boolean) => void;
   name: string;
   onNameChange: (value: string) => void;
-  type: ReconciliationExpenseType;
-  onTypeChange: (value: ReconciliationExpenseType) => void;
+  cardId: string | undefined;
+  /** Undefined until the cards load. */
+  cards: CreditCard[] | undefined;
+  onCardIdChange: (cardId: string | undefined) => void;
   typicalAmount: string;
   onTypicalAmountChange: (value: string) => void;
   nameError: string | undefined;
@@ -36,8 +38,9 @@ export function CreateExpenseDialogView({
   onOpenChange,
   name,
   onNameChange,
-  type,
-  onTypeChange,
+  cardId,
+  cards,
+  onCardIdChange,
   typicalAmount,
   onTypicalAmountChange,
   nameError,
@@ -103,8 +106,6 @@ export function CreateExpenseDialogView({
               )}
             </div>
 
-            <ExpenseTypeField type={type} onTypeChange={onTypeChange} />
-
             {/* Monthly amount field */}
             <div className="flex flex-col gap-1.5">
               <label
@@ -139,6 +140,12 @@ export function CreateExpenseDialogView({
                 </p>
               )}
             </div>
+
+            <ExpenseCardField
+              cardId={cardId}
+              cards={cards}
+              onCardIdChange={onCardIdChange}
+            />
 
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">

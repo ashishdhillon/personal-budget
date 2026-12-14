@@ -41,9 +41,16 @@ const FirebaseReconciliationResultSchema = z.object({
   unallocatedCash: z.number(),
 });
 
+// Either balance is absent while the month is only partly entered.
+const cardBalancesSchema = z.object({
+  statementBalance: z.number().optional(),
+  totalBalance: z.number().optional(),
+});
+
 const FirebaseReconciliationSchema = z.object({
   accountBalances: amountsSchema.optional(),
   alreadyInvestedThisMonth: z.number(),
+  cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
   expenseAmounts: amountsSchema.optional(),
   holdingBalances: amountsSchema.optional(),
   result: FirebaseReconciliationResultSchema.optional(),
@@ -57,10 +64,15 @@ type FirebaseReconciliationResult = z.infer<
   typeof FirebaseReconciliationResultSchema
 >;
 
+/** A credit card's balances for a month; money owed is positive. */
+export type CardBalances = z.infer<typeof cardBalancesSchema>;
+
 export interface Reconciliation {
   /** Entered cash-account balances, keyed by `ReconciliationAccount` id. */
   accountBalances: Record<string, number>;
   alreadyInvestedThisMonth: number;
+  /** Entered card balances, keyed by `CreditCard` id. */
+  cardBalances: Record<string, CardBalances>;
   /** Entered expense amounts, keyed by `ReconciliationExpense` id. */
   expenseAmounts: Record<string, number>;
   /** Entered holding balances, keyed by `InvestmentAccount` id. */
@@ -118,6 +130,7 @@ export function reconciliationToFirebase(
   return {
     accountBalances: reconciliation.accountBalances,
     alreadyInvestedThisMonth: reconciliation.alreadyInvestedThisMonth,
+    cardBalances: reconciliation.cardBalances,
     expenseAmounts: reconciliation.expenseAmounts,
     holdingBalances: reconciliation.holdingBalances,
     ...(reconciliation.result !== undefined
@@ -135,6 +148,7 @@ export function firebaseToReconciliation(
   return {
     accountBalances: parsed.accountBalances ?? {},
     alreadyInvestedThisMonth: parsed.alreadyInvestedThisMonth,
+    cardBalances: parsed.cardBalances ?? {},
     expenseAmounts: parsed.expenseAmounts ?? {},
     holdingBalances: parsed.holdingBalances ?? {},
     month,

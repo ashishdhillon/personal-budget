@@ -5,7 +5,7 @@ export const CREATE_EXPENSE_DIALOG_COPY = {
   cancelButton: "Cancel",
   creatingButton: "Creating…",
   nameLabel: "Name",
-  namePlaceholder: "e.g. Credit card",
+  namePlaceholder: "e.g. Rent",
   nameRequiredError: "Name is required.",
   submitButton: "Create",
   submitError: "Failed to create expense. Please try again.",

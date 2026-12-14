@@ -1,8 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "../CreateExpenseDialogView";
@@ -14,8 +13,9 @@ const baseProps = {
   onOpenChange: vi.fn(),
   name: "",
   onNameChange: vi.fn(),
-  type: ReconciliationExpenseType.StatementBalance,
-  onTypeChange: vi.fn(),
+  cardId: undefined,
+  cards: [{ id: "visa", name: "Visa" }],
+  onCardIdChange: vi.fn(),
   typicalAmount: "",
   onTypicalAmountChange: vi.fn(),
   nameError: undefined,
@@ -36,11 +36,6 @@ describe("CreateExpenseDialogView — opening the creation form", () => {
     expect(
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
     ).toBeDefined();
-  });
-
-  it("renders the type field", () => {
-    render(<CreateExpenseDialogView {...baseProps} />);
-    expect(screen.getByText(EXPENSE_TYPE_COPY.fieldLabel)).toBeDefined();
   });
 
   it("renders the monthly amount field", () => {
@@ -77,57 +72,19 @@ describe("CreateExpenseDialogView — name field", () => {
   });
 });
 
-describe("CreateExpenseDialogView — type selection", () => {
-  it("renders the statement type button", () => {
-    render(<CreateExpenseDialogView {...baseProps} />);
-    expect(
-      screen.getByText(
-        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
-      ),
-    ).toBeDefined();
-  });
-
-  it("renders the running balance type button", () => {
-    render(<CreateExpenseDialogView {...baseProps} />);
-    expect(
-      screen.getByText(
-        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
-      ),
-    ).toBeDefined();
-  });
-
-  it("calls onTypeChange when running balance type is selected", () => {
-    const onTypeChange = vi.fn();
-    render(
-      <CreateExpenseDialogView {...baseProps} onTypeChange={onTypeChange} />,
-    );
-    fireEvent.click(
-      screen.getByText(
-        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
-      ),
-    );
-    expect(onTypeChange).toHaveBeenCalledWith(
-      ReconciliationExpenseType.RunningBalance,
-    );
-  });
-
-  it("calls onTypeChange when statement type is selected", () => {
-    const onTypeChange = vi.fn();
+describe("CreateExpenseDialogView — card field", () => {
+  it("reports the chosen card", () => {
+    const onCardIdChange = vi.fn();
     render(
       <CreateExpenseDialogView
         {...baseProps}
-        type={ReconciliationExpenseType.RunningBalance}
-        onTypeChange={onTypeChange}
+        onCardIdChange={onCardIdChange}
       />,
     );
-    fireEvent.click(
-      screen.getByText(
-        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
-      ),
-    );
-    expect(onTypeChange).toHaveBeenCalledWith(
-      ReconciliationExpenseType.StatementBalance,
-    );
+    fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
+      target: { value: "visa" },
+    });
+    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("visa");
   });
 });
 

@@ -1,0 +1,33 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+
+import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
+
+const meta: Meta<typeof ReconcileCardInputsView> = {
+  title: "Reconcile/ReconcileCardInputsView",
+  component: ReconcileCardInputsView,
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ReconcileCardInputsView>;
+
+export const Blank: Story = {
+  args: {
+    cardBalances: {},
+    cards: [
+      { id: "visa", name: "Visa" },
+      { id: "store", name: "Store card" },
+    ],
+    onCardBalancesChange: () => undefined,
+  },
+};
+
+export const Entered: Story = {
+  args: {
+    ...Blank.args,
+    cardBalances: {
+      store: { statementBalance: 80, totalBalance: 80 },
+      visa: { statementBalance: 500, totalBalance: 700 },
+    },
+  },
+};

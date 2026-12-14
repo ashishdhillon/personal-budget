@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+
+import { creditCardToFirebase, firebaseToCreditCard } from "./credit-cards";
+
+describe("credit card schema", () => {
+  it("stores only the name", () => {
+    expect(creditCardToFirebase({ name: "Visa" })).toEqual({ name: "Visa" });
+  });
+
+  it("takes the id from the record's key", () => {
+    expect(firebaseToCreditCard("card-7", { name: "Visa" })).toEqual({
+      id: "card-7",
+      name: "Visa",
+    });
+  });
+
+  it.each([
+    ["a missing name", {}],
+    ["a name that isn't text", { name: 5 }],
+  ])("rejects %s", (_name, stored) => {
+    expect(() => firebaseToCreditCard("card-7", stored)).toThrow();
+  });
+});

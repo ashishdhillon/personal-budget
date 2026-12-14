@@ -57,7 +57,13 @@ export async function updateReconciliationExpense(
   id: string,
   data: Partial<Omit<ReconciliationExpense, "id">>,
 ): Promise<void> {
-  const updates: Partial<FirebaseReconciliationExpense> = {};
+  const updates: Partial<
+    Omit<FirebaseReconciliationExpense, "cardId"> & { cardId: string | null }
+  > = {};
+  // Passed as undefined, the card is cleared: RTDB removes a key set to null.
+  if ("cardId" in data) {
+    updates.cardId = data.cardId ?? null;
+  }
   if (data.name !== undefined) {
     updates.name = data.name;
   }

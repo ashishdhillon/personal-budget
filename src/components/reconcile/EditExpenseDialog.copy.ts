@@ -4,7 +4,7 @@ export const EDIT_EXPENSE_DIALOG_COPY = {
   amountPlaceholder: "e.g. 450.00",
   cancelButton: "Cancel",
   nameLabel: "Name",
-  namePlaceholder: "e.g. Credit card",
+  namePlaceholder: "e.g. Rent",
   nameRequiredError: "Name is required.",
   savingButton: "Saving…",
   submitButton: "Save",

@@ -47,6 +47,8 @@ export function makeInputs(
     accountBalances: { checking: 3000, mm: 5000, savings: 1000 },
     accounts: [checking, savings, moneyMarket],
     alreadyInvestedThisMonth: 0,
+    cardBalances: {},
+    cards: [],
     expenseAmounts: { rent: 1600 },
     expenses: [rent],
     // Holdings match the ledgers' month-start portion of 300 exactly.

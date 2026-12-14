@@ -1,13 +1,32 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import {
+  hasReplacedType,
+  type ReconciliationExpense,
+} from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { EXPENSES_VIEW_COPY } from "./ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "./ExpenseType.copy";
 
+function countsAs(
+  expense: ReconciliationExpense,
+  cards: CreditCard[] | undefined,
+): string {
+  if (expense.cardId === undefined) {
+    return EXPENSE_TYPE_COPY.labels[expense.type];
+  }
+  const card = cards?.find(({ id }) => id === expense.cardId);
+  return card === undefined
+    ? EXPENSES_VIEW_COPY.chargedToUnknownCard
+    : EXPENSES_VIEW_COPY.chargedTo(card.name);
+}
+
 export interface ExpensesViewProps {
+  /** Undefined until the cards load. */
+  cards: CreditCard[] | undefined;
   expenses: ReconciliationExpense[];
   /** The expenses failed to load. */
   hasError?: boolean;
@@ -19,6 +38,7 @@ export interface ExpensesViewProps {
 }
 
 export function ExpensesView({
+  cards,
   expenses,
   hasError = false,
   isLoading = false,
@@ -39,6 +59,10 @@ export function ExpensesView({
         </Button>
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        {EXPENSES_VIEW_COPY.tagline}
+      </p>
+
       {hasError && (
         <p role="alert" className="text-sm text-destructive">
           {EXPENSES_VIEW_COPY.loadError}
@@ -57,6 +81,12 @@ export function ExpensesView({
         </p>
       )}
 
+      {isReady && expenses.some(hasReplacedType) && (
+        <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+          {EXPENSES_VIEW_COPY.replacedTypeNote}
+        </p>
+      )}
+
       {isReady && expenses.length > 0 && (
         <ul
           aria-label={EXPENSES_VIEW_COPY.title}
@@ -71,7 +101,7 @@ export function ExpensesView({
                 <span className="font-medium break-words">{expense.name}</span>
                 <span className="text-xs text-muted-foreground">
                   {EXPENSES_VIEW_COPY.expenseDetail(
-                    EXPENSE_TYPE_COPY.labels[expense.type],
+                    countsAs(expense, cards),
                     currencyFormatter.format(expense.typicalAmount),
                   )}
                 </span>

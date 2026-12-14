@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { makeReconciliation, makeReconciliationResult } from "./fixtures";
+import {
+  makeReconciliation,
+  makeReconciliationResult,
+  makeSaveReconciliationInput,
+} from "./fixtures";
 import {
   entriesMatchSaved,
   hasEntries,
   type ReconciliationEntryValues,
   sameResult,
+  saveReconciliationSchema,
   toSaveReconciliationInput,
 } from "./save-reconciliation";
 
@@ -15,11 +20,21 @@ function makeEntries(
   return {
     accountBalances: { "account-a": 1500 },
     alreadyInvestedThisMonth: 130,
+    cardBalances: {
+      "card-a": { statementBalance: 480, totalBalance: 730 },
+    },
     expenseAmounts: { "expense-a": 240 },
     holdingBalances: { "holding-a": 6650 },
     ...overrides,
   };
 }
+
+describe("saveReconciliationSchema", () => {
+  it("accepts a save from before cards existed", () => {
+    const older = { ...makeSaveReconciliationInput(), cardBalances: undefined };
+    expect(saveReconciliationSchema.parse(older).cardBalances).toEqual({});
+  });
+});
 
 describe("toSaveReconciliationInput", () => {
   it("leaves out blank values", () => {
@@ -30,6 +45,19 @@ describe("toSaveReconciliationInput", () => {
       undefined,
     );
     expect(input.accountBalances).toEqual({ "account-a": 700 });
+  });
+
+  it("leaves out blank card balances", () => {
+    const input = toSaveReconciliationInput(
+      makeEntries({
+        cardBalances: {
+          "card-a": { statementBalance: undefined, totalBalance: 90 },
+          "card-b": { statementBalance: undefined, totalBalance: undefined },
+        },
+      }),
+      undefined,
+    );
+    expect(input.cardBalances).toEqual({ "card-a": { totalBalance: 90 } });
   });
 
   it("includes the result when there is one", () => {
@@ -89,6 +117,32 @@ describe("entriesMatchSaved", () => {
     ).toBe(false);
   });
 
+  it("detects a changed card balance", () => {
+    expect(
+      entriesMatchSaved(
+        makeEntries({
+          cardBalances: {
+            "card-a": { statementBalance: 480, totalBalance: 731 },
+          },
+        }),
+        makeReconciliation(),
+      ),
+    ).toBe(false);
+  });
+
+  it("ignores the order card balances were entered in", () => {
+    expect(
+      entriesMatchSaved(
+        makeEntries({
+          cardBalances: {
+            "card-a": { totalBalance: 730, statementBalance: 480 },
+          },
+        }),
+        makeReconciliation(),
+      ),
+    ).toBe(true);
+  });
+
   it("detects a changed amount already invested", () => {
     expect(
       entriesMatchSaved(
@@ -133,6 +187,7 @@ describe("hasEntries", () => {
   const blank: ReconciliationEntryValues = {
     accountBalances: { "account-a": undefined },
     alreadyInvestedThisMonth: 0,
+    cardBalances: {},
     expenseAmounts: {},
     holdingBalances: {},
   };
@@ -145,6 +200,12 @@ describe("hasEntries", () => {
     expect(hasEntries({ ...blank, holdingBalances: { "holding-a": 0 } })).toBe(
       true,
     );
+  });
+
+  it("is true once a card balance is entered", () => {
+    expect(
+      hasEntries({ ...blank, cardBalances: { "card-a": { totalBalance: 0 } } }),
+    ).toBe(true);
   });
 
   it("is true once an amount already invested is entered", () => {

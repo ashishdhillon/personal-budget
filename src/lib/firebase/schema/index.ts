@@ -2,6 +2,7 @@ export * from "./annuities";
 export * from "./annuity-payments";
 export * from "./budget-ledger-transactions";
 export * from "./budget-ledgers";
+export * from "./credit-cards";
 export * from "./investments";
 export * from "./parse-collection";
 export * from "./reconciliation-accounts";

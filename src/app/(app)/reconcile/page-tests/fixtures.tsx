@@ -15,10 +15,12 @@ export function reconciliationState(complete: boolean) {
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
+    cards: [],
     error: undefined,
     expenses: [],
     holdings: [],
     isLoading: false,
+    loadedCards: [{ id: "visa", name: "Visa" }],
     outcome: {
       completeness: {
         isComplete: complete,
@@ -26,6 +28,7 @@ export function reconciliationState(complete: boolean) {
         missingExpenseIds: [],
       },
       holdingsNeeded: false,
+      missingCardIds: [],
       missingHoldingIds: [],
       result: complete ? result : undefined,
     },

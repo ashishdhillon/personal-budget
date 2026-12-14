@@ -31,6 +31,7 @@ describe("ReconcileMissingInputsView", () => {
     render(
       <ReconcileMissingInputsView
         accounts={accounts}
+        cards={[]}
         completeness={{
           isComplete: false,
           missingAccountIds: ["a2"],
@@ -38,6 +39,7 @@ describe("ReconcileMissingInputsView", () => {
         }}
         expenses={expenses}
         holdings={holdings}
+        missingCardIds={[]}
         missingHoldingIds={[]}
       />,
     );
@@ -52,6 +54,7 @@ describe("ReconcileMissingInputsView", () => {
     render(
       <ReconcileMissingInputsView
         accounts={accounts}
+        cards={[]}
         completeness={{
           isComplete: false,
           missingAccountIds: [],
@@ -59,6 +62,7 @@ describe("ReconcileMissingInputsView", () => {
         }}
         expenses={expenses}
         holdings={holdings}
+        missingCardIds={[]}
         missingHoldingIds={[]}
       />,
     );
@@ -73,6 +77,7 @@ describe("ReconcileMissingInputsView", () => {
     render(
       <ReconcileMissingInputsView
         accounts={accounts}
+        cards={[]}
         completeness={{
           isComplete: false,
           missingAccountIds: [],
@@ -80,6 +85,7 @@ describe("ReconcileMissingInputsView", () => {
         }}
         expenses={expenses}
         holdings={holdings}
+        missingCardIds={[]}
         missingHoldingIds={[]}
       />,
     );
@@ -90,10 +96,14 @@ describe("ReconcileMissingInputsView", () => {
     ).toBeNull();
   });
 
-  it("lists the holdings whose balance is missing", () => {
+  it("lists only the cards with a balance missing", () => {
     render(
       <ReconcileMissingInputsView
         accounts={accounts}
+        cards={[
+          { id: "visa", name: "Visa" },
+          { id: "store", name: "Store card" },
+        ]}
         completeness={{
           isComplete: true,
           missingAccountIds: [],
@@ -101,6 +111,30 @@ describe("ReconcileMissingInputsView", () => {
         }}
         expenses={expenses}
         holdings={holdings}
+        missingCardIds={["store"]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByRole("list", {
+        name: RECONCILE_MISSING_INPUTS_VIEW_COPY.cardsLabel,
+      }).textContent,
+    ).toBe("Store card");
+  });
+
+  it("lists the holdings whose balance is missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={expenses}
+        holdings={holdings}
+        missingCardIds={[]}
         missingHoldingIds={["h1"]}
       />,
     );
@@ -115,6 +149,7 @@ describe("ReconcileMissingInputsView", () => {
     render(
       <ReconcileMissingInputsView
         accounts={accounts}
+        cards={[]}
         completeness={{
           isComplete: true,
           missingAccountIds: [],
@@ -123,6 +158,7 @@ describe("ReconcileMissingInputsView", () => {
         expenses={expenses}
         holdings={[]}
         holdingsNeeded
+        missingCardIds={[]}
         missingHoldingIds={[]}
       />,
     );
@@ -135,6 +171,7 @@ describe("ReconcileMissingInputsView", () => {
     render(
       <ReconcileMissingInputsView
         accounts={[]}
+        cards={[]}
         completeness={{
           isComplete: true,
           missingAccountIds: [],
@@ -142,6 +179,7 @@ describe("ReconcileMissingInputsView", () => {
         }}
         expenses={[]}
         holdings={[]}
+        missingCardIds={[]}
         missingHoldingIds={[]}
       />,
     );

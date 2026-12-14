@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
 import { CREATE_EXPENSE_DIALOG_COPY } from "./CreateExpenseDialog.copy";
 import { CreateExpenseDialogView } from "./CreateExpenseDialogView";
 
@@ -14,6 +12,9 @@ export default meta;
 type Story = StoryObj<typeof CreateExpenseDialogView>;
 
 const baseProps = {
+  cardId: undefined,
+  cards: [{ id: "visa", name: "Visa" }],
+  onCardIdChange: () => undefined,
   open: true,
   onOpenChange: () => undefined,
   name: "",
@@ -27,35 +28,17 @@ const baseProps = {
   isSubmitting: false,
 };
 
-export const StatementType: Story = {
-  args: {
-    ...baseProps,
-    type: ReconciliationExpenseType.StatementBalance,
-    onTypeChange: () => undefined,
-  },
-};
+export const Blank: Story = { args: baseProps };
 
-export const RunningBalanceType: Story = {
-  args: {
-    ...baseProps,
-    type: ReconciliationExpenseType.RunningBalance,
-    onTypeChange: () => undefined,
-  },
-};
+export const NoCards: Story = { args: { ...baseProps, cards: [] } };
 
-export const NotSetAsideType: Story = {
-  args: {
-    ...baseProps,
-    type: ReconciliationExpenseType.NotSetAside,
-    onTypeChange: () => undefined,
-  },
+export const ChargedToCard: Story = {
+  args: { ...baseProps, cardId: "visa" },
 };
 
 export const WithValidationErrors: Story = {
   args: {
     ...baseProps,
-    type: ReconciliationExpenseType.StatementBalance,
-    onTypeChange: () => undefined,
     nameError: CREATE_EXPENSE_DIALOG_COPY.nameRequiredError,
     typicalAmountError: CREATE_EXPENSE_DIALOG_COPY.amountInvalidError,
   },
@@ -64,9 +47,7 @@ export const WithValidationErrors: Story = {
 export const Submitting: Story = {
   args: {
     ...baseProps,
-    type: ReconciliationExpenseType.StatementBalance,
-    onTypeChange: () => undefined,
-    name: "Credit card",
+    name: "Rent",
     typicalAmount: "450",
     isSubmitting: true,
   },

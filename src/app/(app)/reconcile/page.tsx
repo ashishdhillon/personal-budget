@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
 import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
+import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   entriesMatchSaved,
@@ -25,6 +26,9 @@ export default function ReconcilePage() {
   const [month, setMonth] = useState(currentReconciliationMonth);
   const [accountBalances, setAccountBalances] = useState<
     Record<string, number | undefined>
+  >({});
+  const [cardBalances, setCardBalances] = useState<
+    Record<string, CardBalances | undefined>
   >({});
   const [expenseAmounts, setExpenseAmounts] = useState<
     Record<string, number | undefined>
@@ -51,6 +55,7 @@ export default function ReconcilePage() {
   if (savedQuery.data !== undefined && !savedQuery.isFetching && !isLoaded) {
     setLoadedKey(monthKey);
     setAccountBalances(saved?.accountBalances ?? {});
+    setCardBalances(saved?.cardBalances ?? {});
     setExpenseAmounts(saved?.expenseAmounts ?? {});
     setHoldingBalances(saved?.holdingBalances ?? {});
     setAlreadyInvested(saved?.alreadyInvestedThisMonth);
@@ -60,16 +65,23 @@ export default function ReconcilePage() {
     () => ({
       accountBalances,
       alreadyInvestedThisMonth: alreadyInvested ?? 0,
+      cardBalances,
       expenseAmounts,
       holdingBalances,
     }),
-    [accountBalances, alreadyInvested, expenseAmounts, holdingBalances],
+    [
+      accountBalances,
+      alreadyInvested,
+      cardBalances,
+      expenseAmounts,
+      holdingBalances,
+    ],
   );
   const reconciliation = useReconciliation(uid, month, entries);
   const { result } = reconciliation.outcome;
   // A saved month is a record of that month: while its entries are unchanged,
-  // show the result it was saved with, even if today's accounts, ledgers or
-  // posture would give a different one.
+  // show the result it was saved with, even if today's setup would give a
+  // different one.
   const entriesUnchanged =
     saved !== undefined && entriesMatchSaved(entries, saved);
   const savedResult = entriesUnchanged ? saved.result : undefined;
@@ -80,11 +92,7 @@ export default function ReconcilePage() {
 
   const handleCreateExpense = async (data: CreateExpenseInput) => {
     if (authLoading || !user) throw new Error("User is not authenticated");
-    await createReconciliationExpense(user.uid, {
-      name: data.name,
-      type: data.type,
-      typicalAmount: data.typicalAmount,
-    });
+    await createReconciliationExpense(user.uid, data);
   };
 
   if (authLoading || !user) return null;
@@ -95,6 +103,8 @@ export default function ReconcilePage() {
         accountBalances={accountBalances}
         accounts={reconciliation.accounts}
         alreadyInvested={alreadyInvested}
+        cardBalances={cardBalances}
+        cards={reconciliation.cards}
         expenseAmounts={expenseAmounts}
         expenses={reconciliation.expenses}
         hasError={
@@ -108,6 +118,9 @@ export default function ReconcilePage() {
           setAccountBalances((prev) => ({ ...prev, [accountId]: balance }));
         }}
         onAlreadyInvestedChange={setAlreadyInvested}
+        onCardBalancesChange={(cardId, balances) => {
+          setCardBalances((prev) => ({ ...prev, [cardId]: balances }));
+        }}
         onExpenseAmountChange={(expenseId, amount) => {
           setExpenseAmounts((prev) => ({ ...prev, [expenseId]: amount }));
         }}
@@ -145,6 +158,7 @@ export default function ReconcilePage() {
         }}
       />
       <CreateExpenseDialog
+        cards={reconciliation.loadedCards}
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
         onSubmit={handleCreateExpense}

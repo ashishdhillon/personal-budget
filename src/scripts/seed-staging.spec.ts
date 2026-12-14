@@ -55,6 +55,7 @@ interface ReconciliationAccount {
   targetFloat: number;
 }
 interface ReconciliationExpense {
+  cardId?: string;
   type: string;
   typicalAmount: number;
 }
@@ -64,6 +65,7 @@ interface ProfileSubtree {
   budgetLedgerSavingsGoals?: Record<string, Record<string, Goal>>;
   annuities?: Record<string, Annuity>;
   reconciliationAccounts?: Record<string, ReconciliationAccount>;
+  creditCards?: Record<string, { name: string }>;
   reconciliationExpenses?: Record<string, ReconciliationExpense>;
   investmentAccounts?: Record<string, unknown>;
   settings?: { reconciliationPosture?: string };
@@ -183,6 +185,16 @@ describe("seed-staging — data matches the Firebase schema", () => {
     expect(new Set(types)).toEqual(
       new Set(["not-set-aside", "running-balance", "statement-balance"]),
     );
+  });
+
+  it("charges a seeded expense to a seeded credit card", () => {
+    const { creditCards, reconciliationExpenses } = dumpProfiles().active;
+    const cardIds = Object.values(reconciliationExpenses ?? {}).flatMap(
+      (expense) => expense.cardId ?? [],
+    );
+    expect(cardIds.map((id) => creditCards?.[id]?.name)).toEqual([
+      "Chase Visa",
+    ]);
   });
 
   it("seeds the active account's investment accounts per schema", () => {

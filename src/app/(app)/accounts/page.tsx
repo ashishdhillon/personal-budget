@@ -9,6 +9,7 @@ import { DeleteAccountDialog } from "@/components/accounts/DeleteAccountDialog";
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import type { EditAccountInput } from "@/components/accounts/EditAccountDialog";
 import { EditAccountDialog } from "@/components/accounts/EditAccountDialog";
+import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -77,6 +78,7 @@ export default function AccountsPage() {
         onDeleteAccount={setDeletingAccount}
         onEditAccount={setEditingAccount}
       />
+      <CreditCardSection uid={uid} />
       <CreateAccountDialog
         open={accountDialogOpen}
         onOpenChange={setAccountDialogOpen}

@@ -3,19 +3,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
+import { useCreditCards } from "./use-credit-cards";
 import { useInvestmentAccounts } from "./use-investment-accounts";
 import { useReconciliationAccounts } from "./use-reconciliation-accounts";
 import { useReconciliationExpenses } from "./use-reconciliation-expenses";
 import { useReconciliationPosture } from "./use-reconciliation-posture";
 
 /**
- * Combines the user's accounts, expenses, investment holdings, posture and the
- * month's ledger figures with the values entered for the month, and runs the
- * reconciliation engine over them. The computation lives in the pure
+ * Combines the user's accounts, credit cards, expenses, investment holdings,
+ * posture and the month's ledger figures with the values entered for the month,
+ * and runs the reconciliation engine over them. The computation lives in the pure
  * `calculateReconciliation`, so a server path can run it too.
  */
 export function useReconciliation(
@@ -25,6 +27,7 @@ export function useReconciliation(
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const expensesQuery = useReconciliationExpenses(uid);
+  const cardsQuery = useCreditCards(uid, expensesQuery.reconciliationExpenses);
   const holdingsQuery = useInvestmentAccounts(uid);
   const postureQuery = useReconciliationPosture(uid);
   const figuresQuery = useQuery({
@@ -34,7 +37,12 @@ export function useReconciliation(
   });
 
   const accounts = accountsQuery.reconciliationAccounts;
-  const expenses = expensesQuery.reconciliationExpenses;
+  const { creditCards: cards, loadedCards } = cardsQuery;
+  const storedExpenses = expensesQuery.reconciliationExpenses;
+  const expenses = useMemo(
+    () => unlinkMissingCards(storedExpenses, loadedCards),
+    [storedExpenses, loadedCards],
+  );
   const holdings = holdingsQuery.accounts;
   const { posture } = postureQuery;
   const ledgers = figuresQuery.data;
@@ -47,18 +55,21 @@ export function useReconciliation(
       calculateReconciliation({
         ...entries,
         accounts,
+        cards,
         expenses,
         holdings,
         ledgers: ledgers ?? [],
         posture,
       }),
-    [accounts, entries, expenses, holdings, ledgers, posture],
+    [accounts, cards, entries, expenses, holdings, ledgers, posture],
   );
 
   return {
     accounts,
+    cards,
     error:
       accountsQuery.error ??
+      cardsQuery.error ??
       expensesQuery.error ??
       holdingsQuery.error ??
       postureQuery.error ??
@@ -68,10 +79,12 @@ export function useReconciliation(
     holdings,
     isLoading:
       accountsQuery.isLoading ||
+      cardsQuery.isLoading ||
       expensesQuery.isLoading ||
       holdingsQuery.isLoading ||
       postureQuery.isLoading ||
       figuresLoading,
+    loadedCards,
     outcome,
     posture,
   };

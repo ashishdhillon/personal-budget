@@ -11,6 +11,7 @@ export enum ReconciliationExpenseType {
 }
 
 const FirebaseReconciliationExpenseSchema = z.object({
+  cardId: z.string().optional(),
   name: z.string(),
   type: z.enum(ReconciliationExpenseType),
   typicalAmount: z.number(),
@@ -21,16 +22,43 @@ export type FirebaseReconciliationExpense = z.infer<
 >;
 
 export interface ReconciliationExpense {
+  /**
+   * The credit card the expense is charged to. The card's own balances cover
+   * it, so its type is `NotSetAside`.
+   */
+  cardId?: string;
   id: string;
   name: string;
   type: ReconciliationExpenseType;
   typicalAmount: number;
 }
 
+/**
+ * How an expense counts: one charged to a card is covered by the card's
+ * balances, and every other one is paid from short-term cash. `RunningBalance`,
+ * and `NotSetAside` without a card, remain only on expenses saved before cards
+ * existed.
+ */
+export function expenseTypeFor(
+  cardId: string | undefined,
+): ReconciliationExpenseType {
+  return cardId === undefined
+    ? ReconciliationExpenseType.StatementBalance
+    : ReconciliationExpenseType.NotSetAside;
+}
+
+/** Whether the expense still has a type that can no longer be chosen. */
+export function hasReplacedType(
+  expense: Pick<ReconciliationExpense, "cardId" | "type">,
+): boolean {
+  return expense.type !== expenseTypeFor(expense.cardId);
+}
+
 export function reconciliationExpenseToFirebase(
   expense: Omit<ReconciliationExpense, "id">,
 ): FirebaseReconciliationExpense {
   return {
+    ...(expense.cardId !== undefined ? { cardId: expense.cardId } : {}),
     name: expense.name,
     type: expense.type,
     typicalAmount: expense.typicalAmount,
@@ -43,9 +71,14 @@ export function firebaseToReconciliationExpense(
 ): ReconciliationExpense {
   const parsed = FirebaseReconciliationExpenseSchema.parse(data);
   return {
+    ...(parsed.cardId !== undefined ? { cardId: parsed.cardId } : {}),
     id,
     name: parsed.name,
-    type: parsed.type,
+    // A tab from before cards existed can change the type and leave the card.
+    type:
+      parsed.cardId !== undefined
+        ? ReconciliationExpenseType.NotSetAside
+        : parsed.type,
     typicalAmount: parsed.typicalAmount,
   };
 }

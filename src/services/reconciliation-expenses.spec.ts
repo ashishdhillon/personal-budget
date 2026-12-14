@@ -114,6 +114,17 @@ describe("updateReconciliationExpense", () => {
   });
 });
 
+describe("updateReconciliationExpense — card", () => {
+  it.each([
+    ["sets", "visa", "visa"],
+    ["clears", undefined, null],
+  ])("%s the card", async (_name, cardId, stored) => {
+    vi.mocked(update).mockResolvedValue(undefined);
+    await updateReconciliationExpense("uid-1", "expense-1", { cardId });
+    expect(update).toHaveBeenCalledWith(mockRef, { cardId: stored });
+  });
+});
+
 describe("deleteReconciliationExpense", () => {
   it("calls remove on the expense ref", async () => {
     vi.mocked(remove).mockResolvedValue(undefined);

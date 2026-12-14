@@ -28,6 +28,7 @@ function makeExpense(
 function renderView(overrides: Partial<ExpensesViewProps> = {}) {
   render(
     <ExpensesView
+      cards={[]}
       expenses={[]}
       onAddExpense={vi.fn()}
       onDeleteExpense={vi.fn()}
@@ -63,6 +64,42 @@ describe("ExpensesView — list", () => {
       ),
     ).toBeDefined();
   });
+});
+
+describe("ExpensesView — credit cards", () => {
+  it.each([
+    ["names the card", "visa", EXPENSES_VIEW_COPY.chargedTo("Visa")],
+    ["covers a missing card", "gone", EXPENSES_VIEW_COPY.chargedToUnknownCard],
+  ])("%s an expense is charged to", (_name, cardId, label) => {
+    renderView({
+      cards: [{ id: "visa", name: "Visa" }],
+      expenses: [
+        makeExpense({
+          cardId,
+          type: ReconciliationExpenseType.NotSetAside,
+          typicalAmount: 15,
+        }),
+      ],
+    });
+    expect(
+      screen.getByText(EXPENSES_VIEW_COPY.expenseDetail(label, "$15.00")),
+    ).toBeDefined();
+  });
+
+  it.each([
+    ["shows", ReconciliationExpenseType.RunningBalance, undefined, 1],
+    ["shows", ReconciliationExpenseType.NotSetAside, undefined, 1],
+    ["hides", ReconciliationExpenseType.NotSetAside, "visa", 0],
+    ["hides", ReconciliationExpenseType.StatementBalance, undefined, 0],
+  ])(
+    "%s the older-setting note for a %s expense with card %s",
+    (_name, type, cardId, count) => {
+      renderView({ expenses: [makeExpense({ cardId, type })] });
+      expect(
+        screen.queryAllByText(EXPENSES_VIEW_COPY.replacedTypeNote),
+      ).toHaveLength(count);
+    },
+  );
 });
 
 describe("ExpensesView — states", () => {

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -72,12 +73,42 @@ describe("ReconcilePage — saving a month", () => {
           {
             accountBalances: { a1: 500 },
             alreadyInvestedThisMonth: 0,
+            cardBalances: {},
             expenseAmounts: {},
             holdingBalances: {},
             result,
           },
         ],
       ]);
+    });
+  });
+
+  it("saves the entered card balances", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      cards: [{ id: "visa", name: "Visa" }],
+    });
+    renderPage();
+    await waitFor(checkingInput);
+    fireEvent.change(
+      screen.getByLabelText(
+        RECONCILE_CARD_INPUTS_VIEW_COPY.statementBalanceAriaLabel("Visa"),
+      ),
+      { target: { value: "310" } },
+    );
+    fireEvent.change(
+      screen.getByLabelText(
+        RECONCILE_CARD_INPUTS_VIEW_COPY.totalBalanceAriaLabel("Visa"),
+      ),
+      { target: { value: "450" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: RECONCILE_SAVE_BAR_VIEW_COPY.save }),
+    );
+    await waitFor(() => {
+      expect(
+        vi.mocked(saveReconciliation).mock.lastCall?.[1].cardBalances,
+      ).toEqual({ visa: { statementBalance: 310, totalBalance: 450 } });
     });
   });
 
@@ -98,6 +129,7 @@ describe("ReconcilePage — saving a month", () => {
         outcome: calculateReconciliation({
           ...entries,
           accounts: state.accounts,
+          cards: [],
           expenses,
           holdings: [],
           ledgers: [],
@@ -109,6 +141,7 @@ describe("ReconcilePage — saving a month", () => {
       makeReconciliation({
         accountBalances: { a1: 1800 },
         alreadyInvestedThisMonth: 0,
+        cardBalances: {},
         expenseAmounts: { e1: 90 },
         holdingBalances: {},
       }),
@@ -134,6 +167,7 @@ describe("ReconcilePage — saving a month", () => {
       makeReconciliation({
         accountBalances: {},
         alreadyInvestedThisMonth: 0,
+        cardBalances: {},
         expenseAmounts: {},
         holdingBalances: {},
         result: makeReconciliationResult({ recommendedInvestment: 320 }),
@@ -152,6 +186,7 @@ describe("ReconcilePage — saving a month", () => {
       makeReconciliation({
         accountBalances: {},
         alreadyInvestedThisMonth: 0,
+        cardBalances: {},
         expenseAmounts: {},
         holdingBalances: {},
       }),
@@ -171,6 +206,7 @@ describe("ReconcilePage — saving a month", () => {
       makeReconciliation({
         accountBalances: {},
         alreadyInvestedThisMonth: 0,
+        cardBalances: {},
         expenseAmounts: {},
         holdingBalances: {},
         result: undefined,
@@ -191,6 +227,7 @@ describe("ReconcilePage — saving a month", () => {
       makeReconciliation({
         accountBalances: { a1: 500 },
         alreadyInvestedThisMonth: 0,
+        cardBalances: {},
         expenseAmounts: {},
         holdingBalances: {},
         month: currentReconciliationMonth(),

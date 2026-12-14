@@ -108,6 +108,9 @@ export function makeSaveReconciliationInput(
   return {
     accountBalances: { "account-a": 1500 },
     alreadyInvestedThisMonth: 130,
+    cardBalances: {
+      "card-a": { statementBalance: 480, totalBalance: 730 },
+    },
     expenseAmounts: { "expense-a": 240 },
     holdingBalances: { "holding-a": 6650 },
     result: makeReconciliationResult(),
