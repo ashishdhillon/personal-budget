@@ -145,4 +145,16 @@ describe("firebaseToReconciliation", () => {
       firebaseToReconciliation("2026-11", { alreadyInvestedThisMonth: 0 }),
     ).toThrow();
   });
+
+  it.each([
+    ["that isn't a timestamp", "yesterday"],
+    ["that isn't in UTC", "2026-11-30T18:00:00.000+02:00"],
+  ])("rejects a save time %s", (_name, savedAt) => {
+    expect(() =>
+      firebaseToReconciliation("2026-11", {
+        alreadyInvestedThisMonth: 0,
+        savedAt,
+      }),
+    ).toThrow();
+  });
 });

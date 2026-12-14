@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
-import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { updateReconciliationExpense } from "@/services/reconciliation-expenses";
 import {
   getReconciliation,
@@ -40,6 +40,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
+  ReconciliationConflictError: class extends Error {},
   saveReconciliation: vi.fn(),
 }));
 
@@ -135,7 +136,7 @@ describe("ReconcilePage — a fixed expense changed since a past month was saved
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", {
-        name: RECONCILE_VIEW_COPY.previousMonth,
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
       }),
     );
     await waitFor(checkingInput);

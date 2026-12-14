@@ -73,6 +73,15 @@ export const saveReconciliationSchema = z.object({
 
 export type SaveReconciliationInput = z.infer<typeof saveReconciliationSchema>;
 
+/**
+ * The body of a save request: the input, and the `savedAt` of the copy it was
+ * edited from, `null` if the month had never been saved. The save is refused if
+ * the month has been saved again since.
+ */
+export const saveReconciliationRequestSchema = saveReconciliationSchema.extend({
+  replacesSavedAt: z.iso.datetime().nullable(),
+});
+
 /** The values entered on /reconcile, as the engine takes them. */
 export type ReconciliationEntryValues = Pick<
   ReconciliationInputs,

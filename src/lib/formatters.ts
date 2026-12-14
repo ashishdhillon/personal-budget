@@ -19,3 +19,9 @@ export const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
   signDisplay: "exceptZero",
 });
+
+/** A date and time, as the user's own locale writes them. */
+export const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});

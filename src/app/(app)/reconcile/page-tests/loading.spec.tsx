@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { savedReconciliationQueryKey } from "@/hooks/use-saved-reconciliation";
@@ -36,6 +37,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
+  ReconciliationConflictError: class extends Error {},
   saveReconciliation: vi.fn(),
 }));
 
@@ -105,10 +107,14 @@ describe("ReconcilePage — loading a month", () => {
     renderPage();
     await waitFor(checkingInput);
     fireEvent.click(
-      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
+      screen.getByRole("button", {
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
+      }),
     );
     fireEvent.click(
-      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.previousMonth }),
+      screen.getByRole("button", {
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
+      }),
     );
     await waitFor(() => {
       expect(checkingInput().value).toBe("1800");
@@ -155,7 +161,9 @@ describe("ReconcilePage — loading a month", () => {
       target: { value: "500" },
     });
     fireEvent.click(
-      screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
+      screen.getByRole("button", {
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
+      }),
     );
     await waitFor(() => {
       expect(lastEntries()).toEqual({

@@ -9,9 +9,9 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
-import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import {
   makeReconciliation,
   makeReconciliationResult,
@@ -41,6 +41,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
+  ReconciliationConflictError: class extends Error {},
   saveReconciliation: vi.fn(),
 }));
 
@@ -98,7 +99,7 @@ describe("ReconcilePage — today's setup would change a saved month", () => {
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", {
-        name: RECONCILE_VIEW_COPY.previousMonth,
+        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
       }),
     );
     await screen.findByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers);

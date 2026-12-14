@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { dateTimeFormatter } from "@/lib/formatters";
 
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
 
@@ -19,32 +20,34 @@ export interface ReconcileSaveBarViewProps {
   /** Every value is entered, so a save includes the result. */
   isComplete?: boolean;
   isSaving?: boolean;
+  /** The user has to choose which values to keep before saving. */
+  mustChoose?: boolean;
   /**
    * The month was saved without a result and its entries are unchanged, but a
    * result can now be computed, so saving would store one.
    */
   resultNowAvailable?: boolean;
   onSave: () => void;
+  /** The last save was refused: the month had been saved again meanwhile. */
+  saveConflicted?: boolean;
   saveFailed?: boolean;
   /** When the month was last saved; absent if it never was. */
   savedAt?: Date;
 }
-
-const savedAtFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 export function ReconcileSaveBarView({
   canUpdateResult = false,
   hasUnsavedChanges = false,
   isComplete = false,
   isSaving = false,
+  mustChoose = false,
   onSave,
   resultNowAvailable = false,
+  saveConflicted = false,
   saveFailed = false,
   savedAt,
 }: ReconcileSaveBarViewProps) {
+  const canSave = hasUnsavedChanges || resultNowAvailable || canUpdateResult;
   const status = isSaving
     ? COPY.saving
     : resultNowAvailable
@@ -52,7 +55,7 @@ export function ReconcileSaveBarView({
       : hasUnsavedChanges
         ? COPY.unsavedChanges
         : savedAt !== undefined
-          ? COPY.saved(savedAtFormat.format(savedAt))
+          ? COPY.saved(dateTimeFormatter.format(savedAt))
           : COPY.notSaved;
 
   return (
@@ -64,18 +67,20 @@ export function ReconcileSaveBarView({
         {!isComplete && (
           <p className="text-sm text-muted-foreground">{COPY.incompleteNote}</p>
         )}
-        {saveFailed && !isSaving && (
+        {saveFailed && canSave && !isSaving && (
           <p role="alert" className="text-sm text-destructive">
             {COPY.saveError}
+          </p>
+        )}
+        {saveConflicted && !mustChoose && !isSaving && (
+          <p role="alert" className="text-sm text-destructive">
+            {COPY.saveConflict}
           </p>
         )}
       </div>
       <Button
         type="button"
-        disabled={
-          isSaving ||
-          !(hasUnsavedChanges || resultNowAvailable || canUpdateResult)
-        }
+        disabled={isSaving || mustChoose || !canSave}
         onClick={onSave}
       >
         {COPY.save}

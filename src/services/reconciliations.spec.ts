@@ -5,7 +5,11 @@ import {
   makeSaveReconciliationInput,
 } from "@/lib/reconciliation/fixtures";
 
-import { getReconciliation, saveReconciliation } from "./reconciliations";
+import {
+  getReconciliation,
+  ReconciliationConflictError,
+  saveReconciliation,
+} from "./reconciliations";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -48,9 +52,16 @@ describe("saveReconciliation", () => {
     fetchMock.mockResolvedValue(
       jsonResponse({ reconciliation: makeReconciliation() }),
     );
-    await saveReconciliation("2026-10", input);
+    await saveReconciliation(
+      "2026-10",
+      input,
+      new Date("2026-10-31T18:00:00.000Z"),
+    );
     expect(fetchMock).toHaveBeenCalledWith("/api/reconciliations/2026-10", {
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        ...input,
+        replacesSavedAt: "2026-10-31T18:00:00.000Z",
+      }),
       headers: { "Content-Type": "application/json" },
       method: "PUT",
     });
@@ -60,14 +71,38 @@ describe("saveReconciliation", () => {
     const reconciliation = makeReconciliation({ month: "2026-10" });
     fetchMock.mockResolvedValue(jsonResponse({ reconciliation }));
     expect(
-      await saveReconciliation("2026-10", makeSaveReconciliationInput()),
+      await saveReconciliation(
+        "2026-10",
+        makeSaveReconciliationInput(),
+        undefined,
+      ),
     ).toEqual(reconciliation);
+  });
+
+  it("says when the month was never saved", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ reconciliation: makeReconciliation() }),
+    );
+    await saveReconciliation(
+      "2026-10",
+      makeSaveReconciliationInput(),
+      undefined,
+    );
+    const [, request] = fetchMock.mock.lastCall as [string, { body: string }];
+    expect(JSON.parse(request.body)).toHaveProperty("replacesSavedAt", null);
+  });
+
+  it("throws a conflict when the month was saved again meanwhile", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 409));
+    await expect(
+      saveReconciliation("2026-10", makeSaveReconciliationInput(), undefined),
+    ).rejects.toThrow(ReconciliationConflictError);
   });
 
   it("throws on a failed response", async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 400));
     await expect(
-      saveReconciliation("2026-10", makeSaveReconciliationInput()),
+      saveReconciliation("2026-10", makeSaveReconciliationInput(), undefined),
     ).rejects.toThrow("400");
   });
 });

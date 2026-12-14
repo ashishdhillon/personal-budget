@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { saveReconciliationSchema } from "@/lib/reconciliation/save-reconciliation";
+import { saveReconciliationRequestSchema } from "@/lib/reconciliation/save-reconciliation";
 import {
   getReconciliation,
   saveReconciliation,
@@ -34,7 +34,10 @@ export const GET = withIdentity<ReconciliationRouteContext>(
   },
 );
 
-/** `PUT /api/reconciliations/YYYY-MM` — saves or overwrites the month. */
+/**
+ * `PUT /api/reconciliations/YYYY-MM` — saves or overwrites the month. Responds
+ * 409 if it was saved again since the copy named by `replacesSavedAt`.
+ */
 export const PUT = withIdentity<ReconciliationRouteContext>(
   async (uid, request, { params }) => {
     const { month } = await params;
@@ -49,17 +52,23 @@ export const PUT = withIdentity<ReconciliationRouteContext>(
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
 
-    const parsed = saveReconciliationSchema.safeParse(body);
+    const parsed = saveReconciliationRequestSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
     }
 
-    const reconciliation = await saveReconciliation(
-      uid,
-      month,
-      parsed.data,
-      new Date(),
-    );
+    const { replacesSavedAt, ...input } = parsed.data;
+    const reconciliation = await saveReconciliation(uid, month, input, {
+      replacesSavedAt:
+        replacesSavedAt === null ? undefined : new Date(replacesSavedAt),
+      savedAt: new Date(),
+    });
+    if (!reconciliation) {
+      return NextResponse.json(
+        { error: "Reconciliation was saved again since it was loaded" },
+        { status: 409 },
+      );
+    }
     return NextResponse.json({ reconciliation });
   },
 );

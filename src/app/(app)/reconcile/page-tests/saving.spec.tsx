@@ -42,6 +42,7 @@ vi.mock("@/services/reconciliation-expenses", () => ({
 
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(),
+  ReconciliationConflictError: class extends Error {},
   saveReconciliation: vi.fn(),
 }));
 
@@ -78,6 +79,7 @@ describe("ReconcilePage — saving a month", () => {
             holdingBalances: {},
             result,
           },
+          undefined,
         ],
       ]);
     });

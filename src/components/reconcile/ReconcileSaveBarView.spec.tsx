@@ -1,16 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { dateTimeFormatter } from "@/lib/formatters";
+
 import { ReconcileSaveBarView } from "./ReconcileSaveBarView";
 import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
 
 afterEach(cleanup);
-
-// The component's own format, rebuilt here so the test controls its input.
-const savedAtFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 function saveButton() {
   return screen.getByRole("button", { name: COPY.save });
@@ -31,7 +27,9 @@ describe("ReconcileSaveBarView", () => {
       />,
     );
     expect(screen.getByRole("status").textContent).toBe(
-      COPY.saved(savedAtFormat.format(new Date("2026-11-30T18:00:00.000Z"))),
+      COPY.saved(
+        dateTimeFormatter.format(new Date("2026-11-30T18:00:00.000Z")),
+      ),
     );
   });
 
@@ -69,7 +67,9 @@ describe("ReconcileSaveBarView", () => {
       />,
     );
     expect(screen.getByRole("status").textContent).toBe(
-      COPY.saved(savedAtFormat.format(new Date("2026-11-30T18:00:00.000Z"))),
+      COPY.saved(
+        dateTimeFormatter.format(new Date("2026-11-30T18:00:00.000Z")),
+      ),
     );
   });
 
@@ -150,10 +150,33 @@ describe("ReconcileSaveBarView", () => {
     expect(screen.queryByText(COPY.incompleteNote)).toBeNull();
   });
 
+  it("explains that nothing was saved over a newer copy", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        onSave={vi.fn()}
+        saveConflicted
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toBe(COPY.saveConflict);
+  });
+
+  it("holds back Save until the user picks which values to keep", () => {
+    render(
+      <ReconcileSaveBarView hasUnsavedChanges onSave={vi.fn()} mustChoose />,
+    );
+    expect((saveButton() as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("shows a save error", () => {
     render(
       <ReconcileSaveBarView hasUnsavedChanges onSave={vi.fn()} saveFailed />,
     );
     expect(screen.getByRole("alert").textContent).toBe(COPY.saveError);
+  });
+
+  it("drops a save error once there is nothing to save", () => {
+    render(<ReconcileSaveBarView onSave={vi.fn()} saveFailed />);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

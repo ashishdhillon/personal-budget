@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  type QueryKey,
+} from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
@@ -15,18 +19,29 @@ import * as reconciliationsService from "@/services/reconciliations";
 
 import { useInvestmentsSummary } from "./use-investments-summary";
 import { useSaveReconciliation } from "./use-save-reconciliation";
-import { savedReconciliationQueryKey } from "./use-saved-reconciliation";
+import {
+  savedReconciliationQueryKey,
+  useSavedReconciliation,
+} from "./use-saved-reconciliation";
 
 const { Aggressive, Balanced } = Posture;
+
+const variables = {
+  input: makeSaveReconciliationInput(),
+  replacesSavedAt: new Date("2026-09-30T08:00:00.000Z"),
+};
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
-function makeQueryClient() {
+function makeQueryClient(staleTime = 0) {
   return new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    defaultOptions: {
+      queries: { retry: false, staleTime },
+      mutations: { retry: false },
+    },
   });
 }
 
@@ -35,19 +50,41 @@ function makeWrapper(queryClient: QueryClient) {
     createElement(QueryClientProvider, { client: queryClient }, children);
 }
 
+/** Starts a fetch of the month; the returned function ends it with an old copy. */
+function startOlderFetch(queryClient: QueryClient, queryKey: QueryKey) {
+  let finish: () => void = () => undefined;
+  void queryClient
+    .query({
+      queryKey,
+      queryFn: () =>
+        new Promise((resolve) => {
+          finish = () => {
+            resolve(makeReconciliation({ alreadyInvestedThisMonth: 1 }));
+          };
+        }),
+    })
+    .catch(() => undefined);
+  return () => {
+    finish();
+  };
+}
+
 describe("useSaveReconciliation", () => {
   it("saves the entries for the month", async () => {
     const spy = vi
       .spyOn(reconciliationsService, "saveReconciliation")
       .mockResolvedValue(makeReconciliation({ month: "2026-09" }));
-    const input = makeSaveReconciliationInput();
     const { result } = renderHook(
       () => useSaveReconciliation("uid-1", "2026-09"),
       { wrapper: makeWrapper(makeQueryClient()) },
     );
-    result.current.mutate(input);
+    result.current.mutate(variables);
     await waitFor(() => {
-      expect(spy).toHaveBeenCalledWith("2026-09", input);
+      expect(spy).toHaveBeenCalledWith(
+        "2026-09",
+        variables.input,
+        variables.replacesSavedAt,
+      );
     });
   });
 
@@ -61,7 +98,7 @@ describe("useSaveReconciliation", () => {
       () => useSaveReconciliation("uid-1", "2026-09"),
       { wrapper: makeWrapper(queryClient) },
     );
-    result.current.mutate(makeSaveReconciliationInput());
+    result.current.mutate(variables);
     await waitFor(() => {
       expect(
         queryClient.getQueryData(
@@ -82,7 +119,7 @@ describe("useSaveReconciliation", () => {
       () => useSaveReconciliation("uid-1", "2026-09"),
       { wrapper: makeWrapper(queryClient) },
     );
-    result.current.mutate(makeSaveReconciliationInput());
+    result.current.mutate(variables);
     await waitFor(() => {
       expect(queryClient.getQueryData(queryKey)).toBeUndefined();
     });
@@ -108,7 +145,7 @@ describe("useSaveReconciliation", () => {
     figures.mockResolvedValue(
       makeInvestmentsSummaryData({ posture: Aggressive }),
     );
-    result.current.save.mutate(makeSaveReconciliationInput());
+    result.current.save.mutate(variables);
     await waitFor(() => {
       expect(result.current.page.posture).toBe(Aggressive);
     });
@@ -124,7 +161,7 @@ describe("useSaveReconciliation", () => {
       () => useSaveReconciliation("uid-1", "2026-09"),
       { wrapper: makeWrapper(queryClient) },
     );
-    result.current.mutate(makeSaveReconciliationInput());
+    result.current.mutate(variables);
     await waitFor(() => {
       expect(cancel).toHaveBeenCalledWith({
         queryKey: savedReconciliationQueryKey("uid-1", "2026-09"),
@@ -132,15 +169,82 @@ describe("useSaveReconciliation", () => {
     });
   });
 
+  it("keeps the save when an older fetch finishes after it", async () => {
+    const saved = makeReconciliation({ month: "2026-09" });
+    const queryClient = makeQueryClient();
+    const queryKey = savedReconciliationQueryKey("uid-1", "2026-09");
+    let finishFetch: () => void = () => undefined;
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockImplementation(
+      () => {
+        finishFetch = startOlderFetch(queryClient, queryKey);
+        return Promise.resolve(saved);
+      },
+    );
+    const { result } = renderHook(
+      () => useSaveReconciliation("uid-1", "2026-09"),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    await result.current.mutateAsync(variables);
+    finishFetch();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(queryClient.getQueryData(queryKey)).toEqual(saved);
+  });
+
   it("rejects without a user", async () => {
     const spy = vi.spyOn(reconciliationsService, "saveReconciliation");
     const { result } = renderHook(() => useSaveReconciliation("", "2026-09"), {
       wrapper: makeWrapper(makeQueryClient()),
     });
-    result.current.mutate(makeSaveReconciliationInput());
+    result.current.mutate(variables);
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
     });
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("useSaveReconciliation — a save that fails", () => {
+  const queryKey = savedReconciliationQueryKey("uid-1", "2026-09");
+  const stored = makeReconciliation({ month: "2026-09" });
+
+  function failSave() {
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockRejectedValue(
+      new Error("timed out"),
+    );
+    vi.spyOn(reconciliationsService, "getReconciliation").mockResolvedValue(
+      stored,
+    );
+    // The cached month stays fresh, so only the failed save loads it again.
+    const queryClient = makeQueryClient(Infinity);
+    queryClient.setQueryData(
+      queryKey,
+      makeReconciliation({ alreadyInvestedThisMonth: 1, month: "2026-09" }),
+    );
+    const { result } = renderHook(
+      () => ({
+        month: useSavedReconciliation("uid-1", "2026-09"),
+        save: useSaveReconciliation("uid-1", "2026-09"),
+      }),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    result.current.save.mutate(variables);
+    return { queryClient, result };
+  }
+
+  it("loads what is saved now", async () => {
+    const { result } = failSave();
+    await waitFor(() => {
+      expect(result.current.month.data).toEqual(stored);
+    });
+  });
+
+  it("drops the Investments page's figures, as it may be stored", async () => {
+    const { queryClient, result } = failSave();
+    const figures = ["investments-summary", "uid-1", "2026-09"];
+    queryClient.setQueryData(figures, makeInvestmentsSummaryData());
+    await waitFor(() => {
+      expect(result.current.save.isError).toBe(true);
+    });
+    expect(queryClient.getQueryData(figures)).toBeUndefined();
   });
 });

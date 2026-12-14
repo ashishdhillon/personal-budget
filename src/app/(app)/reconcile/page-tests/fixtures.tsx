@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { vi } from "vitest";
 
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
@@ -10,11 +11,13 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import {
   makeReconciliation,
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import { getReconciliation } from "@/services/reconciliations";
 
 import ReconcilePage from "../page";
 
@@ -104,4 +107,33 @@ export function rentRow() {
       name: RECONCILE_FIXED_EXPENSE_VIEW_COPY.editAriaLabel("Rent"),
     })
     .closest("li")?.textContent;
+}
+
+/** The month as the page opens it, with Checking at 5000. */
+export const opened: Reconciliation = {
+  ...savedMonth,
+  expenseAmounts: {},
+  result,
+};
+
+/** The month saved again from another device, with Checking at 6200. */
+export const savedElsewhere: Reconciliation = {
+  ...opened,
+  accountBalances: { a1: 6200 },
+  savedAt: new Date(opened.savedAt.getTime() + 60_000),
+};
+
+export async function openMonth(): Promise<QueryClient> {
+  const queryClient = renderPage();
+  await waitFor(checkingInput);
+  return queryClient;
+}
+
+/** Refreshes the saved month, as returning to the tab does. */
+export async function refreshTo(
+  queryClient: QueryClient,
+  saved: Reconciliation,
+) {
+  vi.mocked(getReconciliation).mockResolvedValue(saved);
+  await queryClient.refetchQueries({ queryKey: ["reconciliation"] });
 }

@@ -14,12 +14,11 @@ import {
 import { getReconciliation, saveReconciliation } from "./reconciliations";
 
 const get = vi.fn();
-const set = vi.fn();
+const transaction = vi.fn();
 const ref = vi.fn();
 
 beforeEach(() => {
-  ref.mockReturnValue({ get, set });
-  set.mockResolvedValue(undefined);
+  ref.mockReturnValue({ get, transaction });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
 
@@ -60,39 +59,113 @@ describe("getReconciliation with a malformed record", () => {
   });
 });
 
+type Update = (current: unknown) => unknown;
+
+/**
+ * Runs a transaction as the database does: the first call gets `null`, as the
+ * record isn't read yet, and a result based on it is dropped if there is one.
+ */
+function storeRecord(stored: unknown) {
+  const store = { record: stored };
+  transaction.mockImplementation((update: Update) => {
+    const first = update(null);
+    const next =
+      store.record === null || first === undefined
+        ? first
+        : update(store.record);
+    if (next !== undefined) {
+      store.record = next;
+    }
+    return Promise.resolve({
+      committed: next !== undefined,
+      snapshot: { exists: () => store.record !== null },
+    });
+  });
+  return store;
+}
+
+const older = makeReconciliation({
+  savedAt: new Date("2026-11-28T09:00:00.000Z"),
+});
+const newer = makeReconciliation({
+  alreadyInvestedThisMonth: 75,
+  savedAt: new Date("2026-11-29T09:00:00.000Z"),
+});
+const savedAt = new Date("2026-11-30T18:00:00.000Z");
+
+function save(replacesSavedAt: Date | undefined) {
+  return saveReconciliation("uid-1", "2026-11", makeSaveReconciliationInput(), {
+    replacesSavedAt,
+    savedAt,
+  });
+}
+
 describe("saveReconciliation", () => {
-  it("writes to the caller's record for the month", async () => {
-    await saveReconciliation(
-      "uid-1",
-      "2026-08",
-      makeSaveReconciliationInput(),
-      new Date("2026-08-31T09:00:00.000Z"),
-    );
-    expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-08");
+  beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
-  it("replaces the record with the entries and save time", async () => {
-    const reconciliation = makeReconciliation();
-    await saveReconciliation(
-      "uid-1",
-      "2026-11",
-      makeSaveReconciliationInput(),
-      reconciliation.savedAt,
+  it("writes to the caller's record for the month", async () => {
+    storeRecord(null);
+    await save(undefined);
+    expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-11");
+  });
+
+  it("keeps an unconfirmed save from other reads on the server", async () => {
+    storeRecord(null);
+    await save(undefined);
+    expect(transaction).toHaveBeenCalledWith(
+      expect.any(Function),
+      undefined,
+      false,
     );
-    expect(set.mock.calls).toEqual([
-      [reconciliationToFirebase(reconciliation)],
-    ]);
+  });
+
+  it.each([
+    ["a month that was never saved", null, undefined],
+    [
+      "the copy it was edited from",
+      reconciliationToFirebase(older),
+      older.savedAt,
+    ],
+    ["a malformed record", { savedAt: 5 }, undefined],
+    [
+      "a record with an unreadable save time",
+      { ...reconciliationToFirebase(older), savedAt: "yesterday" },
+      undefined,
+    ],
+  ])("replaces %s", async (_name, stored, replacesSavedAt) => {
+    const store = storeRecord(stored);
+    await save(replacesSavedAt);
+    expect(store.record).toEqual(
+      reconciliationToFirebase(makeReconciliation({ savedAt })),
+    );
+  });
+
+  it.each([
+    ["a newer copy", reconciliationToFirebase(newer), older.savedAt],
+    [
+      "a copy saved since the month was opened unsaved",
+      reconciliationToFirebase(newer),
+      undefined,
+    ],
+    ["a record that is gone", null, older.savedAt],
+  ])("leaves %s as it was", async (_name, stored, replacesSavedAt) => {
+    const store = storeRecord(stored);
+    await save(replacesSavedAt);
+    expect(store.record).toEqual(stored);
   });
 
   it("returns the saved reconciliation", async () => {
-    const reconciliation = makeReconciliation({ month: "2026-07" });
-    expect(
-      await saveReconciliation(
-        "uid-1",
-        "2026-07",
-        makeSaveReconciliationInput(),
-        reconciliation.savedAt,
-      ),
-    ).toEqual(reconciliation);
+    storeRecord(reconciliationToFirebase(older));
+    expect(await save(older.savedAt)).toEqual(makeReconciliation({ savedAt }));
+  });
+
+  it.each([
+    ["there is a newer copy", reconciliationToFirebase(newer)],
+    ["the record is gone", null],
+  ])("returns undefined when %s", async (_name, stored) => {
+    storeRecord(stored);
+    expect(await save(older.savedAt)).toBeUndefined();
   });
 });

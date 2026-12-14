@@ -10,16 +10,11 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
+import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
 
 import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
 import { RECONCILE_OUTCOME_VIEW_COPY as COPY } from "./ReconcileOutcomeView.copy";
 import { ReconcileResultsView } from "./ReconcileResultsView";
-
-/**
- * Why a saved result shown isn't what today's setup gives, and what can be done
- * about it: nothing, save the month again, or enter the values it now needs.
- */
-export type SavedResultDifference = "canUpdate" | "differs" | "needsValues";
 
 export interface ReconcileOutcomeViewProps {
   accounts: ReconciliationAccount[];

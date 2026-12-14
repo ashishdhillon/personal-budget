@@ -51,7 +51,7 @@ describe("useReconciliationEntries", () => {
   it("drops edits when the month is loaded again", () => {
     const { result } = renderEntries("2026-05");
     act(() => {
-      result.current.setAccountBalances({ checking: 1 });
+      result.current.setAmounts("accountBalances", { checking: 1 });
     });
     act(() => {
       result.current.reload();
@@ -66,5 +66,87 @@ describe("useReconciliationEntries", () => {
   ])("%s saved expense amounts", (_name, month, kept) => {
     const { result } = renderEntries(month);
     expect(result.current.entries.keptExpenseAmounts).toEqual(kept);
+  });
+});
+
+describe("useReconciliationEntries — a newer saved copy", () => {
+  const newer = makeReconciliation({
+    accountBalances: { checking: 6200, savings: 900 },
+    expenseAmounts: { rent: 1850 },
+    savedAt: new Date(saved.savedAt.getTime() + 60_000),
+  });
+
+  /** Edits Checking, then finds the newer copy. */
+  function editThenRefresh() {
+    const hook = renderHook(
+      (data: typeof saved) =>
+        useReconciliationEntries({
+          month: "2026-05",
+          savedQuery: { data, isFetching: false },
+          uid: "uid-1",
+        }),
+      { initialProps: saved },
+    );
+    act(() => {
+      hook.result.current.setAmounts("accountBalances", { checking: 5500 });
+    });
+    hook.rerender(newer);
+    return hook.result;
+  }
+
+  it("takes it, except for the edit, when keeping edits", () => {
+    const result = editThenRefresh();
+    act(() => {
+      result.current.keepEdits();
+    });
+    expect(result.current.entries).toMatchObject({
+      accountBalances: { checking: 5500, savings: 900 },
+      expenseAmounts: { rent: 1850 },
+    });
+  });
+
+  it("starts from it after keeping edits", () => {
+    const result = editThenRefresh();
+    act(() => {
+      result.current.keepEdits();
+    });
+    expect(result.current.startedFrom).toEqual(newer);
+  });
+
+  it("counts every value as an edit after an unconfirmed save", () => {
+    const result = editThenRefresh();
+    act(() => {
+      result.current.markSaveUnconfirmed({ fixedExpenseIds: [] });
+    });
+    expect(result.current.keptEntries.expenseAmounts).toEqual({ rent: 1800 });
+  });
+
+  it("no longer does once the saved copy is loaded", () => {
+    const result = editThenRefresh();
+    act(() => {
+      result.current.markSaveUnconfirmed({ fixedExpenseIds: [] });
+    });
+    act(() => {
+      result.current.loadSaved();
+    });
+    expect(result.current.saveUnconfirmed).toBe(false);
+  });
+});
+
+describe("useReconciliationEntries — setting amounts", () => {
+  it("leaves one that changed meanwhile", () => {
+    const { result } = renderEntries("2026-05");
+    act(() => {
+      result.current.setAmounts("expenseAmounts", { rent: 1750 });
+      result.current.setAmounts(
+        "expenseAmounts",
+        { gym: 45, rent: 1900 },
+        { rent: 1800 },
+      );
+    });
+    expect(result.current.entries.expenseAmounts).toEqual({
+      gym: 45,
+      rent: 1750,
+    });
   });
 });

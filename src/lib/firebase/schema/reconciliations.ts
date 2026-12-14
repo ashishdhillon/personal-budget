@@ -54,7 +54,7 @@ const FirebaseReconciliationSchema = z.object({
   expenseAmounts: amountsSchema.optional(),
   holdingBalances: amountsSchema.optional(),
   result: FirebaseReconciliationResultSchema.optional(),
-  savedAt: z.string(),
+  savedAt: z.iso.datetime(),
 });
 
 export type FirebaseReconciliation = z.infer<

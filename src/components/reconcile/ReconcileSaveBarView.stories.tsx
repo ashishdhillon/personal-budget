@@ -45,3 +45,21 @@ export const Saving: Story = {
 export const SaveFailed: Story = {
   args: { hasUnsavedChanges: true, isComplete: true, saveFailed: true },
 };
+
+export const MustChoose: Story = {
+  args: {
+    hasUnsavedChanges: true,
+    isComplete: true,
+    mustChoose: true,
+    savedAt,
+  },
+};
+
+export const SaveConflicted: Story = {
+  args: {
+    hasUnsavedChanges: true,
+    isComplete: true,
+    saveConflicted: true,
+    savedAt,
+  },
+};

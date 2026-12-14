@@ -3,30 +3,28 @@
 import { useState } from "react";
 
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
+import { editedValues } from "@/components/reconcile/edited-values";
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
+import { useNewerSavedCopy } from "@/hooks/use-newer-saved-copy";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationEntries } from "@/hooks/use-reconciliation-entries";
 import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
 import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import {
-  fixedAmountsChanged,
-  withFixedAmounts,
-  withoutFixedAmounts,
-} from "@/lib/reconciliation/fixed-expenses";
+import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   entriesMatchSaved,
-  hasEntries,
-  sameResult,
   toSaveReconciliationInput,
 } from "@/lib/reconciliation/save-reconciliation";
+import { savedMonthStatus } from "@/lib/reconciliation/saved-month-status";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
 } from "@/services/reconciliation-expenses";
+import { ReconciliationConflictError } from "@/services/reconciliations";
 
 export default function ReconcilePage() {
   const { user, loading: authLoading } = useAuth();
@@ -40,80 +38,67 @@ export default function ReconcilePage() {
 
   const {
     alreadyInvested,
+    continueFromSaved,
     entries,
     isLoaded,
-    isPastMonth,
+    keepEdits,
+    keptEntries,
+    loadSaved,
+    markSaveUnconfirmed,
     reload,
-    setAccountBalances,
+    saveUnconfirmed,
     setAlreadyInvested,
+    setAmounts,
     setCardBalances,
-    setExpenseAmounts,
-    setHoldingBalances,
+    startedFrom,
   } = useReconciliationEntries({ month, savedQuery, uid });
   const reconciliation = useReconciliation(uid, month, entries);
   const { expenses } = reconciliation;
   const { result } = reconciliation.outcome;
-  // A fixed expense's amount isn't entered here, so it is never an edit.
-  const enteredValues = {
-    ...entries,
-    expenseAmounts: withoutFixedAmounts(entries.expenseAmounts, expenses),
-  };
-  // A saved month is a record of that month: while its entries are unchanged,
-  // show the result it was saved with, even if today's setup would give a
-  // different one.
-  const entriesUnchanged =
-    saved !== undefined &&
-    entriesMatchSaved(enteredValues, {
-      ...saved,
-      expenseAmounts: withoutFixedAmounts(saved.expenseAmounts, expenses),
-    });
-  const savedResult = entriesUnchanged ? saved.result : undefined;
-  // Fixed expenses show the amounts the month was saved with, unless the result
-  // shown was worked out from today's.
-  const showsSavedAmounts =
-    isPastMonth ||
-    (entriesUnchanged && (savedResult !== undefined || result === undefined));
-  const expenseAmounts = withFixedAmounts(
-    entries.expenseAmounts,
-    expenses,
-    showsSavedAmounts ? saved?.expenseAmounts : undefined,
-  );
-  const isCurrentMonth = month === currentReconciliationMonth();
-  // The current month can still be updated to today's setup. Past months stay
-  // as saved unless an entry is edited.
-  const savedResultDifference =
-    savedResult === undefined || sameResult(result, savedResult)
-      ? undefined
-      : !isCurrentMonth
-        ? "differs"
-        : result === undefined
-          ? "needsValues"
-          : "canUpdate";
-  // With no entry edited, don't offer to save while anything shown is being
-  // fetched again, or after that failed: a click could store older figures.
+  const changes = editedValues({
+    ...reconciliation,
+    entries: keptEntries,
+    saved,
+  });
+  const mustChoose = useNewerSavedCopy({
+    continueFromSaved,
+    hasEdits: changes.length > 0,
+    isReady:
+      isLoaded &&
+      savedQuery.data !== undefined &&
+      !saveMutation.isPending &&
+      !reconciliation.isLoading &&
+      reconciliation.error === undefined,
+    lastSaved: saveMutation.data,
+    loadSaved,
+    saved,
+    startedFrom,
+  });
   const refreshFailed =
     reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
-  const figuresAreCurrent =
-    !refreshFailed &&
-    !reconciliation.isRefreshing &&
-    savedQuery.fetchStatus === "idle";
-  // Fixed amounts can change without changing the result, as when a bill is
-  // split in two, or before the month has one.
-  const canUpdateFixedAmounts =
-    isCurrentMonth &&
-    entriesUnchanged &&
-    (result !== undefined || saved.result === undefined) &&
-    fixedAmountsChanged(saved.expenseAmounts, expenses);
-  const canUpdateResult =
-    (savedResultDifference === "canUpdate" || canUpdateFixedAmounts) &&
-    figuresAreCurrent;
-  // A month saved without a result has no figure to protect: once one can be
-  // computed, offer to store it.
-  const resultNowAvailable =
-    entriesUnchanged &&
-    saved.result === undefined &&
-    result !== undefined &&
-    figuresAreCurrent;
+  const status = savedMonthStatus({
+    currentMonth: currentReconciliationMonth(),
+    entries,
+    expenses,
+    figuresAreCurrent:
+      !refreshFailed &&
+      !reconciliation.isRefreshing &&
+      savedQuery.fetchStatus === "idle",
+    month,
+    result,
+    saved,
+  });
+  const { savedResult } = status;
+  const isConflict = saveMutation.error instanceof ReconciliationConflictError;
+  const failedSave = saveMutation.variables;
+  // A failed save no longer matters once a newer copy has loaded. The next edit
+  // then answers a conflict, as does finding the same values in that copy.
+  const hasNewerCopy =
+    saved?.savedAt.getTime() !== failedSave?.replacesSavedAt?.getTime();
+  const isAlreadySaved =
+    saved !== undefined &&
+    failedSave !== undefined &&
+    entriesMatchSaved(failedSave.input, saved);
 
   const handleSave = () => {
     const fixedAmounts = withFixedAmounts(
@@ -121,27 +106,25 @@ export default function ReconcilePage() {
       expenses,
       entries.keptExpenseAmounts,
     );
+    const input = toSaveReconciliationInput(
+      {
+        ...entries,
+        expenseAmounts: { ...entries.expenseAmounts, ...fixedAmounts },
+      },
+      result,
+    );
     saveMutation.mutate(
-      toSaveReconciliationInput(
-        {
-          ...entries,
-          expenseAmounts: { ...entries.expenseAmounts, ...fixedAmounts },
-        },
-        result,
-      ),
+      { input, replacesSavedAt: startedFrom?.savedAt },
       {
         // Keep what was saved, in case an expense is later deleted or made
         // varying: its amount would then be compared with the saved one. Leave
         // any amount entered during the save.
         onSuccess: () => {
-          setExpenseAmounts((prev) => ({
-            ...prev,
-            ...Object.fromEntries(
-              Object.entries(fixedAmounts).filter(
-                ([id]) => prev[id] === entries.expenseAmounts[id],
-              ),
-            ),
-          }));
+          setAmounts("expenseAmounts", fixedAmounts, entries.expenseAmounts);
+        },
+        onError: (error) => {
+          if (error instanceof ReconciliationConflictError) return;
+          markSaveUnconfirmed({ fixedExpenseIds: Object.keys(fixedAmounts) });
         },
       },
     );
@@ -157,7 +140,7 @@ export default function ReconcilePage() {
         alreadyInvested={alreadyInvested}
         cardBalances={entries.cardBalances}
         cards={reconciliation.cards}
-        expenseAmounts={expenseAmounts}
+        expenseAmounts={status.expenseAmounts}
         expenses={expenses}
         hasError={
           reconciliation.error !== undefined || savedQuery.isLoadingError
@@ -168,18 +151,16 @@ export default function ReconcilePage() {
         isLoading={reconciliation.isLoading || !isLoaded}
         month={month}
         onAccountBalanceChange={(accountId, balance) => {
-          setAccountBalances((prev) => ({ ...prev, [accountId]: balance }));
+          setAmounts("accountBalances", { [accountId]: balance });
         }}
         onAlreadyInvestedChange={setAlreadyInvested}
-        onCardBalancesChange={(cardId, balances) => {
-          setCardBalances((prev) => ({ ...prev, [cardId]: balances }));
-        }}
+        onCardBalancesChange={setCardBalances}
         onEditExpense={setEditingExpense}
         onExpenseAmountChange={(expenseId, amount) => {
-          setExpenseAmounts((prev) => ({ ...prev, [expenseId]: amount }));
+          setAmounts("expenseAmounts", { [expenseId]: amount });
         }}
         onHoldingBalanceChange={(holdingId, balance) => {
-          setHoldingBalances((prev) => ({ ...prev, [holdingId]: balance }));
+          setAmounts("holdingBalances", { [holdingId]: balance });
         }}
         onMonthChange={(nextMonth) => {
           setMonth(nextMonth);
@@ -197,18 +178,37 @@ export default function ReconcilePage() {
         posture={reconciliation.posture}
         refreshFailed={refreshFailed}
         saveBar={{
-          canUpdateResult,
-          hasUnsavedChanges:
-            saved === undefined ? hasEntries(enteredValues) : !entriesUnchanged,
+          canUpdateResult: status.canUpdateResult,
+          hasUnsavedChanges: status.hasUnsavedChanges,
           isComplete: (savedResult ?? result) !== undefined,
           isSaving: saveMutation.isPending,
-          resultNowAvailable,
+          resultNowAvailable: status.resultNowAvailable,
           onSave: handleSave,
-          saveFailed: saveMutation.isError,
+          saveConflicted:
+            isConflict &&
+            !(hasNewerCopy && (status.hasUnsavedChanges || isAlreadySaved)),
+          saveFailed: saveMutation.isError && !isConflict && !hasNewerCopy,
           savedAt: saved?.savedAt,
         }}
+        savedElsewhere={
+          mustChoose
+            ? {
+                changes,
+                onKeepEdits: () => {
+                  keepEdits();
+                  saveMutation.reset();
+                },
+                onUseSaved: () => {
+                  loadSaved();
+                  saveMutation.reset();
+                },
+                savedAt: saved?.savedAt,
+                saveUnconfirmed,
+              }
+            : undefined
+        }
         savedExpenseAmounts={saved?.expenseAmounts}
-        savedResultDifference={savedResultDifference}
+        savedResultDifference={status.savedResultDifference}
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}
