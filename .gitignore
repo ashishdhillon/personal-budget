@@ -12,3 +12,7 @@ tsconfig.tsbuildinfo
 storybook-static
 screenshots
 next-env.d.ts
+
+# Written by @sentry/nextjs during `next build` when VERCEL is set, which the
+# pulled .env.local does.
+/src/app/sentry-tunnel/

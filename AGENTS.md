@@ -70,6 +70,12 @@ to pull the Preview values (as PR previews see them) instead, and `--force` to o
 target points at the staging project (its public values come from
 `deployment/staging.yml`), so local runs talk to the **staging** Firebase project
 (`personal-budget-staging-a99af`).
+
+To test the running app, open it at a `<name>.localhost` address of your own instead
+of plain `localhost`: each one has its own passwordless staging test user. This needs the
+values from `envctl config pull --env staging`
+(see [Staging Test Accounts](docs/staging-test-accounts.md#local-test-users)).
+
 `pnpm run env:validate` is the one env command in `package.json` (a local script
 with no external dependency).
 

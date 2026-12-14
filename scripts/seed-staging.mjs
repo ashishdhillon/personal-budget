@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Seed the STAGING Firebase project with a small set of email/password test
- * users, each carrying a distinct, recognizable data profile so preview testing
- * (and the account switcher in #321) exercises realistic states.
+ * users, each carrying a distinct, recognizable data profile so staging testing
+ * exercises realistic states.
  *
  * Safety: the script refuses to run unless FIREBASE_PROJECT_ID names a staging
  * project (must contain "staging"), so it can never touch production. The
@@ -20,13 +20,16 @@
  *
  * Run: node scripts/seed-staging.mjs   (see docs/staging-test-accounts.md)
  *
- * Data shapes match docs/database-schema.md exactly (Firebase layer).
+ * The profiles live in src/server/test-user/staging-profiles.ts, shared with the
+ * local test users (#321).
  */
 
 import { randomBytes } from "crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getDatabase } from "firebase-admin/database";
+
+import { buildProfiles } from "../src/server/test-user/staging-profiles.ts";
 
 const STAGING_MARKER = "staging";
 
@@ -66,159 +69,6 @@ function assertStagingProject(projectId) {
     );
   }
   return projectId;
-}
-
-/**
- * The per-account data subtrees, keyed by account `key`, shaped exactly as the
- * Firebase layer stores them under `/users/{uid}/` (see docs/database-schema.md).
- * Deterministic keys + fixed timestamps keep re-runs byte-identical, except the
- * active user's current-month deposit, which is dated in the month the seed runs.
- */
-function buildProfiles() {
-  // The Investments page summarizes the current month, so one deposit is dated
-  // in the local month the seed runs (the page asks for the browser's local
-  // month), on the 1st at UTC midnight as deposits are stored. Re-running in a
-  // later month moves it.
-  const now = new Date();
-  const thisMonth = new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), 1),
-  ).toISOString();
-  return {
-    new: {},
-    active: {
-      budgetLedgers: {
-        "car-maintenance": { name: "Car Maintenance", cashCap: 2000 },
-        "emergency-fund": { name: "Emergency Fund" },
-        "long-term": { name: "Long-term Savings", cashCap: 1000 },
-      },
-      budgetLedgerTransactions: {
-        "car-maintenance": {
-          "tx-1": {
-            type: "deposit",
-            date: "2026-01-05T00:00:00.000Z",
-            amount: 300,
-            description: "Monthly set-aside",
-          },
-          "tx-2": {
-            type: "expense",
-            date: "2026-02-14T00:00:00.000Z",
-            amount: 180,
-            description: "Oil change + tires",
-          },
-        },
-        "emergency-fund": {
-          "tx-1": {
-            type: "deposit",
-            date: "2026-01-01T00:00:00.000Z",
-            amount: 1500,
-            description: "Initial funding",
-          },
-        },
-        "long-term": {
-          "tx-1": {
-            type: "deposit",
-            date: "2026-01-10T00:00:00.000Z",
-            amount: 3000,
-            description: "Opening balance",
-          },
-          "tx-2": {
-            type: "deposit",
-            date: thisMonth,
-            amount: 600,
-            description: "Monthly contribution",
-          },
-        },
-      },
-      investmentAccounts: {
-        "us-stocks": {
-          name: "US Stocks (VTI)",
-          currentPercent: 55,
-          targetPercent: 60,
-        },
-        bonds: { name: "Bonds (BND)", currentPercent: 45, targetPercent: 40 },
-      },
-      settings: { reconciliationPosture: "balanced" },
-      budgetLedgerSavingsGoals: {
-        "emergency-fund": {
-          "three-month-buffer": {
-            name: "Three-month buffer",
-            targetAmount: 9000,
-            fundedAmount: 1500,
-            priority: 1,
-          },
-          vacation: {
-            name: "Vacation",
-            targetAmount: 3000,
-            fundedAmount: 500,
-            priority: 2,
-          },
-        },
-      },
-      annuities: {
-        netflix: {
-          name: "Netflix",
-          monthlyAmount: 15.49,
-          startDate: "2025-06-01T00:00:00.000Z",
-          durationMonths: null,
-        },
-        "car-loan": {
-          name: "Car Loan",
-          monthlyAmount: 420,
-          startDate: "2024-09-01T00:00:00.000Z",
-          durationMonths: 60,
-        },
-      },
-      reconciliationAccounts: {
-        "chase-checking": {
-          name: "Chase Checking",
-          tier: "short-term",
-          targetFloat: 2500,
-        },
-        "ally-savings": {
-          name: "Ally Savings",
-          tier: "reserve",
-          targetFloat: 10000,
-        },
-      },
-      reconciliationExpenses: {
-        "card-charges": {
-          name: "Card charges not yet billed",
-          type: "running-balance",
-          typicalAmount: 650,
-        },
-        electric: {
-          name: "Electric Bill",
-          type: "statement-balance",
-          typicalAmount: 120,
-        },
-        gym: {
-          name: "Gym Membership",
-          type: "not-set-aside",
-          typicalAmount: 40,
-        },
-        rent: {
-          name: "Rent",
-          type: "statement-balance",
-          typicalAmount: 1800,
-        },
-      },
-    },
-    edge: {
-      budgetLedgers: {
-        "capped-savings": { name: "Capped Savings", cashCap: 500 },
-      },
-      budgetLedgerSavingsGoals: {
-        "capped-savings": {
-          "fully-funded": {
-            name: "Fully-funded goal",
-            targetAmount: 1200,
-            fundedAmount: 1200,
-            priority: 1,
-          },
-        },
-      },
-    },
-  };
 }
 
 async function ensureUser(auth, email, password) {

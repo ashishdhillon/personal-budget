@@ -17,7 +17,7 @@ import { getClientAuth } from "@/lib/firebase/client";
 // cookie the middleware reads. Client Firebase auth alone leaves the server
 // unaware the user is signed in, so this must run before any navigation into a
 // middleware-gated route.
-async function establishServerSession(user: User): Promise<void> {
+export async function establishServerSession(user: User): Promise<void> {
   const idToken = await user.getIdToken();
   const response = await fetch("/api/auth/session", {
     method: "POST",
