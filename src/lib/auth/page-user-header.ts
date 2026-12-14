@@ -10,7 +10,8 @@ export const PAGE_USER_HEADER = "x-page-user";
 
 /**
  * Adds the header to this page's own `/api/` requests. It wraps `fetch` so that
- * no present or future caller can miss it; only hosts that share sign-in do so.
+ * every caller passing a relative `/api/` path, as all of them do, is covered
+ * without opting in. Only hosts that share sign-in do this.
  */
 export function sendPageUser(auth: Auth): void {
   const originalFetch = window.fetch.bind(window);

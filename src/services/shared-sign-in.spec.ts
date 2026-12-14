@@ -90,4 +90,25 @@ describe("reconcileSharedSignIn", () => {
     await expect(reconcileSharedSignIn(controller.signal)).rejects.toThrow();
     expect(signInWithCustomToken).not.toHaveBeenCalled();
   });
+
+  it("waits for an earlier sign-in to settle before checking again", async () => {
+    let finishSignIn: (value: never) => void = () => undefined;
+    vi.mocked(signInWithCustomToken).mockReturnValue(
+      new Promise((resolve) => {
+        finishSignIn = resolve;
+      }),
+    );
+    respond(200, { uid: "user-1", expiresAt: 5, customToken: "token" });
+    const first = reconcileSharedSignIn(signal);
+    await vi.waitFor(() => {
+      expect(signInWithCustomToken).toHaveBeenCalledOnce();
+    });
+
+    const second = reconcileSharedSignIn(signal);
+    vi.mocked(getClientAuth).mockReturnValue(makeAuth("user-1") as never);
+    respond(200, { uid: "user-2", expiresAt: 5 });
+    finishSignIn(undefined as never);
+    await first;
+    expect(await second).toEqual({ status: "stale" });
+  });
 });

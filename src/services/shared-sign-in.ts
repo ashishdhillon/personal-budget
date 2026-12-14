@@ -23,6 +23,10 @@ export function isSharedSignInEnabled(): boolean {
   );
 }
 
+// Firebase can't abort a sign-in once it has started, so the next check waits for
+// it. Otherwise the slower of two could finish last, as an out-of-date user.
+let pendingSignIn: Promise<unknown> | undefined;
+
 /**
  * Bring the Firebase client in line with the shared session cookie: sign it in
  * as the cookie's user if it has none, or report that it no longer matches.
@@ -31,6 +35,7 @@ export function isSharedSignInEnabled(): boolean {
 export async function reconcileSharedSignIn(
   signal: AbortSignal,
 ): Promise<SharedSignInResult> {
+  await Promise.allSettled([pendingSignIn]);
   const auth = getClientAuth();
   await auth.authStateReady();
   const currentUid = auth.currentUser?.uid;
@@ -53,7 +58,8 @@ export async function reconcileSharedSignIn(
     (await response.json()) as ExchangeResponse;
   signal.throwIfAborted();
   if (customToken !== undefined) {
-    await signInWithCustomToken(auth, customToken);
+    pendingSignIn = signInWithCustomToken(auth, customToken);
+    await pendingSignIn;
   } else if (uid !== currentUid) {
     return { status: "stale" };
   }
