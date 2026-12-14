@@ -73,6 +73,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       onAccountBalanceChange={() => undefined}
       onAlreadyInvestedChange={() => undefined}
       onCardBalancesChange={() => undefined}
+      onEditExpense={() => undefined}
       onExpenseAmountChange={() => undefined}
       onHoldingBalanceChange={() => undefined}
       onMonthChange={() => undefined}

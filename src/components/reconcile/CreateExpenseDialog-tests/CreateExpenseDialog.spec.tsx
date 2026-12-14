@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { CreateExpenseDialog } from "../CreateExpenseDialog";
@@ -47,6 +48,7 @@ describe("CreateExpenseDialog — container integration", () => {
       await vi.waitFor(() => {
         expect(onSubmit).toHaveBeenCalledWith({
           cardId,
+          isFixed: true,
           name: "Electric bill",
           type,
           typicalAmount: 120,
@@ -54,6 +56,50 @@ describe("CreateExpenseDialog — container integration", () => {
       });
     },
   );
+
+  it("submits a varying expense when the box is cleared", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <CreateExpenseDialog
+        cards={cards}
+        open={true}
+        onOpenChange={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+    fireEvent.change(
+      screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.nameLabel),
+      { target: { value: "Electric bill" } },
+    );
+    fireEvent.change(
+      screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
+      { target: { value: "120" } },
+    );
+    fireEvent.click(screen.getByLabelText(EXPENSE_FIXED_FIELD_COPY.label));
+    fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.submitButton));
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ isFixed: false }),
+      );
+    });
+  });
+
+  it("turns the box back on after the dialog closes", () => {
+    render(
+      <CreateExpenseDialog
+        cards={cards}
+        open={true}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    const box = screen.getByLabelText<HTMLInputElement>(
+      EXPENSE_FIXED_FIELD_COPY.label,
+    );
+    fireEvent.click(box);
+    fireEvent.click(screen.getByText(CREATE_EXPENSE_DIALOG_COPY.cancelButton));
+    expect(box.checked).toBe(true);
+  });
 
   it("shows name required error and does not call onSubmit when name is empty", () => {
     const onSubmit = vi.fn();

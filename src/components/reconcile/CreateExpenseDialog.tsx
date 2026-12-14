@@ -14,6 +14,7 @@ import { CreateExpenseDialogView } from "./CreateExpenseDialogView";
 
 export interface CreateExpenseInput {
   cardId: string | undefined;
+  isFixed: boolean;
   name: string;
   type: ReconciliationExpenseType;
   typicalAmount: number;
@@ -35,6 +36,7 @@ export function CreateExpenseDialog({
 }: CreateExpenseDialogProps) {
   const [name, setName] = useState("");
   const [chosenCardId, setChosenCardId] = useState<string>();
+  const [isFixed, setIsFixed] = useState(true);
   const [typicalAmount, setTypicalAmount] = useState("");
 
   const [nameError, setNameError] = useState<string | undefined>(undefined);
@@ -51,6 +53,7 @@ export function CreateExpenseDialog({
     if (!nextOpen) {
       setName("");
       setChosenCardId(undefined);
+      setIsFixed(true);
       setTypicalAmount("");
       setNameError(undefined);
       setTypicalAmountError(undefined);
@@ -85,6 +88,7 @@ export function CreateExpenseDialog({
     try {
       await onSubmit({
         cardId,
+        isFixed,
         name: name.trim(),
         type: expenseTypeFor(cardId),
         typicalAmount: parsed,
@@ -106,6 +110,8 @@ export function CreateExpenseDialog({
       cardId={cardId}
       cards={cards}
       onCardIdChange={setChosenCardId}
+      isFixed={isFixed}
+      onIsFixedChange={setIsFixed}
       typicalAmount={typicalAmount}
       onTypicalAmountChange={setTypicalAmount}
       nameError={nameError}

@@ -12,6 +12,7 @@ export enum ReconciliationExpenseType {
 
 const FirebaseReconciliationExpenseSchema = z.object({
   cardId: z.string().optional(),
+  isFixed: z.boolean().optional(),
   name: z.string(),
   type: z.enum(ReconciliationExpenseType),
   typicalAmount: z.number(),
@@ -28,6 +29,11 @@ export interface ReconciliationExpense {
    */
   cardId?: string;
   id: string;
+  /**
+   * The amount is the same every month, so /reconcile doesn't ask for it.
+   * Absent on expenses saved before the setting, which count as varying.
+   */
+  isFixed?: boolean;
   name: string;
   type: ReconciliationExpenseType;
   typicalAmount: number;
@@ -59,6 +65,7 @@ export function reconciliationExpenseToFirebase(
 ): FirebaseReconciliationExpense {
   return {
     ...(expense.cardId !== undefined ? { cardId: expense.cardId } : {}),
+    ...(expense.isFixed !== undefined ? { isFixed: expense.isFixed } : {}),
     name: expense.name,
     type: expense.type,
     typicalAmount: expense.typicalAmount,
@@ -73,6 +80,7 @@ export function firebaseToReconciliationExpense(
   return {
     ...(parsed.cardId !== undefined ? { cardId: parsed.cardId } : {}),
     id,
+    ...(parsed.isFixed !== undefined ? { isFixed: parsed.isFixed } : {}),
     name: parsed.name,
     // A tab from before cards existed can change the type and leave the card.
     type:

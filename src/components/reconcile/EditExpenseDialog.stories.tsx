@@ -17,7 +17,9 @@ const baseProps = {
   cards: [{ id: "visa", name: "Visa" }],
   expense: undefined,
   onCardIdChange: () => undefined,
+  isFixed: false,
   isSubmitting: false,
+  onIsFixedChange: () => undefined,
   name: "Electric bill",
   nameError: undefined,
   onNameChange: () => undefined,
@@ -31,6 +33,10 @@ const baseProps = {
 };
 
 export const NotCharged: Story = { args: baseProps };
+
+export const SameEveryMonth: Story = {
+  args: { ...baseProps, isFixed: true, name: "Rent", typicalAmount: "1800" },
+};
 
 export const ChargedToCard: Story = {
   args: { ...baseProps, cardId: "visa" },

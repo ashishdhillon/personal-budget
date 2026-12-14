@@ -25,7 +25,9 @@ const baseProps = {
   typicalAmountError: undefined,
   submitError: undefined,
   onSubmit: vi.fn(),
+  isFixed: true,
   isSubmitting: false,
+  onIsFixedChange: vi.fn(),
 };
 
 describe("EditExpenseDialogView — rendering", () => {
@@ -148,5 +150,19 @@ describe("EditExpenseDialogView — submit", () => {
       .getByText(EDIT_EXPENSE_DIALOG_COPY.savingButton)
       .closest("button");
     expect(savingBtn?.disabled).toBe(true);
+  });
+});
+
+describe("EditExpenseDialogView — amount label", () => {
+  it.each([
+    ["exact for a fixed expense", true, EDIT_EXPENSE_DIALOG_COPY.amountLabel],
+    [
+      "typical for a varying one",
+      false,
+      EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries,
+    ],
+  ])("calls the amount %s", (_name, isFixed, label) => {
+    render(<EditExpenseDialogView {...baseProps} isFixed={isFixed} />);
+    expect(screen.getByLabelText(label)).toBeDefined();
   });
 });

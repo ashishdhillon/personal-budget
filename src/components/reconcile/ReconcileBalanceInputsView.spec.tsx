@@ -12,6 +12,7 @@ import {
 
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "./ReconcileBalanceInputsView.copy";
+import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "./ReconcileFixedExpenseView.copy";
 
 afterEach(cleanup);
 
@@ -44,6 +45,7 @@ const baseProps = {
   accountBalances: {},
   expenseAmounts: {},
   onAccountBalanceChange: vi.fn(),
+  onEditExpense: vi.fn(),
   onExpenseAmountChange: vi.fn(),
 };
 
@@ -118,6 +120,75 @@ describe("ReconcileBalanceInputsView — each expense renders with name and amou
       />,
     );
     expect(screen.getByDisplayValue("350")).toBeDefined();
+  });
+});
+
+describe("ReconcileBalanceInputsView — fixed expenses", () => {
+  const rent = makeExpense({
+    id: "rent",
+    isFixed: true,
+    name: "Rent",
+    typicalAmount: 1900,
+  });
+
+  it("asks only for the amounts of varying expenses", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[rent, makeExpense({ name: "Electric bill" })]}
+      />,
+    );
+    expect(
+      screen
+        .getAllByRole("spinbutton")
+        .map((input) => input.getAttribute("aria-label")),
+    ).toEqual([
+      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
+    ]);
+  });
+
+  it("opens the expense to edit it", () => {
+    const onEditExpense = vi.fn();
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[rent]}
+        onEditExpense={onEditExpense}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_FIXED_EXPENSE_VIEW_COPY.editAriaLabel("Rent"),
+      }),
+    );
+    expect(onEditExpense).toHaveBeenCalledExactlyOnceWith(rent);
+  });
+
+  it("shows the amount the month counts", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[rent]}
+        expenseAmounts={{ rent: 1800 }}
+      />,
+    );
+    expect(screen.getByText("$1,800.00")).toBeDefined();
+  });
+
+  it("doesn't list a fixed expense charged to a card", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[
+          {
+            ...rent,
+            cardId: "visa",
+            type: ReconciliationExpenseType.NotSetAside,
+          },
+        ]}
+      />,
+    );
+    expect(screen.queryByText("Rent")).toBeNull();
   });
 });
 

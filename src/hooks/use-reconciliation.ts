@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
@@ -23,7 +24,8 @@ import { useReconciliationPosture } from "./use-reconciliation-posture";
 export function useReconciliation(
   uid: string,
   month: string,
-  entries: ReconciliationEntryValues,
+  entries: ReconciliationEntryValues &
+    Pick<ReconciliationInputs, "keptExpenseAmounts">,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const expensesQuery = useReconciliationExpenses(uid);

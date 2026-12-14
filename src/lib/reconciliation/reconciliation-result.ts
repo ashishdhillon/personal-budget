@@ -8,6 +8,7 @@ import { cardExpenses, missingCardIds } from "./card-expenses";
 import { calculateCashGap } from "./cash-gap";
 import { CASH_TIERS } from "./cash-tiers";
 import { checkDataCompleteness } from "./data-completeness";
+import { withFixedAmounts } from "./fixed-expenses";
 import { calculateInvestmentMargin } from "./investment-margin";
 import { recommendTrade } from "./posture-recommendation";
 import type {
@@ -32,7 +33,9 @@ function sumTier(
 }
 
 /**
- * Runs a month's reconciliation from the entered balances and amounts.
+ * Runs a month's reconciliation from the entered balances and amounts. A fixed
+ * expense counts at its `keptExpenseAmounts` or current amount, whatever
+ * `expenseAmounts` has for it.
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
@@ -47,10 +50,15 @@ export function calculateReconciliation(
 ): ReconciliationOutcome {
   const accounts = inputs.accounts.filter((a) => CASH_TIERS.has(a.tier));
   const { accountBalances, alreadyInvestedThisMonth, holdingBalances } = inputs;
+  const expenseAmounts = withFixedAmounts(
+    inputs.expenseAmounts,
+    inputs.expenses,
+    inputs.keptExpenseAmounts,
+  );
   const completeness = checkDataCompleteness({
     accountBalances,
     accounts,
-    expenseAmounts: inputs.expenseAmounts,
+    expenseAmounts,
     expenses: inputs.expenses,
   });
   const missingHoldingIds = inputs.holdings
@@ -124,7 +132,7 @@ export function calculateReconciliation(
   const targetsWith = (cash: number) =>
     calculateTierTargets({
       accounts,
-      expenseAmounts: inputs.expenseAmounts,
+      expenseAmounts,
       expenses: [
         ...inputs.expenses,
         ...cardExpenses(inputs.cards, inputs.cardBalances),

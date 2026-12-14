@@ -17,6 +17,7 @@ const baseProps = {
   accountBalances: {},
   expenseAmounts: {},
   onAccountBalanceChange: () => undefined,
+  onEditExpense: () => undefined,
   onExpenseAmountChange: () => undefined,
 };
 
@@ -104,6 +105,36 @@ export const FullyPopulated: Story = {
       },
     ],
     expenseAmounts: { "1": 115, "2": 830 },
+  },
+};
+
+export const FixedAndVaryingExpenses: Story = {
+  args: {
+    ...baseProps,
+    accounts: [],
+    expenses: [
+      {
+        id: "rent",
+        isFixed: true,
+        name: "Rent",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 1900,
+      },
+      {
+        id: "electric",
+        name: "Electric bill",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 120,
+      },
+    ],
+  },
+};
+
+export const FixedExpenseChangedSinceSaved: Story = {
+  args: {
+    ...FixedAndVaryingExpenses.args,
+    expenseAmounts: { electric: 115, rent: 1800 },
+    savedExpenseAmounts: { electric: 115, rent: 1800 },
   },
 };
 

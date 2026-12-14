@@ -65,6 +65,7 @@ export const MissingInputs: Story = {
     onAccountBalanceChange: () => undefined,
     onAlreadyInvestedChange: () => undefined,
     onCardBalancesChange: () => undefined,
+    onEditExpense: () => undefined,
     onExpenseAmountChange: () => undefined,
     onHoldingBalanceChange: () => undefined,
     onMonthChange: () => undefined,

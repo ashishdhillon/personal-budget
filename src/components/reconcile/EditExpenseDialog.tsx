@@ -16,6 +16,7 @@ import { EditExpenseDialogView } from "./EditExpenseDialogView";
 export interface EditExpenseInput {
   /** Present even when undefined, which clears the expense's card. */
   cardId: string | undefined;
+  isFixed: boolean;
   name: string;
   type: ReconciliationExpenseType;
   typicalAmount: number;
@@ -39,6 +40,7 @@ export function EditExpenseDialog({
 }: EditExpenseDialogProps) {
   const [name, setName] = useState(expense?.name ?? "");
   const [chosenCardId, setChosenCardId] = useState(expense?.cardId);
+  const [isFixed, setIsFixed] = useState(expense?.isFixed ?? false);
   const [typicalAmount, setTypicalAmount] = useState(
     expense?.typicalAmount !== undefined ? String(expense.typicalAmount) : "",
   );
@@ -89,6 +91,7 @@ export function EditExpenseDialog({
     try {
       await onSubmit(expense.id, {
         cardId,
+        isFixed,
         name: validatedName,
         type: expenseTypeFor(cardId),
         typicalAmount: parsed,
@@ -111,6 +114,8 @@ export function EditExpenseDialog({
       cards={cards}
       expense={expense}
       onCardIdChange={setChosenCardId}
+      isFixed={isFixed}
+      onIsFixedChange={setIsFixed}
       typicalAmount={typicalAmount}
       onTypicalAmountChange={setTypicalAmount}
       nameError={nameError}

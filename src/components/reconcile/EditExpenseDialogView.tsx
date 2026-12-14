@@ -1,6 +1,7 @@
 "use client";
 
 import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
+import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -21,10 +22,12 @@ export interface EditExpenseDialogViewProps {
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
   expense: ReconciliationExpense | undefined;
+  isFixed: boolean;
   isSubmitting: boolean;
   name: string;
   nameError: string | undefined;
   onCardIdChange: (cardId: string | undefined) => void;
+  onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
   onOpenChange: (open: boolean) => void;
   onSubmit: () => void;
@@ -39,10 +42,12 @@ export function EditExpenseDialogView({
   cardId,
   cards,
   expense,
+  isFixed,
   isSubmitting,
   name,
   nameError,
   onCardIdChange,
+  onIsFixedChange,
   onNameChange,
   onOpenChange,
   onSubmit,
@@ -98,7 +103,9 @@ export function EditExpenseDialogView({
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="edit-expense-amount">
-                  {EDIT_EXPENSE_DIALOG_COPY.amountLabel}
+                  {isFixed
+                    ? EDIT_EXPENSE_DIALOG_COPY.amountLabel
+                    : EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries}
                 </Label>
                 <Input
                   id="edit-expense-amount"
@@ -127,6 +134,12 @@ export function EditExpenseDialogView({
                   </p>
                 )}
               </div>
+
+              <ExpenseFixedField
+                isFixed={isFixed}
+                isOnCard={cardId !== undefined}
+                onIsFixedChange={onIsFixedChange}
+              />
 
               <ExpenseCardField
                 cardId={cardId}

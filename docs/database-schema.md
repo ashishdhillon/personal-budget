@@ -67,7 +67,8 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       name              string        Display name (e.g. "Electric Bill")
       cardId            string|absent Credit card the expense is charged to; its type is then "not-set-aside"
       type              string        "statement-balance" (counts toward Short-term) | "not-set-aside" (counts toward no tier target) | "running-balance" (older expenses only; counts toward Reserve)
-      typicalAmount     number        Expected typical charge amount
+      isFixed           boolean|absent True when the amount is the same every month, so /reconcile uses typicalAmount without asking; absent (older expenses) counts as false
+      typicalAmount     number        Expected typical charge amount, or the exact amount of a fixed expense
 
   reconciliations/
     {YYYY-MM}/                                  One saved reconciliation per month (key validated by the rules)
@@ -75,7 +76,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       alreadyInvestedThisMonth    number        Contributions already made to holdings that month (>= 0)
       accountBalances             map|absent    {reconciliationAccountId: number} entered cash-account balances
       cardBalances                map|absent    {creditCardId: {statementBalance, totalBalance}} entered card balances, money owed positive; either is absent while blank
-      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered expense amounts
+      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered expense amounts, and the amounts used for fixed expenses (see `isFixed` below)
       holdingBalances             map|absent    {investmentAccountId: number} entered holding balances
       result                      object|absent Computed at save time; absent when the entries were incomplete
         recommendedInvestment     number        Still to invest (+ buy) or to sell (-), after posture
@@ -104,5 +105,6 @@ All paths under `/users/{uid}/` are readable and writable only by the authentica
 - `reconciliations` is keyed by month rather than a push id, so saving a month overwrites it and the saved months read back in order as history (net worth and allocation over time). The app reads and writes it only through `/api/reconciliations/{month}`, except that `/api/investments` also reads the month to show its saved recommendation. Collections that are empty are dropped by RTDB and read back as empty. Adding it needed no migration. `result.cashGap` was added later, also without one: a result without it can hold a negative long-term target or `unallocatedCash`, so the reader works out the gap, long-term target, unallocated cash and transfers again from the saved figures. Long-term floats weren't counted or saved on those months, so their unallocated cash doesn't subtract them.
 - `creditCards` is separate from `reconciliationAccounts` so that money owed on a card can never be added to a cash total. The client reads and writes it only through `/api/credit-cards` (`/api/investments` also reads it on the server), so cards load on request while expenses update live: when an expense names a card the app hasn't loaded, it loads the cards again before treating that card as deleted. A card's balances are entered each month and saved in `cardBalances`: the statement balance still owed counts toward the Short-term target and the rest of the total balance toward Reserve. Deleting a card clears `cardId` on the expenses charged to it and sets their type to `statement-balance`. An expense can still name a deleted card if another tab saved it late; readers treat that as a `statement-balance` expense with no card.
 - `creditCards`, `cardId` and `cardBalances` were added without a migration. Expenses saved before them keep their type: `running-balance`, or `not-set-aside` without a `cardId`, still counts as it did until the user edits the expense. The app no longer writes either.
+- `isFixed` was added without a migration. Saving the current month again stores a fixed expense's current amount. A past month keeps the amount it was saved with, however often it is saved, and takes the current one only if it has none.
 - A saved reconciliation keys its balances by account, card, expense and holding id only; it does not copy names, tiers, expense types or holding details. `expenseAmounts` can include an amount entered before its expense became `not-set-aside`, which counts toward no target, so take the targets from `result.tierTargets` rather than adding up the amounts. A month whose accounts were later renamed, re-tiered or deleted can be broken down by tier only through `result.cashBalances`, which only complete saves carry. A record without `result` is a partial save, and history charts should skip it.
 - Optional fields that Firebase cannot store as `undefined` are written as `null` in the Firebase layer and converted back to `undefined` in the domain layer by the serialization helpers.

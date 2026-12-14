@@ -1,15 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import type { CreateExpenseInput } from "@/components/reconcile/CreateExpenseDialog";
 import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
+import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliation } from "@/hooks/use-reconciliation";
+import { useReconciliationEntries } from "@/hooks/use-reconciliation-entries";
 import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
 import { useSavedReconciliation } from "@/hooks/use-saved-reconciliation";
-import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import {
+  fixedAmountsChanged,
+  withFixedAmounts,
+  withoutFixedAmounts,
+} from "@/lib/reconciliation/fixed-expenses";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   entriesMatchSaved,
@@ -17,80 +23,68 @@ import {
   sameResult,
   toSaveReconciliationInput,
 } from "@/lib/reconciliation/save-reconciliation";
-import { createReconciliationExpense } from "@/services/reconciliation-expenses";
+import {
+  createReconciliationExpense,
+  updateReconciliationExpense,
+} from "@/services/reconciliation-expenses";
 
 export default function ReconcilePage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<ReconciliationExpense>();
   const [month, setMonth] = useState(currentReconciliationMonth);
-  const [accountBalances, setAccountBalances] = useState<
-    Record<string, number | undefined>
-  >({});
-  const [cardBalances, setCardBalances] = useState<
-    Record<string, CardBalances | undefined>
-  >({});
-  const [expenseAmounts, setExpenseAmounts] = useState<
-    Record<string, number | undefined>
-  >({});
-  const [holdingBalances, setHoldingBalances] = useState<
-    Record<string, number | undefined>
-  >({});
-  const [alreadyInvested, setAlreadyInvested] = useState<number | undefined>(
-    undefined,
-  );
-  // The `uid:month` whose saved entries have been loaded into the inputs.
-  const [loadedKey, setLoadedKey] = useState<string>();
-
   const savedQuery = useSavedReconciliation(uid, month);
   const saveMutation = useSaveReconciliation(uid, month);
   const saved = savedQuery.data ?? undefined;
 
-  // Load a month's saved entries (blank if never saved) once each time the
-  // month is opened, from fresh data only: a cached copy may be out of date,
-  // so wait out its refetch. Edits then take over. The inputs are hidden until
-  // then, so nothing typed can be overwritten.
-  const monthKey = `${uid}:${month}`;
-  const isLoaded = loadedKey === monthKey;
-  if (savedQuery.data !== undefined && !savedQuery.isFetching && !isLoaded) {
-    setLoadedKey(monthKey);
-    setAccountBalances(saved?.accountBalances ?? {});
-    setCardBalances(saved?.cardBalances ?? {});
-    setExpenseAmounts(saved?.expenseAmounts ?? {});
-    setHoldingBalances(saved?.holdingBalances ?? {});
-    setAlreadyInvested(saved?.alreadyInvestedThisMonth);
-  }
-
-  const entries = useMemo(
-    () => ({
-      accountBalances,
-      alreadyInvestedThisMonth: alreadyInvested ?? 0,
-      cardBalances,
-      expenseAmounts,
-      holdingBalances,
-    }),
-    [
-      accountBalances,
-      alreadyInvested,
-      cardBalances,
-      expenseAmounts,
-      holdingBalances,
-    ],
-  );
+  const {
+    alreadyInvested,
+    entries,
+    isLoaded,
+    isPastMonth,
+    reload,
+    setAccountBalances,
+    setAlreadyInvested,
+    setCardBalances,
+    setExpenseAmounts,
+    setHoldingBalances,
+  } = useReconciliationEntries({ month, savedQuery, uid });
   const reconciliation = useReconciliation(uid, month, entries);
+  const { expenses } = reconciliation;
   const { result } = reconciliation.outcome;
+  // A fixed expense's amount isn't entered here, so it is never an edit.
+  const enteredValues = {
+    ...entries,
+    expenseAmounts: withoutFixedAmounts(entries.expenseAmounts, expenses),
+  };
   // A saved month is a record of that month: while its entries are unchanged,
   // show the result it was saved with, even if today's setup would give a
   // different one.
   const entriesUnchanged =
-    saved !== undefined && entriesMatchSaved(entries, saved);
+    saved !== undefined &&
+    entriesMatchSaved(enteredValues, {
+      ...saved,
+      expenseAmounts: withoutFixedAmounts(saved.expenseAmounts, expenses),
+    });
   const savedResult = entriesUnchanged ? saved.result : undefined;
+  // Fixed expenses show the amounts the month was saved with, unless the result
+  // shown was worked out from today's.
+  const showsSavedAmounts =
+    isPastMonth ||
+    (entriesUnchanged && (savedResult !== undefined || result === undefined));
+  const expenseAmounts = withFixedAmounts(
+    entries.expenseAmounts,
+    expenses,
+    showsSavedAmounts ? saved?.expenseAmounts : undefined,
+  );
+  const isCurrentMonth = month === currentReconciliationMonth();
   // The current month can still be updated to today's setup. Past months stay
   // as saved unless an entry is edited.
   const savedResultDifference =
     savedResult === undefined || sameResult(result, savedResult)
       ? undefined
-      : month !== currentReconciliationMonth()
+      : !isCurrentMonth
         ? "differs"
         : result === undefined
           ? "needsValues"
@@ -103,8 +97,16 @@ export default function ReconcilePage() {
     !refreshFailed &&
     !reconciliation.isRefreshing &&
     savedQuery.fetchStatus === "idle";
+  // Fixed amounts can change without changing the result, as when a bill is
+  // split in two, or before the month has one.
+  const canUpdateFixedAmounts =
+    isCurrentMonth &&
+    entriesUnchanged &&
+    (result !== undefined || saved.result === undefined) &&
+    fixedAmountsChanged(saved.expenseAmounts, expenses);
   const canUpdateResult =
-    savedResultDifference === "canUpdate" && figuresAreCurrent;
+    (savedResultDifference === "canUpdate" || canUpdateFixedAmounts) &&
+    figuresAreCurrent;
   // A month saved without a result has no figure to protect: once one can be
   // computed, offer to store it.
   const resultNowAvailable =
@@ -113,9 +115,36 @@ export default function ReconcilePage() {
     result !== undefined &&
     figuresAreCurrent;
 
-  const handleCreateExpense = async (data: CreateExpenseInput) => {
-    if (authLoading || !user) throw new Error("User is not authenticated");
-    await createReconciliationExpense(user.uid, data);
+  const handleSave = () => {
+    const fixedAmounts = withFixedAmounts(
+      {},
+      expenses,
+      entries.keptExpenseAmounts,
+    );
+    saveMutation.mutate(
+      toSaveReconciliationInput(
+        {
+          ...entries,
+          expenseAmounts: { ...entries.expenseAmounts, ...fixedAmounts },
+        },
+        result,
+      ),
+      {
+        // Keep what was saved, in case an expense is later deleted or made
+        // varying: its amount would then be compared with the saved one. Leave
+        // any amount entered during the save.
+        onSuccess: () => {
+          setExpenseAmounts((prev) => ({
+            ...prev,
+            ...Object.fromEntries(
+              Object.entries(fixedAmounts).filter(
+                ([id]) => prev[id] === entries.expenseAmounts[id],
+              ),
+            ),
+          }));
+        },
+      },
+    );
   };
 
   if (authLoading || !user) return null;
@@ -123,18 +152,18 @@ export default function ReconcilePage() {
   return (
     <>
       <ReconcileView
-        accountBalances={accountBalances}
+        accountBalances={entries.accountBalances}
         accounts={reconciliation.accounts}
         alreadyInvested={alreadyInvested}
-        cardBalances={cardBalances}
+        cardBalances={entries.cardBalances}
         cards={reconciliation.cards}
         expenseAmounts={expenseAmounts}
-        expenses={reconciliation.expenses}
+        expenses={expenses}
         hasError={
           reconciliation.error !== undefined || savedQuery.isLoadingError
         }
         hasNoLedgers={reconciliation.hasNoLedgers}
-        holdingBalances={holdingBalances}
+        holdingBalances={entries.holdingBalances}
         holdings={reconciliation.holdings}
         isLoading={reconciliation.isLoading || !isLoaded}
         month={month}
@@ -145,6 +174,7 @@ export default function ReconcilePage() {
         onCardBalancesChange={(cardId, balances) => {
           setCardBalances((prev) => ({ ...prev, [cardId]: balances }));
         }}
+        onEditExpense={setEditingExpense}
         onExpenseAmountChange={(expenseId, amount) => {
           setExpenseAmounts((prev) => ({ ...prev, [expenseId]: amount }));
         }}
@@ -153,7 +183,7 @@ export default function ReconcilePage() {
         }}
         onMonthChange={(nextMonth) => {
           setMonth(nextMonth);
-          setLoadedKey(undefined);
+          reload();
           saveMutation.reset();
         }}
         onNewExpense={() => {
@@ -169,23 +199,34 @@ export default function ReconcilePage() {
         saveBar={{
           canUpdateResult,
           hasUnsavedChanges:
-            saved === undefined ? hasEntries(entries) : !entriesUnchanged,
+            saved === undefined ? hasEntries(enteredValues) : !entriesUnchanged,
           isComplete: (savedResult ?? result) !== undefined,
           isSaving: saveMutation.isPending,
           resultNowAvailable,
-          onSave: () => {
-            saveMutation.mutate(toSaveReconciliationInput(entries, result));
-          },
+          onSave: handleSave,
           saveFailed: saveMutation.isError,
           savedAt: saved?.savedAt,
         }}
+        savedExpenseAmounts={saved?.expenseAmounts}
         savedResultDifference={savedResultDifference}
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
-        onSubmit={handleCreateExpense}
+        onSubmit={async (data) => {
+          await createReconciliationExpense(uid, data);
+        }}
+      />
+      <EditExpenseDialog
+        cards={reconciliation.loadedCards}
+        expense={editingExpense}
+        key={editingExpense?.id ?? "none"}
+        onOpenChange={(open) => {
+          if (!open) setEditingExpense(undefined);
+        }}
+        onSubmit={(id, data) => updateReconciliationExpense(uid, id, data)}
+        open={editingExpense !== undefined}
       />
     </>
   );

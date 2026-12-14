@@ -56,6 +56,7 @@ interface ReconciliationAccount {
 }
 interface ReconciliationExpense {
   cardId?: string;
+  isFixed?: boolean;
   type: string;
   typicalAmount: number;
 }
@@ -195,6 +196,13 @@ describe("seed-staging — data matches the Firebase schema", () => {
     expect(cardIds.map((id) => creditCards?.[id]?.name)).toEqual([
       "Chase Visa",
     ]);
+  });
+
+  it("seeds one expense that is the same every month", () => {
+    const expenses = Object.values(
+      dumpProfiles().active.reconciliationExpenses ?? {},
+    );
+    expect(expenses.filter(({ isFixed }) => isFixed === true)).toHaveLength(1);
   });
 
   it("seeds the active account's investment accounts per schema", () => {

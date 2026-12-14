@@ -73,7 +73,9 @@ function setupChange(
  * The Investments page's figures for a month (a validated `YYYY-MM`): the
  * investment accounts, each ledger's month figures, the posture, and the
  * result saved on Reconcile. The saved entries are run through the engine with
- * today's setup only to tell whether the saved figures are out of date.
+ * today's setup only to tell whether the saved figures are out of date, which
+ * is right for the current month only: a past month keeps its fixed expenses'
+ * saved amounts, and this doesn't.
  */
 export async function getInvestmentsSummary(
   uid: string,

@@ -3,6 +3,7 @@
 import { useId } from "react";
 
 import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
+import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,7 @@ export interface CreateExpenseDialogViewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
+  onIsFixedChange: (isFixed: boolean) => void;
   onNameChange: (value: string) => void;
   cardId: string | undefined;
   /** Undefined until the cards load. */
@@ -30,6 +32,7 @@ export interface CreateExpenseDialogViewProps {
   typicalAmountError: string | undefined;
   submitError: string | undefined;
   onSubmit: () => void;
+  isFixed: boolean;
   isSubmitting: boolean;
 }
 
@@ -37,6 +40,7 @@ export function CreateExpenseDialogView({
   open,
   onOpenChange,
   name,
+  onIsFixedChange,
   onNameChange,
   cardId,
   cards,
@@ -47,6 +51,7 @@ export function CreateExpenseDialogView({
   typicalAmountError,
   submitError,
   onSubmit,
+  isFixed,
   isSubmitting,
 }: CreateExpenseDialogViewProps) {
   const baseId = useId();
@@ -112,7 +117,9 @@ export function CreateExpenseDialogView({
                 htmlFor={amountInputId}
                 className="text-sm font-medium leading-none"
               >
-                {CREATE_EXPENSE_DIALOG_COPY.amountLabel}
+                {isFixed
+                  ? CREATE_EXPENSE_DIALOG_COPY.amountLabel
+                  : CREATE_EXPENSE_DIALOG_COPY.amountLabelVaries}
               </label>
               <input
                 id={amountInputId}
@@ -140,6 +147,12 @@ export function CreateExpenseDialogView({
                 </p>
               )}
             </div>
+
+            <ExpenseFixedField
+              isFixed={isFixed}
+              isOnCard={cardId !== undefined}
+              onIsFixedChange={onIsFixedChange}
+            />
 
             <ExpenseCardField
               cardId={cardId}

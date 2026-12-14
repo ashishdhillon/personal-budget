@@ -10,6 +10,10 @@ vi.mock("./ledger-figures", () => ({
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import {
+  reconciliationExpenseToFirebase,
+  ReconciliationExpenseType,
+} from "@/lib/firebase/schema/reconciliation-expenses";
 import { reconciliationToFirebase } from "@/lib/firebase/schema/reconciliations";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
@@ -210,6 +214,48 @@ describe("getInvestmentsSummary — saved month", () => {
       checking: { name: "Checking", targetFloat: 1300, tier: "short-term" },
     };
     expect((await recommendation())?.change).toBeUndefined();
+  });
+
+  // Checking holds $500 beyond its float, so $550 rent leaves a $50 gap, which
+  // Aggressive covers from the holdings' $80 gain.
+  it("says so when a fixed expense rises and now calls for a sale", async () => {
+    const noBuy = [
+      makeLedgerMonthFigures({
+        cashBalance: 0,
+        investmentBalance: 1000,
+        monthlyInvestmentTarget: 0,
+      }),
+    ];
+    const rent = {
+      id: "rent",
+      isFixed: true,
+      name: "Rent",
+      type: ReconciliationExpenseType.StatementBalance,
+      typicalAmount: 450,
+    };
+    const month = { ...entries, expenseAmounts: { rent: 450 } };
+    const { result } = calculateReconciliation({
+      ...setup,
+      ...month,
+      expenses: [rent],
+      holdings: [{ id: "fund", targetPercent: 100 }],
+      ledgers: noBuy,
+      posture: Posture.Aggressive,
+    });
+    stored["users/uid-1/reconciliations/2026-12"] = reconciliationToFirebase({
+      ...month,
+      result,
+      savedAt: new Date("2026-12-10T12:00:00Z"),
+    });
+    stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
+    stored["users/uid-1/reconciliationExpenses"] = {
+      rent: reconciliationExpenseToFirebase({ ...rent, typicalAmount: 550 }),
+    };
+    vi.mocked(listLedgerMonthFigures).mockResolvedValue(noBuy);
+    expect(await recommendation()).toMatchObject({
+      change: "different",
+      recommendedAmount: 0,
+    });
   });
 
   it("says so when today's setup needs values the month doesn't have", async () => {

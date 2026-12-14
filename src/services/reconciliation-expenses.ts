@@ -64,6 +64,9 @@ export async function updateReconciliationExpense(
   if ("cardId" in data) {
     updates.cardId = data.cardId ?? null;
   }
+  if (data.isFixed !== undefined) {
+    updates.isFixed = data.isFixed;
+  }
   if (data.name !== undefined) {
     updates.name = data.name;
   }

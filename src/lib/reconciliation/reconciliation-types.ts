@@ -35,11 +35,17 @@ export interface ReconciliationInputs {
   /** Entered card balances, keyed by card id. Money owed, never cash. */
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /** Entered expense amounts. Not used for fixed expenses. */
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** Entered actual balances of the holdings, keyed by holding id. */
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
+  /**
+   * The amounts a past month was saved with. Its fixed expenses keep them;
+   * without one, a fixed expense counts at its current amount.
+   */
+  keptExpenseAmounts?: Record<string, number>;
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
 }

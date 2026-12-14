@@ -7,7 +7,8 @@ import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.cop
 export interface ReconcileSaveBarViewProps {
   /**
    * The current month's entries are unchanged, but today's setup gives a
-   * different result, so saving would update it. Not an unsaved change.
+   * different result or fixed amounts, so saving would update it. Not an
+   * unsaved change.
    */
   canUpdateResult?: boolean;
   /**

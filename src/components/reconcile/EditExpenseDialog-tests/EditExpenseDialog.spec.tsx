@@ -8,6 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
@@ -64,7 +65,7 @@ describe("EditExpenseDialog — validation", () => {
   it("shows amount error and does not call onSubmit when amount is invalid", () => {
     const { onSave } = renderExpenseContainer();
     fireEvent.change(
-      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabel),
+      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "-10" } },
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
@@ -89,13 +90,14 @@ describe("EditExpenseDialog — submit", () => {
       { target: { value: "Updated Gas" } },
     );
     fireEvent.change(
-      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabel),
+      screen.getByLabelText(EDIT_EXPENSE_DIALOG_COPY.amountLabelVaries),
       { target: { value: "95" } },
     );
     fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("expense-42", {
         cardId: undefined,
+        isFixed: false,
         name: "Updated Gas",
         type: ReconciliationExpenseType.StatementBalance,
         typicalAmount: 95,
@@ -120,6 +122,7 @@ describe("EditExpenseDialog — submit", () => {
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith("expense-1", {
         cardId,
+        isFixed: false,
         name: "Electric bill",
         type,
         typicalAmount: 120,
@@ -143,6 +146,34 @@ describe("EditExpenseDialog — submit", () => {
       expect(onSave).toHaveBeenCalledWith(
         "expense-1",
         expect.objectContaining({ cardId }),
+      );
+    });
+  });
+
+  it.each([
+    ["an expense saved before the setting", undefined, false],
+    ["a fixed expense", true, true],
+  ])("keeps %s as it was", async (_name, isFixed, expected) => {
+    const { onSave } = renderExpenseContainer({
+      expense: makeExpense({ isFixed }),
+    });
+    fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        "expense-1",
+        expect.objectContaining({ isFixed: expected }),
+      );
+    });
+  });
+
+  it("makes an expense fixed", async () => {
+    const { onSave } = renderExpenseContainer();
+    fireEvent.click(screen.getByLabelText(EXPENSE_FIXED_FIELD_COPY.label));
+    fireEvent.click(screen.getByText(EDIT_EXPENSE_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        "expense-1",
+        expect.objectContaining({ isFixed: true }),
       );
     });
   });

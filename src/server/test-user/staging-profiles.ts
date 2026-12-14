@@ -136,6 +136,7 @@ export function buildProfiles() {
           typicalAmount: 40,
         },
         rent: {
+          isFixed: true,
           name: "Rent",
           type: "statement-balance",
           typicalAmount: 1800,

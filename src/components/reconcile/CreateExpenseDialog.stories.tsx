@@ -25,12 +25,16 @@ const baseProps = {
   typicalAmountError: undefined,
   submitError: undefined,
   onSubmit: () => undefined,
+  isFixed: true,
   isSubmitting: false,
+  onIsFixedChange: () => undefined,
 };
 
 export const Blank: Story = { args: baseProps };
 
 export const NoCards: Story = { args: { ...baseProps, cards: [] } };
+
+export const Varies: Story = { args: { ...baseProps, isFixed: false } };
 
 export const ChargedToCard: Story = {
   args: { ...baseProps, cardId: "visa" },

@@ -85,6 +85,23 @@ describe("an expense charged to a card", () => {
   });
 });
 
+describe("an expense's fixed setting", () => {
+  it.each([true, false])("round-trips %s", (isFixed) => {
+    const expense = {
+      isFixed,
+      name: "Rent",
+      type: ReconciliationExpenseType.StatementBalance,
+      typicalAmount: 1800,
+    };
+    expect(
+      firebaseToReconciliationExpense(
+        "exp-1",
+        reconciliationExpenseToFirebase(expense),
+      ).isFixed,
+    ).toBe(isFixed);
+  });
+});
+
 describe("firebaseToReconciliationExpense", () => {
   it("sets id from parameter", () => {
     const result = firebaseToReconciliationExpense("exp-1", {

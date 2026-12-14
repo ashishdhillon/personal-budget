@@ -73,7 +73,10 @@ export interface Reconciliation {
   alreadyInvestedThisMonth: number;
   /** Entered card balances, keyed by `CreditCard` id. */
   cardBalances: Record<string, CardBalances>;
-  /** Entered expense amounts, keyed by `ReconciliationExpense` id. */
+  /**
+   * Entered expense amounts, and the amounts used for fixed expenses, keyed by
+   * `ReconciliationExpense` id.
+   */
   expenseAmounts: Record<string, number>;
   /** Entered holding balances, keyed by `InvestmentAccount` id. */
   holdingBalances: Record<string, number>;

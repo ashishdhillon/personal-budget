@@ -114,6 +114,14 @@ describe("updateReconciliationExpense", () => {
   });
 });
 
+describe("updateReconciliationExpense — fixed amount", () => {
+  it.each([true, false])("stores isFixed as %s", async (isFixed) => {
+    vi.mocked(update).mockResolvedValue(undefined);
+    await updateReconciliationExpense("uid-1", "expense-1", { isFixed });
+    expect(update).toHaveBeenCalledWith(mockRef, { isFixed });
+  });
+});
+
 describe("updateReconciliationExpense — card", () => {
   it.each([
     ["sets", "visa", "visa"],
