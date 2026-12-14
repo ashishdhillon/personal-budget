@@ -28,6 +28,9 @@ SDK — see [Testing the MCP server](mcp-server-testing.md)), so these accounts 
 to sign in as a test user by password (e.g. manual UI UAT); otherwise the seed assigns
 each account a random throwaway that nobody reads.
 
+Signing in as one of these on any PR preview signs you in on all of them; see
+[Shared Sign-in](shared-sign-in.md).
+
 ## Running the seed
 
 The script uses the Firebase Admin SDK against the staging project, reading the same

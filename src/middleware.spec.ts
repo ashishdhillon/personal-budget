@@ -32,6 +32,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("middleware", () => {
@@ -120,6 +121,24 @@ describe("middleware", () => {
     expect(verifySessionCookie).toHaveBeenLastCalledWith(
       "session-cookie",
       process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"],
+    );
+  });
+});
+
+describe("middleware on a PR preview", () => {
+  it("reads the shared cookie rather than a host-only one", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "preview");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "example-staging");
+    const host = "pr-12.preview.budget.reedmartz.com";
+    await middleware(
+      new NextRequest(`https://${host}/ledgers`, {
+        headers: { cookie: "session=stale; preview_session=shared", host },
+      }),
+    );
+    expect(verifySessionCookie).toHaveBeenLastCalledWith(
+      "shared",
+      "example-staging",
     );
   });
 });

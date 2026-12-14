@@ -1,10 +1,13 @@
 import { FirebaseAuthError } from "firebase-admin/auth";
-import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { SESSION_COOKIE_NAME } from "@/lib/auth-constants";
 import { getAdminAuth } from "@/lib/firebase/admin";
+import {
+  clearSessionCookie,
+  setSessionCookie,
+} from "@/server/auth/session-cookie";
+import { isSharedSessionToken } from "@/server/auth/shared-session-claim";
 
 const SESSION_EXPIRY_MS = 60 * 60 * 24 * 5 * 1000; // 5 days
 
@@ -26,6 +29,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing idToken" }, { status: 400 });
   }
 
+  if (isSharedSessionToken(idToken)) {
+    return NextResponse.json(
+      { error: "A shared sign-in cannot start a new session" },
+      { status: 403 },
+    );
+  }
+
   let sessionCookie: string;
   try {
     sessionCookie = await getAdminAuth().createSessionCookie(idToken, {
@@ -45,26 +55,16 @@ export async function POST(request: NextRequest) {
     throw error;
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, sessionCookie, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: SESSION_EXPIRY_MS / 1000,
-    path: "/",
-  });
+  await setSessionCookie(
+    request.headers.get("host"),
+    sessionCookie,
+    SESSION_EXPIRY_MS / 1000,
+  );
 
   return NextResponse.json({ status: "ok" });
 }
 
-export async function DELETE() {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 0,
-    path: "/",
-  });
+export async function DELETE(request: NextRequest) {
+  await clearSessionCookie(request.headers.get("host"));
   return NextResponse.json({ status: "ok" });
 }

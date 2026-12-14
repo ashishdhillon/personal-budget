@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from "@/lib/auth-constants";
+import { sessionCookieName } from "@/lib/auth/shared-sign-in-scope";
 import { getAdminAuth } from "@/lib/firebase/admin";
 
 /**
@@ -48,9 +48,10 @@ function sessionCookieFrom(request: Request): string | undefined {
   if (!header) {
     return undefined;
   }
+  const cookieName = sessionCookieName(request.headers.get("host"));
   for (const part of header.split(";")) {
     const [name, ...rest] = part.trim().split("=");
-    if (name === SESSION_COOKIE_NAME) {
+    if (name === cookieName) {
       return rest.join("=") || undefined;
     }
   }

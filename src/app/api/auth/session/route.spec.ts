@@ -57,6 +57,15 @@ describe("POST /api/auth/session", () => {
     },
   );
 
+  it("refuses an id token that came from a shared sign-in", async () => {
+    const payload = Buffer.from(
+      JSON.stringify({ sub: "user-1", sharedSession: true }),
+    ).toString("base64url");
+    const response = await POST(makeSessionRequest(`h.${payload}.s`));
+    expect(response.status).toBe(403);
+    expect(createSessionCookie).not.toHaveBeenCalled();
+  });
+
   it("rethrows a FirebaseAuthError that is not a token rejection", async () => {
     const permissionError = new FirebaseAuthError({
       code: "insufficient-permission",

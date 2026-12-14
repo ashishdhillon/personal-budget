@@ -19,6 +19,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
 });
 
@@ -51,6 +52,20 @@ describe("resolveIdentity", () => {
     });
     expect(await resolveIdentity(request)).toEqual({ uid: "user-2" });
     expect(verifySessionCookie).toHaveBeenCalledWith("cookie-value", true);
+  });
+
+  it("reads the shared cookie rather than a host-only one on a PR preview", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "preview");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "example-staging");
+    verifySessionCookie.mockResolvedValue({ uid: "user-3" });
+    const host = "pr-12.preview.budget.reedmartz.com";
+    await resolveIdentity(
+      new Request(`https://${host}/api/ledgers`, {
+        headers: { cookie: "session=stale; preview_session=shared", host },
+      }),
+    );
+    expect(verifySessionCookie).toHaveBeenCalledWith("shared", true);
   });
 
   it("returns undefined when no credentials are present", async () => {

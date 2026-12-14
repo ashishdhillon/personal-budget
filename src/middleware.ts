@@ -1,19 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { isAuthRoute } from "@/lib/auth/public-paths";
+import { sessionCookieName } from "@/lib/auth/shared-sign-in-scope";
 import { verifySessionCookie } from "@/lib/auth/verify-session-cookie";
-import {
-  AUTHENTICATED_HOME_PATH,
-  SESSION_COOKIE_NAME,
-} from "@/lib/auth-constants";
-
-function isAuthRoute(pathname: string): boolean {
-  return (
-    pathname.startsWith("/sign-in") ||
-    pathname.startsWith("/sign-up") ||
-    pathname.startsWith("/forgot-password")
-  );
-}
+import { AUTHENTICATED_HOME_PATH } from "@/lib/auth-constants";
 
 function isExcludedPath(pathname: string): boolean {
   return (
@@ -31,7 +22,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const sessionCookie = request.cookies.get(
+    sessionCookieName(request.headers.get("host")),
+  )?.value;
   const isAuthenticated = await verifySessionCookie(
     sessionCookie,
     process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"],

@@ -1,0 +1,56 @@
+import { signInWithCustomToken } from "firebase/auth";
+
+import { sharedSignInScope } from "@/lib/auth/shared-sign-in-scope";
+import { getClientAuth } from "@/lib/firebase/client";
+
+interface ExchangeResponse {
+  uid: string;
+  expiresAt: number;
+  customToken?: string;
+}
+
+/**
+ * - `signed-in`: the Firebase client and the cookie agree on the user
+ * - `stale`: the cookie is gone or is another user's; this page must reload
+ */
+export type SharedSignInResult =
+  { status: "signed-in"; expiresAt: number } | { status: "stale" };
+
+export function isSharedSignInEnabled(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    sharedSignInScope(window.location.host) !== undefined
+  );
+}
+
+/**
+ * Bring the Firebase client in line with the shared session cookie: sign it in
+ * as the cookie's user if it has none, or report that it no longer matches.
+ */
+export async function reconcileSharedSignIn(): Promise<SharedSignInResult> {
+  const auth = getClientAuth();
+  await auth.authStateReady();
+  const currentUid = auth.currentUser?.uid;
+
+  const response = await fetch("/api/auth/session/exchange", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ currentUid }),
+    cache: "no-store",
+  });
+  if (response.status === 401) {
+    return { status: "stale" };
+  }
+  if (!response.ok) {
+    throw new Error("Failed to exchange the shared session");
+  }
+
+  const { uid, expiresAt, customToken } =
+    (await response.json()) as ExchangeResponse;
+  if (customToken !== undefined) {
+    await signInWithCustomToken(auth, customToken);
+  } else if (uid !== currentUid) {
+    return { status: "stale" };
+  }
+  return { status: "signed-in", expiresAt };
+}
