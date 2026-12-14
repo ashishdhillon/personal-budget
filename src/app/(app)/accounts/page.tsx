@@ -5,15 +5,32 @@ import { useState } from "react";
 import { AccountsView } from "@/components/accounts/AccountsView";
 import type { CreateAccountInput } from "@/components/accounts/CreateAccountDialog";
 import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
+import { DeleteAccountDialog } from "@/components/accounts/DeleteAccountDialog";
+import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
+import type { EditAccountInput } from "@/components/accounts/EditAccountDialog";
+import { EditAccountDialog } from "@/components/accounts/EditAccountDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { createReconciliationAccount } from "@/services/reconciliation-accounts";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import {
+  createReconciliationAccount,
+  deleteReconciliationAccount,
+  updateReconciliationAccount,
+} from "@/services/reconciliation-accounts";
 
 export default function AccountsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const accountsQuery = useReconciliationAccounts(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<
+    ReconciliationAccount | undefined
+  >(undefined);
+  const [deletingAccount, setDeletingAccount] = useState<
+    ReconciliationAccount | undefined
+  >(undefined);
+  const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (authLoading || !user) {
     return null;
@@ -27,6 +44,27 @@ export default function AccountsPage() {
     });
   }
 
+  async function handleUpdateAccount(
+    id: string,
+    data: EditAccountInput,
+  ): Promise<void> {
+    await updateReconciliationAccount(uid, id, data);
+  }
+
+  async function handleConfirmDelete(): Promise<void> {
+    if (!deletingAccount) return;
+    setDeleteError(undefined);
+    setIsDeleting(true);
+    try {
+      await deleteReconciliationAccount(uid, deletingAccount.id);
+      setDeletingAccount(undefined);
+    } catch {
+      setDeleteError(DELETE_ACCOUNT_DIALOG_COPY.deleteError);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <>
       <AccountsView
@@ -36,11 +74,37 @@ export default function AccountsPage() {
         onAddAccount={() => {
           setAccountDialogOpen(true);
         }}
+        onDeleteAccount={setDeletingAccount}
+        onEditAccount={setEditingAccount}
       />
       <CreateAccountDialog
         open={accountDialogOpen}
         onOpenChange={setAccountDialogOpen}
         onSubmit={handleCreateAccount}
+      />
+
+      <EditAccountDialog
+        key={editingAccount?.id ?? "none"}
+        open={editingAccount !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setEditingAccount(undefined);
+        }}
+        account={editingAccount}
+        onSubmit={handleUpdateAccount}
+      />
+
+      <DeleteAccountDialog
+        open={deletingAccount !== undefined}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) {
+            setDeletingAccount(undefined);
+            setDeleteError(undefined);
+          }
+        }}
+        accountName={deletingAccount?.name ?? ""}
+        onConfirm={() => void handleConfirmDelete()}
+        isDeleting={isDeleting}
+        deleteError={deleteError}
       />
     </>
   );

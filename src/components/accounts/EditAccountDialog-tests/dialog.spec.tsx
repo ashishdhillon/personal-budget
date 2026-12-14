@@ -10,154 +10,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
-import { EditAccountDialog, EditAccountDialogView } from "./EditAccountDialog";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
+import { CREATE_ACCOUNT_DIALOG_COPY } from "../copy";
+import { EditAccountDialog } from "../EditAccountDialog";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "../EditAccountDialog.copy";
 
 afterEach(cleanup);
 
-const baseProps = {
-  open: true,
-  onOpenChange: vi.fn(),
-  tier: ReconciliationAccountTier.ShortTerm,
-  name: "Chase Checking",
-  onNameChange: vi.fn(),
-  targetFloat: "2000",
-  onTargetFloatChange: vi.fn(),
-  nameError: undefined,
-  targetFloatError: undefined,
-  submitError: undefined,
-  onSubmit: vi.fn(),
-  isSubmitting: false,
-};
-
-describe("EditAccountDialogView — rendering", () => {
-  it("renders the dialog title", () => {
-    render(<EditAccountDialogView {...baseProps} />);
-    expect(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.title)).toBeDefined();
-  });
-
-  it("renders the name field with current value", () => {
-    render(<EditAccountDialogView {...baseProps} name="Chase Checking" />);
-    expect(screen.getByDisplayValue("Chase Checking")).toBeDefined();
-  });
-
-  it("renders the target float field for cash accounts", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        tier={ReconciliationAccountTier.ShortTerm}
-      />,
-    );
-    expect(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-    ).toBeDefined();
-  });
-
-  it("hides the target float field for investment accounts", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        tier={ReconciliationAccountTier.Investment}
-      />,
-    );
-    expect(
-      screen.queryByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-    ).toBeNull();
-  });
-
-  it("renders the submit button", () => {
-    render(<EditAccountDialogView {...baseProps} />);
-    expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton),
-    ).toBeDefined();
-  });
-});
-
-describe("EditAccountDialogView — name field", () => {
-  it("calls onNameChange when name field changes", () => {
-    const onNameChange = vi.fn();
-    render(
-      <EditAccountDialogView {...baseProps} onNameChange={onNameChange} />,
-    );
-    fireEvent.change(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.nameLabel),
-      {
-        target: { value: "BOFA Checking" },
-      },
-    );
-    expect(onNameChange).toHaveBeenCalledWith("BOFA Checking");
-  });
-
-  it("shows nameError when provided", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        nameError={EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError}
-      />,
-    );
-    expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError),
-    ).toBeDefined();
-  });
-});
-
-describe("EditAccountDialogView — target float field", () => {
-  it("calls onTargetFloatChange when field changes", () => {
-    const onTargetFloatChange = vi.fn();
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        onTargetFloatChange={onTargetFloatChange}
-      />,
-    );
-    fireEvent.change(
-      screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatLabel),
-      { target: { value: "3000" } },
-    );
-    expect(onTargetFloatChange).toHaveBeenCalledWith("3000");
-  });
-
-  it("shows targetFloatError when provided", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        targetFloatError={EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError}
-      />,
-    );
-    expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError),
-    ).toBeDefined();
-  });
-});
-
-describe("EditAccountDialogView — submit", () => {
-  it("calls onSubmit when submit button is clicked", () => {
-    const onSubmit = vi.fn();
-    render(<EditAccountDialogView {...baseProps} onSubmit={onSubmit} />);
-    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
-    expect(onSubmit).toHaveBeenCalled();
-  });
-
-  it("shows submitError when provided", () => {
-    render(
-      <EditAccountDialogView
-        {...baseProps}
-        submitError={EDIT_ACCOUNT_DIALOG_COPY.submitError}
-      />,
-    );
-    expect(
-      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitError),
-    ).toBeDefined();
-  });
-
-  it("disables submit while isSubmitting", () => {
-    render(<EditAccountDialogView {...baseProps} isSubmitting={true} />);
-    const savingBtn = screen
-      .getByText(EDIT_ACCOUNT_DIALOG_COPY.savingButton)
-      .closest("button");
-    expect(savingBtn?.disabled).toBe(true);
-  });
-});
+function changeType(tier: ReconciliationAccountTier) {
+  fireEvent.change(
+    screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.typeLabel),
+    { target: { value: tier } },
+  );
+}
 
 function makeAccount(
   overrides: Partial<ReconciliationAccount> = {},
@@ -232,6 +96,23 @@ describe("EditAccountDialog — validation", () => {
   });
 });
 
+describe("EditAccountDialog — changing an Investment account to a cash type", () => {
+  it("requires a target float", () => {
+    const { onSave } = renderContainer({
+      account: makeAccount({
+        targetFloat: undefined,
+        tier: ReconciliationAccountTier.Investment,
+      }),
+    });
+    changeType(ReconciliationAccountTier.Reserve);
+    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
+    expect(
+      screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.targetFloatRequiredError),
+    ).toBeDefined();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
 describe("EditAccountDialog — submit", () => {
   it("calls onSubmit with correct id and values on valid submit", async () => {
     const { onSave } = renderContainer({
@@ -255,6 +136,39 @@ describe("EditAccountDialog — submit", () => {
       expect(onSave).toHaveBeenCalledWith("account-42", {
         name: "Updated Savings",
         targetFloat: 3000,
+        tier: ReconciliationAccountTier.ShortTerm,
+      });
+    });
+  });
+
+  it("submits a new type with the same account id", async () => {
+    const { onSave } = renderContainer({
+      account: makeAccount({ id: "account-42", targetFloat: 1000 }),
+    });
+    changeType(ReconciliationAccountTier.Reserve);
+    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith("account-42", {
+        name: "Chase Checking",
+        targetFloat: 1000,
+        tier: ReconciliationAccountTier.Reserve,
+      });
+    });
+  });
+
+  it("submits an Investment account without a target float", async () => {
+    const { onSave } = renderContainer({
+      account: makeAccount({
+        targetFloat: undefined,
+        tier: ReconciliationAccountTier.Investment,
+      }),
+    });
+    fireEvent.click(screen.getByText(EDIT_ACCOUNT_DIALOG_COPY.submitButton));
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith("account-1", {
+        name: "Chase Checking",
+        targetFloat: undefined,
+        tier: ReconciliationAccountTier.Investment,
       });
     });
   });

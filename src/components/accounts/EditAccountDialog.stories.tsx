@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
-import { EditAccountDialogView } from "./EditAccountDialog";
+import { EditAccountDialogView } from "./EditAccountDialogView";
 
 const meta: Meta<typeof EditAccountDialogView> = {
   component: EditAccountDialogView,
-  title: "Reconcile/EditAccountDialog",
+  title: "Accounts/EditAccountDialog",
 };
 
 export default meta;
@@ -20,7 +20,9 @@ const baseProps = {
   onOpenChange: () => undefined,
   onSubmit: () => undefined,
   onTargetFloatChange: () => undefined,
+  onTierChange: () => undefined,
   open: true,
+  savedTier: ReconciliationAccountTier.ShortTerm,
   submitError: undefined,
   targetFloat: "2000",
   targetFloatError: undefined,
@@ -36,6 +38,7 @@ export const CashAccount: Story = {
 export const InvestmentAccount: Story = {
   args: {
     ...baseProps,
+    savedTier: ReconciliationAccountTier.Investment,
     tier: ReconciliationAccountTier.Investment,
     targetFloat: "",
   },

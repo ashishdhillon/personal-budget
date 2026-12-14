@@ -4,7 +4,7 @@ import { DeleteAccountDialogView } from "./DeleteAccountDialog";
 
 const meta: Meta<typeof DeleteAccountDialogView> = {
   component: DeleteAccountDialogView,
-  title: "Reconcile/DeleteAccountDialog",
+  title: "Accounts/DeleteAccountDialog",
 };
 
 export default meta;

@@ -25,7 +25,13 @@ function makeAccount(
 
 function renderView(props: Partial<AccountsViewProps> = {}) {
   return render(
-    <AccountsView accounts={[]} onAddAccount={() => undefined} {...props} />,
+    <AccountsView
+      accounts={[]}
+      onAddAccount={() => undefined}
+      onDeleteAccount={() => undefined}
+      onEditAccount={() => undefined}
+      {...props}
+    />,
   );
 }
 
@@ -128,6 +134,30 @@ describe("AccountsView", () => {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
     expect(list.textContent).toContain(currencyFormatter.format(2000));
+  });
+
+  it("calls onEditAccount with the account of the clicked row", () => {
+    const onEditAccount = vi.fn();
+    const savings = makeAccount({ id: "2", name: "Ally Savings" });
+    renderView({ accounts: [makeAccount(), savings], onEditAccount });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.editAriaLabel("Ally Savings"),
+      }),
+    );
+    expect(onEditAccount).toHaveBeenCalledExactlyOnceWith(savings);
+  });
+
+  it("calls onDeleteAccount with the account of the clicked row", () => {
+    const onDeleteAccount = vi.fn();
+    const savings = makeAccount({ id: "2", name: "Ally Savings" });
+    renderView({ accounts: [makeAccount(), savings], onDeleteAccount });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: ACCOUNTS_PAGE_COPY.deleteAriaLabel("Ally Savings"),
+      }),
+    );
+    expect(onDeleteAccount).toHaveBeenCalledExactlyOnceWith(savings);
   });
 
   it("shows the loading message instead of the empty state while loading", () => {

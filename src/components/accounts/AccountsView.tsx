@@ -25,6 +25,8 @@ export interface AccountsViewProps {
   /** The accounts are still loading. */
   isLoading?: boolean;
   onAddAccount: () => void;
+  onDeleteAccount: (account: ReconciliationAccount) => void;
+  onEditAccount: (account: ReconciliationAccount) => void;
 }
 
 export function AccountsView({
@@ -32,6 +34,8 @@ export function AccountsView({
   hasError = false,
   isLoading = false,
   onAddAccount,
+  onDeleteAccount,
+  onEditAccount,
 }: AccountsViewProps) {
   const typeCounts = TIER_ORDER.map((tier) => ({
     count: accounts.filter((account) => account.tier === tier).length,
@@ -106,17 +110,49 @@ export function AccountsView({
                 {accounts.map((account) => (
                   <li
                     key={account.id}
-                    className="flex justify-between gap-4 px-4 py-3 text-sm"
+                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
                   >
-                    <span className="font-medium">{account.name}</span>
-                    <span className="shrink-0 text-muted-foreground">
-                      {ACCOUNTS_PAGE_COPY.accountDetail(
-                        ACCOUNTS_PAGE_COPY.tierLabels[account.tier],
-                        account.targetFloat === undefined
-                          ? undefined
-                          : currencyFormatter.format(account.targetFloat),
-                      )}
-                    </span>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="font-medium break-words">
+                        {account.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {ACCOUNTS_PAGE_COPY.accountDetail(
+                          ACCOUNTS_PAGE_COPY.tierLabels[account.tier],
+                          account.targetFloat === undefined
+                            ? undefined
+                            : currencyFormatter.format(account.targetFloat),
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ACCOUNTS_PAGE_COPY.editAriaLabel(
+                          account.name,
+                        )}
+                        onClick={() => {
+                          onEditAccount(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.editButton}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ACCOUNTS_PAGE_COPY.deleteAriaLabel(
+                          account.name,
+                        )}
+                        onClick={() => {
+                          onDeleteAccount(account);
+                        }}
+                      >
+                        {ACCOUNTS_PAGE_COPY.deleteButton}
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>

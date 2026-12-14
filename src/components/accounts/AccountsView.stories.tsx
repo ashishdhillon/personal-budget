@@ -7,18 +7,18 @@ import { AccountsView } from "./AccountsView";
 const meta: Meta<typeof AccountsView> = {
   component: AccountsView,
   title: "Accounts/AccountsView",
+  args: {
+    accounts: [],
+    onAddAccount: () => undefined,
+    onDeleteAccount: () => undefined,
+    onEditAccount: () => undefined,
+  },
 };
 
 export default meta;
 type Story = StoryObj<typeof AccountsView>;
 
-export const Empty: Story = {
-  args: {
-    accounts: [],
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onAddAccount: () => {},
-  },
-};
+export const Empty: Story = {};
 
 export const Populated: Story = {
   args: {
@@ -46,15 +46,13 @@ export const Populated: Story = {
         tier: ReconciliationAccountTier.Investment,
       },
     ],
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onAddAccount: () => {},
   },
 };
 
 export const Loading: Story = {
-  args: { ...Empty.args, isLoading: true },
+  args: { isLoading: true },
 };
 
 export const LoadError: Story = {
-  args: { ...Empty.args, hasError: true },
+  args: { hasError: true },
 };

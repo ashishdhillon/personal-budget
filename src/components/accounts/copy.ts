@@ -19,6 +19,10 @@ export const ACCOUNTS_PAGE_COPY = {
       .join(" · "),
   addAccountButton: "+ Add account",
   configuredCount: (n: number) => `${String(n)} configured`,
+  deleteAriaLabel: (name: string) => `Delete ${name}`,
+  deleteButton: "Delete",
+  editAriaLabel: (name: string) => `Edit ${name}`,
+  editButton: "Edit",
   emptyStateBody:
     "Organize your money across four tiers: Short-term (checking), Reserve (savings), Long-term (money market), and Investment (brokerage / retirement). Add your first account to get started.",
   emptyStateHeading: "No accounts yet",

@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -12,22 +10,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
+import { Select } from "@/components/ui/select";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
+import { ACCOUNTS_PAGE_COPY, CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
 
-function isCashTier(tier: ReconciliationAccountTier): boolean {
-  return CASH_TIERS.has(tier);
-}
-
-export interface EditAccountInput {
-  name: string;
-  targetFloat: number | undefined;
-}
+const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
+  CREATE_ACCOUNT_DIALOG_COPY.typeOptions;
 
 export interface EditAccountDialogViewProps {
   isSubmitting: boolean;
@@ -37,7 +28,10 @@ export interface EditAccountDialogViewProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: () => void;
   onTargetFloatChange: (value: string) => void;
+  onTierChange: (value: ReconciliationAccountTier) => void;
   open: boolean;
+  /** The account's current type, always offered. */
+  savedTier: ReconciliationAccountTier;
   submitError: string | undefined;
   targetFloat: string;
   targetFloatError: string | undefined;
@@ -52,19 +46,25 @@ export function EditAccountDialogView({
   onOpenChange,
   onSubmit,
   onTargetFloatChange,
+  onTierChange,
   open,
+  savedTier,
   submitError,
   targetFloat,
   targetFloatError,
   tier,
 }: EditAccountDialogViewProps) {
-  const showTargetFloat = isCashTier(tier);
+  const showTargetFloat = CASH_TIERS.has(tier);
+  // Investment is being retired, so only an account that has it can keep it.
+  const tierOptions = Object.values(ReconciliationAccountTier).filter(
+    (option) => CASH_TIERS.has(option) || option === savedTier,
+  );
 
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup>
+        <DialogPopup className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogTitle>{EDIT_ACCOUNT_DIALOG_COPY.title}</DialogTitle>
           <form
             noValidate
@@ -102,6 +102,27 @@ export function EditAccountDialogView({
                     {nameError}
                   </p>
                 )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="edit-account-type">
+                  {CREATE_ACCOUNT_DIALOG_COPY.typeLabel}
+                </Label>
+                <Select
+                  id="edit-account-type"
+                  value={tier}
+                  onChange={(e) => {
+                    const selected = tierOptions[e.target.selectedIndex];
+                    if (selected !== undefined) onTierChange(selected);
+                  }}
+                >
+                  {tierOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {TYPE_LABELS[option] ??
+                        ACCOUNTS_PAGE_COPY.tierLabels[option]}
+                    </option>
+                  ))}
+                </Select>
               </div>
 
               {showTargetFloat && (
@@ -168,104 +189,5 @@ export function EditAccountDialogView({
         </DialogPopup>
       </DialogPortal>
     </DialogRoot>
-  );
-}
-
-export interface EditAccountDialogProps {
-  account: ReconciliationAccount | undefined;
-  onOpenChange: (open: boolean) => void;
-  onSubmit: (id: string, data: EditAccountInput) => Promise<unknown>;
-  open: boolean;
-}
-
-export function EditAccountDialog({
-  account,
-  onOpenChange,
-  onSubmit,
-  open,
-}: EditAccountDialogProps) {
-  const [name, setName] = useState(account?.name ?? "");
-  const [targetFloat, setTargetFloat] = useState(
-    account?.targetFloat !== undefined ? String(account.targetFloat) : "",
-  );
-  const [nameError, setNameError] = useState<string | undefined>(undefined);
-  const [targetFloatError, setTargetFloatError] = useState<string | undefined>(
-    undefined,
-  );
-  const [submitError, setSubmitError] = useState<string | undefined>(undefined);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen && isSubmitting) return;
-    if (!nextOpen) {
-      setNameError(undefined);
-      setTargetFloatError(undefined);
-      setSubmitError(undefined);
-    }
-    onOpenChange(nextOpen);
-  }
-
-  async function handleSubmit() {
-    if (isSubmitting || account === undefined) return;
-    setSubmitError(undefined);
-    let valid = true;
-    let validatedName = "";
-    let parsedTargetFloat: number | undefined;
-
-    if (name.trim() === "") {
-      setNameError(EDIT_ACCOUNT_DIALOG_COPY.nameRequiredError);
-      valid = false;
-    } else {
-      setNameError(undefined);
-      validatedName = name.trim();
-    }
-
-    if (isCashTier(account.tier)) {
-      if (targetFloat.trim() === "") {
-        setTargetFloatError(EDIT_ACCOUNT_DIALOG_COPY.targetFloatRequiredError);
-        valid = false;
-      } else {
-        const parsed = parseFloat(targetFloat);
-        if (isNaN(parsed) || parsed <= 0) {
-          setTargetFloatError(EDIT_ACCOUNT_DIALOG_COPY.targetFloatInvalidError);
-          valid = false;
-        } else {
-          setTargetFloatError(undefined);
-          parsedTargetFloat = parsed;
-        }
-      }
-    }
-
-    if (!valid) return;
-
-    setIsSubmitting(true);
-    try {
-      await onSubmit(account.id, {
-        name: validatedName,
-        targetFloat: parsedTargetFloat,
-      });
-      handleOpenChange(false);
-    } catch {
-      setSubmitError(EDIT_ACCOUNT_DIALOG_COPY.submitError);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  return (
-    <EditAccountDialogView
-      open={open}
-      onOpenChange={handleOpenChange}
-      name={name}
-      onNameChange={setName}
-      targetFloat={targetFloat}
-      onTargetFloatChange={setTargetFloat}
-      tier={account?.tier ?? ReconciliationAccountTier.ShortTerm}
-      nameError={nameError}
-      targetFloatError={targetFloatError}
-      submitError={submitError}
-      onSubmit={() => void handleSubmit()}
-      isSubmitting={isSubmitting}
-    />
   );
 }
