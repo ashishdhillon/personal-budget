@@ -77,6 +77,7 @@ export const MissingInputs: Story = {
       result: undefined,
     },
     posture: Posture.Balanced,
+    saveBar: { hasUnsavedChanges: true, onSave: () => undefined },
   },
 };
 
@@ -126,7 +127,16 @@ export const Complete: Story = {
         unallocatedCash: 3920,
       },
     },
+    saveBar: {
+      isComplete: true,
+      onSave: () => undefined,
+      savedAt: new Date("2026-05-31T18:00:00.000Z"),
+    },
   },
+};
+
+export const SavedResultChanged: Story = {
+  args: { ...Complete.args, resultChangedSinceSave: true },
 };
 
 export const Loading: Story = {

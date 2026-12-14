@@ -65,8 +65,8 @@ export interface InvestmentsSummaryData {
  *
  * `aggregateMonthlyInvestmentTargets` is not used: ledgers carry no account
  * id, so targets are summed across all ledgers. Nor is
- * `calculateAdjustedInvestmentRecommendation`: nothing records what was
- * already invested this month.
+ * `calculateAdjustedInvestmentRecommendation`: the saved reconciliation's
+ * amount already invested isn't read here yet (#706).
  */
 export function computeInvestmentsSummary({
   accountBalances,

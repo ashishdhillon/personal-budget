@@ -51,8 +51,8 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
 /**
  * The Investments page's figures for a month: the investment accounts, each
  * ledger's month figures, the posture, and the engine's summary of them.
- * Actual account balances come from reconciliation snapshots, which are not
- * persisted yet, so margin and the holding split stay unavailable until then.
+ * Saved reconciliations aren't read here yet (#706), so margin and the holding
+ * split stay unavailable.
  */
 export async function getInvestmentsSummary(
   uid: string,

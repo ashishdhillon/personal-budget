@@ -6,4 +6,5 @@ export * from "./investments";
 export * from "./parse-collection";
 export * from "./reconciliation-accounts";
 export * from "./reconciliation-expenses";
+export * from "./reconciliations";
 export * from "./savings-goals";

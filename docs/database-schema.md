@@ -64,16 +64,37 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
       type              string        "statement-balance" (shown as "Short-term") | "running-balance" (shown as "Reserve") | "not-set-aside" (shown as "Don't set aside"; counts toward no tier target)
       typicalAmount     number        Expected typical charge amount
 
+  reconciliations/
+    {YYYY-MM}/                                  One saved reconciliation per month (key validated by the rules)
+      savedAt                     string        ISO 8601 timestamp of the last save
+      alreadyInvestedThisMonth    number        Contributions already made to holdings that month (>= 0)
+      accountBalances             map|absent    {reconciliationAccountId: number} entered cash-account balances
+      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered expense amounts
+      holdingBalances             map|absent    {investmentAccountId: number} entered holding balances
+      result                      object|absent Computed at save time; absent when the entries were incomplete
+        recommendedInvestment     number        Still to invest (+ buy) or to sell (-), after posture
+        investmentMargin          number        Market movement against the ledgers' month-start investment portions
+        grossInvestmentTarget     number        Sum of the ledgers' investment targets for the month
+        ledgerCash                number        Ledger cash portions earmarked in long-term cash; an overspent ledger counts as zero
+        cashGap                   number|absent Cash still missing after the recommended trade (>= 0); absent on months saved before it was stored
+        unallocatedCash           number        Long-term cash beyond its floats and ledger cash; 0 when there is a gap
+        cashBalances              object        {shortTerm, reserve, longTerm} entered balances per tier
+        tierTargets               object        {shortTerm, reserve, longTerm} target balance per tier
+        tierTransfers             array|absent  [{amount, from, to}], tiers as in reconciliationAccounts
+        holdingAllocations        map|absent    {investmentAccountId: number} split of a recommended buy
+
   settings/
     reconciliationPosture  string     Optional. "conservative" | "balanced" | "aggressive"; absent or unknown reads as "balanced"
 ```
 
 ## Security Rules
 
-All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`.
+All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
 
 ## Design Notes
 
 - `budgetLedgerTransactions` and `budgetLedgerSavingsGoals` are nested under the ledger ID to keep related data co-located and to enable efficient Firebase queries scoped to a single ledger.
 - `annuities`, `investmentAccounts`, `reconciliationAccounts`, and `reconciliationExpenses` are flat (not nested under another entity) because they are independent domain objects.
+- `reconciliations` is keyed by month rather than a push id, so saving a month overwrites it and the saved months read back in order as history (net worth and allocation over time). The app reads and writes it only through `/api/reconciliations/{month}`. Collections that are empty are dropped by RTDB and read back as empty. Adding it needed no migration. `result.cashGap` was added later, also without one: a result without it can hold a negative long-term target or `unallocatedCash`, so the reader works out the gap, long-term target, unallocated cash and transfers again from the saved figures. Long-term floats weren't counted or saved on those months, so their unallocated cash doesn't subtract them.
+- A saved reconciliation keys its balances by account, expense and holding id only; it does not copy names, tiers, expense types or holding details. `expenseAmounts` can include an amount entered before its expense became `not-set-aside`, which counts toward no target, so take the targets from `result.tierTargets` rather than adding up the amounts. A month whose accounts were later renamed, re-tiered or deleted can be broken down by tier only through `result.cashBalances`, which only complete saves carry. A record without `result` is a partial save, and history charts should skip it.
 - Optional fields that Firebase cannot store as `undefined` are written as `null` in the Firebase layer and converted back to `undefined` in the domain layer by the serialization helpers.

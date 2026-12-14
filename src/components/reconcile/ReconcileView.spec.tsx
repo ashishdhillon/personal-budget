@@ -8,6 +8,7 @@ import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
+import { RECONCILE_SAVE_BAR_VIEW_COPY } from "./ReconcileSaveBarView.copy";
 import { ReconcileView, type ReconcileViewProps } from "./ReconcileView";
 import { RECONCILE_VIEW_COPY } from "./ReconcileView.copy";
 
@@ -70,6 +71,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       onMonthChange={() => undefined}
       outcome={incomplete}
       posture={Posture.Balanced}
+      saveBar={{ onSave: () => undefined }}
       {...props}
     />,
   );
@@ -106,6 +108,38 @@ describe("ReconcileView", () => {
       screen.getByRole("button", { name: RECONCILE_VIEW_COPY.nextMonth }),
     );
     expect(onMonthChange).toHaveBeenCalledWith("2026-06");
+  });
+
+  it("shows the month's save state", () => {
+    renderView({
+      saveBar: { hasUnsavedChanges: true, onSave: () => undefined },
+    });
+    expect(
+      screen.getByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges),
+    ).toBeDefined();
+  });
+
+  it("notes a saved result that today's settings would change", () => {
+    renderView({ outcome: complete, resultChangedSinceSave: true });
+    expect(
+      screen.getByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+    ).toBeDefined();
+  });
+
+  it("omits the saved-result note by default", () => {
+    renderView({ outcome: complete });
+    expect(
+      screen.queryByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+    ).toBeNull();
+  });
+
+  it("disables month steps while a save is in progress", () => {
+    renderView({ saveBar: { isSaving: true, onSave: () => undefined } });
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: RECONCILE_VIEW_COPY.nextMonth,
+      }).disabled,
+    ).toBe(true);
   });
 
   it("reports the amount already invested", () => {

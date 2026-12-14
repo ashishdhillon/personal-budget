@@ -8,7 +8,14 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "auth != null && auth.uid === $uid",
+        // Saved monthly reconciliations, one record per month. Access is the
+        // owner's, inherited from $uid; the key must be a YYYY-MM month.
+        "reconciliations": {
+          "$month": {
+            ".validate": "$month.matches(/^[0-9]{4}-(0[1-9]|1[0-2])$/)"
+          }
+        }
       }
     },
     // Deny all reads and writes that do not match a more specific rule above.

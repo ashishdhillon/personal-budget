@@ -71,6 +71,49 @@ describe("firebase/database.rules.json — structure", () => {
   });
 });
 
+describe("firebase/database.rules.json — reconciliations", () => {
+  function getMonthNode(): Record<string, unknown> {
+    const reconciliations = getUidNode(readRulesJson())[
+      "reconciliations"
+    ] as Record<string, unknown>;
+    return reconciliations["$month"] as Record<string, unknown>;
+  }
+
+  function monthKeyPattern(): RegExp {
+    const rule = getMonthNode()[".validate"] as string;
+    const match = /\.matches\(\/(.+)\/\)/.exec(rule);
+    return new RegExp(match?.[1] ?? "(?!)");
+  }
+
+  it("grants no access beyond the owner's $uid rules", () => {
+    const rules = readRulesJson();
+    const reconciliations = getUidNode(rules)["reconciliations"] as Record<
+      string,
+      unknown
+    >;
+    expect([
+      reconciliations[".read"],
+      reconciliations[".write"],
+      getMonthNode()[".read"],
+      getMonthNode()[".write"],
+    ]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it("accepts a YYYY-MM month key", () => {
+    expect(
+      ["2026-01", "2026-12"].map((k) => monthKeyPattern().test(k)),
+    ).toEqual([true, true]);
+  });
+
+  it("rejects a key that is not a YYYY-MM month", () => {
+    expect(
+      ["2026-13", "2026-00", "2026-1", "26-01", "2026-01-01", "x"].some((k) =>
+        monthKeyPattern().test(k),
+      ),
+    ).toBe(false);
+  });
+});
+
 describe("firebase/database.rules.json — documentation", () => {
   it("contains inline comments explaining each section", () => {
     const raw = readFileSync(rulesPath, "utf-8");

@@ -4,20 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 import { useInvestmentAccounts } from "./use-investment-accounts";
 import { useReconciliationAccounts } from "./use-reconciliation-accounts";
 import { useReconciliationExpenses } from "./use-reconciliation-expenses";
 import { useReconciliationPosture } from "./use-reconciliation-posture";
-
-/** Values the user enters on /reconcile for the month. */
-export interface ReconciliationEntries {
-  accountBalances: Record<string, number | undefined>;
-  alreadyInvestedThisMonth: number;
-  expenseAmounts: Record<string, number | undefined>;
-  holdingBalances: Record<string, number | undefined>;
-}
 
 /**
  * Combines the user's accounts, expenses, investment holdings, posture and the
@@ -28,7 +21,7 @@ export interface ReconciliationEntries {
 export function useReconciliation(
   uid: string,
   month: string,
-  entries: ReconciliationEntries,
+  entries: ReconciliationEntryValues,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const expensesQuery = useReconciliationExpenses(uid);

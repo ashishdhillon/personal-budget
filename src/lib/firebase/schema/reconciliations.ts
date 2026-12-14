@@ -1,0 +1,146 @@
+import { z } from "zod";
+
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { withCashGap } from "@/lib/reconciliation/saved-result";
+
+import { ReconciliationAccountTier } from "./reconciliation-accounts";
+
+/**
+ * A month's saved reconciliation: the values entered on /reconcile and, when
+ * they were complete, the result computed from them at save time. Stored at
+ * `users/{uid}/reconciliations/{YYYY-MM}`, one record per month, so the saved
+ * months form the history Reporting charts.
+ */
+
+const amountsSchema = z.record(z.string(), z.number());
+
+const tierAmountsSchema = z.object({
+  longTerm: z.number(),
+  reserve: z.number(),
+  shortTerm: z.number(),
+});
+
+const tierTransferSchema = z.object({
+  amount: z.number(),
+  from: z.enum(ReconciliationAccountTier),
+  to: z.enum(ReconciliationAccountTier),
+});
+
+// RTDB drops empty objects and arrays, so every collection is optional here.
+const FirebaseReconciliationResultSchema = z.object({
+  cashBalances: tierAmountsSchema,
+  // Absent on months saved before the gap was stored.
+  cashGap: z.number().optional(),
+  grossInvestmentTarget: z.number(),
+  holdingAllocations: amountsSchema.optional(),
+  investmentMargin: z.number(),
+  ledgerCash: z.number(),
+  recommendedInvestment: z.number(),
+  tierTargets: tierAmountsSchema,
+  tierTransfers: z.array(tierTransferSchema).optional(),
+  unallocatedCash: z.number(),
+});
+
+const FirebaseReconciliationSchema = z.object({
+  accountBalances: amountsSchema.optional(),
+  alreadyInvestedThisMonth: z.number(),
+  expenseAmounts: amountsSchema.optional(),
+  holdingBalances: amountsSchema.optional(),
+  result: FirebaseReconciliationResultSchema.optional(),
+  savedAt: z.string(),
+});
+
+export type FirebaseReconciliation = z.infer<
+  typeof FirebaseReconciliationSchema
+>;
+type FirebaseReconciliationResult = z.infer<
+  typeof FirebaseReconciliationResultSchema
+>;
+
+export interface Reconciliation {
+  /** Entered cash-account balances, keyed by `ReconciliationAccount` id. */
+  accountBalances: Record<string, number>;
+  alreadyInvestedThisMonth: number;
+  /** Entered expense amounts, keyed by `ReconciliationExpense` id. */
+  expenseAmounts: Record<string, number>;
+  /** Entered holding balances, keyed by `InvestmentAccount` id. */
+  holdingBalances: Record<string, number>;
+  /** `YYYY-MM` */
+  month: string;
+  /** Absent when the entries were incomplete at save time. */
+  result?: ReconciliationResult;
+  savedAt: Date;
+}
+
+function resultToFirebase(
+  result: ReconciliationResult,
+): FirebaseReconciliationResult {
+  return {
+    cashBalances: result.cashBalances,
+    cashGap: result.cashGap,
+    grossInvestmentTarget: result.grossInvestmentTarget,
+    holdingAllocations: Object.fromEntries(
+      result.holdingAllocations.map((a) => [a.accountId, a.allocatedAmount]),
+    ),
+    investmentMargin: result.investmentMargin,
+    ledgerCash: result.ledgerCash,
+    recommendedInvestment: result.recommendedInvestment,
+    tierTargets: result.tierTargets,
+    tierTransfers: result.tierTransfers,
+    unallocatedCash: result.unallocatedCash,
+  };
+}
+
+function firebaseToResult(
+  result: FirebaseReconciliationResult,
+): ReconciliationResult {
+  const saved = {
+    cashBalances: result.cashBalances,
+    grossInvestmentTarget: result.grossInvestmentTarget,
+    holdingAllocations: Object.entries(result.holdingAllocations ?? {}).map(
+      ([accountId, allocatedAmount]) => ({ accountId, allocatedAmount }),
+    ),
+    investmentMargin: result.investmentMargin,
+    ledgerCash: result.ledgerCash,
+    recommendedInvestment: result.recommendedInvestment,
+    tierTargets: result.tierTargets,
+    tierTransfers: result.tierTransfers ?? [],
+    unallocatedCash: result.unallocatedCash,
+  };
+  return result.cashGap === undefined
+    ? withCashGap(saved)
+    : { ...saved, cashGap: result.cashGap };
+}
+
+export function reconciliationToFirebase(
+  reconciliation: Omit<Reconciliation, "month">,
+): FirebaseReconciliation {
+  return {
+    accountBalances: reconciliation.accountBalances,
+    alreadyInvestedThisMonth: reconciliation.alreadyInvestedThisMonth,
+    expenseAmounts: reconciliation.expenseAmounts,
+    holdingBalances: reconciliation.holdingBalances,
+    ...(reconciliation.result !== undefined
+      ? { result: resultToFirebase(reconciliation.result) }
+      : {}),
+    savedAt: reconciliation.savedAt.toISOString(),
+  };
+}
+
+export function firebaseToReconciliation(
+  month: string,
+  data: unknown,
+): Reconciliation {
+  const parsed = FirebaseReconciliationSchema.parse(data);
+  return {
+    accountBalances: parsed.accountBalances ?? {},
+    alreadyInvestedThisMonth: parsed.alreadyInvestedThisMonth,
+    expenseAmounts: parsed.expenseAmounts ?? {},
+    holdingBalances: parsed.holdingBalances ?? {},
+    month,
+    ...(parsed.result !== undefined
+      ? { result: firebaseToResult(parsed.result) }
+      : {}),
+    savedAt: new Date(parsed.savedAt),
+  };
+}

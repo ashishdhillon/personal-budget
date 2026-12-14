@@ -2,6 +2,8 @@ import {
   type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 
 import type {
   HoldingSplitRow,
@@ -9,6 +11,8 @@ import type {
   InvestmentsSummaryData,
 } from "./investments-summary";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
+import type { ReconciliationResult } from "./reconciliation-types";
+import type { SaveReconciliationInput } from "./save-reconciliation";
 
 export function makeInvestmentAccount(
   overrides: Partial<InvestmentAccount> = {},
@@ -70,6 +74,54 @@ export function makeInvestmentsSummaryData(
     ledgerFigures: [makeLedgerMonthFigures()],
     posture: Posture.Balanced,
     summary: makeInvestmentsSummary(),
+    ...overrides,
+  };
+}
+
+export function makeReconciliationResult(
+  overrides: Partial<ReconciliationResult> = {},
+): ReconciliationResult {
+  return {
+    cashBalances: { longTerm: 12000, reserve: 3000, shortTerm: 1500 },
+    cashGap: 0,
+    grossInvestmentTarget: 450,
+    holdingAllocations: [{ accountId: "holding-a", allocatedAmount: 320 }],
+    investmentMargin: 85,
+    ledgerCash: 2000,
+    recommendedInvestment: 320,
+    tierTargets: { longTerm: 11500, reserve: 3200, shortTerm: 1800 },
+    tierTransfers: [
+      {
+        amount: 300,
+        from: ReconciliationAccountTier.LongTerm,
+        to: ReconciliationAccountTier.ShortTerm,
+      },
+    ],
+    unallocatedCash: 9500,
+    ...overrides,
+  };
+}
+
+export function makeSaveReconciliationInput(
+  overrides: Partial<SaveReconciliationInput> = {},
+): SaveReconciliationInput {
+  return {
+    accountBalances: { "account-a": 1500 },
+    alreadyInvestedThisMonth: 130,
+    expenseAmounts: { "expense-a": 240 },
+    holdingBalances: { "holding-a": 6650 },
+    result: makeReconciliationResult(),
+    ...overrides,
+  };
+}
+
+export function makeReconciliation(
+  overrides: Partial<Reconciliation> = {},
+): Reconciliation {
+  return {
+    ...makeSaveReconciliationInput(),
+    month: "2026-11",
+    savedAt: new Date("2026-11-30T18:00:00.000Z"),
     ...overrides,
   };
 }
