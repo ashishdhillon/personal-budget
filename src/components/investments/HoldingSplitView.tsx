@@ -9,11 +9,16 @@ import type { HoldingSplitRow } from "@/lib/reconciliation/investments-summary";
 import { HOLDING_SPLIT_COPY } from "./copy";
 
 export interface HoldingSplitViewProps {
-  /** Undefined until actual investment-account balances are known. */
+  /** The month has a buy, whether or not it could be split. */
+  isBuy?: boolean;
+  /** Undefined until the month is saved with a complete result. */
   rows: HoldingSplitRow[] | undefined;
 }
 
-export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
+export function HoldingSplitView({
+  isBuy = false,
+  rows,
+}: HoldingSplitViewProps) {
   return (
     <Card>
       <CardHeader>
@@ -25,12 +30,14 @@ export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
         {rows === undefined ? (
           <p className="px-4 pb-4 text-sm">
             <Link href="/reconcile" className="text-primary hover:underline">
-              {HOLDING_SPLIT_COPY.needsBalances}
+              {HOLDING_SPLIT_COPY.notSaved}
             </Link>
           </p>
         ) : rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-muted-foreground">
-            {HOLDING_SPLIT_COPY.noBuyThisMonth}
+            {isBuy
+              ? HOLDING_SPLIT_COPY.noTargets
+              : HOLDING_SPLIT_COPY.noBuyThisMonth}
           </p>
         ) : (
           <table className="w-full text-sm">
@@ -47,7 +54,9 @@ export function HoldingSplitView({ rows }: HoldingSplitViewProps) {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.accountId} className="border-b last:border-b-0">
-                  <td className="px-4 py-2 font-medium">{row.accountName}</td>
+                  <td className="px-4 py-2 font-medium">
+                    {row.accountName ?? HOLDING_SPLIT_COPY.deletedHolding}
+                  </td>
                   <td className="px-4 py-2 text-right font-mono">
                     {currencyFormatter.format(row.amount)}
                   </td>

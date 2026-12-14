@@ -1,8 +1,10 @@
+import { HOLDING_SPLIT_COPY } from "@/components/investments/copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
   allocationsHeading: "Buy by holding",
   current: "Current",
+  deletedHolding: HOLDING_SPLIT_COPY.deletedHolding,
   gap: "Gap",
   gapHint: "The gap is how much more cash it would take to meet these targets.",
   grossInvestmentTarget: "Ledger investment target",

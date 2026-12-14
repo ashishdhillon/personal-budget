@@ -71,6 +71,20 @@ describe("useCreditCards", () => {
     });
   });
 
+  it("counts a refetch waiting for the network as fetching", async () => {
+    const { client, result } = renderCards();
+    await waitFor(() => {
+      expect(result.current.cards.loadedCards).toEqual([visa]);
+    });
+    onlineManager.setOnline(false);
+    act(() => {
+      void client.invalidateQueries();
+    });
+    await waitFor(() => {
+      expect(result.current.cards.isFetching).toBe(true);
+    });
+  });
+
   it("reports an error when the first load fails", async () => {
     const error = new Error("offline");
     vi.mocked(getCreditCards).mockRejectedValue(error);
@@ -90,6 +104,26 @@ describe("useCreditCards", () => {
     expect(result.current.cards).toMatchObject({
       error: undefined,
       loadedCards: [visa],
+    });
+  });
+
+  it("doesn't report a failed refresh once the cards load", async () => {
+    const { result } = renderCards();
+    await waitFor(() => {
+      expect(result.current.cards.loadedCards).toEqual([visa]);
+    });
+    expect(result.current.cards.refreshFailed).toBe(false);
+  });
+
+  it("reports a failed refresh after a refetch fails", async () => {
+    const { client, result } = renderCards();
+    await waitFor(() => {
+      expect(result.current.cards.loadedCards).toEqual([visa]);
+    });
+    vi.mocked(getCreditCards).mockRejectedValue(new Error("offline"));
+    await act(() => client.refetchQueries());
+    await waitFor(() => {
+      expect(result.current.cards.refreshFailed).toBe(true);
     });
   });
 

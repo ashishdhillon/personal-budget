@@ -4,14 +4,20 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import {
+  makeInvestmentsSummaryData,
   makeReconciliation,
   makeSaveReconciliationInput,
 } from "@/lib/reconciliation/fixtures";
+import * as investmentsService from "@/services/investments-summary";
 import * as reconciliationsService from "@/services/reconciliations";
 
+import { useInvestmentsSummary } from "./use-investments-summary";
 import { useSaveReconciliation } from "./use-save-reconciliation";
 import { savedReconciliationQueryKey } from "./use-saved-reconciliation";
+
+const { Aggressive, Balanced } = Posture;
 
 afterEach(() => {
   cleanup();
@@ -62,6 +68,49 @@ describe("useSaveReconciliation", () => {
           savedReconciliationQueryKey("uid-1", "2026-09"),
         ),
       ).toEqual(saved);
+    });
+  });
+
+  it("drops the Investments page's figures from before the save", async () => {
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockResolvedValue(
+      makeReconciliation({ month: "2026-09" }),
+    );
+    const queryClient = makeQueryClient();
+    const queryKey = ["investments-summary", "uid-1", "2026-09"];
+    queryClient.setQueryData(queryKey, makeInvestmentsSummaryData());
+    const { result } = renderHook(
+      () => useSaveReconciliation("uid-1", "2026-09"),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    result.current.mutate(makeSaveReconciliationInput());
+    await waitFor(() => {
+      expect(queryClient.getQueryData(queryKey)).toBeUndefined();
+    });
+  });
+
+  it("reloads the Investments page's figures when it is already open", async () => {
+    vi.spyOn(reconciliationsService, "saveReconciliation").mockResolvedValue(
+      makeReconciliation({ month: "2026-09" }),
+    );
+    const figures = vi
+      .spyOn(investmentsService, "getInvestmentsSummary")
+      .mockResolvedValue(makeInvestmentsSummaryData({ posture: Balanced }));
+    const { result } = renderHook(
+      () => ({
+        page: useInvestmentsSummary("uid-1"),
+        save: useSaveReconciliation("uid-1", "2026-09"),
+      }),
+      { wrapper: makeWrapper(makeQueryClient()) },
+    );
+    await waitFor(() => {
+      expect(result.current.page.posture).toBe(Balanced);
+    });
+    figures.mockResolvedValue(
+      makeInvestmentsSummaryData({ posture: Aggressive }),
+    );
+    result.current.save.mutate(makeSaveReconciliationInput());
+    await waitFor(() => {
+      expect(result.current.page.posture).toBe(Aggressive);
     });
   });
 

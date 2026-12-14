@@ -19,8 +19,10 @@ import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-
 import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
 import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";
-import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
-import { ReconcileResultsView } from "./ReconcileResultsView";
+import {
+  ReconcileOutcomeView,
+  type SavedResultDifference,
+} from "./ReconcileOutcomeView";
 import {
   ReconcileSaveBarView,
   type ReconcileSaveBarViewProps,
@@ -37,6 +39,7 @@ export interface ReconcileViewProps {
   expenses: ReconciliationExpense[];
   /** Loading any of the data failed. */
   hasError?: boolean;
+  hasNoLedgers?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
   /** Accounts, cards, expenses, ledgers, posture or the saved month are still loading. */
@@ -61,13 +64,11 @@ export interface ReconcileViewProps {
   onNewExpense?: () => void;
   outcome: ReconciliationOutcome;
   posture: Posture;
-  /**
-   * The result shown is the one saved for the month, and today's setup
-   * would give a different one.
-   */
-  resultChangedSinceSave?: boolean;
+  refreshFailed?: boolean;
   /** Save state of the month's entries. */
   saveBar: ReconcileSaveBarViewProps;
+  /** Set when the result is the saved one and today's would differ. */
+  savedResultDifference?: SavedResultDifference;
 }
 
 export function ReconcileView({
@@ -79,6 +80,7 @@ export function ReconcileView({
   expenseAmounts,
   expenses,
   hasError = false,
+  hasNoLedgers = false,
   holdingBalances,
   holdings,
   isLoading = false,
@@ -92,8 +94,9 @@ export function ReconcileView({
   onNewExpense,
   outcome,
   posture,
-  resultChangedSinceSave = false,
+  refreshFailed = false,
   saveBar,
+  savedResultDifference,
 }: ReconcileViewProps) {
   const instanceId = useId();
   const monthLabelId = `${instanceId}-month`;
@@ -206,31 +209,17 @@ export function ReconcileView({
             <ReconcileSaveBarView {...saveBar} />
           </section>
 
-          {outcome.result === undefined ? (
-            <ReconcileMissingInputsView
-              accounts={cashAccounts}
-              cards={cards}
-              completeness={outcome.completeness}
-              expenses={expenses}
-              holdings={holdings}
-              holdingsNeeded={outcome.holdingsNeeded}
-              missingCardIds={outcome.missingCardIds}
-              missingHoldingIds={outcome.missingHoldingIds}
-            />
-          ) : (
-            <div className="space-y-3">
-              {resultChangedSinceSave && (
-                <p className="text-sm text-muted-foreground">
-                  {RECONCILE_VIEW_COPY.resultChangedSinceSave}
-                </p>
-              )}
-              <ReconcileResultsView
-                holdings={holdings}
-                posture={posture}
-                result={outcome.result}
-              />
-            </div>
-          )}
+          <ReconcileOutcomeView
+            accounts={cashAccounts}
+            cards={cards}
+            expenses={expenses}
+            hasNoLedgers={hasNoLedgers}
+            holdings={holdings}
+            outcome={outcome}
+            posture={posture}
+            refreshFailed={refreshFailed}
+            savedResultDifference={savedResultDifference}
+          />
         </div>
       )}
     </div>

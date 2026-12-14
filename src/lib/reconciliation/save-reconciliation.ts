@@ -10,6 +10,7 @@ import type {
   ReconciliationInputs,
   ReconciliationResult,
 } from "./reconciliation-types";
+import { toCents } from "./to-cents";
 
 /**
  * Input contract for saving a month's reconciliation through the HTTP
@@ -140,17 +141,25 @@ function sameAmounts(
 }
 
 // JSON with object keys sorted, so equal values compare equal however built.
-function canonicalJson(value: unknown): string {
+function canonicalJson(
+  value: unknown,
+  convertNumber = (amount: number) => amount,
+): string {
   return JSON.stringify(value, (_key, v: unknown) =>
-    v !== null && typeof v === "object" && !Array.isArray(v)
-      ? Object.fromEntries(
-          Object.entries(v).sort(([a], [b]) => a.localeCompare(b)),
-        )
-      : v,
+    typeof v === "number"
+      ? convertNumber(v)
+      : v !== null && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(
+            Object.entries(v).sort(([a], [b]) => a.localeCompare(b)),
+          )
+        : v,
   );
 }
 
-/** Whether two results are equal, however their keys and holdings are ordered. */
+/**
+ * Whether two results are equal to the cent, however their keys and holdings
+ * are ordered. A holding with nothing to buy counts the same as no holding.
+ */
 export function sameResult(
   a: ReconciliationResult | undefined,
   b: ReconciliationResult | undefined,
@@ -158,11 +167,14 @@ export function sameResult(
   const byHolding = (result: ReconciliationResult | undefined) =>
     result && {
       ...result,
-      holdingAllocations: [...result.holdingAllocations].sort((x, y) =>
-        x.accountId.localeCompare(y.accountId),
-      ),
+      holdingAllocations: result.holdingAllocations
+        .filter(({ allocatedAmount }) => toCents(allocatedAmount) !== 0)
+        .sort((x, y) => x.accountId.localeCompare(y.accountId)),
     };
-  return canonicalJson(byHolding(a)) === canonicalJson(byHolding(b));
+  return (
+    canonicalJson(byHolding(a), toCents) ===
+    canonicalJson(byHolding(b), toCents)
+  );
 }
 
 /**

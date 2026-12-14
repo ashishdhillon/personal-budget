@@ -47,6 +47,32 @@ describe("ReconcileSaveBarView", () => {
     expect(screen.getByRole("status").textContent).toBe(COPY.unsavedChanges);
   });
 
+  it("offers a save when the result can be updated", () => {
+    render(
+      <ReconcileSaveBarView
+        canUpdateResult
+        isComplete
+        onSave={vi.fn()}
+        savedAt={new Date("2026-11-30T18:00:00.000Z")}
+      />,
+    );
+    expect(saveButton().hasAttribute("disabled")).toBe(false);
+  });
+
+  it("doesn't call an updatable result an unsaved change", () => {
+    render(
+      <ReconcileSaveBarView
+        canUpdateResult
+        isComplete
+        onSave={vi.fn()}
+        savedAt={new Date("2026-11-30T18:00:00.000Z")}
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toBe(
+      COPY.saved(savedAtFormat.format(new Date("2026-11-30T18:00:00.000Z"))),
+    );
+  });
+
   it("shows that a save is in progress", () => {
     render(
       <ReconcileSaveBarView hasUnsavedChanges isSaving onSave={vi.fn()} />,

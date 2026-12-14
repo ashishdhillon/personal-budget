@@ -33,7 +33,9 @@ const mockCards = vi.fn(() => ({
   creditCards: [] as CreditCard[],
   error: undefined as Error | undefined,
   isLoading: false,
+  isFetching: false,
   loadedCards: [] as CreditCard[] | undefined,
+  refreshFailed: false,
 }));
 const cardsArgs = vi.fn();
 const mockGetLedgerMonthFigures = vi.fn();
@@ -114,6 +116,64 @@ describe("useReconciliation", () => {
     });
   });
 
+  it("reports that there are no ledgers once they load", async () => {
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.hasNoLedgers).toBe(true);
+    });
+  });
+
+  it("doesn't report no ledgers while they load", () => {
+    mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.hasNoLedgers).toBe(false);
+  });
+
+  it("reports a refresh while the ledger figures are being fetched", () => {
+    mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.isRefreshing).toBe(true);
+  });
+
+  it("reports a refresh while the ledger figures wait for the network", () => {
+    onlineManager.setOnline(false);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    expect(result.current.isRefreshing).toBe(true);
+  });
+
+  it("reports a refresh while the cards are being fetched", async () => {
+    mockCards.mockReturnValue({
+      creditCards: [],
+      error: undefined,
+      isLoading: false,
+      isFetching: true,
+      loadedCards: [],
+      refreshFailed: false,
+    });
+    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.hasNoLedgers).toBe(true);
+    });
+    expect(result.current.isRefreshing).toBe(true);
+  });
+
   it("computes the recommendation from the month's ledger figures", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue([
       makeLedgerMonthFigures({
@@ -148,7 +208,9 @@ describe("useReconciliation", () => {
       creditCards: [{ id: "visa", name: "Visa" }],
       error: undefined,
       isLoading: false,
+      isFetching: false,
       loadedCards: [{ id: "visa", name: "Visa" }],
+      refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue([]);
     const { result } = renderHook(
@@ -202,7 +264,9 @@ describe("useReconciliation", () => {
       creditCards: [],
       error,
       isLoading: false,
+      isFetching: false,
       loadedCards: undefined,
+      refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue([]);
     const { result } = renderHook(
@@ -217,7 +281,9 @@ describe("useReconciliation", () => {
       creditCards: [],
       error: undefined,
       isLoading: true,
+      isFetching: false,
       loadedCards: undefined,
+      refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue([]);
     const { result } = renderHook(

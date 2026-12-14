@@ -1,58 +1,71 @@
 import { Posture } from "@/lib/firebase/schema/investments";
 
-export interface PostureRecommendationInput {
-  baseRecommendation: number;
+import { toCents } from "./to-cents";
+
+export interface TradeRecommendationInput {
+  /** Contributions already made to investment holdings this month. */
+  alreadyInvestedThisMonth: number;
+  /** Cash missing before any trade: see `calculateCashGap`. */
+  cashGap: number;
+  /**
+   * What the ledgers call for this month: a buy (+) or a sale (−). Undefined
+   * when there are no ledgers.
+   */
+  ledgerTarget: number | undefined;
+  /**
+   * Holdings less this month's contributions, minus the ledgers' month-start
+   * investment portions: the market movement.
+   */
   margin: number;
   posture: Posture;
 }
 
 /**
- * Whether `posture` can adjust `baseRecommendation` by margin at all: never for
- * an Aggressive buy, never for a Conservative sell, and never for a hold.
- */
-export function postureCanUseMargin({
-  baseRecommendation,
-  posture,
-}: Omit<PostureRecommendationInput, "margin">): boolean {
-  return (
-    baseRecommendation !== 0 &&
-    !(posture === Posture.Aggressive && baseRecommendation > 0) &&
-    !(posture === Posture.Conservative && baseRecommendation < 0)
-  );
-}
-
-/**
- * Adjusts a base monthly investment recommendation according to the user's
- * selected reconciliation posture and the current investment margin.
+ * The month's recommended trade under a posture: still to buy (+) or to sell
+ * (−), in whole cents.
  *
- * Posture rules:
- * - Aggressive: buy recommendations are always returned at the full base
- *   amount; offset sell recommendations by negative margin (user is behind).
- * - Balanced: offset buy recommendations by positive margin (user is ahead);
- *   offset sell recommendations by negative margin (user is behind).
- * - Conservative: offset buy recommendations by positive margin;
- *   sell recommendations are always returned at the full base amount.
+ * - Aggressive buys all the ledgers call for, even if that leaves cash short,
+ *   and never sells in a month they call for a buy, even once it is made. In
+ *   other months it sells only what cash needs and investments can spare: the
+ *   smaller of the cash gap and the amount ahead.
+ * - Balanced buys less when ahead. It sells only when the ledgers call for it,
+ *   and less when behind.
+ * - Conservative buys less when ahead. It sells everything ahead, and never
+ *   less than the ledgers call for.
  *
- * A positive return value signals a buy; a negative value signals a sell.
+ * "Ahead" is how far investments would be above the ledgers' month-end
+ * investment portions had nothing been invested yet this month. Money already
+ * invested only reduces a buy, to zero at most: nobody is told to undo a
+ * purchase they just made. A gain held back this way counts as ahead next month.
+ *
+ * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */
-export function applyPostureAdjustment({
-  baseRecommendation,
+export function recommendTrade({
+  alreadyInvestedThisMonth,
+  cashGap,
+  ledgerTarget: exactLedgerTarget,
   margin,
   posture,
-}: PostureRecommendationInput): number {
-  if (!postureCanUseMargin({ baseRecommendation, posture })) {
-    return baseRecommendation;
-  }
+}: TradeRecommendationInput): number {
+  if (exactLedgerTarget === undefined) return 0;
 
-  if (baseRecommendation > 0 && margin > 0) {
-    // Only Balanced and Conservative buys get here
-    return Math.max(0, baseRecommendation - margin);
-  }
+  // Float dust must not decide whether the ledgers call for a buy or a sale.
+  const ledgerTarget = toCents(exactLedgerTarget);
+  // The margin is measured from the month's start, without contributions, so
+  // take off the trade the ledgers call for.
+  const ahead = Math.max(0, toCents(margin - ledgerTarget));
+  const buyOffset = posture === Posture.Aggressive ? 0 : Math.max(0, margin);
+  const buy = toCents(
+    Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),
+  );
 
-  if (baseRecommendation < 0 && margin < 0) {
-    // Only Balanced and Aggressive sells get here
-    return Math.min(0, baseRecommendation - margin);
+  if (posture === Posture.Aggressive) {
+    return ledgerTarget > 0 ? buy : 0 - Math.min(cashGap, ahead);
   }
-
-  return baseRecommendation;
+  if (posture === Posture.Conservative) {
+    return buy - Math.max(ahead, -ledgerTarget, 0);
+  }
+  return ledgerTarget < 0
+    ? toCents(Math.min(0, ledgerTarget - Math.min(0, margin)))
+    : buy;
 }

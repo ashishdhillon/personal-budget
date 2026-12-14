@@ -52,18 +52,35 @@ describe("RecommendationCard — ledger totals", () => {
   });
 });
 
-describe("RecommendationCard — margin note", () => {
-  it("notes the recommendation is unadjusted while margin is pending", () => {
-    render(<RecommendationCard {...makeProps({ marginPending: true })} />);
-    expect(
-      screen.getByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
-    ).toBeDefined();
+describe("RecommendationCard — month not saved", () => {
+  it("says the amount isn't known yet", () => {
+    render(
+      <RecommendationCard {...makeProps({ recommendedAmount: undefined })} />,
+    );
+    expect(screen.getByText(RECOMMENDATION_CARD_COPY.unknown)).toBeDefined();
   });
 
-  it("omits the note when margin is not pending", () => {
-    render(<RecommendationCard {...makeProps({ marginPending: false })} />);
-    expect(
-      screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
-    ).toBeNull();
+  it("links to Reconcile", () => {
+    render(
+      <RecommendationCard {...makeProps({ recommendedAmount: undefined })} />,
+    );
+    const link = screen.getByText(RECOMMENDATION_CARD_COPY.notSaved);
+    expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
+  });
+});
+
+describe("RecommendationCard — changed since the save", () => {
+  it.each(["different", "incomplete"] as const)(
+    "links to Reconcile when today's setup is %s",
+    (change) => {
+      render(<RecommendationCard {...makeProps({ change })} />);
+      const link = screen.getByText(RECOMMENDATION_CARD_COPY.changed[change]);
+      expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
+    },
+  );
+
+  it("says nothing when the saved month is up to date", () => {
+    render(<RecommendationCard {...makeProps({ change: undefined })} />);
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
+  makeSavedRecommendation,
 } from "@/lib/reconciliation/fixtures";
 
 import {
@@ -61,7 +62,9 @@ describe("InvestmentsView — with data", () => {
     render(
       <InvestmentsView
         {...makeProps({
-          summary: makeInvestmentsSummary({ recommendedAmount: 412 }),
+          summary: makeInvestmentsSummary({
+            recommendation: makeSavedRecommendation({ recommendedAmount: 412 }),
+          }),
         })}
       />,
     );
@@ -70,15 +73,15 @@ describe("InvestmentsView — with data", () => {
     ).toBeDefined();
   });
 
-  it("asks for balances in place of the holding split", () => {
+  it("asks to save the month in place of the holding split", () => {
     render(
       <InvestmentsView
         {...makeProps({
-          summary: makeInvestmentsSummary({ holdingSplit: undefined }),
+          summary: makeInvestmentsSummary({ recommendation: undefined }),
         })}
       />,
     );
-    expect(screen.getByText(HOLDING_SPLIT_COPY.needsBalances)).toBeDefined();
+    expect(screen.getByText(HOLDING_SPLIT_COPY.notSaved)).toBeDefined();
   });
 
   it("renders the per-ledger table", () => {
@@ -87,31 +90,33 @@ describe("InvestmentsView — with data", () => {
   });
 });
 
-describe("InvestmentsView — margin note", () => {
-  it("passes a pending margin through to the recommendation", () => {
+describe("InvestmentsView — saved month", () => {
+  it("shows the saved margin", () => {
     render(
       <InvestmentsView
         {...makeProps({
-          summary: makeInvestmentsSummary({ marginPending: true }),
+          summary: makeInvestmentsSummary({
+            recommendation: makeSavedRecommendation({ margin: 215 }),
+          }),
         })}
       />,
     );
-    expect(
-      screen.getByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
-    ).toBeDefined();
+    expect(screen.getByText("$215.00")).toBeDefined();
   });
 
-  it("omits the note when margin is not pending", () => {
+  it("notes when the setup has changed since the save", () => {
     render(
       <InvestmentsView
         {...makeProps({
-          summary: makeInvestmentsSummary({ marginPending: false }),
+          summary: makeInvestmentsSummary({
+            recommendation: makeSavedRecommendation({ change: "different" }),
+          }),
         })}
       />,
     );
     expect(
-      screen.queryByText(RECOMMENDATION_CARD_COPY.notMarginAdjusted),
-    ).toBeNull();
+      screen.getByText(RECOMMENDATION_CARD_COPY.changed.different),
+    ).toBeDefined();
   });
 });
 
@@ -134,6 +139,25 @@ describe("InvestmentsView — no investment accounts", () => {
   });
 });
 
+describe("InvestmentsView — buy that can't be split", () => {
+  it("asks for holdings' targets", () => {
+    const props = makeProps();
+    render(
+      <InvestmentsView
+        {...props}
+        summary={{
+          ...props.summary,
+          recommendation: makeSavedRecommendation({
+            holdingSplit: [],
+            recommendedAmount: 300,
+          }),
+        }}
+      />,
+    );
+    expect(screen.getByText(HOLDING_SPLIT_COPY.noTargets)).toBeDefined();
+  });
+});
+
 describe("InvestmentsView — no ledgers", () => {
   const props = makeProps({ ledgerFigures: [] });
 
@@ -146,6 +170,19 @@ describe("InvestmentsView — no ledgers", () => {
   it("hides the recommendation", () => {
     render(<InvestmentsView {...props} />);
     expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  });
+
+  it("doesn't show a margin saved while there were ledgers", () => {
+    render(
+      <InvestmentsView
+        {...props}
+        summary={{
+          ...props.summary,
+          recommendation: makeSavedRecommendation({ margin: 215 }),
+        }}
+      />,
+    );
+    expect(screen.queryByText("$215.00")).toBeNull();
   });
 
   it("hides the holding split", () => {

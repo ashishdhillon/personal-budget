@@ -3,48 +3,51 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 
-import { distributeInvestmentAllocation } from "./allocation-distribution";
-import {
-  type AccountSnapshot,
-  calculateInvestmentMargin,
-} from "./investment-margin";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
-import {
-  applyPostureAdjustment,
-  postureCanUseMargin,
-} from "./posture-recommendation";
+import type { ReconciliationResult } from "./reconciliation-types";
 import { toCents } from "./to-cents";
 
+/**
+ * How today's setup compares with the one a month was saved with: it gives a
+ * different trade, margin or split, or it needs values that weren't entered.
+ */
+export type SetupChange = "different" | "incomplete";
+
+/** A month's saved result, and how today's setup would change it, if it would. */
+export interface SavedMonthResult {
+  change: SetupChange | undefined;
+  result: ReconciliationResult;
+}
+
 export interface InvestmentsSummaryInput {
-  /**
-   * Actual investment-account balances, keyed by `InvestmentAccount` id, from
-   * the latest reconciliation snapshot. Undefined until one exists.
-   */
-  accountBalances: AccountSnapshot[] | undefined;
   accounts: InvestmentAccount[];
   ledgerFigures: LedgerMonthFigures[];
-  posture: Posture;
+  /** Undefined until the month is saved with a complete result. */
+  saved: SavedMonthResult | undefined;
 }
 
 export interface HoldingSplitRow {
   accountId: string;
-  accountName: string;
+  /** Undefined when the holding has been deleted since. */
+  accountName: string | undefined;
   amount: number;
+}
+
+/** What the month's saved reconciliation recommends. */
+export interface SavedRecommendation {
+  /** Undefined when today's setup would give these same figures. */
+  change: SetupChange | undefined;
+  /** How the buy splits across holdings; empty when the month is not a buy. */
+  holdingSplit: HoldingSplitRow[];
+  margin: number;
+  /** Still to buy (positive) or to sell (negative). */
+  recommendedAmount: number;
 }
 
 export interface InvestmentsSummary {
   buysTotal: number;
-  /** Undefined without account balances; empty when the month is not a buy. */
-  holdingSplit: HoldingSplitRow[] | undefined;
-  /** Actual minus theoretical invested; undefined without account balances. */
-  margin: number | undefined;
-  /**
-   * The posture would adjust this month's recommendation by margin, but margin
-   * is unknown until account balances exist.
-   */
-  marginPending: boolean;
-  /** This month's net buy (positive) or sell (negative), posture-adjusted. */
-  recommendedAmount: number;
+  /** Undefined until the month is saved with a complete result. */
+  recommendation: SavedRecommendation | undefined;
   sellsTotal: number;
   totalInvested: number;
 }
@@ -58,82 +61,36 @@ export interface InvestmentsSummaryData {
 }
 
 /**
- * Composes the reconciliation engine into the Investments page's figures from
- * the ledgers' monthly figures: aggregate buys and sells, the
- * posture-adjusted recommendation and, once actual account balances are known,
- * the margin and how a buy splits across investment accounts.
- *
- * `aggregateMonthlyInvestmentTargets` is not used: ledgers carry no account
- * id, so targets are summed across all ledgers. Nor is
- * `calculateAdjustedInvestmentRecommendation`: the saved reconciliation's
- * amount already invested isn't read here yet (#706).
+ * The Investments page's figures: the ledgers' aggregate buys and sells, and
+ * the recommendation saved on Reconcile. The trade depends on cash, holdings'
+ * balances and money already invested, so it is never worked out here: until
+ * the month is saved, it isn't known.
  */
 export function computeInvestmentsSummary({
-  accountBalances,
   accounts,
   ledgerFigures,
-  posture,
+  saved,
 }: InvestmentsSummaryInput): InvestmentsSummary {
   const sum = (values: number[]) =>
     toCents(values.reduce((total, value) => total + value, 0));
   const targets = ledgerFigures.map((f) => f.monthlyInvestmentTarget);
-  const totalInvested = sum(ledgerFigures.map((f) => f.investmentBalance));
-  const buysTotal = sum(targets.filter((t) => t > 0));
-  const sellsTotal = sum(targets.filter((t) => t < 0).map((t) => -t));
-
-  const margin =
-    accountBalances === undefined
-      ? undefined
-      : toCents(
-          calculateInvestmentMargin({
-            accountSnapshots: accountBalances,
-            ledgerInvestmentPortions: ledgerFigures.map((f) => ({
-              investmentBalance: f.investmentBalance,
-              ledgerId: f.ledgerId,
-            })),
-          }).margin,
-        );
-
-  const baseRecommendation = toCents(buysTotal - sellsTotal);
-  const recommendedAmount = toCents(
-    applyPostureAdjustment({
-      baseRecommendation,
-      margin: margin ?? 0,
-      posture,
-    }),
-  );
-
   const nameById = new Map(accounts.map((a) => [a.id, a.name]));
-  const balanceById = new Map(
-    accountBalances?.map((b) => [b.accountId, b.balance]),
-  );
-  const holdingSplit =
-    accountBalances === undefined
-      ? undefined
-      : recommendedAmount <= 0
-        ? []
-        : distributeInvestmentAllocation(
-            accounts.map((account) => ({
-              accountId: account.id,
-              currentBalance: balanceById.get(account.id) ?? 0,
-              targetPercent: account.targetPercent,
-            })),
-            recommendedAmount,
-          ).map(({ accountId, allocatedAmount }) => ({
-            accountId,
-            accountName: nameById.get(accountId) ?? accountId,
-            amount: toCents(allocatedAmount),
-          }));
 
   return {
-    buysTotal,
-    holdingSplit,
-    margin,
-    marginPending:
-      margin === undefined &&
-      postureCanUseMargin({ baseRecommendation, posture }),
-    recommendedAmount,
-    sellsTotal,
-    totalInvested,
+    buysTotal: sum(targets.filter((t) => t > 0)),
+    recommendation: saved && {
+      change: saved.change,
+      holdingSplit: saved.result.holdingAllocations
+        .filter(({ allocatedAmount }) => allocatedAmount > 0)
+        .map(({ accountId, allocatedAmount }) => ({
+          accountId,
+          accountName: nameById.get(accountId),
+          amount: toCents(allocatedAmount),
+        })),
+      margin: toCents(saved.result.investmentMargin),
+      recommendedAmount: toCents(saved.result.recommendedInvestment),
+    },
+    sellsTotal: sum(targets.filter((t) => t < 0).map((t) => -t)),
+    totalInvested: sum(ledgerFigures.map((f) => f.investmentBalance)),
   };
 }

@@ -6,6 +6,7 @@ import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
+  makeSavedRecommendation,
 } from "@/lib/reconciliation/fixtures";
 
 import { InvestmentsView } from "./InvestmentsView";
@@ -48,23 +49,19 @@ const ledgerFigures = [
 
 const summary = makeInvestmentsSummary({ totalInvested: 8550 });
 
-const withBalances = makeInvestmentsSummary({
-  margin: 0,
-  marginPending: false,
+const savedSummary = makeInvestmentsSummary({
+  recommendation: makeSavedRecommendation({
+    holdingSplit: [
+      makeHoldingSplitRow({ amount: 240 }),
+      makeHoldingSplitRow({
+        accountId: "acct-intl",
+        accountName: "Intl Stocks (VXUS)",
+        amount: 90,
+      }),
+    ],
+    margin: 0,
+  }),
   totalInvested: 8550,
-  holdingSplit: [
-    makeHoldingSplitRow({ amount: 330 }),
-    makeHoldingSplitRow({
-      accountId: "acct-intl",
-      accountName: "Intl Stocks (VXUS)",
-      amount: 0,
-    }),
-    makeHoldingSplitRow({
-      accountId: "acct-bonds",
-      accountName: "Bonds (BND)",
-      amount: 0,
-    }),
-  ],
 });
 
 const base = {
@@ -83,12 +80,21 @@ export const Loading: Story = {
   args: { ...base, isLoading: true },
 };
 
-export const WithData: Story = {
+export const NotSaved: Story = {
   args: base,
 };
 
-export const WithAccountBalances: Story = {
-  args: { ...base, summary: withBalances },
+export const SavedMonth: Story = {
+  args: { ...base, summary: savedSummary },
+};
+
+export const ChangedSinceSave: Story = {
+  args: {
+    ...base,
+    summary: makeInvestmentsSummary({
+      recommendation: makeSavedRecommendation({ change: "different" }),
+    }),
+  },
 };
 
 export const NetSell: Story = {
@@ -97,7 +103,10 @@ export const NetSell: Story = {
     posture: Posture.Conservative,
     summary: makeInvestmentsSummary({
       buysTotal: 0,
-      recommendedAmount: -240,
+      recommendation: makeSavedRecommendation({
+        holdingSplit: [],
+        recommendedAmount: -240,
+      }),
       sellsTotal: 240,
     }),
   },
@@ -113,7 +122,6 @@ export const NoLedgers: Story = {
     ledgerFigures: [],
     summary: makeInvestmentsSummary({
       buysTotal: 0,
-      recommendedAmount: 0,
       sellsTotal: 0,
       totalInvested: 0,
     }),

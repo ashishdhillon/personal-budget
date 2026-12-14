@@ -6,6 +6,11 @@ import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.cop
 
 export interface ReconcileSaveBarViewProps {
   /**
+   * The current month's entries are unchanged, but today's setup gives a
+   * different result, so saving would update it. Not an unsaved change.
+   */
+  canUpdateResult?: boolean;
+  /**
    * The entered values differ from the saved month's, or a never-saved month
    * has values entered. A result that would differ today doesn't count.
    */
@@ -30,6 +35,7 @@ const savedAtFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 export function ReconcileSaveBarView({
+  canUpdateResult = false,
   hasUnsavedChanges = false,
   isComplete = false,
   isSaving = false,
@@ -65,7 +71,10 @@ export function ReconcileSaveBarView({
       </div>
       <Button
         type="button"
-        disabled={isSaving || !(hasUnsavedChanges || resultNowAvailable)}
+        disabled={
+          isSaving ||
+          !(hasUnsavedChanges || resultNowAvailable || canUpdateResult)
+        }
         onClick={onSave}
       >
         {COPY.save}

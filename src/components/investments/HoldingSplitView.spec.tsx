@@ -18,6 +18,15 @@ describe("HoldingSplitView", () => {
     expect(screen.getByText("Bonds")).toBeDefined();
   });
 
+  it("labels a holding deleted since the month was saved", () => {
+    render(
+      <HoldingSplitView
+        rows={[makeHoldingSplitRow({ accountName: undefined })]}
+      />,
+    );
+    expect(screen.getByText(HOLDING_SPLIT_COPY.deletedHolding)).toBeDefined();
+  });
+
   it("formats each amount as currency", () => {
     render(
       <HoldingSplitView rows={[makeHoldingSplitRow({ amount: 212.5 })]} />,
@@ -29,12 +38,17 @@ describe("HoldingSplitView", () => {
     render(<HoldingSplitView rows={[]} />);
     expect(screen.getByText(HOLDING_SPLIT_COPY.noBuyThisMonth)).toBeDefined();
   });
+
+  it("asks for targets when there is a buy that couldn't be split", () => {
+    render(<HoldingSplitView isBuy rows={[]} />);
+    expect(screen.getByText(HOLDING_SPLIT_COPY.noTargets)).toBeDefined();
+  });
 });
 
-describe("HoldingSplitView — without account balances", () => {
-  it("links to Reconcile to enter balances", () => {
+describe("HoldingSplitView — month not saved", () => {
+  it("links to Reconcile to save it", () => {
     render(<HoldingSplitView rows={undefined} />);
-    const link = screen.getByText(HOLDING_SPLIT_COPY.needsBalances);
+    const link = screen.getByText(HOLDING_SPLIT_COPY.notSaved);
     expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
   });
 });

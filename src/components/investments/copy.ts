@@ -13,13 +13,13 @@ export const POSTURE_CARD_COPY = {
   margin: "Margin",
   postureAggressive: "Aggressive",
   postureAggressiveDescription:
-    "Always buy the full amount, but sell less when your investments are behind your ledgers.",
+    "Keep as much invested as possible. Buy the full amount your ledgers call for, even if that leaves you short of cash. In a month they call for no buy, sell only as much as you need for cash, and never more than your investments are ahead of your ledgers by, counting this month's ledger activity.",
   postureBalanced: "Balanced",
   postureBalancedDescription:
-    "Buy less when your investments are ahead of your ledgers, and sell less when they are behind.",
+    "Buy less when your investments are ahead of your ledgers. Sell only when your ledgers call for it, and less when your investments are behind.",
   postureConservative: "Conservative",
   postureConservativeDescription:
-    "Buy less when your investments are ahead of your ledgers, but always sell the full amount.",
+    "Buy less when your investments are ahead of your ledgers. Sell everything they are ahead by, counting this month's ledger activity, even if you don't need the cash, and never less than your ledgers call for.",
   saveError: "Failed to save your posture. Please try again.",
   title: "Posture",
 } as const;
@@ -28,11 +28,18 @@ export const RECOMMENDATION_CARD_COPY = {
   buy: (amount: string) => `Buy ${amount}`,
   buysAndSells: (buys: string, sells: string) =>
     `Ledgers: buys ${buys} · sells ${sells}`,
+  changed: {
+    different:
+      "This is from the month you saved. With your current setup and today's calculation, it would be different. Save the month again on Reconcile to update it.",
+    incomplete:
+      "This is from the month you saved. Your setup has changed since. Open Reconcile to see what it needs, then save the month again to update it.",
+  },
   hold: "Nothing to buy or sell",
-  notMarginAdjusted:
-    "Not adjusted for margin until your holdings' balances are entered on Reconcile.",
+  notSaved:
+    "Enter every value for this month on Reconcile and save it to see what to buy or sell.",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
+  unknown: "Not known yet",
 } as const;
 
 export const TARGET_ALLOCATION_COPY = {
@@ -52,9 +59,11 @@ export const TARGET_ALLOCATION_COPY = {
 export const HOLDING_SPLIT_COPY = {
   columnAmount: "Buy",
   columnHolding: "Holding",
-  needsBalances:
-    "Enter your holdings' balances on Reconcile to see how this month's buy splits across them.",
+  deletedHolding: "Deleted holding",
   noBuyThisMonth: "No buy to split this month.",
+  noTargets: "Set your holdings' targets to see how this buy splits.",
+  notSaved:
+    "Enter every value for this month on Reconcile and save it to see how the buy splits across your holdings.",
   title: "This month's split",
 } as const;
 

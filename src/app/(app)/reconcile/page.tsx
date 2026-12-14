@@ -85,10 +85,33 @@ export default function ReconcilePage() {
   const entriesUnchanged =
     saved !== undefined && entriesMatchSaved(entries, saved);
   const savedResult = entriesUnchanged ? saved.result : undefined;
+  // The current month can still be updated to today's setup. Past months stay
+  // as saved unless an entry is edited.
+  const savedResultDifference =
+    savedResult === undefined || sameResult(result, savedResult)
+      ? undefined
+      : month !== currentReconciliationMonth()
+        ? "differs"
+        : result === undefined
+          ? "needsValues"
+          : "canUpdate";
+  // With no entry edited, don't offer to save while anything shown is being
+  // fetched again, or after that failed: a click could store older figures.
+  const refreshFailed =
+    reconciliation.cardsRefreshFailed || savedQuery.isRefetchError;
+  const figuresAreCurrent =
+    !refreshFailed &&
+    !reconciliation.isRefreshing &&
+    savedQuery.fetchStatus === "idle";
+  const canUpdateResult =
+    savedResultDifference === "canUpdate" && figuresAreCurrent;
   // A month saved without a result has no figure to protect: once one can be
   // computed, offer to store it.
   const resultNowAvailable =
-    entriesUnchanged && saved.result === undefined && result !== undefined;
+    entriesUnchanged &&
+    saved.result === undefined &&
+    result !== undefined &&
+    figuresAreCurrent;
 
   const handleCreateExpense = async (data: CreateExpenseInput) => {
     if (authLoading || !user) throw new Error("User is not authenticated");
@@ -110,6 +133,7 @@ export default function ReconcilePage() {
         hasError={
           reconciliation.error !== undefined || savedQuery.isLoadingError
         }
+        hasNoLedgers={reconciliation.hasNoLedgers}
         holdingBalances={holdingBalances}
         holdings={reconciliation.holdings}
         isLoading={reconciliation.isLoading || !isLoaded}
@@ -141,10 +165,9 @@ export default function ReconcilePage() {
             : { ...reconciliation.outcome, result: savedResult }
         }
         posture={reconciliation.posture}
-        resultChangedSinceSave={
-          savedResult !== undefined && !sameResult(result, savedResult)
-        }
+        refreshFailed={refreshFailed}
         saveBar={{
+          canUpdateResult,
           hasUnsavedChanges:
             saved === undefined ? hasEntries(entries) : !entriesUnchanged,
           isComplete: (savedResult ?? result) !== undefined,
@@ -156,6 +179,7 @@ export default function ReconcilePage() {
           saveFailed: saveMutation.isError,
           savedAt: saved?.savedAt,
         }}
+        savedResultDifference={savedResultDifference}
       />
       <CreateExpenseDialog
         cards={reconciliation.loadedCards}

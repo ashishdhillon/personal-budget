@@ -7,6 +7,7 @@ import {
   computeInvestmentsSummary,
   type InvestmentsSummaryData,
 } from "@/lib/reconciliation/investments-summary";
+import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import { getInvestmentsSummary } from "@/services/investments-summary";
 
 const NO_DATA: InvestmentsSummaryData = {
@@ -14,17 +15,11 @@ const NO_DATA: InvestmentsSummaryData = {
   ledgerFigures: [],
   posture: Posture.Balanced,
   summary: computeInvestmentsSummary({
-    accountBalances: undefined,
     accounts: [],
     ledgerFigures: [],
-    posture: Posture.Balanced,
+    saved: undefined,
   }),
 };
-
-function currentMonth(): string {
-  const now = new Date();
-  return `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 /**
  * The Investments page's figures for the current local month, from
@@ -36,7 +31,7 @@ function currentMonth(): string {
  * refetch fails.
  */
 export function useInvestmentsSummary(uid: string) {
-  const month = currentMonth();
+  const month = currentReconciliationMonth();
   const { data, error, failureCount, isLoading } = useQuery({
     queryKey: ["investments-summary", uid, month],
     queryFn: () => getInvestmentsSummary(month),

@@ -158,6 +158,31 @@ describe("ReconcileResultsView", () => {
     ).toBeDefined();
   });
 
+  it("labels a holding deleted since the month was saved", () => {
+    render(
+      <ReconcileResultsView
+        holdings={[]}
+        result={makeResult({
+          holdingAllocations: [{ accountId: "gone", allocatedAmount: 175 }],
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_RESULTS_VIEW_COPY.deletedHolding),
+    ).toBeDefined();
+  });
+
+  it("leaves the posture out when it isn't given", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={undefined}
+        result={makeResult()}
+      />,
+    );
+    expect(screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.posture)).toBeNull();
+  });
+
   it("lists how a buy splits across holdings, skipping zero amounts", () => {
     render(
       <ReconcileResultsView

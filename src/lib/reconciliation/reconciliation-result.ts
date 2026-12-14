@@ -9,8 +9,7 @@ import { calculateCashGap } from "./cash-gap";
 import { CASH_TIERS } from "./cash-tiers";
 import { checkDataCompleteness } from "./data-completeness";
 import { calculateInvestmentMargin } from "./investment-margin";
-import { calculateAdjustedInvestmentRecommendation } from "./investment-recommendation";
-import { applyPostureAdjustment } from "./posture-recommendation";
+import { recommendTrade } from "./posture-recommendation";
 import type {
   ReconciliationInputs,
   ReconciliationOutcome,
@@ -38,12 +37,10 @@ function sumTier(
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
  * start (month-end portion minus the month's target), so it reflects market
- * movement rather than this month's activity. The ledgers' investment target
- * is adjusted for posture and for contributions already made. Contributions
- * only reduce a buy, never deepen a sell: like
- * `calculateAdjustedInvestmentRecommendation`, money already invested is not
- * treated as a signal to withdraw. A recommended buy leaves cash (a sell adds
- * to it) before the remaining cash is split into tier targets.
+ * movement rather than this month's activity. The cash gap before any trade is
+ * worked out next, because `recommendTrade` sells by it under some postures. A
+ * recommended buy leaves cash (a sell adds to it) before the remaining cash is
+ * split into tier targets, and any gap left after the trade is in the result.
  */
 export function calculateReconciliation(
   inputs: ReconciliationInputs,
@@ -99,19 +96,6 @@ export function calculateReconciliation(
   });
   const investmentMargin = margin - alreadyInvestedThisMonth;
 
-  const postureAdjusted = applyPostureAdjustment({
-    baseRecommendation: grossInvestmentTarget,
-    margin: investmentMargin,
-    posture: inputs.posture,
-  });
-  const recommendedInvestment =
-    postureAdjusted > 0
-      ? calculateAdjustedInvestmentRecommendation({
-          alreadyInvestedThisMonth,
-          grossRecommendation: postureAdjusted,
-        })
-      : postureAdjusted;
-
   const cashBalances: TierCurrentBalances = {
     longTerm: sumTier(
       accounts,
@@ -131,29 +115,43 @@ export function calculateReconciliation(
   };
   const totalCash =
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
-  const availableCash = totalCash - recommendedInvestment;
   // One ledger's overspending doesn't free up cash another holds.
   const ledgerCash = inputs.ledgers.reduce(
     (sum, l) => sum + Math.max(0, l.cashBalance),
     0,
   );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);
-  const tierTargets = calculateTierTargets({
-    accounts,
-    expenseAmounts: inputs.expenseAmounts,
-    expenses: [
-      ...inputs.expenses,
-      ...cardExpenses(inputs.cards, inputs.cardBalances),
-    ],
-    longTermMinimum,
-    totalCash: availableCash,
+  const targetsWith = (cash: number) =>
+    calculateTierTargets({
+      accounts,
+      expenseAmounts: inputs.expenseAmounts,
+      expenses: [
+        ...inputs.expenses,
+        ...cardExpenses(inputs.cards, inputs.cardBalances),
+      ],
+      longTermMinimum,
+      totalCash: cash,
+    });
+  const gapWith = (cash: number) => {
+    const { reserve, shortTerm } = targetsWith(cash);
+    return calculateCashGap({
+      availableCash: cash,
+      longTermMinimum,
+      reserveTarget: reserve,
+      shortTermTarget: shortTerm,
+    });
+  };
+
+  const recommendedInvestment = recommendTrade({
+    alreadyInvestedThisMonth,
+    cashGap: gapWith(totalCash),
+    ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
+    margin: investmentMargin,
+    posture: inputs.posture,
   });
-  const cashGap = calculateCashGap({
-    availableCash,
-    longTermMinimum,
-    reserveTarget: tierTargets.reserve,
-    shortTermTarget: tierTargets.shortTerm,
-  });
+  const availableCash = totalCash - recommendedInvestment;
+  const tierTargets = targetsWith(availableCash);
+  const cashGap = gapWith(availableCash);
 
   return {
     completeness,

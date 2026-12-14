@@ -9,8 +9,11 @@ vi.mock("./ledger-figures", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { reconciliationToFirebase } from "@/lib/firebase/schema/reconciliations";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 
 import {
   getInvestmentsSummary,
@@ -78,7 +81,7 @@ describe("getReconciliationPosture", () => {
 
 describe("getInvestmentsSummary", () => {
   it("reads the month's ledger figures for the caller", async () => {
-    await getInvestmentsSummary("uid-1", DECEMBER);
+    await getInvestmentsSummary("uid-1", "2026-12", DECEMBER);
     expect(vi.mocked(listLedgerMonthFigures).mock.calls).toEqual([
       ["uid-1", DECEMBER],
     ]);
@@ -88,21 +91,146 @@ describe("getInvestmentsSummary", () => {
     vi.mocked(listLedgerMonthFigures).mockResolvedValue([
       makeLedgerMonthFigures({ monthlyInvestmentTarget: 275 }),
     ]);
-    const { summary } = await getInvestmentsSummary("uid-1", DECEMBER);
-    expect(summary.recommendedAmount).toBe(275);
+    const { summary } = await getInvestmentsSummary(
+      "uid-1",
+      "2026-12",
+      DECEMBER,
+    );
+    expect(summary.buysTotal).toBe(275);
   });
 
   it("returns the stored investment accounts", async () => {
     stored["users/uid-1/investmentAccounts"] = {
       bonds: { name: "Bonds", currentPercent: 45, targetPercent: 40 },
     };
-    const { accounts } = await getInvestmentsSummary("uid-1", DECEMBER);
+    const { accounts } = await getInvestmentsSummary(
+      "uid-1",
+      "2026-12",
+      DECEMBER,
+    );
     expect(accounts.map((a) => a.id)).toEqual(["bonds"]);
   });
 
   it("returns the stored posture alongside the summary", async () => {
     stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
-    const { posture } = await getInvestmentsSummary("uid-1", DECEMBER);
+    const { posture } = await getInvestmentsSummary(
+      "uid-1",
+      "2026-12",
+      DECEMBER,
+    );
     expect(posture).toBe(Posture.Aggressive);
+  });
+});
+
+describe("getInvestmentsSummary — saved month", () => {
+  const setup = {
+    accounts: [
+      {
+        id: "checking",
+        name: "Checking",
+        targetFloat: 1000,
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+    ],
+    cards: [],
+    expenses: [],
+  };
+  const entries = {
+    accountBalances: { checking: 1500 },
+    alreadyInvestedThisMonth: 0,
+    cardBalances: {},
+    expenseAmounts: {},
+    holdingBalances: { fund: 1080 },
+  };
+  const ledgers = [
+    makeLedgerMonthFigures({
+      cashBalance: 0,
+      investmentBalance: 1200,
+      monthlyInvestmentTarget: 200,
+    }),
+  ];
+
+  /** Saves the month as /reconcile does, under a Balanced posture. */
+  function saveMonth(month: string) {
+    const { result } = calculateReconciliation({
+      ...setup,
+      ...entries,
+      holdings: [{ id: "fund", targetPercent: 100 }],
+      ledgers,
+      posture: Posture.Balanced,
+    });
+    stored[`users/uid-1/reconciliations/${month}`] = reconciliationToFirebase({
+      ...entries,
+      result,
+      savedAt: new Date("2026-12-10T12:00:00Z"),
+    });
+  }
+
+  async function recommendation() {
+    const { summary } = await getInvestmentsSummary(
+      "uid-1",
+      "2026-12",
+      DECEMBER,
+    );
+    return summary.recommendation;
+  }
+
+  beforeEach(() => {
+    stored["users/uid-1/investmentAccounts"] = {
+      fund: { name: "Fund", currentPercent: 100, targetPercent: 100 },
+    };
+    stored["users/uid-1/reconciliationAccounts"] = {
+      checking: { name: "Checking", targetFloat: 1000, tier: "short-term" },
+    };
+    vi.mocked(listLedgerMonthFigures).mockResolvedValue(ledgers);
+  });
+
+  it("shows the result saved on Reconcile", async () => {
+    saveMonth("2026-12");
+    expect(await recommendation()).toEqual({
+      change: undefined,
+      holdingSplit: [{ accountId: "fund", accountName: "Fund", amount: 120 }],
+      margin: 80,
+      recommendedAmount: 120,
+    });
+  });
+
+  it("keeps the saved figures and says so when the posture changes", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
+    expect(await recommendation()).toMatchObject({
+      change: "different",
+      recommendedAmount: 120,
+    });
+  });
+
+  it("ignores a change that leaves the page's figures as they were", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/reconciliationAccounts"] = {
+      checking: { name: "Checking", targetFloat: 1300, tier: "short-term" },
+    };
+    expect((await recommendation())?.change).toBeUndefined();
+  });
+
+  it("says so when today's setup needs values the month doesn't have", async () => {
+    saveMonth("2026-12");
+    stored["users/uid-1/reconciliationAccounts"] = {
+      checking: { name: "Checking", targetFloat: 1000, tier: "short-term" },
+      savings: { name: "Savings", targetFloat: 500, tier: "reserve" },
+    };
+    expect((await recommendation())?.change).toBe("incomplete");
+  });
+
+  it("doesn't fall back to an earlier month", async () => {
+    saveMonth("2026-11");
+    expect(await recommendation()).toBeUndefined();
+  });
+
+  it("has no recommendation when the month was saved incomplete", async () => {
+    stored["users/uid-1/reconciliations/2026-12"] = reconciliationToFirebase({
+      ...entries,
+      savedAt: new Date("2026-12-10T12:00:00Z"),
+    });
+    expect(await recommendation()).toBeUndefined();
   });
 });

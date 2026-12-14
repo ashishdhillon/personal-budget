@@ -30,6 +30,10 @@ export const ResultNowAvailable: Story = {
   args: { isComplete: true, resultNowAvailable: true, savedAt },
 };
 
+export const CanUpdateResult: Story = {
+  args: { canUpdateResult: true, isComplete: true, savedAt },
+};
+
 export const Incomplete: Story = {
   args: { hasUnsavedChanges: true },
 };

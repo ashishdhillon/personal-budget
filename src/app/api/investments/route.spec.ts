@@ -56,6 +56,7 @@ describe("GET /api/investments", () => {
     expect(vi.mocked(getInvestmentsSummary).mock.calls).toEqual([
       [
         "uid-1",
+        "2026-12",
         {
           start: new Date("2026-12-01T00:00:00.000Z"),
           end: new Date("2027-01-01T00:00:00.000Z"),

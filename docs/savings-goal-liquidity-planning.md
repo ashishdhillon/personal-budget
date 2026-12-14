@@ -103,7 +103,7 @@ Recommendations favor **stability and few long-term transactions**. The app shou
 - **Deadband / hysteresis.** The target moves only when drift exceeds a band or a date materially approaches, so month-to-month noise never generates a recommendation.
 - **Minimum-transaction reconciliation.** "Fewest / smallest moves that reach the banded target, closest to the current allocation" is an explicit objective, not merely _a_ solution.
 - **Cadence & lumpiness.** Batch recommendations; suggest reviewing on a slow cadence rather than continuously.
-- **Selling is demoted** to a surfaced, user-timed option — never an automatic recommendation.
+- **Selling for a goal is demoted** to a surfaced, user-timed option — never an automatic recommendation. This covers savings goals only: monthly reconciliation can recommend a sale under the user's posture.
 
 The glide shape is a reasonable default (this is rough planning): stay maximally invested until a de-risking window, then glide to cash, assuming investments are safe over a reasonably long horizon. The window length can scale with volatility once the return model exists.
 
@@ -137,7 +137,7 @@ The "stay invested and sell on my own clock" case needs no special handling: it 
 
 Projections need a **blended projected investment return**, derived from **per-holding expected return × target allocation** (e.g. 80% S&P at 10% + 20% bonds at 3%). Keep it simple and transparent for rough planning — blended mean, optionally a modest "safe" haircut, all user-tunable; no Monte Carlo. It drives two things: funding-pace projections, and the glide's de-risk window.
 
-**Status of the dependency:** target allocation is live: `src/lib/firebase/schema/investments.ts` models `targetPercent` / `Posture`, and the Investments page computes its figures with `computeInvestmentsSummary` (`src/lib/reconciliation/investments-summary.ts`). **Per-holding expected return does not exist yet** and must be added. This is the first sub-issue and sequences before the planning layer.
+**Status of the dependency:** target allocation is live: `src/lib/firebase/schema/investments.ts` models `targetPercent` / `Posture`, and the Investments page gets its ledger totals from `computeInvestmentsSummary` (`src/lib/reconciliation/investments-summary.ts`) and its recommendation from the month saved on `/reconcile`. **Per-holding expected return does not exist yet** and must be added. This is the first sub-issue and sequences before the planning layer.
 
 ## Task decomposition
 

@@ -14,6 +14,6 @@ export const GET = withIdentity(async (uid, request) => {
       { status: 400 },
     );
   }
-  const data = await getInvestmentsSummary(uid, bounds);
+  const data = await getInvestmentsSummary(uid, month, bounds);
   return NextResponse.json({ month, ...data });
 });

@@ -9,6 +9,7 @@ import type {
   HoldingSplitRow,
   InvestmentsSummary,
   InvestmentsSummaryData,
+  SavedRecommendation,
 } from "./investments-summary";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
 import type { ReconciliationResult } from "./reconciliation-types";
@@ -51,15 +52,24 @@ export function makeHoldingSplitRow(
   };
 }
 
+export function makeSavedRecommendation(
+  overrides: Partial<SavedRecommendation> = {},
+): SavedRecommendation {
+  return {
+    change: undefined,
+    holdingSplit: [makeHoldingSplitRow()],
+    margin: 85,
+    recommendedAmount: 330,
+    ...overrides,
+  };
+}
+
 export function makeInvestmentsSummary(
   overrides: Partial<InvestmentsSummary> = {},
 ): InvestmentsSummary {
   return {
     buysTotal: 450,
-    holdingSplit: undefined,
-    margin: undefined,
-    marginPending: true,
-    recommendedAmount: 330,
+    recommendation: undefined,
     sellsTotal: 120,
     totalInvested: 6400,
     ...overrides,

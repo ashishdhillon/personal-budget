@@ -27,6 +27,28 @@ const holdings = [
 ];
 
 describe("ReconcileMissingInputsView", () => {
+  it("says the values update a month that already has a saved result", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{
+          isComplete: false,
+          missingAccountIds: ["a2"],
+          missingExpenseIds: [],
+        }}
+        expenses={[]}
+        holdings={[]}
+        isUpdate
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.bodyUpdate),
+    ).toBeDefined();
+  });
+
   it("lists only the accounts whose balance is missing", () => {
     render(
       <ReconcileMissingInputsView
@@ -165,6 +187,28 @@ describe("ReconcileMissingInputsView", () => {
     expect(
       screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noHoldings),
     ).toBeDefined();
+  });
+
+  it("doesn't ask for values when none are missing", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{
+          isComplete: true,
+          missingAccountIds: [],
+          missingExpenseIds: [],
+        }}
+        expenses={[]}
+        holdings={[]}
+        holdingsNeeded
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.body),
+    ).toBeNull();
   });
 
   it("prompts to add a cash account when there are none", () => {

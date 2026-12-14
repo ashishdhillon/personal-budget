@@ -113,15 +113,15 @@ export function InvestmentsView({
           {hasLedgers && (
             <RecommendationCard
               buysTotal={summary.buysTotal}
-              marginPending={summary.marginPending}
-              recommendedAmount={summary.recommendedAmount}
+              change={summary.recommendation?.change}
+              recommendedAmount={summary.recommendation?.recommendedAmount}
               sellsTotal={summary.sellsTotal}
             />
           )}
           <PostureCard
             error={postureError}
             isSaving={isSavingPosture}
-            margin={summary.margin}
+            margin={hasLedgers ? summary.recommendation?.margin : undefined}
             onPostureChange={onPostureChange}
             posture={posture}
           />
@@ -137,7 +137,10 @@ export function InvestmentsView({
             onEdit={onEditHolding}
           />
           {hasLedgers && hasAccounts && (
-            <HoldingSplitView rows={summary.holdingSplit} />
+            <HoldingSplitView
+              isBuy={(summary.recommendation?.recommendedAmount ?? 0) > 0}
+              rows={summary.recommendation?.holdingSplit}
+            />
           )}
         </div>
       )}

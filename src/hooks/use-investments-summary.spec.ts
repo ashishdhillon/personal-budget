@@ -94,7 +94,7 @@ describe("useInvestmentsSummary", () => {
       accounts: [makeInvestmentAccount()],
       ledgerFigures: [makeLedgerMonthFigures()],
       posture: Posture.Conservative,
-      summary: makeInvestmentsSummary({ recommendedAmount: 140 }),
+      summary: makeInvestmentsSummary({ totalInvested: 140 }),
     };
     vi.spyOn(investmentsService, "getInvestmentsSummary").mockResolvedValue(
       data,

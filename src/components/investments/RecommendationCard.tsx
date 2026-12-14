@@ -1,30 +1,39 @@
 "use client";
 
+import Link from "next/link";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
+import type { SetupChange } from "@/lib/reconciliation/investments-summary";
 
 import { RECOMMENDATION_CARD_COPY } from "./copy";
 
 export interface RecommendationCardProps {
   buysTotal: number;
-  /** The posture would adjust by margin, but margin is not yet known. */
-  marginPending?: boolean;
-  /** Net buy (positive) or sell (negative). */
-  recommendedAmount: number;
+  /** How today's setup would change the saved recommendation, if it would. */
+  change?: SetupChange;
+  /**
+   * The saved month's buy (positive) or sell (negative); undefined until the
+   * month is saved with a complete result.
+   */
+  recommendedAmount: number | undefined;
   sellsTotal: number;
 }
 
 export function RecommendationCard({
   buysTotal,
-  marginPending = false,
+  change,
   recommendedAmount,
   sellsTotal,
 }: RecommendationCardProps) {
-  const magnitude = currencyFormatter.format(Math.abs(recommendedAmount));
-  const headline =
-    recommendedAmount > 0
+  const isUnknown = recommendedAmount === undefined;
+  const amount = recommendedAmount ?? 0;
+  const magnitude = currencyFormatter.format(Math.abs(amount));
+  const headline = isUnknown
+    ? RECOMMENDATION_CARD_COPY.unknown
+    : amount > 0
       ? RECOMMENDATION_CARD_COPY.buy(magnitude)
-      : recommendedAmount < 0
+      : amount < 0
         ? RECOMMENDATION_CARD_COPY.sell(magnitude)
         : RECOMMENDATION_CARD_COPY.hold;
 
@@ -43,9 +52,13 @@ export function RecommendationCard({
             currencyFormatter.format(sellsTotal),
           )}
         </p>
-        {marginPending && (
-          <p className="text-xs text-muted-foreground">
-            {RECOMMENDATION_CARD_COPY.notMarginAdjusted}
+        {(isUnknown || change !== undefined) && (
+          <p className="text-sm">
+            <Link href="/reconcile" className="text-primary hover:underline">
+              {change === undefined
+                ? RECOMMENDATION_CARD_COPY.notSaved
+                : RECOMMENDATION_CARD_COPY.changed[change]}
+            </Link>
           </p>
         )}
       </CardContent>

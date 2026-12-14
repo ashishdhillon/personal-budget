@@ -2,8 +2,8 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
-import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
@@ -176,7 +176,7 @@ describe("ReconcilePage — saving a month", () => {
     renderPage();
     await waitFor(() => {
       expect(
-        screen.getByText(RECONCILE_VIEW_COPY.resultChangedSinceSave),
+        screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers),
       ).toBeDefined();
     });
   });
@@ -218,6 +218,28 @@ describe("ReconcilePage — saving a month", () => {
         screen.getByText(RECONCILE_SAVE_BAR_VIEW_COPY.resultNowAvailable),
       ).toBeDefined();
     });
+  });
+
+  it("waits for a refresh before offering to store a result", async () => {
+    mockUseReconciliation.mockReturnValue({
+      ...reconciliationState(true),
+      isRefreshing: true,
+    });
+    vi.mocked(getReconciliation).mockResolvedValue(
+      makeReconciliation({
+        accountBalances: {},
+        alreadyInvestedThisMonth: 0,
+        cardBalances: {},
+        expenseAmounts: {},
+        holdingBalances: {},
+        result: undefined,
+      }),
+    );
+    renderPage();
+    const save = await screen.findByRole<HTMLButtonElement>("button", {
+      name: RECONCILE_SAVE_BAR_VIEW_COPY.save,
+    });
+    expect(save.disabled).toBe(true);
   });
 
   it("shows the month as saved once a save completes", async () => {
