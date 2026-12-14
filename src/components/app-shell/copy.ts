@@ -3,6 +3,7 @@ export const APP_SHELL_COPY = {
   brand: "Budget",
   linkAccounts: "Accounts",
   linkAnnuities: "Annuities",
+  linkExpenses: "Expenses",
   linkGoals: "Goals",
   linkInvest: "Invest",
   linkInvestments: "Investments",

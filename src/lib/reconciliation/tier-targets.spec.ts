@@ -159,3 +159,21 @@ describe("calculateTierTargets — long-term target", () => {
     expect(result.longTerm).toBe(5000);
   });
 });
+
+describe("calculateTierTargets — expenses that aren't set aside", () => {
+  it("adds nothing to any target, even when an amount is entered", () => {
+    const result = calculateTierTargets({
+      accounts: [
+        makeAccount("a1", ReconciliationAccountTier.ShortTerm, 1000),
+        makeAccount("a2", ReconciliationAccountTier.Reserve, 2000),
+      ],
+      expenseAmounts: { e1: 300 },
+      expenses: [
+        makeExpense("e1", ReconciliationExpenseType.NotSetAside, 250),
+        makeExpense("e2", ReconciliationExpenseType.NotSetAside, 75),
+      ],
+      totalCash: 10000,
+    });
+    expect(result).toEqual({ longTerm: 7000, reserve: 2000, shortTerm: 1000 });
+  });
+});

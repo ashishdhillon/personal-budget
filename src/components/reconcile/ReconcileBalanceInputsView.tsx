@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { RECONCILE_BALANCE_INPUTS_COPY } from "./ReconcileBalanceInputsView.copy";
 
@@ -33,7 +34,11 @@ export function ReconcileBalanceInputsView({
   onExpenseAmountChange,
 }: ReconcileBalanceInputsViewProps) {
   const instanceId = useId();
-  const isEmpty = accounts.length === 0 && expenses.length === 0;
+  // Expenses that aren't set aside don't affect the targets, so need no amount.
+  const expensesToEnter = expenses.filter(
+    (e) => e.type !== ReconciliationExpenseType.NotSetAside,
+  );
+  const isEmpty = accounts.length === 0 && expensesToEnter.length === 0;
 
   return isEmpty ? (
     <p className="text-sm text-muted-foreground">
@@ -81,13 +86,13 @@ export function ReconcileBalanceInputsView({
         </section>
       )}
 
-      {expenses.length > 0 && (
+      {expensesToEnter.length > 0 && (
         <section>
           <h3 className="mb-3 text-sm font-semibold">
             {RECONCILE_BALANCE_INPUTS_COPY.expensesSectionHeading}
           </h3>
           <ul className="space-y-3">
-            {expenses.map((expense) => {
+            {expensesToEnter.map((expense) => {
               const inputId = `${instanceId}-expense-amount-${expense.id}`;
               const currentValue = expenseAmounts[expense.id];
               return (

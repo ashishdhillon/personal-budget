@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -298,7 +299,7 @@ describe("ReconcileSetupView — expenses section", () => {
     expect(screen.getByText("$350.00", { exact: false })).toBeDefined();
   });
 
-  it("renders the Statement type label for statement-balance expenses", () => {
+  it("renders the type label for statement-balance expenses", () => {
     render(
       <ReconcileSetupView
         {...baseProps}
@@ -308,13 +309,16 @@ describe("ReconcileSetupView — expenses section", () => {
       />,
     );
     expect(
-      screen.getByText(RECONCILE_SETUP_VIEW_COPY.expenseTypeStatementBalance, {
-        exact: false,
-      }),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+        {
+          exact: false,
+        },
+      ),
     ).toBeDefined();
   });
 
-  it("renders the Running balance type label for running-balance expenses", () => {
+  it("renders the type label for running-balance expenses", () => {
     render(
       <ReconcileSetupView
         {...baseProps}
@@ -324,9 +328,12 @@ describe("ReconcileSetupView — expenses section", () => {
       />,
     );
     expect(
-      screen.getByText(RECONCILE_SETUP_VIEW_COPY.expenseTypeRunningBalance, {
-        exact: false,
-      }),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+        {
+          exact: false,
+        },
+      ),
     ).toBeDefined();
   });
 

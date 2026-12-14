@@ -121,6 +121,52 @@ describe("ReconcileBalanceInputsView — each expense renders with name and amou
   });
 });
 
+describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => {
+  const notSetAside = makeExpense({
+    id: "exp-9",
+    name: "Streaming",
+    type: ReconciliationExpenseType.NotSetAside,
+  });
+
+  it("asks only for the amounts of expenses that are set aside", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[makeExpense({ name: "Electric bill" }), notSetAside]}
+      />,
+    );
+    expect(
+      screen
+        .getAllByRole("spinbutton")
+        .map((input) => input.getAttribute("aria-label")),
+    ).toEqual([
+      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
+    ]);
+  });
+
+  it("omits the expenses section when no expense is set aside", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        accounts={[makeAccount()]}
+        expenses={[notSetAside]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_BALANCE_INPUTS_COPY.expensesSectionHeading),
+    ).toBeNull();
+  });
+
+  it("shows the empty state when there is nothing else to enter", () => {
+    render(
+      <ReconcileBalanceInputsView {...baseProps} expenses={[notSetAside]} />,
+    );
+    expect(
+      screen.getByText(RECONCILE_BALANCE_INPUTS_COPY.emptyState),
+    ).toBeDefined();
+  });
+});
+
 describe("ReconcileBalanceInputsView — changing an account balance input fires onAccountBalanceChange", () => {
   it("calls onAccountBalanceChange with accountId and parsed number when input changes", () => {
     const onAccountBalanceChange = vi.fn();

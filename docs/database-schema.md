@@ -61,7 +61,7 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
   reconciliationExpenses/
     {expenseId}/
       name              string        Display name (e.g. "Electric Bill")
-      type              string        "statement-balance" | "running-balance"
+      type              string        "statement-balance" (shown as "Short-term") | "running-balance" (shown as "Reserve") | "not-set-aside" (shown as "Don't set aside"; counts toward no tier target)
       typicalAmount     number        Expected typical charge amount
 
   settings/

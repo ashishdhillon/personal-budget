@@ -167,11 +167,22 @@ describe("seed-staging — data matches the Firebase schema", () => {
       for (const expense of Object.values(
         profile.reconciliationExpenses ?? {},
       )) {
-        expect(["statement-balance", "running-balance"]).toContain(
-          expense.type,
-        );
+        expect([
+          "statement-balance",
+          "running-balance",
+          "not-set-aside",
+        ]).toContain(expense.type);
       }
     }
+  });
+
+  it("seeds the active account with an expense of each type", () => {
+    const types = Object.values(
+      dumpProfiles().active.reconciliationExpenses ?? {},
+    ).map((expense) => expense.type);
+    expect(new Set(types)).toEqual(
+      new Set(["not-set-aside", "running-balance", "statement-balance"]),
+    );
   });
 
   it("seeds the active account's investment accounts per schema", () => {

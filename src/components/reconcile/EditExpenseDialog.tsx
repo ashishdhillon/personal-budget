@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ExpenseTypeField } from "@/components/expenses/ExpenseTypeField";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -58,7 +59,7 @@ export function EditExpenseDialogView({
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup>
+        <DialogPopup className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogTitle>{EDIT_EXPENSE_DIALOG_COPY.title}</DialogTitle>
           <form
             noValidate
@@ -98,47 +99,7 @@ export function EditExpenseDialogView({
                 )}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">
-                  {EDIT_EXPENSE_DIALOG_COPY.typeLabel}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant={
-                      type === ReconciliationExpenseType.StatementBalance
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    aria-pressed={
-                      type === ReconciliationExpenseType.StatementBalance
-                    }
-                    onClick={() => {
-                      onTypeChange(ReconciliationExpenseType.StatementBalance);
-                    }}
-                  >
-                    {EDIT_EXPENSE_DIALOG_COPY.typeStatementBalance}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={
-                      type === ReconciliationExpenseType.RunningBalance
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    aria-pressed={
-                      type === ReconciliationExpenseType.RunningBalance
-                    }
-                    onClick={() => {
-                      onTypeChange(ReconciliationExpenseType.RunningBalance);
-                    }}
-                  >
-                    {EDIT_EXPENSE_DIALOG_COPY.typeRunningBalance}
-                  </Button>
-                </div>
-              </div>
+              <ExpenseTypeField type={type} onTypeChange={onTypeChange} />
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="edit-expense-amount">

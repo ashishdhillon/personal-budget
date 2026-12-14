@@ -13,11 +13,14 @@ function makeAccount(id: string) {
   };
 }
 
-function makeExpense(id: string) {
+function makeExpense(
+  id: string,
+  type = ReconciliationExpenseType.StatementBalance,
+) {
   return {
     id,
     name: `Expense ${id}`,
-    type: ReconciliationExpenseType.StatementBalance,
+    type,
     typicalAmount: 100,
   };
 }
@@ -138,6 +141,31 @@ describe("checkDataCompleteness — missing expense amounts", () => {
     });
     expect(result.isComplete).toBe(true);
     expect(result.missingExpenseIds).toEqual([]);
+  });
+});
+
+describe("checkDataCompleteness — expenses that aren't set aside", () => {
+  it("returns isComplete true when every expense without an amount is not set aside", () => {
+    const result = checkDataCompleteness({
+      accountBalances: {},
+      accounts: [],
+      expenseAmounts: {},
+      expenses: [makeExpense("e1", ReconciliationExpenseType.NotSetAside)],
+    });
+    expect(result.isComplete).toBe(true);
+  });
+
+  it("lists only the set-aside expenses as missing", () => {
+    const result = checkDataCompleteness({
+      accountBalances: {},
+      accounts: [],
+      expenseAmounts: {},
+      expenses: [
+        makeExpense("e1", ReconciliationExpenseType.NotSetAside),
+        makeExpense("e2", ReconciliationExpenseType.RunningBalance),
+      ],
+    });
+    expect(result.missingExpenseIds).toEqual(["e2"]);
   });
 });
 

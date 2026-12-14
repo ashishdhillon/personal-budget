@@ -181,14 +181,24 @@ function buildProfiles() {
         },
       },
       reconciliationExpenses: {
+        "card-charges": {
+          name: "Card charges not yet billed",
+          type: "running-balance",
+          typicalAmount: 650,
+        },
         electric: {
           name: "Electric Bill",
           type: "statement-balance",
           typicalAmount: 120,
         },
+        gym: {
+          name: "Gym Membership",
+          type: "not-set-aside",
+          typicalAmount: 40,
+        },
         rent: {
           name: "Rent",
-          type: "running-balance",
+          type: "statement-balance",
           typicalAmount: 1800,
         },
       },

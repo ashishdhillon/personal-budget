@@ -10,7 +10,4 @@ export const CREATE_EXPENSE_DIALOG_COPY = {
   submitButton: "Create",
   submitError: "Failed to create expense. Please try again.",
   title: "New Expense",
-  typeLabel: "Type",
-  typeRunningBalance: "Running balance",
-  typeStatementBalance: "Statement",
 } as const;

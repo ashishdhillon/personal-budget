@@ -66,6 +66,14 @@ describe("AppShellNavView — desktop top nav", () => {
     expect(link).toBeDefined();
   });
 
+  it("renders an Expenses link pointing to /expenses", () => {
+    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    const link = screen
+      .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
+      .find((el) => el.getAttribute("href") === "/expenses");
+    expect(link).toBeDefined();
+  });
+
   it("renders a Profile link pointing to /profile", () => {
     render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
     const link = screen
@@ -172,6 +180,18 @@ describe("AppShellNavView — More overflow", () => {
       .getAllByRole("link", { name: APP_SHELL_COPY.linkAccounts })
       .find((el) => el.getAttribute("href") === "/accounts");
     expect(accountsLink).toBeDefined();
+  });
+
+  it("exposes an Expenses link inside the More overflow once opened", () => {
+    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    fireEvent.click(
+      screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
+    );
+    const dialog = screen.getByRole("dialog");
+    const expensesLink = within(dialog)
+      .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
+      .find((el) => el.getAttribute("href") === "/expenses");
+    expect(expensesLink).toBeDefined();
   });
 
   it("exposes a Profile link inside the More overflow once opened", () => {

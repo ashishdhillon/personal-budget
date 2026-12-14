@@ -1,11 +1,9 @@
 "use client";
 
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { Button } from "@/components/ui/button";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 
@@ -17,12 +15,6 @@ function isCashAccount(account: ReconciliationAccount): boolean {
 
 function cashTierLabel(account: ReconciliationAccount): string {
   return RECONCILE_SETUP_VIEW_COPY.cashTierLabels[account.tier];
-}
-
-function expenseTypeLabel(type: ReconciliationExpenseType): string {
-  return type === ReconciliationExpenseType.StatementBalance
-    ? RECONCILE_SETUP_VIEW_COPY.expenseTypeStatementBalance
-    : RECONCILE_SETUP_VIEW_COPY.expenseTypeRunningBalance;
 }
 
 export interface ReconcileSetupViewProps {
@@ -185,7 +177,7 @@ export function ReconcileSetupView({
                 <div className="flex flex-col gap-0.5">
                   <span className="font-medium">{expense.name}</span>
                   <span className="text-xs text-muted-foreground">
-                    {expenseTypeLabel(expense.type)} ·{" "}
+                    {EXPENSE_TYPE_COPY.labels[expense.type]} ·{" "}
                     {currencyFormatter.format(expense.typicalAmount)}
                   </span>
                 </div>

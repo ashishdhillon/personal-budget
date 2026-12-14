@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { ExpenseTypeField } from "@/components/expenses/ExpenseTypeField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "./CreateExpenseDialog.copy";
 
@@ -50,7 +51,6 @@ export function CreateExpenseDialogView({
   const nameErrorId = `${baseId}-name-error`;
   const amountInputId = `${baseId}-amount`;
   const amountErrorId = `${baseId}-amount-error`;
-  const typeLabelId = `${baseId}-type-label`;
 
   return (
     <Dialog
@@ -60,7 +60,7 @@ export function CreateExpenseDialogView({
         onOpenChange(isOpen);
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{CREATE_EXPENSE_DIALOG_COPY.title}</DialogTitle>
         </DialogHeader>
@@ -103,50 +103,7 @@ export function CreateExpenseDialogView({
               )}
             </div>
 
-            {/* Type toggle */}
-            <div className="flex flex-col gap-1.5">
-              <p id={typeLabelId} className="text-sm font-medium leading-none">
-                {CREATE_EXPENSE_DIALOG_COPY.typeLabel}
-              </p>
-              <div
-                role="group"
-                aria-labelledby={typeLabelId}
-                className="flex gap-2"
-              >
-                <button
-                  type="button"
-                  aria-pressed={
-                    type === ReconciliationExpenseType.StatementBalance
-                  }
-                  onClick={() => {
-                    onTypeChange(ReconciliationExpenseType.StatementBalance);
-                  }}
-                  className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                    type === ReconciliationExpenseType.StatementBalance
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background hover:bg-muted"
-                  }`}
-                >
-                  {CREATE_EXPENSE_DIALOG_COPY.typeStatementBalance}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={
-                    type === ReconciliationExpenseType.RunningBalance
-                  }
-                  onClick={() => {
-                    onTypeChange(ReconciliationExpenseType.RunningBalance);
-                  }}
-                  className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                    type === ReconciliationExpenseType.RunningBalance
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background hover:bg-muted"
-                  }`}
-                >
-                  {CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance}
-                </button>
-              </div>
-            </div>
+            <ExpenseTypeField type={type} onTypeChange={onTypeChange} />
 
             {/* Monthly amount field */}
             <div className="flex flex-col gap-1.5">

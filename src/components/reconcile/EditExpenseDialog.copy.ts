@@ -10,7 +10,4 @@ export const EDIT_EXPENSE_DIALOG_COPY = {
   submitButton: "Save",
   submitError: "Failed to save expense. Please try again.",
   title: "Edit Expense",
-  typeLabel: "Type",
-  typeRunningBalance: "Running balance",
-  typeStatementBalance: "Statement",
 } as const;

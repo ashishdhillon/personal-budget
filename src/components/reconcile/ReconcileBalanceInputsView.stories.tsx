@@ -106,3 +106,18 @@ export const FullyPopulated: Story = {
     expenseAmounts: { "1": 115, "2": 830 },
   },
 };
+
+export const OnlyExpensesNotSetAside: Story = {
+  args: {
+    ...baseProps,
+    accounts: [],
+    expenses: [
+      {
+        id: "1",
+        name: "Streaming",
+        type: ReconciliationExpenseType.NotSetAside,
+        typicalAmount: 15,
+      },
+    ],
+  },
+};

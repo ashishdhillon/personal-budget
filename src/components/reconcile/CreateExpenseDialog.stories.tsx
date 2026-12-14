@@ -43,6 +43,14 @@ export const RunningBalanceType: Story = {
   },
 };
 
+export const NotSetAsideType: Story = {
+  args: {
+    ...baseProps,
+    type: ReconciliationExpenseType.NotSetAside,
+    onTypeChange: () => undefined,
+  },
+};
+
 export const WithValidationErrors: Story = {
   args: {
     ...baseProps,

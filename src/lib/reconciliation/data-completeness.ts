@@ -1,5 +1,6 @@
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 export interface DataCompletenessInputs {
   accountBalances: Record<string, number | undefined>;
@@ -20,7 +21,8 @@ export interface DataCompletenessResult {
  * balances/amounts record is absent or explicitly `undefined`.
  *
  * Returns `isComplete: true` only when every account and every expense has a
- * non-undefined value. When incomplete, `missingAccountIds` and
+ * non-undefined value. NotSetAside expenses need no amount, so they are never
+ * missing. When incomplete, `missingAccountIds` and
  * `missingExpenseIds` identify exactly which inputs still need to be entered
  * so the dashboard can flag them and label its outputs as projections.
  */
@@ -35,7 +37,11 @@ export function checkDataCompleteness({
     .map((a) => a.id);
 
   const missingExpenseIds = expenses
-    .filter((e) => expenseAmounts[e.id] === undefined)
+    .filter(
+      (e) =>
+        e.type !== ReconciliationExpenseType.NotSetAside &&
+        expenseAmounts[e.id] === undefined,
+    )
     .map((e) => e.id);
 
   return {

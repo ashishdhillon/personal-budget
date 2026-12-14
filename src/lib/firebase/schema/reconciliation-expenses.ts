@@ -1,7 +1,12 @@
 import { z } from "zod";
 
+/** Where the money for an expense is kept until it is paid. */
 export enum ReconciliationExpenseType {
+  /** Covered elsewhere, so it counts toward no tier target. */
+  NotSetAside = "not-set-aside",
+  /** Kept in reserve. */
   RunningBalance = "running-balance",
+  /** Kept in short-term cash. */
   StatementBalance = "statement-balance",
 }
 

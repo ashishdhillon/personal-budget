@@ -20,14 +20,18 @@ describe("reconciliationExpenseToFirebase", () => {
     });
   });
 
-  it("preserves enum value for each type", () => {
+  it.each([
+    [ReconciliationExpenseType.NotSetAside, "not-set-aside"],
+    [ReconciliationExpenseType.RunningBalance, "running-balance"],
+    [ReconciliationExpenseType.StatementBalance, "statement-balance"],
+  ])("stores the %s type as %s", (type, stored) => {
     expect(
       reconciliationExpenseToFirebase({
         name: "Internet",
-        type: ReconciliationExpenseType.RunningBalance,
+        type,
         typicalAmount: 60,
       }).type,
-    ).toBe("running-balance");
+    ).toBe(stored);
   });
 });
 
@@ -41,13 +45,26 @@ describe("firebaseToReconciliationExpense", () => {
     expect(result.id).toBe("exp-1");
   });
 
-  it("preserves enum value", () => {
+  it.each([
+    ["not-set-aside", ReconciliationExpenseType.NotSetAside],
+    ["running-balance", ReconciliationExpenseType.RunningBalance],
+    ["statement-balance", ReconciliationExpenseType.StatementBalance],
+  ])("reads a stored type of %s", (stored, type) => {
     const result = firebaseToReconciliationExpense("exp-1", {
       name: "Gas",
-      type: ReconciliationExpenseType.RunningBalance,
+      type: stored,
       typicalAmount: 80,
     });
-    expect(result.type).toBe(ReconciliationExpenseType.RunningBalance);
+    expect(result.type).toBe(type);
+  });
+
+  it("rejects a record with no type", () => {
+    expect(() =>
+      firebaseToReconciliationExpense("exp-1", {
+        name: "Gas",
+        typicalAmount: 80,
+      }),
+    ).toThrow();
   });
 
   it("round-trips through serialization", () => {

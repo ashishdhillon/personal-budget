@@ -22,7 +22,8 @@ export interface TierTargets {
  *  - Reserve: sum of Reserve account targetFloats + RunningBalance expense amounts
  *  - Long-term: totalCash − shortTerm − reserve (the remainder)
  *
- * For expenses, uses the entered expenseAmount when available, falling back to typicalAmount.
+ * NotSetAside expenses are covered elsewhere and count toward no target.
+ * For the others, uses the entered expenseAmount when available, falling back to typicalAmount.
  */
 export function calculateTierTargets({
   accounts,

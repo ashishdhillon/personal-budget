@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
@@ -45,10 +46,14 @@ describe("EditExpenseDialogView — rendering", () => {
   it("renders the type toggle buttons", () => {
     render(<EditExpenseDialogView {...baseProps} />);
     expect(
-      screen.getByText(EDIT_EXPENSE_DIALOG_COPY.typeStatementBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+      ),
     ).toBeDefined();
     expect(
-      screen.getByText(EDIT_EXPENSE_DIALOG_COPY.typeRunningBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+      ),
     ).toBeDefined();
   });
 
@@ -100,7 +105,9 @@ describe("EditExpenseDialogView — type selection", () => {
       <EditExpenseDialogView {...baseProps} onTypeChange={onTypeChange} />,
     );
     fireEvent.click(
-      screen.getByText(EDIT_EXPENSE_DIALOG_COPY.typeRunningBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+      ),
     );
     expect(onTypeChange).toHaveBeenCalledWith(
       ReconciliationExpenseType.RunningBalance,
@@ -117,7 +124,9 @@ describe("EditExpenseDialogView — type selection", () => {
       />,
     );
     fireEvent.click(
-      screen.getByText(EDIT_EXPENSE_DIALOG_COPY.typeStatementBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.StatementBalance],
+      ),
     );
     expect(onTypeChange).toHaveBeenCalledWith(
       ReconciliationExpenseType.StatementBalance,

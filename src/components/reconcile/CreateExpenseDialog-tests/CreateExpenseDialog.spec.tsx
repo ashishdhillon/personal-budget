@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
@@ -25,7 +26,9 @@ describe("CreateExpenseDialog — container integration", () => {
       { target: { value: "Electric bill" } },
     );
     fireEvent.click(
-      screen.getByText(CREATE_EXPENSE_DIALOG_COPY.typeRunningBalance),
+      screen.getByText(
+        EXPENSE_TYPE_COPY.labels[ReconciliationExpenseType.RunningBalance],
+      ),
     );
     fireEvent.change(
       screen.getByLabelText(CREATE_EXPENSE_DIALOG_COPY.amountLabel),
