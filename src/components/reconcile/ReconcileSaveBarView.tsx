@@ -70,15 +70,17 @@ export function ReconcileSaveBarView({
         <p role="status" className="text-sm font-medium">
           {status}
         </p>
-        {removesResult && !isSaving && !mustChoose ? (
-          <p className="text-sm text-destructive">{COPY.removesResult}</p>
-        ) : (
-          !isComplete && (
-            <p className="text-sm text-muted-foreground">
-              {COPY.incompleteNote}
-            </p>
-          )
-        )}
+        <div aria-live="polite">
+          {removesResult && !isSaving && !mustChoose ? (
+            <p className="text-sm text-destructive">{COPY.removesResult}</p>
+          ) : (
+            !isComplete && (
+              <p className="text-sm text-muted-foreground">
+                {COPY.incompleteNote}
+              </p>
+            )
+          )}
+        </div>
         {saveFailed && canSave && !isSaving && (
           <p role="alert" className="text-sm text-destructive">
             {COPY.saveError}

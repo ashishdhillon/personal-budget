@@ -231,4 +231,16 @@ describe("ReconcileSaveBarView — the removed-result warning while saving", () 
     );
     expect(screen.queryByText(COPY.removesResult)).toBeNull();
   });
+
+  it("hides the warning while a copy must be chosen", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        mustChoose
+        onSave={vi.fn()}
+        removesResult
+      />,
+    );
+    expect(screen.queryByText(COPY.removesResult)).toBeNull();
+  });
 });
