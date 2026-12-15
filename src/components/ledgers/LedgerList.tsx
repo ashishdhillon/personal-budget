@@ -1,21 +1,15 @@
 "use client";
 
-import Link from "next/link";
-
-import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { currencyFormatter } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 import { LEDGERS_PAGE_COPY } from "./copy";
 import { LedgerListItem } from "./LedgerListItem";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
+import { LedgerListMobileItem } from "./LedgerListMobileItem";
 
 interface LedgerListProps {
   ledgers: Ledger[];
@@ -171,57 +165,13 @@ export function LedgerList({
             {/* Card list */}
             <Card className="overflow-hidden">
               <ul>
-                {ledgers.map((ledger, index) => {
-                  const ledgerTotal =
-                    ledger.cashBalance + ledger.investmentBalance;
-                  const capUsagePercent =
-                    ledger.cashCap != null && ledger.cashCap > 0
-                      ? (ledger.cashBalance / ledger.cashCap) * 100
-                      : 0;
-
-                  return (
-                    <li
-                      key={ledger.id}
-                      className={`flex items-center justify-between px-4 py-3 ${
-                        index < ledgers.length - 1 ? "border-b" : ""
-                      }`}
-                    >
-                      <div className="flex flex-col gap-1">
-                        <Link
-                          href={`/ledgers/${ledger.id}`}
-                          className="font-medium hover:underline"
-                        >
-                          {ledger.name}
-                        </Link>
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {currencyFormatter.format(ledger.cashBalance)} cash
-                          {ledger.investmentBalance > 0 &&
-                            ` · ${currencyFormatter.format(ledger.investmentBalance)} inv`}
-                        </span>
-                        {ledger.cashCap != null && (
-                          <Bar
-                            value={capUsagePercent}
-                            className="max-w-[120px]"
-                            aria-label={LEDGERS_PAGE_COPY.capUsageBarLabel(
-                              ledger.name,
-                            )}
-                          />
-                        )}
-                      </div>
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="font-mono text-sm font-medium">
-                          {currencyFormatter.format(ledgerTotal)}
-                        </span>
-                        {!!ledger.goalsCount && (
-                          <span className="text-xs text-muted-foreground">
-                            {ledger.goalsCount}{" "}
-                            {ledger.goalsCount === 1 ? "goal" : "goals"}
-                          </span>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
+                {ledgers.map((ledger, index) => (
+                  <LedgerListMobileItem
+                    key={ledger.id}
+                    ledger={ledger}
+                    isLast={index === ledgers.length - 1}
+                  />
+                ))}
               </ul>
             </Card>
 

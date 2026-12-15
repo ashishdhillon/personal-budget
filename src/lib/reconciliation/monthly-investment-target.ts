@@ -22,9 +22,11 @@ export interface MonthlyInvestmentTargetResult {
  * responsible for passing only the transactions that fall within the period of
  * interest (e.g. a single calendar month).
  *
- * Deposit overflow: deposits fill cash up to the cap; any remainder goes to
- * investment. Expense shortfall: expenses draw from cash first; when cash is
- * exhausted the remainder deducts from investment. Balances are clamped to zero.
+ * Deposit overflow: deposits repay any overspent cash, then fill cash up to the
+ * cap; any remainder goes to investment. Expense shortfall: expenses draw from
+ * cash first, then from investment; anything left overspends cash, never
+ * investment. So the target counts only money that really moved in or out of
+ * the investment portion.
  */
 export function calculateMonthlyInvestmentTarget({
   cashCap,

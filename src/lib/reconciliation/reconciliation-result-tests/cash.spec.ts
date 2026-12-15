@@ -51,3 +51,47 @@ describe("calculateReconciliation — cash", () => {
     expect(resultOf().unallocatedCash).toBe(4100);
   });
 });
+
+describe("calculateReconciliation — overspent ledgers", () => {
+  const withLedgerCash = (cashBalance: number) =>
+    resultOf({
+      ledgers: [
+        {
+          cashBalance,
+          investmentBalance: 0,
+          ledgerId: "ledger",
+          monthlyInvestmentTarget: 0,
+        },
+      ],
+    });
+
+  it("counts an overspent ledger as needing no cash", () => {
+    expect(withLedgerCash(-500).ledgerCash).toBe(0);
+  });
+
+  it("does not raise unallocated cash for an overspent ledger", () => {
+    expect(withLedgerCash(-500).unallocatedCash).toBe(
+      withLedgerCash(0).unallocatedCash,
+    );
+  });
+
+  it("does not lower another ledger's cash needed", () => {
+    const { ledgerCash } = resultOf({
+      ledgers: [
+        {
+          cashBalance: -500,
+          investmentBalance: 0,
+          ledgerId: "overspent",
+          monthlyInvestmentTarget: 0,
+        },
+        {
+          cashBalance: 300,
+          investmentBalance: 0,
+          ledgerId: "funded",
+          monthlyInvestmentTarget: 0,
+        },
+      ],
+    });
+    expect(ledgerCash).toBe(300);
+  });
+});

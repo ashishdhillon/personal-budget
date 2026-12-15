@@ -38,3 +38,15 @@ export const WithoutSplit: Story = {
 export const Loading: Story = {
   args: { isLoading: true },
 };
+
+export const Overspent: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: -25,
+      investmentBalance: 0,
+      cashCap: 5000,
+    },
+  },
+};

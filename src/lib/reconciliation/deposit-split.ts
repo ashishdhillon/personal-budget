@@ -13,9 +13,9 @@ export interface DepositSplitResult {
 /**
  * Applies a deposit to a ledger's cash/investment balance split.
  *
- * When a cash cap is defined, deposits fill the cash portion up to the cap;
- * any remainder overflows into the investment portion. When no cap is set,
- * the entire deposit goes into cash.
+ * A deposit first repays any negative (overspent) cash, then fills the cash
+ * portion up to the cap; any remainder overflows into the investment portion.
+ * When no cap is set, the entire deposit goes into cash.
  */
 export function applyDepositSplit({
   cashBalance,

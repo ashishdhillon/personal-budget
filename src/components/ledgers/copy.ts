@@ -38,6 +38,17 @@ export const LEDGER_LIST_ITEM_COPY = {
   overflowMenuLabel: "More options",
 } as const;
 
+export const LEDGER_LIST_MOBILE_ITEM_COPY = {
+  cash: (amount: string) => `${amount} cash`,
+  goals: (count: number) =>
+    `${String(count)} ${count === 1 ? "goal" : "goals"}`,
+  invested: (amount: string) => ` · ${amount} inv`,
+} as const;
+
+export const OVERSPENT_LABEL_COPY = {
+  label: "Overspent",
+} as const;
+
 export const LEDGERS_PAGE_COPY = {
   capUsageBarLabel: (name: string) => `Cash cap usage for ${name}`,
   columnActivity: "Activity",

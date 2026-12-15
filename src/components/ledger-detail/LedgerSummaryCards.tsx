@@ -1,10 +1,13 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
+
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter } from "@/lib/formatters";
+import { overspentAmount } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +31,7 @@ export function LedgerSummaryCards({
   const cashBalance = ledger?.cashBalance ?? 0;
   const investmentBalance = ledger?.investmentBalance ?? 0;
   const totalBalance = cashBalance + investmentBalance;
+  const overspent = overspentAmount(cashBalance);
   const cashPercent =
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
@@ -60,9 +64,28 @@ export function LedgerSummaryCards({
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {LEDGER_DETAIL_COPY.totalSectionTitle}
         </p>
-        <p className="mt-2 font-mono text-3xl font-semibold">
+        <p
+          className={cn(
+            "mt-2 font-mono text-3xl font-semibold",
+            overspent > 0 && "text-destructive",
+          )}
+        >
           {currencyFormatter.format(totalBalance)}
         </p>
+        {overspent > 0 && (
+          <p
+            className="mt-2 flex items-start gap-1.5 text-sm text-destructive"
+            data-testid="overspent-notice"
+          >
+            <TriangleAlert
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            {LEDGER_DETAIL_COPY.overspentNotice(
+              currencyFormatter.format(overspent),
+            )}
+          </p>
+        )}
         {showSplit && (
           <p className="mt-1 text-sm text-muted-foreground">
             {LEDGER_DETAIL_COPY.totalSubLabel(

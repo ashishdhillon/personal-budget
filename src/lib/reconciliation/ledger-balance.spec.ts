@@ -5,7 +5,7 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 
-import { calculateLedgerBalance } from "./ledger-balance";
+import { calculateLedgerBalance, overspentAmount } from "./ledger-balance";
 
 function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
   const date = new Date();
@@ -74,13 +74,12 @@ describe("calculateLedgerBalance — deposits only", () => {
 });
 
 describe("calculateLedgerBalance — expenses only", () => {
-  it("returns zero balances when expenses are applied to a zero balance", () => {
+  it("overspends cash when expenses are applied to a zero balance", () => {
     const result = calculateLedgerBalance({
       cashCap: 1000,
       transactions: [makeExpense(200)],
     });
-    expect(result.cashBalance).toBe(0);
-    expect(result.investmentBalance).toBe(0);
+    expect(result).toEqual({ cashBalance: -200, investmentBalance: 0 });
   });
 });
 
@@ -172,5 +171,85 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     });
     expect(result.cashBalance).toBe(300);
     expect(result.investmentBalance).toBe(0);
+  });
+});
+
+// The worked examples from issue #715.
+describe("calculateLedgerBalance — overspent ledgers", () => {
+  it("spending $25 from an empty ledger leaves -$25 cash", () => {
+    const result = calculateLedgerBalance({
+      cashCap: undefined,
+      transactions: [makeExpense(25, 1)],
+    });
+    expect(result).toEqual({ cashBalance: -25, investmentBalance: 0 });
+  });
+
+  it("a $100 deposit the next day repays the $25 first", () => {
+    const result = calculateLedgerBalance({
+      cashCap: undefined,
+      transactions: [makeExpense(25, 1), makeDeposit(100, 0)],
+    });
+    expect(result).toEqual({ cashBalance: 75, investmentBalance: 0 });
+  });
+
+  it("spending $200 from $100 cash and $50 invested leaves -$50 cash", () => {
+    const result = calculateLedgerBalance({
+      cashCap: 100,
+      transactions: [makeDeposit(150, 2), makeExpense(200, 1)],
+    });
+    expect(result).toEqual({ cashBalance: -50, investmentBalance: 0 });
+  });
+
+  it("a $250 deposit then repays, fills the cap and invests the rest", () => {
+    const result = calculateLedgerBalance({
+      cashCap: 100,
+      transactions: [
+        makeDeposit(150, 2),
+        makeExpense(200, 1),
+        makeDeposit(250, 0),
+      ],
+    });
+    expect(result).toEqual({ cashBalance: 100, investmentBalance: 100 });
+  });
+
+  it("keeps the total equal to deposits minus expenses", () => {
+    const result = calculateLedgerBalance({
+      cashCap: 100,
+      transactions: [
+        makeExpense(30, 4),
+        makeDeposit(150, 3),
+        makeExpense(400, 2),
+        makeExpense(20, 1),
+      ],
+    });
+    expect(result.cashBalance + result.investmentBalance).toBe(-300);
+  });
+});
+
+describe("calculateLedgerBalance — float dust", () => {
+  it("leaves exactly zero cash after spending exactly what was deposited", () => {
+    const result = calculateLedgerBalance({
+      cashCap: undefined,
+      transactions: [
+        makeDeposit(10.1, 3),
+        makeDeposit(20.2, 2),
+        makeExpense(30.3, 1),
+      ],
+    });
+    expect(Object.is(result.cashBalance, 0)).toBe(true);
+  });
+});
+
+describe("overspentAmount", () => {
+  it("is how far cash is below zero", () => {
+    expect(overspentAmount(-42.5)).toBe(42.5);
+  });
+
+  it("is zero when cash is not negative", () => {
+    expect(overspentAmount(10)).toBe(0);
+  });
+
+  it("is zero when cash is below zero only by float dust", () => {
+    expect(overspentAmount(-3.552713678800501e-15)).toBe(0);
   });
 });

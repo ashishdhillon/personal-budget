@@ -110,6 +110,23 @@ export const WithActivity: Story = {
   },
 };
 
+export const WithOverspentLedger: Story = {
+  args: {
+    isLoading: false,
+    ledgers: [
+      ...(Populated.args?.ledgers ?? []),
+      {
+        id: "4",
+        name: "Dining Out",
+        cashCap: 300,
+        cashBalance: -42.5,
+        investmentBalance: 0,
+        goalsCount: 0,
+      },
+    ],
+  },
+};
+
 export const LedgerWithoutCap: Story = {
   args: {
     isLoading: false,
@@ -146,6 +163,14 @@ export const Mobile: Story = {
         name: "Emergency Fund",
         cashCap: undefined,
         cashBalance: 8500.75,
+        investmentBalance: 0,
+        goalsCount: 0,
+      },
+      {
+        id: "3",
+        name: "Dining Out",
+        cashCap: 300,
+        cashBalance: -42.5,
         investmentBalance: 0,
         goalsCount: 0,
       },

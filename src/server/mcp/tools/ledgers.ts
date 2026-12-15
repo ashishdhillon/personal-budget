@@ -38,7 +38,7 @@ const getLedgerBalanceTool = defineTool({
   name: "get_ledger_balance",
   title: "Get ledger balance",
   description:
-    "Get a budget ledger's computed cash and investment balance by replaying its transactions.",
+    "Get a budget ledger's computed cash and investment balance by replaying its transactions. cashBalance is negative when the ledger is overspent; investmentBalance is never negative.",
   inputSchema: idSchema,
   scopes: [LEDGERS_READ],
   handler: (ctx, { id }) => ledgers.getLedgerBalance(ctx.uid, id),

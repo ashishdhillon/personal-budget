@@ -1,10 +1,20 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { Ledger } from "@/lib/types";
 
-import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
+import {
+  LEDGER_LIST_ITEM_COPY,
+  LEDGERS_PAGE_COPY,
+  OVERSPENT_LABEL_COPY,
+} from "./copy";
 import { LedgerListItemView } from "./LedgerListItem";
 
 afterEach(cleanup);
@@ -25,7 +35,10 @@ function makeActivity(overrides: Partial<LedgerActivity> = {}): LedgerActivity {
   return { date: new Date(2026, 10, 15), amount: 120, ...overrides };
 }
 
-function renderRow(ledger: Ledger, { showSplit = false } = {}) {
+function renderRow(
+  ledger: Ledger,
+  { deleteDialogOpen = false, showSplit = false } = {},
+) {
   render(
     <table>
       <tbody>
@@ -33,7 +46,7 @@ function renderRow(ledger: Ledger, { showSplit = false } = {}) {
           ledger={ledger}
           showSplit={showSplit}
           onEdit={vi.fn().mockResolvedValue(undefined)}
-          deleteDialogOpen={false}
+          deleteDialogOpen={deleteDialogOpen}
           onDeleteDialogOpenChange={vi.fn()}
           onDeleteMenuClick={vi.fn()}
           onDeleteConfirm={vi.fn()}
@@ -50,6 +63,108 @@ describe("LedgerListItemView", () => {
       expect(
         screen.getByRole("link", { name: "Vacation" }).getAttribute("href"),
       ).toBe("/ledgers/ledger-7");
+    });
+
+    it("has one link per row, so the row's actions are not inside it", () => {
+      renderRow(makeLedger());
+      expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    it("opens the ledger when a cell outside the name is clicked", () => {
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(screen.getByText("$150.00"));
+      expect(onLinkClick).toHaveBeenCalledOnce();
+    });
+
+    it("passes a Cmd-click on a cell through to the link", () => {
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: MouseEvent) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(screen.getByText("$150.00"), { metaKey: true });
+      expect(onLinkClick.mock.calls[0]?.[0].metaKey).toBe(true);
+    });
+
+    it("does not open the ledger from a click inside the delete dialog", () => {
+      renderRow(makeLedger(), { deleteDialogOpen: true });
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen
+        .getByRole("link", { hidden: true })
+        .addEventListener("click", onLinkClick);
+      fireEvent.click(
+        screen.getByText(LEDGER_LIST_ITEM_COPY.deleteConfirmTitle),
+      );
+      expect(onLinkClick).not.toHaveBeenCalled();
+    });
+
+    it("opens the ledger in a new tab on a middle click", () => {
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      renderRow(makeLedger({ id: "ledger-7" }));
+      fireEvent(
+        screen.getByText("$150.00"),
+        new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+      );
+      expect(open).toHaveBeenCalledWith(
+        expect.stringContaining("/ledgers/ledger-7"),
+        "_blank",
+        "noopener",
+      );
+      open.mockRestore();
+    });
+
+    it("leaves a middle click on the name link to the browser", () => {
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      renderRow(makeLedger());
+      fireEvent(
+        screen.getByRole("link"),
+        new MouseEvent("auxclick", { bubbles: true, button: 1 }),
+      );
+      expect(open).not.toHaveBeenCalled();
+      open.mockRestore();
+    });
+
+    it("does not open the ledger from a click that ends a text selection", () => {
+      const getSelection = vi
+        .spyOn(window, "getSelection")
+        .mockReturnValue({ toString: () => "$150.00" } as Selection);
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(screen.getByText("$150.00"));
+      expect(onLinkClick).not.toHaveBeenCalled();
+      getSelection.mockRestore();
+    });
+
+    it("does not open the ledger when a row action is clicked", () => {
+      renderRow(makeLedger());
+      const onLinkClick = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      screen.getByRole("link").addEventListener("click", onLinkClick);
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+        }),
+      );
+      expect(onLinkClick).not.toHaveBeenCalled();
+    });
+
+    it("keeps the row's actions outside the link", () => {
+      renderRow(makeLedger());
+      const link = screen.getByRole("link");
+      const menu = screen.getByRole("button", {
+        name: LEDGER_LIST_ITEM_COPY.overflowMenuLabel,
+      });
+      expect(link.contains(menu)).toBe(false);
     });
   });
 
@@ -143,6 +258,24 @@ describe("LedgerListItemView", () => {
         }),
       );
       expect(screen.getByText("Dec 3, 2026")).toBeDefined();
+    });
+  });
+
+  describe("overspent ledger", () => {
+    it("labels an overspent ledger in words", () => {
+      renderRow(makeLedger({ cashBalance: -42.5, investmentBalance: 0 }));
+      expect(screen.getByText(OVERSPENT_LABEL_COPY.label)).toBeDefined();
+    });
+
+    it("shows the negative cash balance with its sign", () => {
+      renderRow(makeLedger({ cashBalance: -42.5, investmentBalance: 0 }));
+      const cashCell = within(screen.getByRole("row")).getAllByRole("cell")[1];
+      expect(cashCell?.textContent).toBe("-$42.50");
+    });
+
+    it("does not label a ledger that is not overspent", () => {
+      renderRow(makeLedger({ cashBalance: 0 }));
+      expect(screen.queryByText(OVERSPENT_LABEL_COPY.label)).toBeNull();
     });
   });
 });

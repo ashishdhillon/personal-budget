@@ -92,4 +92,31 @@ describe("LedgerSummaryCards", () => {
     );
     expect(screen.queryByText(/\$/)).toBeNull();
   });
+
+  it("says how far an overspent ledger is overspent", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={{ ...ledger, cashBalance: -25, investmentBalance: 0 }}
+        transactions={[]}
+      />,
+    );
+    expect(
+      screen.getByText(LEDGER_DETAIL_COPY.overspentNotice("$25.00")),
+    ).toBeDefined();
+  });
+
+  it("shows the overspent total as negative", () => {
+    render(
+      <LedgerSummaryCards
+        ledger={{ ...ledger, cashBalance: -25, investmentBalance: 0 }}
+        transactions={[]}
+      />,
+    );
+    expect(screen.getByText("-$25.00")).toBeDefined();
+  });
+
+  it("has no overspent notice when cash is not negative", () => {
+    render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
+    expect(screen.queryByTestId("overspent-notice")).toBeNull();
+  });
 });

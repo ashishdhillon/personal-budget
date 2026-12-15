@@ -70,3 +70,27 @@ export const Populated: Story = {
     ],
   },
 };
+
+export const Overspent: Story = {
+  args: {
+    isLoading: false,
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: new Date("2024-01-05T12:00:00.000Z"),
+        amount: 25,
+        description: "Groceries",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: new Date("2024-01-06T12:00:00.000Z"),
+        amount: 100,
+        description: "Paycheck",
+      },
+    ],
+  },
+};

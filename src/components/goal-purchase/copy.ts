@@ -27,7 +27,7 @@ export const GOAL_PURCHASE_FORM_COPY = {
 
 export const GOAL_PURCHASE_WARNING_COPY = {
   description:
-    "This ledger does not have enough cash to cover this purchase. The difference will be reallocated from the investment portion at the next reconciliation.",
+    "This ledger does not have enough cash to cover this purchase. The difference comes from its investments, and whatever they can't cover leaves the ledger overspent until a deposit repays it.",
   title: "Insufficient cash in ledger",
 } as const;
 

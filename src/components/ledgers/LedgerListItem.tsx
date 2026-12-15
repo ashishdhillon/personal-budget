@@ -4,17 +4,7 @@ import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import {
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogRoot,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Bar } from "@/components/ui/bar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenuItem,
   DropdownMenuPopup,
@@ -28,10 +18,18 @@ import {
   dateFormatter,
   signedCurrencyFormatter,
 } from "@/lib/formatters";
+import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
+import { DeleteLedgerDialog } from "./DeleteLedgerDialog";
 import { EditLedgerDialog } from "./EditLedgerDialog";
+import {
+  openLedgerFromRow,
+  openLedgerFromRowInNewTab,
+} from "./ledger-row-click";
+import { OverspentLabel } from "./OverspentLabel";
 
 export interface LedgerListItemViewProps {
   ledger: Ledger;
@@ -54,6 +52,7 @@ export function LedgerListItemView({
   onDeleteConfirm,
 }: LedgerListItemViewProps) {
   const totalBalance = ledger.cashBalance + ledger.investmentBalance;
+  const overspent = isOverspent(ledger.cashBalance);
   const capUsagePercent =
     ledger.cashCap != null && ledger.cashCap > 0
       ? (ledger.cashBalance / ledger.cashCap) * 100
@@ -67,13 +66,29 @@ export function LedgerListItemView({
     : undefined;
 
   return (
-    <tr className="border-b last:border-b-0">
+    <tr
+      className="cursor-pointer border-b last:border-b-0 hover:bg-muted/50"
+      onAuxClick={openLedgerFromRowInNewTab}
+      onClick={openLedgerFromRow}
+    >
       <td className="w-[30%] px-4 py-3 font-medium">
-        <Link href={`/ledgers/${ledger.id}`} className="hover:underline">
-          {ledger.name}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/ledgers/${ledger.id}`}
+            className="hover:underline"
+            data-row-link
+          >
+            {ledger.name}
+          </Link>
+          {overspent && <OverspentLabel />}
+        </div>
       </td>
-      <td className="px-4 py-3 text-right font-mono text-sm">
+      <td
+        className={cn(
+          "px-4 py-3 text-right font-mono text-sm",
+          overspent && "text-destructive",
+        )}
+      >
         {currencyFormatter.format(ledger.cashBalance)}
       </td>
       {showSplit && (
@@ -102,7 +117,12 @@ export function LedgerListItemView({
           </td>
         </>
       )}
-      <td className="px-4 py-3 text-right font-mono text-sm">
+      <td
+        className={cn(
+          "px-4 py-3 text-right font-mono text-sm",
+          overspent && "text-destructive",
+        )}
+      >
         {currencyFormatter.format(totalBalance)}
       </td>
       <td className="px-4 py-3 text-right text-sm" data-testid="goals-cell">
@@ -130,7 +150,7 @@ export function LedgerListItemView({
           LEDGER_LIST_ITEM_COPY.activityNone
         )}
       </td>
-      <td className="px-4 py-3">
+      <td className="cursor-default px-4 py-3" data-row-actions>
         <div className="flex items-center justify-end gap-2">
           <EditLedgerDialog
             ledgerId={ledger.id}
@@ -158,30 +178,11 @@ export function LedgerListItemView({
               </DropdownMenuPositioner>
             </DropdownMenuPortal>
           </DropdownMenuRoot>
-          <AlertDialogRoot
+          <DeleteLedgerDialog
             open={deleteDialogOpen}
             onOpenChange={onDeleteDialogOpenChange}
-          >
-            <AlertDialogPortal>
-              <AlertDialogBackdrop />
-              <AlertDialogPopup>
-                <AlertDialogTitle>
-                  {LEDGER_LIST_ITEM_COPY.deleteConfirmTitle}
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  {LEDGER_LIST_ITEM_COPY.deleteConfirmDescription}
-                </AlertDialogDescription>
-                <div className="mt-6 flex justify-end gap-3">
-                  <AlertDialogClose>
-                    {LEDGER_LIST_ITEM_COPY.deleteCancelButton}
-                  </AlertDialogClose>
-                  <Button variant="destructive" onClick={onDeleteConfirm}>
-                    {LEDGER_LIST_ITEM_COPY.deleteConfirmButton}
-                  </Button>
-                </div>
-              </AlertDialogPopup>
-            </AlertDialogPortal>
-          </AlertDialogRoot>
+            onConfirm={onDeleteConfirm}
+          />
         </div>
       </td>
     </tr>

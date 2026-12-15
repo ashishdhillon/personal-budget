@@ -4,75 +4,44 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
-import { applyDepositSplit } from "./reconciliation/deposit-split";
-import { applyExpenseDeduction } from "./reconciliation/expense-deduction";
+import {
+  applyLedgerTransaction,
+  sortLedgerTransactions,
+} from "./reconciliation/ledger-balance";
 
 /**
- * Sums the exact cash-allocated portion of each in-window deposit by replaying
- * the transactions chronologically through the same cash/investment split logic
- * the ledger uses (`applyDepositSplit` / `applyExpenseDeduction`), tracking a
- * running cash balance throughout.
+ * Sums the cash each in-window deposit added to the ledger, by replaying the
+ * transactions in the same order and through the same rules the ledger
+ * balance uses (`sortLedgerTransactions` / `applyLedgerTransaction`).
  *
- * When `cashCap` is undefined, every deposit flows entirely into cash, so the
- * sum equals the raw in-window deposit total. When a cap is set, each deposit's
- * cash portion is `Math.min(amount, cashCap - cashBalance)` — the true split,
- * not the `Math.min(amount, cashCap)` upper bound. Expenses draw cash down
- * first, freeing cap space for subsequent deposits, so the running balance
- * faithfully mirrors the ledger's reconciled state.
+ * When `cashCap` is undefined, every deposit flows entirely into cash. When a
+ * cap is set, only the part of each deposit that stayed in cash counts, not
+ * what overflowed into investments. A deposit that repays an overspent
+ * (negative) cash balance counts only what it adds above zero: repaying the
+ * overspending leaves nothing for the ledger's goals.
  *
- * `inWindowIds` restricts the cash-portion accumulation to deposits within the
- * projection window, while the replay itself processes every transaction passed
- * in so the running balance reflects all activity preceding each in-window
- * deposit.
+ * `inWindowIds` restricts the accumulation to deposits within the projection
+ * window, while the replay processes every transaction passed in so the
+ * running balance reflects all activity preceding each in-window deposit.
  */
 function sumWindowedCashDeposits(
   transactions: BudgetLedgerTransaction[],
   inWindowIds: Set<string>,
   cashCap: number | undefined,
 ): number {
-  const sorted = [...transactions].sort((a, b) => {
-    const dateDiff = a.date.getTime() - b.date.getTime();
-    if (dateDiff !== 0) return dateDiff;
-    // Same day: deposits before expenses so same-day deposits fund same-day expenses
-    if (
-      a.type === BudgetLedgerTransactionType.Deposit &&
-      b.type === BudgetLedgerTransactionType.Expense
-    )
-      return -1;
-    if (
-      a.type === BudgetLedgerTransactionType.Expense &&
-      b.type === BudgetLedgerTransactionType.Deposit
-    )
-      return 1;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  });
-
-  let cashBalance = 0;
-  let investmentBalance = 0;
+  let balance = { cashBalance: 0, investmentBalance: 0 };
   let windowedCash = 0;
 
-  for (const tx of sorted) {
-    if (tx.type === BudgetLedgerTransactionType.Deposit) {
-      const next = applyDepositSplit({
-        cashBalance,
-        cashCap,
-        depositAmount: tx.amount,
-        investmentBalance,
-      });
-      if (inWindowIds.has(tx.id)) {
-        windowedCash += next.cashBalance - cashBalance;
-      }
-      cashBalance = next.cashBalance;
-      investmentBalance = next.investmentBalance;
-    } else {
-      const next = applyExpenseDeduction({
-        cashBalance,
-        expenseAmount: tx.amount,
-        investmentBalance,
-      });
-      cashBalance = Math.max(0, next.cashBalance);
-      investmentBalance = Math.max(0, next.investmentBalance);
+  for (const tx of sortLedgerTransactions(transactions)) {
+    const next = applyLedgerTransaction(balance, tx, cashCap);
+    if (
+      tx.type === BudgetLedgerTransactionType.Deposit &&
+      inWindowIds.has(tx.id)
+    ) {
+      windowedCash +=
+        Math.max(0, next.cashBalance) - Math.max(0, balance.cashBalance);
     }
+    balance = next;
   }
 
   return windowedCash;
@@ -102,14 +71,13 @@ function sumWindowedCashDeposits(
  * normalised to UTC midnight of the local calendar day so that a deposit
  * dated "today" is always included regardless of the caller's UTC offset.
  *
- * When `cashCap` is provided, the rate reflects only the exact cash-allocated
- * portion of each deposit — derived by replaying the full transaction history
- * through the ledger's cash/investment split (`applyDepositSplit`) and tracking
- * a running cash balance. This is the true split (`Math.min(amount, cashCap -
- * cashBalance)`), not the `Math.min(amount, cashCap)` upper bound, so a
- * persistently-high cash balance no longer overstates the projected rate. Omit
- * `cashCap` (or pass `undefined`) for ledgers with no cash cap, in which case
- * deposits contribute their full amount.
+ * When `cashCap` is provided, the rate reflects only the part of each deposit
+ * that stayed in cash, derived by replaying the full transaction history
+ * through the ledger's balance rules, so a persistently-high cash balance does
+ * not overstate the projected rate. Omit `cashCap` (or pass `undefined`) for
+ * ledgers with no cash cap, in which case deposits contribute their full
+ * amount. Either way, a deposit that repays overspent cash counts only what it
+ * adds above zero.
  */
 export function computeMonthlyDepositRate(
   transactions: BudgetLedgerTransaction[],

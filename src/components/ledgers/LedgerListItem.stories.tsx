@@ -91,3 +91,9 @@ export const DeleteDialogOpen: Story = {
     deleteDialogOpen: true,
   },
 };
+
+export const Overspent: Story = {
+  args: {
+    ledger: { ...sampleLedger, cashBalance: -42.5, investmentBalance: 0 },
+  },
+};

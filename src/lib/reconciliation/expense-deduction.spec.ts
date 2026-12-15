@@ -45,3 +45,50 @@ describe("applyExpenseDeduction — expense exceeds cash", () => {
     expect(result.investmentBalance).toBe(450);
   });
 });
+
+describe("applyExpenseDeduction — overspending", () => {
+  it("makes cash negative when the ledger holds nothing", () => {
+    const result = applyExpenseDeduction({
+      cashBalance: 0,
+      expenseAmount: 25,
+      investmentBalance: 0,
+    });
+    expect(result.cashBalance).toBe(-25);
+  });
+
+  it("never takes investments below zero", () => {
+    const result = applyExpenseDeduction({
+      cashBalance: 100,
+      expenseAmount: 200,
+      investmentBalance: 50,
+    });
+    expect(result.investmentBalance).toBe(0);
+  });
+
+  it("overspends cash by what cash and investments could not cover", () => {
+    const result = applyExpenseDeduction({
+      cashBalance: 100,
+      expenseAmount: 200,
+      investmentBalance: 50,
+    });
+    expect(result.cashBalance).toBe(-50);
+  });
+
+  it("draws on investments before adding to cash already overspent", () => {
+    const result = applyExpenseDeduction({
+      cashBalance: -25,
+      expenseAmount: 10,
+      investmentBalance: 40,
+    });
+    expect(result).toEqual({ cashBalance: -25, investmentBalance: 30 });
+  });
+
+  it("adds a second expense to cash already overspent", () => {
+    const result = applyExpenseDeduction({
+      cashBalance: -25,
+      expenseAmount: 10,
+      investmentBalance: 0,
+    });
+    expect(result).toEqual({ cashBalance: -35, investmentBalance: 0 });
+  });
+});

@@ -17,39 +17,11 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { currencyFormatter, dateFormatter } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "./copy";
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
-
-interface TransactionWithBalance extends BudgetLedgerTransaction {
-  runningBalance: number;
-}
-
-function computeRunningBalances(
-  transactions: BudgetLedgerTransaction[],
-): TransactionWithBalance[] {
-  const sorted = [...transactions].sort(
-    (a, b) => a.date.getTime() - b.date.getTime(),
-  );
-  let balance = 0;
-  return sorted.map((tx) => {
-    balance =
-      tx.type === BudgetLedgerTransactionType.Deposit
-        ? balance + tx.amount
-        : balance - tx.amount;
-    return { ...tx, runningBalance: balance };
-  });
-}
+import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
   ledgerName: string;
@@ -171,7 +143,12 @@ export function LedgerTransactionListView({
                     {tx.type === BudgetLedgerTransactionType.Expense && "−"}
                     {currencyFormatter.format(tx.amount)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-sm">
+                  <td
+                    className={cn(
+                      "px-4 py-3 text-right font-mono text-sm",
+                      tx.runningBalance < 0 && "text-destructive",
+                    )}
+                  >
                     {currencyFormatter.format(tx.runningBalance)}
                   </td>
                   <td className="px-4 py-3 text-right">
