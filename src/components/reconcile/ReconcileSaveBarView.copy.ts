@@ -1,5 +1,6 @@
 export const RECONCILE_SAVE_BAR_VIEW_COPY = {
-  incompleteNote: "The result is saved once every value is entered.",
+  incompleteNote:
+    "Until every value is entered, this month is saved without a result.",
   notSaved: "Not saved yet",
   removesResult:
     "These values don't give a result yet, so saving now removes the result this month was saved with.",
