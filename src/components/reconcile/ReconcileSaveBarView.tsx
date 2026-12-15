@@ -28,6 +28,11 @@ export interface ReconcileSaveBarViewProps {
    */
   resultNowAvailable?: boolean;
   onSave: () => void;
+  /**
+   * The month was saved with a result, but values are now missing, so saving
+   * these values would store none.
+   */
+  removesResult?: boolean;
   /** The last save was refused: the month had been saved again meanwhile. */
   saveConflicted?: boolean;
   saveFailed?: boolean;
@@ -42,6 +47,7 @@ export function ReconcileSaveBarView({
   isSaving = false,
   mustChoose = false,
   onSave,
+  removesResult = false,
   resultNowAvailable = false,
   saveConflicted = false,
   saveFailed = false,
@@ -64,8 +70,16 @@ export function ReconcileSaveBarView({
         <p role="status" className="text-sm font-medium">
           {status}
         </p>
-        {!isComplete && (
-          <p className="text-sm text-muted-foreground">{COPY.incompleteNote}</p>
+        {removesResult ? (
+          <p role="alert" className="text-sm text-destructive">
+            {COPY.removesResult}
+          </p>
+        ) : (
+          !isComplete && (
+            <p className="text-sm text-muted-foreground">
+              {COPY.incompleteNote}
+            </p>
+          )
         )}
         {saveFailed && canSave && !isSaving && (
           <p role="alert" className="text-sm text-destructive">

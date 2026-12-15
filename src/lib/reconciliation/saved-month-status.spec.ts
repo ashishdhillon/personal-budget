@@ -145,3 +145,47 @@ describe("savedMonthStatus — a fixed expense changed since the save", () => {
     ).toBe(true);
   });
 });
+
+describe("savedMonthStatus — an older complete month after a card was added", () => {
+  // The month was saved with every value. "card-b" was added since, so today's
+  // setup needs its balance and gives no result until it is entered.
+  const cardAdded: Partial<SavedMonthStatusOptions> = {
+    currentMonth: "2026-12",
+    month: "2026-10",
+    result: undefined,
+    saved: makeReconciliation({ month: "2026-10" }),
+  };
+
+  it("warns that saving an edit removes the saved result", () => {
+    expect(
+      savedMonthStatus(makeOptions({ ...cardAdded, entries: editedEntries }))
+        .saveRemovesResult,
+    ).toBe(true);
+  });
+
+  it.each([
+    ["nothing is edited", {}],
+    [
+      "the new card's balance is entered too",
+      { entries: editedEntries, result: todaysResult },
+    ],
+    [
+      "the month was saved without a result",
+      {
+        entries: editedEntries,
+        saved: makeReconciliation({ month: "2026-10", result: undefined }),
+      },
+    ],
+  ])("doesn't warn when %s", (_name, overrides) => {
+    expect(
+      savedMonthStatus(makeOptions({ ...cardAdded, ...overrides }))
+        .saveRemovesResult,
+    ).toBe(false);
+  });
+
+  it("keeps showing the saved result while nothing is edited", () => {
+    expect(savedMonthStatus(makeOptions(cardAdded)).savedResult).toEqual(
+      makeReconciliationResult(),
+    );
+  });
+});

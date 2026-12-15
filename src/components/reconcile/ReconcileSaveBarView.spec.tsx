@@ -180,3 +180,41 @@ describe("ReconcileSaveBarView", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("ReconcileSaveBarView — saving would remove the saved result", () => {
+  it("warns before the save", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        onSave={vi.fn()}
+        removesResult
+        savedAt={new Date("2026-10-31T18:00:00.000Z")}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toBe(COPY.removesResult);
+  });
+
+  it("shows the warning in place of the incomplete note", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        onSave={vi.fn()}
+        removesResult
+        savedAt={new Date("2026-10-31T18:00:00.000Z")}
+      />,
+    );
+    expect(screen.queryByText(COPY.incompleteNote)).toBeNull();
+  });
+
+  it("still lets the month be saved", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        onSave={vi.fn()}
+        removesResult
+        savedAt={new Date("2026-10-31T18:00:00.000Z")}
+      />,
+    );
+    expect(saveButton().hasAttribute("disabled")).toBe(false);
+  });
+});

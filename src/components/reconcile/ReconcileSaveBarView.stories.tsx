@@ -38,6 +38,10 @@ export const Incomplete: Story = {
   args: { hasUnsavedChanges: true },
 };
 
+export const RemovesResult: Story = {
+  args: { hasUnsavedChanges: true, removesResult: true, savedAt },
+};
+
 export const Saving: Story = {
   args: { hasUnsavedChanges: true, isComplete: true, isSaving: true },
 };

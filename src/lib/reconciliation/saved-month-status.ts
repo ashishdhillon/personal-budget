@@ -117,6 +117,10 @@ export function savedMonthStatus({
       saved.result === undefined &&
       result !== undefined &&
       figuresAreCurrent,
+    // Saving an edit while values are missing stores no result, so the one the
+    // month was saved with would be lost: warn before that happens.
+    saveRemovesResult:
+      !valuesMatch && saved?.result !== undefined && result === undefined,
     /** The saved result, while the entries are the ones it was saved with. */
     savedResult,
     savedResultDifference,

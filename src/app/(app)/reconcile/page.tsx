@@ -185,6 +185,7 @@ export default function ReconcilePage() {
           isSaving: saveMutation.isPending,
           resultNowAvailable: status.resultNowAvailable,
           onSave: handleSave,
+          removesResult: status.saveRemovesResult,
           saveConflicted:
             isConflict &&
             !(hasNewerCopy && (status.hasUnsavedChanges || isAlreadySaved)),
