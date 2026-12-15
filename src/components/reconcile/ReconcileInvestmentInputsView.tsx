@@ -51,6 +51,7 @@ export function ReconcileInvestmentInputsView({
               <Input
                 id={`${instanceId}-holding-${holding.id}`}
                 type="number"
+                step="0.01"
                 aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
                 className="w-36 text-right"
                 value={holdingBalances[holding.id] ?? ""}
@@ -73,6 +74,7 @@ export function ReconcileInvestmentInputsView({
           id={alreadyInvestedId}
           type="number"
           min={0}
+          step="0.01"
           className="w-36 text-right"
           value={alreadyInvested ?? ""}
           onChange={(e) => {

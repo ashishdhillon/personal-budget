@@ -73,6 +73,7 @@ export function ReconcileBalanceInputsView({
                   <Input
                     id={inputId}
                     type="number"
+                    step="0.01"
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                       account.name,
                     )}
@@ -125,6 +126,7 @@ export function ReconcileBalanceInputsView({
                   <Input
                     id={inputId}
                     type="number"
+                    step="0.01"
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,
                     )}

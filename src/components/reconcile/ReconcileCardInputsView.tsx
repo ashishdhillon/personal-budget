@@ -54,6 +54,7 @@ export function ReconcileCardInputsView({
                 <Input
                   id={`${instanceId}-${card.id}-${field.key}`}
                   type="number"
+                  step="0.01"
                   aria-label={field.ariaLabel(card.name)}
                   className="w-36 text-right"
                   value={cardBalances[card.id]?.[field.key] ?? ""}

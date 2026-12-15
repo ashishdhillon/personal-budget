@@ -105,4 +105,28 @@ describe("ReconcileInvestmentInputsView", () => {
       screen.getByText(RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.emptyState),
     ).toBeDefined();
   });
+
+  it.each([
+    [
+      "a holding's balance",
+      RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.holdingBalanceAriaLabel(
+        "Total market",
+      ),
+    ],
+    [
+      "the amount already invested",
+      RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+    ],
+  ])("steps %s by a cent", (_name, label) => {
+    render(
+      <ReconcileInvestmentInputsView
+        alreadyInvested={50}
+        holdingBalances={{ h1: 50 }}
+        holdings={holdings}
+        onAlreadyInvestedChange={() => undefined}
+        onHoldingBalanceChange={() => undefined}
+      />,
+    );
+    expect(screen.getByLabelText<HTMLInputElement>(label).step).toBe("0.01");
+  });
 });

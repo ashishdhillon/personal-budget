@@ -334,3 +334,27 @@ describe("ReconcileBalanceInputsView — empty state when no accounts and no exp
     ).toBeNull();
   });
 });
+
+describe("ReconcileBalanceInputsView — stepping an amount", () => {
+  it.each([
+    [
+      "account balance",
+      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Chase Checking"),
+    ],
+    [
+      "expense amount",
+      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
+    ],
+  ])("changes the %s by a cent", (_name, label) => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        accountBalances={{ "account-1": 120 }}
+        accounts={[makeAccount()]}
+        expenseAmounts={{ "expense-1": 120 }}
+        expenses={[makeExpense()]}
+      />,
+    );
+    expect(screen.getByLabelText<HTMLInputElement>(label).step).toBe("0.01");
+  });
+});

@@ -54,4 +54,13 @@ describe("ReconcileCardInputsView", () => {
       statementBalance: undefined,
     });
   });
+
+  it("steps a balance by a cent", () => {
+    renderView();
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        COPY.statementBalanceAriaLabel("Visa"),
+      ).step,
+    ).toBe("0.01");
+  });
 });
