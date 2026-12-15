@@ -5,7 +5,8 @@ Guidelines for contributing to projects built from this template.
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) v24+
-- [pnpm](https://pnpm.io/) v10+
+- [pnpm](https://pnpm.io/) v12+ (pnpm 10 fails here: it can't switch itself to the
+  pinned pnpm 12)
 
 ## Setup
 
