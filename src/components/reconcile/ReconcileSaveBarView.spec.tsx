@@ -191,7 +191,7 @@ describe("ReconcileSaveBarView — saving would remove the saved result", () => 
         savedAt={new Date("2026-10-31T18:00:00.000Z")}
       />,
     );
-    expect(screen.getByRole("alert").textContent).toBe(COPY.removesResult);
+    expect(screen.getByText(COPY.removesResult)).toBeDefined();
   });
 
   it("shows the warning in place of the incomplete note", () => {
@@ -216,5 +216,19 @@ describe("ReconcileSaveBarView — saving would remove the saved result", () => 
       />,
     );
     expect(saveButton().hasAttribute("disabled")).toBe(false);
+  });
+});
+
+describe("ReconcileSaveBarView — the removed-result warning while saving", () => {
+  it("hides the warning once the save starts", () => {
+    render(
+      <ReconcileSaveBarView
+        hasUnsavedChanges
+        isSaving
+        onSave={vi.fn()}
+        removesResult
+      />,
+    );
+    expect(screen.queryByText(COPY.removesResult)).toBeNull();
   });
 });

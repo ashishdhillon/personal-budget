@@ -149,17 +149,20 @@ describe("savedMonthStatus — a fixed expense changed since the save", () => {
 describe("savedMonthStatus — an older complete month after a card was added", () => {
   // The month was saved with every value. "card-b" was added since, so today's
   // setup needs its balance and gives no result until it is entered.
+  const octoberResult = makeReconciliationResult({
+    recommendedInvestment: 615,
+  });
   const cardAdded: Partial<SavedMonthStatusOptions> = {
     currentMonth: "2026-12",
     month: "2026-10",
     result: undefined,
-    saved: makeReconciliation({ month: "2026-10" }),
+    saved: makeReconciliation({ month: "2026-10", result: octoberResult }),
   };
 
   it("warns that saving an edit removes the saved result", () => {
     expect(
       savedMonthStatus(makeOptions({ ...cardAdded, entries: editedEntries }))
-        .saveRemovesResult,
+        .removesResult,
     ).toBe(true);
   });
 
@@ -179,13 +182,13 @@ describe("savedMonthStatus — an older complete month after a card was added", 
   ])("doesn't warn when %s", (_name, overrides) => {
     expect(
       savedMonthStatus(makeOptions({ ...cardAdded, ...overrides }))
-        .saveRemovesResult,
+        .removesResult,
     ).toBe(false);
   });
 
   it("keeps showing the saved result while nothing is edited", () => {
     expect(savedMonthStatus(makeOptions(cardAdded)).savedResult).toEqual(
-      makeReconciliationResult(),
+      octoberResult,
     );
   });
 });
