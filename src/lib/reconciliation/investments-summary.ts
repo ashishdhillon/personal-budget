@@ -3,6 +3,7 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 
+import type { HoldingSnapshot } from "./current-allocation";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
 import type { ReconciliationResult } from "./reconciliation-types";
 import { toCents } from "./to-cents";
@@ -55,6 +56,11 @@ export interface InvestmentsSummary {
 /** The Investments page's inputs and the summary computed from them. */
 export interface InvestmentsSummaryData {
   accounts: InvestmentAccount[];
+  /**
+   * The latest saved holding balances, from which each holding's current
+   * share is worked out; absent until a month is saved with any.
+   */
+  holdingSnapshot?: HoldingSnapshot;
   ledgerFigures: LedgerMonthFigures[];
   posture: Posture;
   summary: InvestmentsSummary;

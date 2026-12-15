@@ -22,9 +22,7 @@ const expenses = [
   },
 ];
 
-const holdings = [
-  { currentPercent: 50, id: "h1", name: "Bonds", targetPercent: 40 },
-];
+const holdings = [{ id: "h1", name: "Bonds", targetPercent: 40 }];
 
 describe("ReconcileMissingInputsView", () => {
   it("says the values update a month that already has a saved result", () => {

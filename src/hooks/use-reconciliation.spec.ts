@@ -63,9 +63,7 @@ vi.mock("./use-reconciliation-expenses", () => ({
 
 vi.mock("./use-investment-accounts", () => ({
   useInvestmentAccounts: () => ({
-    accounts: [
-      { currentPercent: 100, id: "stocks", name: "Stocks", targetPercent: 100 },
-    ],
+    accounts: [{ id: "stocks", name: "Stocks", targetPercent: 100 }],
     error: undefined,
     isLoading: false,
   }),

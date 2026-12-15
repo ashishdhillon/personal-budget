@@ -38,8 +38,8 @@ const accounts = [
   },
 ];
 const holdings = [
-  { currentPercent: 70, id: "stocks", name: "Total market", targetPercent: 60 },
-  { currentPercent: 30, id: "bonds", name: "Bonds", targetPercent: 40 },
+  { id: "stocks", name: "Total market", targetPercent: 60 },
+  { id: "bonds", name: "Bonds", targetPercent: 40 },
 ];
 const expenses = [
   {

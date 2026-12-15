@@ -13,3 +13,17 @@ export function shiftReconciliationMonth(month: string, delta: number): string {
   const shifted = new Date(year ?? 0, (monthNumber ?? 1) - 1 + delta, 1);
   return formatMonth(shifted.getFullYear(), shifted.getMonth());
 }
+
+const longMonthFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/** Writes a `YYYY-MM` month out in full, such as "November 2026". */
+export function formatReconciliationMonth(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return longMonthFormatter.format(
+    Date.UTC(year ?? 0, (monthNumber ?? 1) - 1, 1),
+  );
+}

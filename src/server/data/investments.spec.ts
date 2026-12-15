@@ -15,7 +15,10 @@ import {
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { reconciliationToFirebase } from "@/lib/firebase/schema/reconciliations";
-import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
+import {
+  makeLedgerMonthFigures,
+  makeReconciliation,
+} from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 
@@ -30,15 +33,28 @@ let stored: Record<string, unknown> = {};
 
 beforeEach(() => {
   stored = {};
+  const snapshotOf = (value: unknown) =>
+    Promise.resolve({
+      exists: () => value !== undefined,
+      val: () => value ?? null,
+    });
   const makeRef = (path: string) => ({
     child: (segment: string) => makeRef(`${path}/${segment}`),
-    get: () => {
-      const value = stored[path];
-      return Promise.resolve({
-        exists: () => value !== undefined,
-        val: () => value ?? null,
-      });
-    },
+    get: () => snapshotOf(stored[path]),
+    // Only the holding-balance read queries, so keys are months.
+    orderByKey: () => ({
+      endAt: (last: string) => ({
+        get: () => {
+          const months = Object.entries(stored)
+            .filter(([key]) => key.startsWith(`${path}/`))
+            .map(([key, value]) => [key.slice(path.length + 1), value])
+            .filter(([month]) => (month as string) <= last);
+          return snapshotOf(
+            months.length > 0 ? Object.fromEntries(months) : undefined,
+          );
+        },
+      }),
+    }),
   });
   vi.mocked(getAdminDatabase).mockReturnValue({
     ref: (path: string) => makeRef(path),
@@ -59,10 +75,10 @@ describe("listInvestmentAccounts", () => {
 
   it("converts each stored account", async () => {
     stored["users/uid-1/investmentAccounts"] = {
-      bonds: { name: "Bonds", currentPercent: 45, targetPercent: 40 },
+      bonds: { name: "Bonds", targetPercent: 40 },
     };
     expect(await listInvestmentAccounts("uid-1")).toEqual([
-      { id: "bonds", name: "Bonds", currentPercent: 45, targetPercent: 40 },
+      { id: "bonds", name: "Bonds", targetPercent: 40 },
     ]);
   });
 });
@@ -105,7 +121,7 @@ describe("getInvestmentsSummary", () => {
 
   it("returns the stored investment accounts", async () => {
     stored["users/uid-1/investmentAccounts"] = {
-      bonds: { name: "Bonds", currentPercent: 45, targetPercent: 40 },
+      bonds: { name: "Bonds", targetPercent: 40 },
     };
     const { accounts } = await getInvestmentsSummary(
       "uid-1",
@@ -123,6 +139,30 @@ describe("getInvestmentsSummary", () => {
       DECEMBER,
     );
     expect(posture).toBe(Posture.Aggressive);
+  });
+
+  it("picks the saved holding balances against today's holdings", async () => {
+    stored["users/uid-1/investmentAccounts"] = {
+      bonds: { name: "Bonds", targetPercent: 40 },
+      stocks: { name: "Stocks", targetPercent: 60 },
+    };
+    const save = (month: string, holdingBalances: Record<string, number>) => {
+      stored[`users/uid-1/reconciliations/${month}`] = reconciliationToFirebase(
+        {
+          ...makeReconciliation({ holdingBalances }),
+          savedAt: new Date(`${month}-10T12:00:00Z`),
+        },
+      );
+    };
+    save("2026-10", { bonds: 40, stocks: 60 });
+    save("2026-11", { stocks: 200 });
+    save("2027-01", { bonds: 1, stocks: 1 });
+    const { holdingSnapshot } = await getInvestmentsSummary(
+      "uid-1",
+      "2026-12",
+      DECEMBER,
+    );
+    expect(holdingSnapshot?.month).toBe("2026-10");
   });
 });
 
@@ -181,7 +221,7 @@ describe("getInvestmentsSummary — saved month", () => {
 
   beforeEach(() => {
     stored["users/uid-1/investmentAccounts"] = {
-      fund: { name: "Fund", currentPercent: 100, targetPercent: 100 },
+      fund: { name: "Fund", targetPercent: 100 },
     };
     stored["users/uid-1/reconciliationAccounts"] = {
       checking: { name: "Checking", targetFloat: 1000, tier: "short-term" },

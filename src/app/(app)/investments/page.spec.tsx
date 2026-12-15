@@ -99,7 +99,6 @@ function deleteBonds() {
 
 const stocks = makeInvestmentAccount({ id: "stocks", name: "Stocks" });
 const bonds = makeInvestmentAccount({
-  currentPercent: 12,
   id: "bonds",
   name: "Bonds",
   targetPercent: 40,
@@ -112,7 +111,7 @@ describe("InvestmentsPage — adding a holding", () => {
     await waitFor(() => {
       expect(accountsService.createInvestmentAccount).toHaveBeenCalledWith(
         "uid-1",
-        { currentPercent: 0, name: "Bonds", targetPercent: 40 },
+        { name: "Bonds", targetPercent: 40 },
       );
     });
   });
@@ -167,7 +166,7 @@ describe("InvestmentsPage — editing a holding", () => {
       expect(accountsService.updateInvestmentAccount).toHaveBeenCalledWith(
         "uid-1",
         "bonds",
-        { currentPercent: 12, name: "Bonds", targetPercent: 55 },
+        { name: "Bonds", targetPercent: 55 },
       );
     });
   });

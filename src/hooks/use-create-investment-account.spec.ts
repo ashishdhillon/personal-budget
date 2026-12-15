@@ -29,11 +29,10 @@ afterEach(() => {
 });
 
 describe("useCreateInvestmentAccount", () => {
-  it("creates the holding with a zero current percent", async () => {
+  it("creates the holding with the entered values", async () => {
     mockCreateInvestmentAccount.mockResolvedValue({
       id: "acct-new",
       name: "Roth IRA",
-      currentPercent: 10,
       targetPercent: 25,
     });
     const { result } = renderHook(() => useCreateInvestmentAccount("uid-1"), {
@@ -49,7 +48,6 @@ describe("useCreateInvestmentAccount", () => {
 
     expect(mockCreateInvestmentAccount).toHaveBeenCalledWith("uid-1", {
       name: "Roth IRA",
-      currentPercent: 0,
       targetPercent: 25,
     });
   });

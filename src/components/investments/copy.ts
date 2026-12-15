@@ -45,13 +45,28 @@ export const RECOMMENDATION_CARD_COPY = {
 export const TARGET_ALLOCATION_COPY = {
   addButton: "Add holding",
   barLabel: (holdingName: string) => `${holdingName} target allocation`,
+  current: (percent: number, deviation: number) =>
+    `Now ${String(percent)}% · ${
+      deviation === 0
+        ? "on target"
+        : `${String(Math.abs(deviation))} pts ${deviation > 0 ? "over" : "under"} target`
+    }`,
+  currentBarLabel: (holdingName: string) => `${holdingName} current allocation`,
+  currentOnly: (percent: number) => `Now ${String(percent)}%`,
+  currentSource: (month: string) =>
+    `Current shares come from the holding balances you saved on Reconcile for ${month}.`,
+  currentSourcePartial: (month: string) =>
+    `Current shares come from the holding balances you saved on Reconcile for ${month}. Not every holding has a balance for that month, so the shares cover only the ones that do and aren't compared with targets.`,
   deleteButton: "Delete",
   deleteLabel: (holdingName: string) => `Delete ${holdingName}`,
   editButton: "Edit",
   editLabel: (holdingName: string) => `Edit ${holdingName}`,
+  noBalance: (month: string) => `No balance saved for ${month}`,
   noHoldings:
     "No holdings yet. A holding is something your invested money is in, such as a fund or a brokerage balance. Add your first one to set how your investments should be split.",
+  targetLabel: (percent: number) => `Target ${String(percent)}%`,
   title: "Target allocation",
+  titleWithCurrent: "Current vs target allocation",
   totalNotFull: (total: number) =>
     `Targets total ${String(total)}%. Adjust your holdings until they total 100%.`,
 } as const;

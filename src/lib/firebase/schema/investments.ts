@@ -10,7 +10,6 @@ export enum Posture {
 // (`users/{uid}/investmentAccounts/{accountId}`), mirroring reconciliationAccounts.
 const FirebaseInvestmentAccountSchema = z.object({
   name: z.string(),
-  currentPercent: z.number(),
   targetPercent: z.number(),
 });
 
@@ -21,7 +20,6 @@ export type FirebaseInvestmentAccount = z.infer<
 export interface InvestmentAccount {
   id: string;
   name: string;
-  currentPercent: number;
   targetPercent: number;
 }
 
@@ -30,7 +28,6 @@ export function investmentAccountToFirebase(
 ): FirebaseInvestmentAccount {
   return {
     name: account.name,
-    currentPercent: account.currentPercent,
     targetPercent: account.targetPercent,
   };
 }
@@ -43,7 +40,6 @@ export function firebaseToInvestmentAccount(
   return {
     id,
     name: parsed.name,
-    currentPercent: parsed.currentPercent,
     targetPercent: parsed.targetPercent,
   };
 }

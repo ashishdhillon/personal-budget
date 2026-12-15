@@ -8,19 +8,13 @@ import { createInvestmentAccount } from "@/services/investment-accounts";
 
 import { applyInvestmentsChange } from "./apply-investments-change";
 
-/**
- * Adds a holding and shows the change on the Investments page.
- *
- * The schema requires `currentPercent`, but nothing displays it and users
- * aren't asked for it, so a new holding stores 0 until #668 derives it from
- * reconciliation snapshots.
- */
+/** Adds a holding and shows the change on the Investments page. */
 export function useCreateInvestmentAccount(uid: string) {
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const createOne = async (
-    data: Omit<InvestmentAccount, "currentPercent" | "id">,
+    data: Omit<InvestmentAccount, "id">,
   ): Promise<InvestmentAccount> => {
     if (!uid) {
       throw new Error(
@@ -29,10 +23,7 @@ export function useCreateInvestmentAccount(uid: string) {
     }
     setIsSubmitting(true);
     try {
-      const created = await createInvestmentAccount(uid, {
-        ...data,
-        currentPercent: 0,
-      });
+      const created = await createInvestmentAccount(uid, data);
       applyInvestmentsChange(queryClient, uid, ({ accounts }) => ({
         // A refetch already under way may have picked up the new holding.
         accounts: [

@@ -12,6 +12,7 @@ import { getInvestmentsSummary } from "@/services/investments-summary";
 
 const NO_DATA: InvestmentsSummaryData = {
   accounts: [],
+  holdingSnapshot: undefined,
   ledgerFigures: [],
   posture: Posture.Balanced,
   summary: computeInvestmentsSummary({

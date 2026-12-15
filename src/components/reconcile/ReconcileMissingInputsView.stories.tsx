@@ -34,9 +34,7 @@ export const AccountsExpensesAndHoldings: Story = {
         typicalAmount: 1500,
       },
     ],
-    holdings: [
-      { currentPercent: 50, id: "h1", name: "Bonds", targetPercent: 40 },
-    ],
+    holdings: [{ id: "h1", name: "Bonds", targetPercent: 40 }],
     missingCardIds: ["visa"],
     missingHoldingIds: ["h1"],
   },

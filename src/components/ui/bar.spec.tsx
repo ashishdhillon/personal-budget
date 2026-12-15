@@ -21,3 +21,24 @@ describe("BarProps accepts an aria-label forwarded to the progressbar element", 
     expect(bar.getAttribute("aria-label")).toBeNull();
   });
 });
+
+describe("Bar marker", () => {
+  it("places the marker at the given percentage", () => {
+    render(<Bar value={50} marker={60} />);
+    expect(screen.getByTestId("bar-marker").style.left).toBe("60%");
+  });
+
+  it("edges the marker in the background colour so it shows over the fill", () => {
+    render(<Bar value={90} marker={60} />);
+    const { classList } = screen.getByTestId("bar-marker");
+    expect([
+      classList.contains("border-x-2"),
+      classList.contains("border-background"),
+    ]).toEqual([true, true]);
+  });
+
+  it("renders no marker when none is given", () => {
+    render(<Bar value={50} />);
+    expect(screen.queryByTestId("bar-marker")).toBeNull();
+  });
+});

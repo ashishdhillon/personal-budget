@@ -21,7 +21,6 @@ export function makeInvestmentAccount(
   return {
     id: "acct-stocks",
     name: "US Stocks (VTI)",
-    currentPercent: 55,
     targetPercent: 60,
     ...overrides,
   };

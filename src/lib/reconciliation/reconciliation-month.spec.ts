@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   currentReconciliationMonth,
+  formatReconciliationMonth,
   shiftReconciliationMonth,
 } from "./reconciliation-month";
 
@@ -22,5 +23,15 @@ describe("shiftReconciliationMonth", () => {
 
   it("moves forward into the next year", () => {
     expect(shiftReconciliationMonth("2026-12", 1)).toBe("2027-01");
+  });
+});
+
+describe("formatReconciliationMonth", () => {
+  it("writes the month out in full", () => {
+    expect(formatReconciliationMonth("2026-03")).toBe("March 2026");
+  });
+
+  it("keeps December in its own year", () => {
+    expect(formatReconciliationMonth("2026-12")).toBe("December 2026");
   });
 });

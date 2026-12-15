@@ -24,13 +24,11 @@ const accounts = [
   makeInvestmentAccount({
     id: "acct-intl",
     name: "Intl Stocks (VXUS)",
-    currentPercent: 25,
     targetPercent: 25,
   }),
   makeInvestmentAccount({
     id: "acct-bonds",
     name: "Bonds (BND)",
-    currentPercent: 20,
     targetPercent: 15,
   }),
 ];
@@ -85,7 +83,18 @@ export const NotSaved: Story = {
 };
 
 export const SavedMonth: Story = {
-  args: { ...base, summary: savedSummary },
+  args: {
+    ...base,
+    holdingSnapshot: {
+      holdingBalances: {
+        "acct-bonds": 1100,
+        "acct-intl": 2050,
+        "acct-stocks": 5400,
+      },
+      month: "2026-11",
+    },
+    summary: savedSummary,
+  },
 };
 
 export const ChangedSinceSave: Story = {

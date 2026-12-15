@@ -24,6 +24,7 @@ export default function InvestmentsPage() {
   const uid = user?.uid ?? "";
   const {
     accounts,
+    holdingSnapshot,
     isLoading,
     ledgerFigures,
     loadFailed,
@@ -65,6 +66,7 @@ export default function InvestmentsPage() {
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <InvestmentsView
         accounts={accounts}
+        holdingSnapshot={holdingSnapshot}
         isLoading={isLoading}
         isSavingPosture={isSavingPosture}
         ledgerFigures={ledgerFigures}
@@ -99,12 +101,7 @@ export default function InvestmentsPage() {
           // Writes every field: if another tab has deleted the holding, this
           // restores it whole, where a partial write would leave a record the
           // schema can't parse.
-          onSubmit={(data) =>
-            updateOne(editing.id, {
-              ...data,
-              currentPercent: editing.currentPercent,
-            })
-          }
+          onSubmit={(data) => updateOne(editing.id, data)}
         />
       )}
 

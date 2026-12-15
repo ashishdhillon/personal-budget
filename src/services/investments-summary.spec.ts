@@ -18,6 +18,10 @@ afterEach(() => {
 
 const DATA = {
   accounts: [makeInvestmentAccount()],
+  holdingSnapshot: {
+    holdingBalances: { "acct-stocks": 100 },
+    month: "2026-11",
+  },
   ledgerFigures: [makeLedgerMonthFigures()],
   posture: Posture.Conservative,
   summary: makeInvestmentsSummary(),

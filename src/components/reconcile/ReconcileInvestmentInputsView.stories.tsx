@@ -17,12 +17,11 @@ export const WithHoldings: Story = {
     holdingBalances: { bonds: 4000 },
     holdings: [
       {
-        currentPercent: 64,
         id: "stocks",
         name: "Total market",
         targetPercent: 60,
       },
-      { currentPercent: 36, id: "bonds", name: "Bonds", targetPercent: 40 },
+      { id: "bonds", name: "Bonds", targetPercent: 40 },
     ],
     onAlreadyInvestedChange: () => undefined,
     onHoldingBalanceChange: () => undefined,

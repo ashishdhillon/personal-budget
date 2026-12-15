@@ -120,6 +120,22 @@ describe("InvestmentsView — saved month", () => {
   });
 });
 
+describe("InvestmentsView — current allocation", () => {
+  it("works out current shares from the saved holding balances", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          accounts: [makeInvestmentAccount({ id: "a", targetPercent: 60 })],
+          holdingSnapshot: { holdingBalances: { a: 500 }, month: "2026-09" },
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.current(100, 40)),
+    ).toBeDefined();
+  });
+});
+
 describe("InvestmentsView — no investment accounts", () => {
   const props = makeProps({ accounts: [] });
 

@@ -56,7 +56,6 @@ describe("getInvestmentAccounts", () => {
       val: () => ({
         "acct-1": {
           name: "Vanguard Brokerage",
-          currentPercent: 42,
           targetPercent: 60,
         },
       }),
@@ -67,7 +66,6 @@ describe("getInvestmentAccounts", () => {
     expect(result[0]).toEqual({
       id: "acct-1",
       name: "Vanguard Brokerage",
-      currentPercent: 42,
       targetPercent: 60,
     });
   });
@@ -81,14 +79,12 @@ describe("createInvestmentAccount", () => {
 
     const result = await createInvestmentAccount("uid-1", {
       name: "Roth IRA",
-      currentPercent: 10,
       targetPercent: 25,
     });
 
     expect(push).toHaveBeenCalledWith(mockRef);
     expect(set).toHaveBeenCalledWith(newRef, {
       name: "Roth IRA",
-      currentPercent: 10,
       targetPercent: 25,
     });
     expect(result.id).toBe("acct-new");
@@ -100,7 +96,6 @@ describe("createInvestmentAccount", () => {
     await expect(
       createInvestmentAccount("uid-1", {
         name: "401k",
-        currentPercent: 5,
         targetPercent: 15,
       }),
     ).rejects.toThrow("Failed to generate investment account key");
@@ -121,7 +116,6 @@ describe("updateInvestmentAccount", () => {
       string,
       unknown
     >;
-    expect("currentPercent" in calledWith).toBe(false);
     expect("targetPercent" in calledWith).toBe(false);
   });
 });

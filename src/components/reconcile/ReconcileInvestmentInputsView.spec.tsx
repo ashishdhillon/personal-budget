@@ -6,9 +6,7 @@ import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInpu
 
 afterEach(cleanup);
 
-const holdings = [
-  { currentPercent: 55, id: "h1", name: "Total market", targetPercent: 60 },
-];
+const holdings = [{ id: "h1", name: "Total market", targetPercent: 60 }];
 
 describe("ReconcileInvestmentInputsView", () => {
   it("shows each holding's entered balance", () => {

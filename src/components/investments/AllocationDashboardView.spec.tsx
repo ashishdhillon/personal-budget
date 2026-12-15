@@ -46,16 +46,6 @@ describe("AllocationDashboardView — accounts", () => {
     expect(getByText("70%")).toBeDefined();
   });
 
-  it("does not render the stored current percent", () => {
-    const accounts = [
-      makeInvestmentAccount({ currentPercent: 65, targetPercent: 70 }),
-    ];
-    const { queryByText } = render(
-      <AllocationDashboardView {...handlers} accounts={accounts} />,
-    );
-    expect(queryByText("65%")).toBeNull();
-  });
-
   it("renders one target bar per account", () => {
     const accounts = [
       makeInvestmentAccount({ id: "a", name: "Stocks" }),
@@ -147,5 +137,66 @@ describe("AllocationDashboardView — target total", () => {
     expect(
       screen.queryByText(TARGET_ALLOCATION_COPY.totalNotFull(0)),
     ).toBeNull();
+  });
+});
+
+describe("AllocationDashboardView — current allocation", () => {
+  const stocks = makeInvestmentAccount({ id: "stocks", name: "Stocks" });
+  const bonds = makeInvestmentAccount({ id: "bonds", name: "Bonds" });
+  const shares = {
+    bonds: { deviation: -7.5, percent: 32.5 },
+    stocks: { deviation: 7.5, percent: 67.5 },
+  };
+
+  function renderCurrent(complete: boolean) {
+    render(
+      <AllocationDashboardView
+        {...handlers}
+        accounts={[stocks, bonds]}
+        allocation={{ complete, month: "2026-10", shares }}
+      />,
+    );
+  }
+
+  it("titles the card as current against target", () => {
+    renderCurrent(true);
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.titleWithCurrent),
+    ).toBeDefined();
+  });
+
+  it("says which month the current shares come from", () => {
+    renderCurrent(true);
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.currentSource("October 2026")),
+    ).toBeDefined();
+  });
+
+  it("compares each share with its target", () => {
+    renderCurrent(true);
+    expect(
+      screen.getByText(TARGET_ALLOCATION_COPY.current(67.5, 7.5)),
+    ).toBeDefined();
+  });
+
+  it("explains shares that cover only some holdings", () => {
+    renderCurrent(false);
+    expect(
+      screen.getByText(
+        TARGET_ALLOCATION_COPY.currentSourcePartial("October 2026"),
+      ),
+    ).toBeDefined();
+  });
+
+  it("doesn't compare shares that cover only some holdings", () => {
+    renderCurrent(false);
+    expect(
+      screen.queryByText(TARGET_ALLOCATION_COPY.current(67.5, 7.5)),
+    ).toBeNull();
+  });
+
+  it("shows targets only without a saved month", () => {
+    render(<AllocationDashboardView {...handlers} accounts={[stocks]} />);
+    expect(screen.getByText(TARGET_ALLOCATION_COPY.title)).toBeDefined();
   });
 });

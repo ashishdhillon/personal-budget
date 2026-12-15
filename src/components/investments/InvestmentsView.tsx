@@ -8,6 +8,10 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { currencyFormatter } from "@/lib/formatters";
+import {
+  computeCurrentAllocation,
+  type HoldingSnapshot,
+} from "@/lib/reconciliation/current-allocation";
 import type { InvestmentsSummary } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 
@@ -20,6 +24,8 @@ import { RecommendationCard } from "./RecommendationCard";
 
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];
+  /** The latest saved holding balances; undefined until a month is saved. */
+  holdingSnapshot?: HoldingSnapshot;
   isLoading: boolean;
   isSavingPosture?: boolean;
   ledgerFigures: LedgerMonthFigures[];
@@ -37,6 +43,7 @@ export interface InvestmentsViewProps {
 
 export function InvestmentsView({
   accounts,
+  holdingSnapshot,
   isLoading,
   isSavingPosture = false,
   ledgerFigures,
@@ -52,6 +59,7 @@ export function InvestmentsView({
 }: InvestmentsViewProps) {
   const hasLedgers = ledgerFigures.length > 0;
   const hasAccounts = accounts.length > 0;
+  const allocation = computeCurrentAllocation(accounts, holdingSnapshot);
 
   if (isLoading) {
     return (
@@ -132,6 +140,7 @@ export function InvestmentsView({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <AllocationDashboardView
             accounts={accounts}
+            allocation={allocation}
             onAdd={onAddHolding}
             onDelete={onDeleteHolding}
             onEdit={onEditHolding}

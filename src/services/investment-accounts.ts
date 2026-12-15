@@ -62,9 +62,6 @@ export async function updateInvestmentAccount(
   if (data.name !== undefined) {
     updates.name = data.name;
   }
-  if (data.currentPercent !== undefined) {
-    updates.currentPercent = data.currentPercent;
-  }
   if (data.targetPercent !== undefined) {
     updates.targetPercent = data.targetPercent;
   }
