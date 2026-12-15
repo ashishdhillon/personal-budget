@@ -180,6 +180,14 @@ Public (non-secret) environment config lives in `deployment/{env}.yml` and is va
 
 - **No imperative logic inside JSX.** Imperative logic means anything that requires a statement rather than an expression: `const`/`let` declarations, `if`/`switch` blocks, loops, or any sequence of statements that produces a result through side effects. All such logic must live in the component body before the `return` statement, or be extracted into a child component. Expressions of any complexity are permitted directly in JSX — ternaries, logical operators (`&&`, `||`, `??`), method chains (`.map()`, `.filter()`, `.find()`), nested function calls, and template literals are all fine as long as they form a single expression with no intermediate bindings. Multi-statement callback functions passed as JSX props (e.g. `onChange={(e) => { setValue(e.target.value); setError(undefined); }}`) are permitted — the prohibition targets imperative logic in JSX structure, not callback bodies.
 
+### Hover Information
+
+- Show every piece of hover-only information with `InfoTooltip` (`src/components/info-tooltip/`). The ShadCN `Tooltip` parts in `src/components/ui/tooltip.tsx` are the primitive behind it; don't use them directly for information.
+- It must show immediately: no hover delay. It also opens on keyboard focus, and on tap for touch screens, which have no hover.
+- It must always have a visible cue that more information is available. `InfoTooltip` gives its text a dotted underline and an info icon; don't restyle that away.
+- Never use a bare `title` attribute for information. It shows only after a delay, has no visual cue, and never appears on touch screens.
+- An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
+
 ### Component Structure
 
 - Components should have a single JSX return statement. Invalid states should be prevented by the type system or guarded against by the calling component. An early `return null` can be acceptable if the invalid state is infeasible for the parent component to detect, but the component itself should be returned as a single JSX block.

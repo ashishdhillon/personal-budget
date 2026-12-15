@@ -119,4 +119,137 @@ describe("LedgerSummaryCards", () => {
     render(<LedgerSummaryCards ledger={ledger} transactions={[]} />);
     expect(screen.queryByTestId("overspent-notice")).toBeNull();
   });
+
+  describe("this month's change in cash and invested", () => {
+    const now = new Date();
+    const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+    const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const cappedLedger: Ledger = { ...ledger, cashCap: 3200 };
+    const fullDeposit = makeTransaction({
+      amount: 5000,
+      date: lastMonth,
+      id: "tx-0",
+    });
+    // The change and, after it, the tooltip's screen-reader label.
+    const changeText = (testId: string) =>
+      screen.getByTestId(testId).textContent;
+
+    it("shows a buy as a rise in invested", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({ amount: 1500, date: thisMonth }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("invested-month-change")).toContain(
+        LEDGER_DETAIL_COPY.monthChange("+$1,500.00"),
+      );
+    });
+
+    it("shows a sale as a fall in invested", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({
+              amount: 3500,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("invested-month-change")).toContain(
+        LEDGER_DETAIL_COPY.monthChange("-$300.00"),
+      );
+    });
+
+    it("shows the cash spent before a sale as a fall in cash", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({
+              amount: 3500,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("cash-month-change")).toContain(
+        LEDGER_DETAIL_COPY.monthChange("-$3,200.00"),
+      );
+    });
+
+    it("shows no change in invested when the month stays within cash", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[
+            fullDeposit,
+            makeTransaction({
+              amount: 200,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("invested-month-change")).toContain(
+        LEDGER_DETAIL_COPY.monthChange("$0.00"),
+      );
+    });
+
+    it("labels the change as this month's for screen readers", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={cappedLedger}
+          transactions={[fullDeposit]}
+          showSplit={true}
+        />,
+      );
+      expect(screen.getByTestId("cash-month-change").textContent).toContain(
+        LEDGER_DETAIL_COPY.monthChangeHint,
+      );
+    });
+
+    it("shows an overspend this month as a fall in cash", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={{ ...cappedLedger, cashBalance: -300, investmentBalance: 0 }}
+          transactions={[
+            makeTransaction({
+              amount: 300,
+              date: thisMonth,
+              type: BudgetLedgerTransactionType.Expense,
+            }),
+          ]}
+          showSplit={true}
+        />,
+      );
+      expect(changeText("cash-month-change")).toContain(
+        LEDGER_DETAIL_COPY.monthChange("-$300.00"),
+      );
+    });
+
+    it("shows no change without a cash / invested split", () => {
+      render(
+        <LedgerSummaryCards
+          ledger={ledger}
+          transactions={[makeTransaction({ date: thisMonth })]}
+        />,
+      );
+      expect(screen.queryByTestId("cash-month-change")).toBeNull();
+    });
+  });
 });

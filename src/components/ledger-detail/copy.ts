@@ -10,6 +10,8 @@ export const LEDGER_DETAIL_COPY = {
   headerNoCashCap: "No cash cap",
   headerSummary: (cap: string, goals: string) => `${cap} · ${goals}`,
   loadError: "Couldn't load this ledger. Refresh the page to try again.",
+  monthChange: (change: string) => `(${change})`,
+  monthChangeHint: "Change this month",
   monthDepositsLabel: "Deposits",
   monthExpensesLabel: "Expenses",
   monthNetLabel: "Net",
