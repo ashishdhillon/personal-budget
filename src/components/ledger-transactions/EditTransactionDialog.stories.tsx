@@ -21,6 +21,14 @@ type Story = StoryObj<typeof EditTransactionDialog>;
 
 export const Default: Story = {};
 
+export const WithNotes: Story = {
+  args: {
+    initialAmount: 400,
+    initialDescription: "Airfare",
+    initialNotes: "Lisbon, return. Booking ref QX4T7B",
+  },
+};
+
 export const Deposit: Story = {
   args: {
     initialAmount: 1000,

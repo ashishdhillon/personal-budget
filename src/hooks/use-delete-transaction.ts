@@ -2,19 +2,18 @@
 
 import { useMutation } from "@tanstack/react-query";
 
-import { deleteTransaction } from "@/services/transactions";
+import { deleteTransactionAndGoalPurchase } from "@/services/goal-purchase";
 
 export function useDeleteTransaction(uid: string, ledgerId: string) {
   return useMutation({
-    mutationFn: (transactionId: string) => {
+    mutationFn: async (transactionId: string) => {
       if (!uid || !ledgerId) {
-        return Promise.reject(
-          new Error(
-            "Cannot delete transaction: user is not authenticated or ledger id is missing",
-          ),
+        throw new Error(
+          "Cannot delete transaction: user is not authenticated or ledger id is missing",
         );
       }
-      return deleteTransaction(uid, ledgerId, transactionId);
+      // A goal purchase linked to this expense goes with it.
+      await deleteTransactionAndGoalPurchase(uid, ledgerId, transactionId);
     },
   });
 }

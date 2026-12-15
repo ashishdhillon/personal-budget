@@ -6,15 +6,19 @@ import { currencyFormatter } from "@/lib/formatters";
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "./copy";
 
 export interface GoalProgressBarProps {
+  /** Funded so far, including what has been spent (see `computeGoalProgress`). */
   fundedAmount: number;
+  spentAmount: number;
   targetAmount: number;
 }
 
 export function GoalProgressBar({
   fundedAmount,
+  spentAmount,
   targetAmount,
 }: GoalProgressBarProps) {
   const isFullyFunded = targetAmount > 0 && fundedAmount >= targetAmount;
+  const isFullySpent = targetAmount > 0 && spentAmount >= targetAmount;
   const progressPercent = isFullyFunded
     ? 100
     : targetAmount > 0
@@ -46,11 +50,22 @@ export function GoalProgressBar({
               : "text-muted-foreground"
           }
         >
-          {isFullyFunded
-            ? GOALS_LIST_COPY.readyToPurchase
-            : GOAL_CARD_COPY.toGoLabel(currencyFormatter.format(amountToGo))}
+          {isFullySpent
+            ? GOAL_CARD_COPY.fullySpent
+            : isFullyFunded
+              ? GOALS_LIST_COPY.readyToPurchase
+              : GOAL_CARD_COPY.toGoLabel(currencyFormatter.format(amountToGo))}
         </span>
       </div>
+
+      {spentAmount > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {GOAL_CARD_COPY.spentLabel(
+            currencyFormatter.format(spentAmount),
+            currencyFormatter.format(Math.max(0, fundedAmount - spentAmount)),
+          )}
+        </p>
+      )}
     </div>
   );
 }

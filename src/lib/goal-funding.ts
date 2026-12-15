@@ -3,6 +3,7 @@ import {
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 import {
   applyLedgerTransaction,
@@ -145,7 +146,7 @@ export function computeZipfShares(
  *
  * Returns `undefined` when:
  * - `monthlyAllocation` is 0 or `share` is 0 (cannot project without income)
- * - The goal is already fully funded (`fundedAmount >= targetAmount`)
+ * - The goal has nothing left to fund (see `computeGoalProgress`)
  *
  * Prefer this function in loops where multiple goals share the same denominator
  * set — precompute shares with `computeZipfShares` and pass each goal's share
@@ -157,7 +158,7 @@ export function computeGoalEtaFromShare(
   monthlyAllocation: number,
   referenceDate: Date = new Date(),
 ): Date | undefined {
-  const remaining = goal.targetAmount - goal.fundedAmount;
+  const remaining = computeGoalProgress(goal).leftToFund;
   if (remaining <= 0) return undefined;
 
   const monthlyForGoal = monthlyAllocation * share;
@@ -178,7 +179,7 @@ export function computeGoalEtaFromShare(
  *
  * Returns `undefined` when:
  * - `monthlyAllocation` is 0 (cannot project without income data)
- * - The goal is already fully funded (`fundedAmount >= targetAmount`)
+ * - The goal has nothing left to fund (see `computeGoalProgress`)
  *
  * `allGoals` must include `goal` itself so that the Zipf denominator is
  * computed correctly across all competing goals.

@@ -12,8 +12,9 @@ type Story = StoryObj<typeof GoalPurchaseForm>;
 
 export const Default: Story = {
   args: {
+    ledgerCashBalance: 10000,
     ledgerName: "Primary",
-    targetAmount: 1500,
+    defaultAmount: 1500,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSubmit: () => {},
   },
@@ -21,8 +22,40 @@ export const Default: Story = {
 
 export const HighValueGoal: Story = {
   args: {
+    ledgerCashBalance: 30000,
     ledgerName: "Tech Fund",
-    targetAmount: 25000,
+    defaultAmount: 25000,
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSubmit: () => {},
+  },
+};
+
+export const AfterAPurchase: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    ledgerName: "Travel",
+    defaultAmount: 640,
+    startBlank: true,
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSubmit: () => {},
+  },
+};
+
+export const NotEnoughCash: Story = {
+  args: {
+    ledgerCashBalance: 500,
+    ledgerName: "Travel",
+    defaultAmount: 640,
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSubmit: () => {},
+  },
+};
+
+export const NothingLeftToSpend: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    ledgerName: "Travel",
+    defaultAmount: 0,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSubmit: () => {},
   },

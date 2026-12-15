@@ -52,6 +52,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 3500,
         priority: 1,
+        purchases: [],
       },
       {
         id: "goal-2",
@@ -60,6 +61,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 5000,
         fundedAmount: 1200,
         priority: 2,
+        purchases: [],
       },
     ],
   },
@@ -77,6 +79,7 @@ export const FullyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 10000,
         priority: 1,
+        purchases: [],
       },
     ],
   },
@@ -94,6 +97,7 @@ export const MixedStates: Story = {
         targetAmount: 10000,
         fundedAmount: 10000,
         priority: 1,
+        purchases: [],
       },
       {
         id: "goal-2",
@@ -102,6 +106,7 @@ export const MixedStates: Story = {
         targetAmount: 5000,
         fundedAmount: 1200,
         priority: 2,
+        purchases: [],
       },
       {
         id: "goal-3",
@@ -110,6 +115,7 @@ export const MixedStates: Story = {
         targetAmount: 25000,
         fundedAmount: 8000,
         priority: 3,
+        purchases: [],
       },
       {
         id: "goal-4",
@@ -118,6 +124,7 @@ export const MixedStates: Story = {
         targetAmount: 15000,
         fundedAmount: 15000,
         priority: 4,
+        purchases: [],
       },
     ],
   },

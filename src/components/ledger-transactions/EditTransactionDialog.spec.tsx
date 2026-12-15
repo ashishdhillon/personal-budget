@@ -9,11 +9,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  EditTransactionDialog,
-  EditTransactionDialogView,
-} from "./EditTransactionDialog";
+import { EditTransactionDialog } from "./EditTransactionDialog";
 import { EDIT_TRANSACTION_DIALOG_COPY } from "./EditTransactionDialog.copy";
+import { EditTransactionDialogView } from "./EditTransactionDialogView";
 
 afterEach(cleanup);
 
@@ -27,6 +25,8 @@ const defaultProps = {
   onAmountChange: vi.fn(),
   description: "Coffee",
   onDescriptionChange: vi.fn(),
+  notes: "",
+  onNotesChange: vi.fn(),
   dateError: undefined,
   amountError: undefined,
   descriptionError: undefined,
@@ -373,6 +373,7 @@ describe("EditTransactionDialog container — validation", () => {
       date: new Date("2024-03-15T00:00:00"),
       amount: 100,
       description: "Rent",
+      notes: "",
     });
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenCalledWith(false);

@@ -16,6 +16,7 @@ const baseGoal = {
   name: "Emergency Fund",
   targetAmount: 10000,
   priority: 1,
+  purchases: [],
 };
 
 export const PartiallyFunded: Story = {
@@ -48,6 +49,7 @@ export const ReadyToPurchase: Story = {
       targetAmount: 1500,
       fundedAmount: 1500,
       priority: 2,
+      purchases: [],
     },
     ledgerName: "Tech Fund",
   },
@@ -62,6 +64,7 @@ export const UnfundedHighPriority: Story = {
       targetAmount: 5000,
       fundedAmount: 0,
       priority: 1,
+      purchases: [],
     },
     ledgerName: "Travel",
   },

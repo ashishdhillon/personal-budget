@@ -13,7 +13,7 @@ import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
 import { computeMonthlyDepositRate } from "@/lib/goal-funding";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
-import { purchaseGoal } from "@/services/goal-purchase";
+import { completeGoal, purchaseGoal } from "@/services/goal-purchase";
 
 interface GoalPurchasePageProps {
   params: Promise<{ goalId: string }>;
@@ -89,6 +89,12 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   async function handleSubmit(data: PurchaseFormData) {
     if (!goal) return;
     await purchaseGoal(uid, goal, data);
+    if (data.isFinalPurchase) router.push("/goals");
+  }
+
+  async function handleComplete() {
+    if (!goal) return;
+    await completeGoal(uid, goal);
     router.push("/goals");
   }
 
@@ -99,8 +105,17 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerCashBalance={ledgerCashBalance}
         ledgerName={ledgerName}
         monthlyAllocation={monthlyAllocation}
+        purchaseEntries={Object.fromEntries(
+          transactions
+            .filter((tx) => tx.goalId === goal.id)
+            .map((tx) => [
+              tx.id,
+              { description: tx.description, notes: tx.notes },
+            ]),
+        )}
         referenceDate={referenceDate}
         siblingGoals={siblings}
+        onComplete={handleComplete}
         onSubmit={handleSubmit}
       />
     </div>

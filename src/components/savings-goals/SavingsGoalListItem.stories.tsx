@@ -40,6 +40,7 @@ const goal = {
   targetAmount: 10000,
   fundedAmount: 3500,
   priority: 1,
+  purchases: [],
 };
 
 export const Default: Story = {

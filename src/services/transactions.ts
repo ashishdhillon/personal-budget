@@ -59,12 +59,19 @@ export async function updateTransaction(
   uid: string,
   ledgerId: string,
   id: string,
-  data: Pick<BudgetLedgerTransaction, "date" | "amount" | "description">,
+  data: Pick<
+    BudgetLedgerTransaction,
+    "date" | "amount" | "description" | "notes"
+  >,
 ): Promise<void> {
   await update(transactionRef(uid, ledgerId, id), {
     date: data.date.toISOString(),
     amount: data.amount,
     description: data.description,
+    // Left alone when not given; a blank value removes the notes.
+    ...(data.notes !== undefined
+      ? { notes: data.notes.trim() === "" ? null : data.notes.trim() }
+      : {}),
   });
 }
 

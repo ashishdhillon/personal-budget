@@ -157,3 +157,31 @@ describe("updateTransaction", () => {
     expect(payload["type"]).toBeUndefined();
   });
 });
+
+describe("updateTransaction notes", () => {
+  async function updateWithNotes(notes: string | undefined) {
+    vi.mocked(update).mockResolvedValue(undefined);
+    await updateTransaction("uid-1", "ledger-1", "tx-1", {
+      date: new Date("2024-03-01T00:00:00.000Z"),
+      amount: 250,
+      description: "Airfare",
+      ...(notes !== undefined ? { notes } : {}),
+    });
+    return vi.mocked(update).mock.calls[0]![1] as Record<string, unknown>;
+  }
+
+  it("writes trimmed notes", async () => {
+    const payload = await updateWithNotes("  Booking ref QX4T7B  ");
+    expect(payload["notes"]).toBe("Booking ref QX4T7B");
+  });
+
+  it("removes the notes when they are cleared", async () => {
+    const payload = await updateWithNotes("   ");
+    expect(payload["notes"]).toBeNull();
+  });
+
+  it("leaves the notes alone when none are given", async () => {
+    const payload = await updateWithNotes(undefined);
+    expect("notes" in payload).toBe(false);
+  });
+});

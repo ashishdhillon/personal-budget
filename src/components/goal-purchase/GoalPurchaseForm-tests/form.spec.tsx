@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { currencyFormatter } from "@/lib/formatters";
 
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
-import { GoalPurchaseForm } from "./GoalPurchaseForm";
+import { GOAL_PURCHASE_FORM_COPY } from "../copy";
+import { GoalPurchaseForm } from "../GoalPurchaseForm";
 
 afterEach(cleanup);
 
@@ -13,8 +13,9 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the amount label", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -28,8 +29,9 @@ describe("GoalPurchaseForm — fields", () => {
     it("shows the date label", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -37,25 +39,13 @@ describe("GoalPurchaseForm — fields", () => {
     });
   });
 
-  describe("renders the note field", () => {
-    it("shows the note label", () => {
-      render(
-        <GoalPurchaseForm
-          ledgerName="Primary"
-          targetAmount={5000}
-          onSubmit={vi.fn()}
-        />,
-      );
-      expect(screen.getByText(GOAL_PURCHASE_FORM_COPY.noteLabel)).toBeDefined();
-    });
-  });
-
   describe("renders the expense note", () => {
     it("shows the ledger name in the expense note", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Travel Fund"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -64,11 +54,12 @@ describe("GoalPurchaseForm — fields", () => {
       ).toBeDefined();
     });
 
-    it("shows the formatted targetAmount in the expense note by default", () => {
+    it("shows the formatted default amount in the expense note", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Travel Fund"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -78,8 +69,9 @@ describe("GoalPurchaseForm — fields", () => {
     it("updates the expense note preview when the user edits the amount", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Travel Fund"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -97,8 +89,9 @@ describe("GoalPurchaseForm — actions", () => {
     it("renders a Cancel link pointing to /goals", () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -109,19 +102,20 @@ describe("GoalPurchaseForm — actions", () => {
     });
   });
 
-  describe("Mark purchased button calls onSubmit", () => {
+  describe("submit button calls onSubmit", () => {
     it("calls onSubmit when the submit button is clicked", async () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -133,8 +127,9 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -159,8 +154,9 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
@@ -181,8 +177,9 @@ describe("GoalPurchaseForm — actions", () => {
     it("shows an amount error when amount is cleared and submit is clicked", async () => {
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={vi.fn()}
         />,
       );
@@ -206,18 +203,19 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
       fireEvent.change(
-        screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.noteLabel),
+        screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.summaryLabel),
         { target: { value: "Studio Display refurb" } },
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -232,14 +230,15 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -255,14 +254,15 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockRejectedValue(new Error("network error"));
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name: GOAL_PURCHASE_FORM_COPY.submitButton,
+          name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
         }),
       );
       await vi.waitFor(() => {
@@ -279,13 +279,14 @@ describe("GoalPurchaseForm — actions", () => {
         .mockResolvedValue(undefined);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
       const button = screen.getByRole("button", {
-        name: GOAL_PURCHASE_FORM_COPY.submitButton,
+        name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
       });
       fireEvent.click(button);
       await vi.waitFor(() => {
@@ -309,13 +310,14 @@ describe("GoalPurchaseForm — actions", () => {
       const onSubmit = vi.fn().mockReturnValue(deferred);
       render(
         <GoalPurchaseForm
+          ledgerCashBalance={10000}
           ledgerName="Primary"
-          targetAmount={5000}
+          defaultAmount={5000}
           onSubmit={onSubmit}
         />,
       );
       const button = screen.getByRole("button", {
-        name: GOAL_PURCHASE_FORM_COPY.submitButton,
+        name: GOAL_PURCHASE_FORM_COPY.submitFinalButton,
       });
       fireEvent.click(button);
       await vi.waitFor(() => {

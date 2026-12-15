@@ -19,8 +19,11 @@ export const GOALS_LIST_COPY = {
 export const GOAL_CARD_COPY = {
   eyebrowSeparator: "·",
   fullyFunded: "Fully funded",
+  fullySpent: "All spent · mark it done",
   fundedLabel: (percent: number) => `${String(percent)}% funded`,
   ofTarget: (target: string) => `of ${target}`,
   priorityLabel: (n: number) => `P${String(n)}`,
+  spentLabel: (spent: string, stillFunded: string) =>
+    `${spent} spent · ${stillFunded} currently funded`,
   toGoLabel: (amount: string) => `${amount} to go`,
 } as const;

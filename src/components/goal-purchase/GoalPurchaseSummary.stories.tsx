@@ -1,0 +1,149 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+
+import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
+
+const meta: Meta<typeof GoalPurchaseSummary> = {
+  component: GoalPurchaseSummary,
+  title: "GoalPurchase/GoalPurchaseSummary",
+};
+
+export default meta;
+type Story = StoryObj<typeof GoalPurchaseSummary>;
+
+export const NothingSpent: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    purchaseEntries: {
+      t1: {
+        description: "Airfare",
+        notes: "Lisbon, return. Booking ref QX4T7B",
+      },
+      t2: { description: "Airport transfer" },
+    },
+    progress: {
+      coveredAmount: 1200,
+      fundedAvailable: 1200,
+      isFullyFunded: false,
+      leftToFund: 1800,
+      leftToSpend: 3000,
+      remainingTarget: 3000,
+      spentAmount: 0,
+    },
+    purchases: [],
+  },
+};
+
+export const PartlySpent: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    purchaseEntries: {
+      t1: {
+        description: "Airfare",
+        notes: "Lisbon, return. Booking ref QX4T7B",
+      },
+      t2: { description: "Airport transfer" },
+    },
+    progress: {
+      coveredAmount: 1200,
+      fundedAvailable: 474.5,
+      isFullyFunded: false,
+      leftToFund: 1800,
+      leftToSpend: 2274.5,
+      remainingTarget: 2274.5,
+      spentAmount: 725.5,
+    },
+    purchases: [
+      {
+        id: "p1",
+        amount: 640,
+        date: "2026-03-09",
+        transactionId: "t1",
+      },
+      {
+        id: "p2",
+        amount: 85.5,
+        date: "2026-04-02",
+        transactionId: "t2",
+      },
+    ],
+  },
+};
+
+export const SpentBeyondFunding: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    purchaseEntries: {
+      t1: {
+        description: "Airfare",
+        notes: "Lisbon, return. Booking ref QX4T7B",
+      },
+      t2: { description: "Airport transfer" },
+    },
+    progress: {
+      coveredAmount: 900,
+      fundedAvailable: 0,
+      isFullyFunded: false,
+      leftToFund: 2100,
+      leftToSpend: 2100,
+      remainingTarget: 2100,
+      spentAmount: 900,
+    },
+    purchases: [
+      { id: "p1", amount: 900, date: "2026-03-09", transactionId: "t1" },
+    ],
+  },
+};
+
+export const FundedBeyondCash: Story = {
+  args: {
+    ledgerCashBalance: 200,
+    purchaseEntries: {
+      t1: {
+        description: "Airfare",
+        notes: "Lisbon, return. Booking ref QX4T7B",
+      },
+      t2: { description: "Airport transfer" },
+    },
+    progress: {
+      coveredAmount: 1200,
+      fundedAvailable: 474.5,
+      isFullyFunded: false,
+      leftToFund: 1800,
+      leftToSpend: 2274.5,
+      remainingTarget: 2274.5,
+      spentAmount: 725.5,
+    },
+    purchases: [
+      {
+        id: "p1",
+        amount: 725.5,
+        date: "2026-03-09",
+        transactionId: "t1",
+      },
+    ],
+  },
+};
+
+export const SpentBeyondTarget: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    purchaseEntries: {
+      t1: {
+        description: "Airfare",
+        notes: "Lisbon, return. Booking ref QX4T7B",
+      },
+    },
+    progress: {
+      coveredAmount: 3150,
+      fundedAvailable: 0,
+      isFullyFunded: true,
+      leftToFund: 0,
+      leftToSpend: 0,
+      remainingTarget: -150,
+      spentAmount: 3150,
+    },
+    purchases: [
+      { id: "p1", amount: 3150, date: "2026-03-09", transactionId: "t1" },
+    ],
+  },
+};

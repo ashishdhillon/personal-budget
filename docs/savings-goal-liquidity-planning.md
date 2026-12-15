@@ -59,7 +59,7 @@ Goal = a bucket of draws + an optional undated residual ("optimistic headroom")
 
 - The liquidity schedule is the **union of all draws** across all goals — airfare (paid in March), hotel (financed over 6 months), activities (May) each contribute their own dated/amortized cash demand, with no special-casing.
 - A goal-level date is the degenerate case (a goal with one draw). Model the general list-of-draws **at the data layer now** and expose only single-purchase input in the v1 UI — retrofitting a schedule onto a scalar later is the painful path; starting with a length-1 list is free.
-- `targetAmount` becomes derived (Σ draws + buffer); `fundedAmount` stays the scalar saved-so-far. A draw is a **planned outflow** — when paid, it draws down funding and the remaining schedule re-plans.
+- `targetAmount` becomes derived (Σ draws + buffer); `fundedAmount` stays the scalar saved-so-far. A draw is a **planned outflow** — when paid, it draws down funding and the remaining schedule re-plans. The paid side exists today (#742): each goal stores its `purchases` (amount, date, linked ledger expense), and a paid purchase draws down the goal's _still-funded_ figure, derived as `max(fundedAmount, spent) - spent` from a `fundedAmount` that keeps counting spent money (see [`database-schema.md`](database-schema.md)). Dated future draws add to the same list.
 
 ### Liquidation policy → cash-demand schedule
 

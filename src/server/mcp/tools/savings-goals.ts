@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeGoalProgress } from "@/lib/goal-progress";
 import { ledgerIdSchema } from "@/lib/ledgers/schema";
 import * as savingsGoals from "@/server/data/savings-goals";
 
@@ -10,24 +12,35 @@ import { GOALS_READ } from "../scopes";
 const listSchema = z.object({ ledgerId: ledgerIdSchema });
 const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 
+// `fundedAmount` counts money already spent on the goal, so each goal also
+// carries the figures the app shows: spent, currently funded, left to fund
+// and the remaining target (target less spent, negative once spending passes it).
+function withProgress(goal: BudgetLedgerSavingsGoal) {
+  return { ...goal, progress: computeGoalProgress(goal) };
+}
+
 const listSavingsGoalsTool = defineTool({
   name: "list_savings_goals",
   title: "List savings goals",
-  description: "List all savings goals for a budget ledger.",
+  description:
+    "List all savings goals for a budget ledger, with each goal's purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
   inputSchema: listSchema,
   scopes: [GOALS_READ],
-  handler: (ctx, { ledgerId }) =>
-    savingsGoals.listSavingsGoals(ctx.uid, ledgerId),
+  handler: async (ctx, { ledgerId }) =>
+    (await savingsGoals.listSavingsGoals(ctx.uid, ledgerId)).map(withProgress),
 });
 
 const getSavingsGoalTool = defineTool({
   name: "get_savings_goal",
   title: "Get savings goal",
-  description: "Get a single savings goal from a budget ledger by its id.",
+  description:
+    "Get a single savings goal from a budget ledger by its id, with its purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
   inputSchema: getSchema,
   scopes: [GOALS_READ],
-  handler: (ctx, { ledgerId, id }) =>
-    savingsGoals.getSavingsGoal(ctx.uid, ledgerId, id),
+  handler: async (ctx, { ledgerId, id }) => {
+    const goal = await savingsGoals.getSavingsGoal(ctx.uid, ledgerId, id);
+    return goal === undefined ? undefined : withProgress(goal);
+  },
 });
 
 const savingsGoalTools = [getSavingsGoalTool, listSavingsGoalsTool];

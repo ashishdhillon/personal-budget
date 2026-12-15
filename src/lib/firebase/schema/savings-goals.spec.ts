@@ -12,6 +12,7 @@ describe("budgetLedgerSavingsGoalToFirebase", () => {
       targetAmount: 10000,
       fundedAmount: 2500,
       priority: 1,
+      purchases: [],
     });
     expect(result).toEqual({
       name: "Emergency Fund",
@@ -19,6 +20,63 @@ describe("budgetLedgerSavingsGoalToFirebase", () => {
       fundedAmount: 2500,
       priority: 1,
     });
+  });
+});
+
+describe("budgetLedgerSavingsGoalToFirebase purchases", () => {
+  it("stores purchases keyed by their id", () => {
+    const result = budgetLedgerSavingsGoalToFirebase({
+      name: "Trip",
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      priority: 1,
+      purchases: [
+        { id: "p1", amount: 640, date: "2026-03-09", transactionId: "txn-1" },
+      ],
+    });
+    expect(result.purchases).toEqual({
+      p1: { amount: 640, date: "2026-03-09", transactionId: "txn-1" },
+    });
+  });
+
+  it("omits purchases when there are none", () => {
+    const result = budgetLedgerSavingsGoalToFirebase({
+      name: "Trip",
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      priority: 1,
+      purchases: [],
+    });
+    expect("purchases" in result).toBe(false);
+  });
+});
+
+describe("firebaseToBudgetLedgerSavingsGoal purchases", () => {
+  it("reads purchases oldest first", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Trip",
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      priority: 1,
+      purchases: {
+        later: { amount: 80, date: "2026-05-01", transactionId: "txn-2" },
+        earlier: { amount: 640, date: "2026-03-09" },
+      },
+    });
+    expect(result.purchases).toEqual([
+      { id: "earlier", amount: 640, date: "2026-03-09" },
+      { id: "later", amount: 80, date: "2026-05-01", transactionId: "txn-2" },
+    ]);
+  });
+
+  it("has no purchases when the record stores none", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Trip",
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      priority: 1,
+    });
+    expect(result.purchases).toEqual([]);
   });
 });
 
@@ -52,6 +110,7 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
       targetAmount: 50000,
       fundedAmount: 12000,
       priority: 1,
+      purchases: [],
     };
     const firebase = budgetLedgerSavingsGoalToFirebase(original);
     const result = firebaseToBudgetLedgerSavingsGoal(

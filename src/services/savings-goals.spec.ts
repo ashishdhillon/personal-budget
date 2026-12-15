@@ -71,6 +71,7 @@ describe("getSavingsGoals", () => {
       targetAmount: 5000,
       fundedAmount: 1000,
       priority: 1,
+      purchases: [],
     });
   });
 });
@@ -86,6 +87,7 @@ describe("createSavingsGoal", () => {
       targetAmount: 2000,
       fundedAmount: 0,
       priority: 2,
+      purchases: [],
     });
 
     expect(push).toHaveBeenCalledWith(mockRef);
@@ -102,6 +104,7 @@ describe("createSavingsGoal", () => {
         targetAmount: 2000,
         fundedAmount: 0,
         priority: 2,
+        purchases: [],
       }),
     ).rejects.toThrow("Failed to generate savings goal key");
   });

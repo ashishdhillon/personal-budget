@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "./copy";
 import { GoalProgressBar } from "./GoalProgressBar";
@@ -15,8 +16,8 @@ export interface GoalCardProps {
 }
 
 export function GoalCard({ goal, ledgerName }: GoalCardProps) {
-  const isFullyFunded =
-    goal.targetAmount > 0 && goal.fundedAmount >= goal.targetAmount;
+  const { coveredAmount, isFullyFunded, spentAmount } =
+    computeGoalProgress(goal);
 
   return (
     <Link href={`/goals/${goal.id}/purchase`} className="block">
@@ -43,7 +44,8 @@ export function GoalCard({ goal, ledgerName }: GoalCardProps) {
         )}
 
         <GoalProgressBar
-          fundedAmount={goal.fundedAmount}
+          fundedAmount={coveredAmount}
+          spentAmount={spentAmount}
           targetAmount={goal.targetAmount}
         />
       </Card>

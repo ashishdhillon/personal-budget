@@ -1,0 +1,184 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { GoalProgress } from "@/lib/goal-progress";
+
+import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "./copy";
+import type { PurchaseEntry } from "./GoalPurchaseSummary";
+import { GoalPurchaseSummary } from "./GoalPurchaseSummary";
+
+afterEach(cleanup);
+
+function makeProgress(overrides: Partial<GoalProgress> = {}): GoalProgress {
+  return {
+    coveredAmount: 1200,
+    fundedAvailable: 474.5,
+    isFullyFunded: false,
+    leftToFund: 1800,
+    leftToSpend: 2274.5,
+    remainingTarget: 2274.5,
+    spentAmount: 725.5,
+    ...overrides,
+  };
+}
+
+function figure(label: string): string | undefined {
+  return screen.getByText(label).nextElementSibling?.textContent ?? undefined;
+}
+
+describe("GoalPurchaseSummary", () => {
+  it("shows what has been spent", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[]}
+      />,
+    );
+    expect(figure(COPY.spentLabel)).toBe("$725.50");
+  });
+
+  it("shows what is currently funded", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[]}
+      />,
+    );
+    expect(figure(COPY.fundedLabel)).toBe("$474.50");
+  });
+
+  it("shows what is left of the target after spending", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[]}
+      />,
+    );
+    expect(figure(COPY.remainingTargetLabel)).toBe("$2,274.50");
+  });
+
+  it("shows a negative remaining target once spending passes it", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress({ remainingTarget: -150 })}
+        purchases={[]}
+      />,
+    );
+    expect(figure(COPY.remainingTargetLabel)).toBe("-$150.00");
+  });
+
+  it("marks a negative remaining target in red", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress({ remainingTarget: -150 })}
+        purchases={[]}
+      />,
+    );
+    expect(
+      screen.getByText(COPY.remainingTargetLabel).nextElementSibling?.className,
+    ).toContain("text-destructive");
+  });
+
+  it("says when nothing has been spent", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[]}
+      />,
+    );
+    expect(screen.getByText(COPY.emptyPurchases)).toBeDefined();
+  });
+
+  it("lists each purchase with its day and amount", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[
+          { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("listitem").textContent).toBe("Mar 9, 2026$640.00");
+  });
+
+  it("marks a purchase with no ledger expense", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress()}
+        purchases={[{ id: "p1", amount: 640, date: "2026-03-09" }]}
+      />,
+    );
+    expect(screen.getByRole("listitem").textContent).toBe(
+      `${COPY.unlinkedPurchase("Mar 9, 2026")}$640.00`,
+    );
+  });
+});
+
+describe("GoalPurchaseSummary — purchase summaries and notes", () => {
+  function renderWithEntry(entry: PurchaseEntry) {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{ t1: entry }}
+        progress={makeProgress()}
+        purchases={[
+          { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
+        ]}
+      />,
+    );
+  }
+
+  it("titles each purchase with its ledger expense's summary", () => {
+    renderWithEntry({ description: "Airfare" });
+    expect(screen.getByText("Airfare")).toBeDefined();
+  });
+
+  it("shows the expense's notes under the title", () => {
+    renderWithEntry({ description: "Airfare", notes: "Booking ref QX4T7B" });
+    expect(screen.getByText("Booking ref QX4T7B")).toBeDefined();
+  });
+});
+
+describe("GoalPurchaseSummary — still funded beyond the ledger's cash", () => {
+  function renderWithCash(ledgerCashBalance: number) {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={ledgerCashBalance}
+        purchaseEntries={{}}
+        progress={makeProgress({ fundedAvailable: 474.5 })}
+        purchases={[]}
+      />,
+    );
+  }
+
+  it("explains a still-funded amount larger than the cash", () => {
+    renderWithCash(100);
+    expect(screen.getByText(COPY.fundedBeyondCash("$100.00"))).toBeDefined();
+  });
+
+  it("adds nothing when the cash covers what is still funded", () => {
+    renderWithCash(474.5);
+    expect(screen.queryByText(COPY.fundedBeyondCash("$474.50"))).toBeNull();
+  });
+
+  it("counts an overspent ledger as having no cash", () => {
+    renderWithCash(-50);
+    expect(screen.getByText(COPY.fundedBeyondCash("$0.00"))).toBeDefined();
+  });
+});

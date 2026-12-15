@@ -18,6 +18,7 @@ function makeGoal(
     targetAmount: 5000,
     fundedAmount: 1000,
     priority: 2,
+    purchases: [],
     ...overrides,
   };
 }
@@ -174,5 +175,25 @@ describe("GoalCard — navigation", () => {
       const link = screen.getByRole("link");
       expect(link.getAttribute("href")).toBe("/goals/goal-abc/purchase");
     });
+  });
+});
+
+describe("GoalCard — purchases", () => {
+  it("shows what has been spent on a partly bought goal", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({
+          targetAmount: 3000,
+          fundedAmount: 1200,
+          purchases: [
+            { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
+          ],
+        })}
+        ledgerName="Travel"
+      />,
+    );
+    expect(
+      screen.getByText(GOAL_CARD_COPY.spentLabel("$640.00", "$560.00")),
+    ).toBeDefined();
   });
 });

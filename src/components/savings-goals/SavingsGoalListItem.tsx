@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 import { SAVINGS_GOAL_LIST_COPY, SAVINGS_GOAL_LIST_ITEM_COPY } from "./copy";
 import { EditSavingsGoalDialog } from "./EditSavingsGoalDialog";
@@ -64,12 +65,11 @@ export function SavingsGoalListItemView({
   onEdit,
   onReorder,
 }: SavingsGoalListItemViewProps) {
-  const isFunded =
-    goal.targetAmount > 0 && goal.fundedAmount >= goal.targetAmount;
+  const { coveredAmount, isFullyFunded: isFunded } = computeGoalProgress(goal);
   const progressPercent = isFunded
     ? 100
     : goal.targetAmount > 0
-      ? Math.min(99, Math.floor((goal.fundedAmount / goal.targetAmount) * 100))
+      ? Math.min(99, Math.floor((coveredAmount / goal.targetAmount) * 100))
       : 0;
   const progressLabel = isFunded
     ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
@@ -85,7 +85,7 @@ export function SavingsGoalListItemView({
         {currencyFormatter.format(goal.targetAmount)}
       </td>
       <td className="px-4 py-3 text-right font-mono text-sm">
-        {currencyFormatter.format(goal.fundedAmount)}
+        {currencyFormatter.format(coveredAmount)}
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">

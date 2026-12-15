@@ -30,14 +30,21 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
         date            string        ISO 8601 timestamp
         amount          number        Transaction amount; sign is not enforced by the schema layer
         description     string        Free-text description
+        goalId          string|absent  Optional. The savings goal in budgetLedgerSavingsGoals/{ledgerId} this expense was a purchase for; set on every goal purchase, the final one included, and kept after the goal closes
+        notes           string|absent  Optional. Longer detail kept with the expense, such as a booking reference; description stays the short label. Set from a goal purchase's notes and editable from the ledger's edit dialog; absent when blank, and removed when cleared
 
   budgetLedgerSavingsGoals/
     {ledgerId}/
       {goalId}/
         name            string        Display name (e.g. "Emergency Fund")
         targetAmount    number        Total amount to save toward this goal
-        fundedAmount    number        Amount currently funded
+        fundedAmount    number        Everything set aside for the goal so far, including what has since been spent on it
         priority        number        Integer; lower value = higher priority
+        purchases/      map|absent    Optional. Money spent on the goal so far, one entry per purchase; absent when none
+          {purchaseId}/
+            amount        number      Amount spent
+            date          string      Calendar day of the purchase, "YYYY-MM-DD"
+            transactionId string|absent  Optional. The ledger expense in budgetLedgerTransactions/{ledgerId} that recorded it
 
   annuities/
     {annuityId}/
@@ -109,4 +116,5 @@ Whether a breaking change to this schema needs a migration depends on the launch
 - `creditCards`, `cardId` and `cardBalances` were added without a migration. Expenses saved before them keep their type: `running-balance`, or `not-set-aside` without a `cardId`, still counts as it did until the user edits the expense. The app no longer writes either.
 - `isFixed` was added without a migration. Saving the current month again stores a fixed expense's current amount. A past month keeps the amount it was saved with, however often it is saved, and takes the current one only if it has none.
 - A saved reconciliation keys its balances by account, card, expense and holding id only; it does not copy names, tiers, expense types or holding details. `expenseAmounts` can include an amount entered before its expense became `not-set-aside`, which counts toward no target, so take the targets from `result.tierTargets` rather than adding up the amounts. A month whose accounts were later renamed, re-tiered or deleted can be broken down by tier only through `result.cashBalances`, which only complete saves carry. A record without `result` is a partial save, and history charts should skip it.
+- A savings goal is paid for in one or more `purchases` (#742). A purchase recorded in the app is also an expense in the goal's ledger, linked by `transactionId`, and the expense names its goal in `goalId`, so code that reads only transactions can tell a goal purchase from other spending; editing that expense updates the purchase, and deleting it removes the purchase. A purchase without a `transactionId` is reserved for purchases planned ahead (#402). `fundedAmount` counts spent money as well, so a purchase leaves what is left to fund unchanged: spent is the total of `purchases`, currently funded is `max(fundedAmount, spent) - spent`, left to fund is `targetAmount - max(fundedAmount, spent)`, and the remaining target shown on the goal is `targetAmount - spent`, negative once spending passes the target. A goal purchase keeps its short summary in the expense's `description` and longer detail in its `notes`. So funding added while more has been spent than funded first repays that spending, and counts towards the target only once `fundedAmount` passes what was spent. A goal closes, and is deleted, only when the user marks it done, with or without a final purchase. `purchases` was added without a migration, as an optional map that existing goals read as empty.
 - Optional fields that Firebase cannot store as `undefined` are written as `null` in the Firebase layer and converted back to `undefined` in the domain layer by the serialization helpers.

@@ -3,11 +3,11 @@
 import { useMutation } from "@tanstack/react-query";
 
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { updateTransaction } from "@/services/transactions";
+import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
 
 type UpdateTransactionInput = Pick<
   BudgetLedgerTransaction,
-  "date" | "amount" | "description"
+  "date" | "amount" | "description" | "notes"
 >;
 
 interface UpdateTransactionArgs {
@@ -17,13 +17,12 @@ interface UpdateTransactionArgs {
 
 export function useUpdateTransaction(uid: string, ledgerId: string) {
   return useMutation({
-    mutationFn: ({ id, data }: UpdateTransactionArgs) => {
+    mutationFn: async ({ id, data }: UpdateTransactionArgs) => {
       if (!uid || !ledgerId) {
-        return Promise.reject(
-          new Error("Cannot update transaction: missing uid or ledgerId"),
-        );
+        throw new Error("Cannot update transaction: missing uid or ledgerId");
       }
-      return updateTransaction(uid, ledgerId, id, data);
+      // A goal purchase linked to this expense follows its amount and date.
+      await updateTransactionAndGoalPurchase(uid, ledgerId, id, data);
     },
   });
 }

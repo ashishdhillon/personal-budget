@@ -10,6 +10,8 @@ export const EDIT_TRANSACTION_DIALOG_COPY = {
   descriptionLabel: "Description",
   descriptionPlaceholder: "e.g. Groceries",
   descriptionRequiredError: "Description is required.",
+  notesLabel: "Notes",
+  notesPlaceholder: "Details worth keeping, like a booking reference",
   submitButton: "Save",
   submitError: "Failed to save. Please try again.",
   submittingButton: "Saving…",

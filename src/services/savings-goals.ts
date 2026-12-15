@@ -61,7 +61,7 @@ export async function updateSavingsGoal(
   uid: string,
   ledgerId: string,
   id: string,
-  data: Partial<Omit<BudgetLedgerSavingsGoal, "id" | "ledgerId">>,
+  data: Partial<Omit<BudgetLedgerSavingsGoal, "id" | "ledgerId" | "purchases">>,
 ): Promise<void> {
   const updates: Partial<FirebaseBudgetLedgerSavingsGoal> = {};
   if (data.name !== undefined) {

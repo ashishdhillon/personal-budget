@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 import { GOALS_LIST_COPY } from "./copy";
 import { GoalCard } from "./GoalCard";
@@ -22,7 +23,7 @@ export function GoalsListView({
   error,
 }: GoalsListViewProps) {
   const fullyFunded = goals.filter(
-    (g) => g.targetAmount > 0 && g.fundedAmount >= g.targetAmount,
+    (g) => computeGoalProgress(g).isFullyFunded,
   ).length;
 
   return (

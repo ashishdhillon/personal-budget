@@ -100,6 +100,7 @@ export default function LedgerDetailPage() {
       targetAmount,
       fundedAmount: 0,
       priority: savingsGoals.length + 1,
+      purchases: [],
     });
   };
 
@@ -170,6 +171,7 @@ export default function LedgerDetailPage() {
           initialDate={editingTransaction.date}
           initialAmount={editingTransaction.amount}
           initialDescription={editingTransaction.description}
+          initialNotes={editingTransaction.notes}
         />
       )}
     </>

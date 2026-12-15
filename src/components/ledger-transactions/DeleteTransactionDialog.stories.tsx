@@ -1,0 +1,21 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
+
+import { DeleteTransactionDialog } from "./DeleteTransactionDialog";
+
+const meta: Meta<typeof DeleteTransactionDialog> = {
+  component: DeleteTransactionDialog,
+  title: "Ledgers/DeleteTransactionDialog",
+  args: { open: true, onConfirm: fn(), onOpenChange: fn() },
+};
+
+export default meta;
+type Story = StoryObj<typeof DeleteTransactionDialog>;
+
+export const Default: Story = {};
+
+export const GoalPurchase: Story = {
+  args: { goalName: "Vacation" },
+};
+
+export const ClosedGoalPurchase: Story = { args: { isGoalClosed: true } };
