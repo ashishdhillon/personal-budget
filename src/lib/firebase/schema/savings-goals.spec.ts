@@ -12,6 +12,7 @@ describe("budgetLedgerSavingsGoalToFirebase", () => {
       targetAmount: 10000,
       fundedAmount: 2500,
       priority: 1,
+      kind: "single",
       purchases: [],
     });
     expect(result).toEqual({
@@ -19,6 +20,7 @@ describe("budgetLedgerSavingsGoalToFirebase", () => {
       targetAmount: 10000,
       fundedAmount: 2500,
       priority: 1,
+      kind: "single",
     });
   });
 });
@@ -30,6 +32,7 @@ describe("budgetLedgerSavingsGoalToFirebase purchases", () => {
       targetAmount: 3000,
       fundedAmount: 1200,
       priority: 1,
+      kind: "single",
       purchases: [
         { id: "p1", amount: 640, date: "2026-03-09", transactionId: "txn-1" },
       ],
@@ -45,6 +48,7 @@ describe("budgetLedgerSavingsGoalToFirebase purchases", () => {
       targetAmount: 3000,
       fundedAmount: 1200,
       priority: 1,
+      kind: "single",
       purchases: [],
     });
     expect("purchases" in result).toBe(false);
@@ -58,6 +62,7 @@ describe("firebaseToBudgetLedgerSavingsGoal purchases", () => {
       targetAmount: 3000,
       fundedAmount: 1200,
       priority: 1,
+      kind: "single",
       purchases: {
         later: { amount: 80, date: "2026-05-01", transactionId: "txn-2" },
         earlier: { amount: 640, date: "2026-03-09" },
@@ -110,6 +115,8 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
       targetAmount: 50000,
       fundedAmount: 12000,
       priority: 1,
+      kind: "multi" as const,
+      closedAt: "2026-04-02",
       purchases: [],
     };
     const firebase = budgetLedgerSavingsGoalToFirebase(original);
@@ -122,6 +129,8 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
     expect(result.targetAmount).toBe(original.targetAmount);
     expect(result.fundedAmount).toBe(original.fundedAmount);
     expect(result.priority).toBe(original.priority);
+    expect(result.kind).toBe("multi");
+    expect(result.closedAt).toBe("2026-04-02");
   });
 
   it("defaults fundedAmount to 0 when absent from a pre-migration record", () => {
@@ -142,5 +151,72 @@ describe("firebaseToBudgetLedgerSavingsGoal", () => {
         priority: 1,
       }),
     ).toThrow();
+  });
+});
+
+describe("firebaseToBudgetLedgerSavingsGoal kind and closing", () => {
+  it("reads a goal stored without a kind or purchases as single-purchase", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Laptop",
+      targetAmount: 1500,
+      priority: 1,
+    });
+    expect(result.kind).toBe("single");
+  });
+
+  it("reads a goal stored with purchases but no kind as multi-purchase", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Trip",
+      targetAmount: 3000,
+      priority: 1,
+      purchases: { p1: { amount: 400, date: "2026-03-09" } },
+    });
+    expect(result.kind).toBe("multi");
+  });
+
+  it("rejects a closing day that is not a calendar day", () => {
+    expect(() =>
+      firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+        name: "Laptop",
+        targetAmount: 1500,
+        priority: 1,
+        closedAt: "yesterday",
+      }),
+    ).toThrow();
+  });
+
+  it("reads a goal stored without closedAt as open", () => {
+    const result = firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+      name: "Laptop",
+      targetAmount: 1500,
+      priority: 1,
+      kind: "multi",
+    });
+    expect("closedAt" in result).toBe(false);
+  });
+
+  it("rejects an unknown kind", () => {
+    expect(() =>
+      firebaseToBudgetLedgerSavingsGoal("goal-1", "ledger-1", {
+        name: "Laptop",
+        targetAmount: 1500,
+        priority: 1,
+        kind: "several",
+      }),
+    ).toThrow();
+  });
+});
+
+describe("budgetLedgerSavingsGoalToFirebase closing", () => {
+  it("omits closedAt for an open goal", () => {
+    const result = budgetLedgerSavingsGoalToFirebase({
+      name: "Laptop",
+      targetAmount: 1500,
+      fundedAmount: 0,
+      priority: 1,
+      kind: "single",
+      purchases: [],
+    });
+    expect("closedAt" in result).toBe(false);
   });
 });

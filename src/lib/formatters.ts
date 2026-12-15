@@ -9,6 +9,18 @@ export const dateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 
+const calendarDayFormatter = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/** A `YYYY-MM-DD` day for display; it has no timezone, so format it as UTC. */
+export function formatCalendarDay(day: string): string {
+  return calendarDayFormatter.format(new Date(`${day}T00:00:00Z`));
+}
+
 export const monthYearFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",

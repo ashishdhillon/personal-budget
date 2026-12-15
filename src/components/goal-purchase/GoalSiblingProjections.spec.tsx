@@ -18,6 +18,7 @@ function makeGoal(
     targetAmount: 1000,
     fundedAmount: 0,
     priority: 1,
+    kind: "single",
     purchases: [],
     ...overrides,
   };

@@ -57,6 +57,14 @@ export function buildProfiles() {
             goalId: "vacation",
             notes: "Lisbon, return. Booking ref QX4T7B",
           },
+          // The one purchase of the closed Concert tickets goal.
+          "tx-3": {
+            type: "expense",
+            date: "2026-02-20T12:00:00.000Z",
+            amount: 150,
+            description: "Concert tickets",
+            goalId: "concert-tickets",
+          },
         },
         "long-term": {
           "tx-1": {
@@ -88,6 +96,7 @@ export function buildProfiles() {
             targetAmount: 9000,
             fundedAmount: 1500,
             priority: 1,
+            kind: "single",
           },
           // Partly bought: $400 of its $900 funding is spent on airfare.
           vacation: {
@@ -95,11 +104,29 @@ export function buildProfiles() {
             targetAmount: 3000,
             fundedAmount: 900,
             priority: 2,
+            kind: "multi",
             purchases: {
               airfare: {
                 amount: 400,
                 date: "2026-03-09",
                 transactionId: "tx-2",
+              },
+            },
+          },
+          // Closed by its one purchase; listed under Completed Goals. A
+          // closed goal's priority no longer counts.
+          "concert-tickets": {
+            name: "Concert tickets",
+            targetAmount: 150,
+            fundedAmount: 150,
+            priority: 3,
+            kind: "single",
+            closedAt: "2026-02-20",
+            purchases: {
+              tickets: {
+                amount: 150,
+                date: "2026-02-20",
+                transactionId: "tx-3",
               },
             },
           },
@@ -172,6 +199,7 @@ export function buildProfiles() {
             targetAmount: 1200,
             fundedAmount: 1200,
             priority: 1,
+            kind: "single",
           },
         },
       },

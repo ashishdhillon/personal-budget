@@ -3,7 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/components/ui/tabs";
+import {
+  type BudgetLedgerSavingsGoal,
+  isGoalOpen,
+} from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 import { GOALS_LIST_COPY } from "./copy";
@@ -16,13 +20,40 @@ export interface GoalsListViewProps {
   error?: Error;
 }
 
+interface GoalGridProps {
+  emptyMessage: string;
+  goals: BudgetLedgerSavingsGoal[];
+  ledgerNames: Record<string, string>;
+}
+
+function GoalGrid({ emptyMessage, goals, ledgerNames }: GoalGridProps) {
+  return goals.length === 0 ? (
+    <p className="py-12 text-center text-muted-foreground">{emptyMessage}</p>
+  ) : (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {goals.map((goal) => (
+        <GoalCard
+          key={goal.id}
+          goal={goal}
+          ledgerName={ledgerNames[goal.ledgerId] ?? goal.ledgerId}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function GoalsListView({
   goals,
   ledgerNames,
   isLoading,
   error,
 }: GoalsListViewProps) {
-  const fullyFunded = goals.filter(
+  const openGoals = goals.filter(isGoalOpen);
+  // Most recently closed first.
+  const closedGoals = goals
+    .filter((g) => !isGoalOpen(g))
+    .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
+  const fullyFunded = openGoals.filter(
     (g) => computeGoalProgress(g).isFullyFunded,
   ).length;
 
@@ -35,7 +66,7 @@ export function GoalsListView({
           </h1>
           {!isLoading && error === undefined && (
             <p className="text-sm text-muted-foreground">
-              {GOALS_LIST_COPY.goalCount(goals.length)}
+              {GOALS_LIST_COPY.goalCount(openGoals.length)}
               {" · "}
               {GOALS_LIST_COPY.fullyFundedCount(fullyFunded)}
               {" · "}
@@ -96,20 +127,31 @@ export function GoalsListView({
             <Skeleton className="h-full w-full" />
           </Card>
         </div>
-      ) : goals.length === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">
-          {GOALS_LIST_COPY.emptyStateMessage}
-        </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {goals.map((goal) => (
-            <GoalCard
-              key={goal.id}
-              goal={goal}
-              ledgerName={ledgerNames[goal.ledgerId] ?? goal.ledgerId}
+        <TabsRoot defaultValue="open" className="flex flex-col gap-4">
+          <TabsList>
+            <TabsTab value="open">
+              {GOALS_LIST_COPY.openTab(openGoals.length)}
+            </TabsTab>
+            <TabsTab value="completed">
+              {GOALS_LIST_COPY.completedTab(closedGoals.length)}
+            </TabsTab>
+          </TabsList>
+          <TabsPanel value="open">
+            <GoalGrid
+              emptyMessage={GOALS_LIST_COPY.emptyStateMessage}
+              goals={openGoals}
+              ledgerNames={ledgerNames}
             />
-          ))}
-        </div>
+          </TabsPanel>
+          <TabsPanel value="completed">
+            <GoalGrid
+              emptyMessage={GOALS_LIST_COPY.completedEmptyMessage}
+              goals={closedGoals}
+              ledgerNames={ledgerNames}
+            />
+          </TabsPanel>
+        </TabsRoot>
       )}
     </div>
   );

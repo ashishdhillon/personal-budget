@@ -23,7 +23,7 @@ const listSavingsGoalsTool = defineTool({
   name: "list_savings_goals",
   title: "List savings goals",
   description:
-    "List all savings goals for a budget ledger, with each goal's purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
+    "List all savings goals for a budget ledger, open and closed, with each goal's kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
   inputSchema: listSchema,
   scopes: [GOALS_READ],
   handler: async (ctx, { ledgerId }) =>
@@ -34,7 +34,7 @@ const getSavingsGoalTool = defineTool({
   name: "get_savings_goal",
   title: "Get savings goal",
   description:
-    "Get a single savings goal from a budget ledger by its id, with its purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
+    "Get a single savings goal from a budget ledger by its id, with its kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
   inputSchema: getSchema,
   scopes: [GOALS_READ],
   handler: async (ctx, { ledgerId, id }) => {

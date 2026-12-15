@@ -32,17 +32,17 @@ describe("DeleteTransactionDialog", () => {
     ).toBeDefined();
   });
 
-  it("says when the expense's goal has closed", () => {
+  it("says when the expense's goal was deleted", () => {
     render(
       <DeleteTransactionDialog
-        isGoalClosed
+        isGoalDeleted
         open
         onConfirm={vi.fn()}
         onOpenChange={vi.fn()}
       />,
     );
     expect(
-      screen.getByText(COPY.deleteClosedGoalPurchaseDescription),
+      screen.getByText(COPY.deleteDeletedGoalPurchaseDescription),
     ).toBeDefined();
   });
 

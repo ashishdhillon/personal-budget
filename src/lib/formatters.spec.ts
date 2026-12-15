@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { currencyFormatter } from "./formatters";
+import { currencyFormatter, formatCalendarDay } from "./formatters";
 
 describe("currencyFormatter — shared USD formatter", () => {
   it("formats a whole dollar amount in en-US USD style", () => {
@@ -13,5 +13,11 @@ describe("currencyFormatter — shared USD formatter", () => {
 
   it("formats zero correctly", () => {
     expect(currencyFormatter.format(0)).toBe("$0.00");
+  });
+});
+
+describe("formatCalendarDay", () => {
+  it("writes the stored day, whatever the reader's timezone", () => {
+    expect(formatCalendarDay("2026-03-01")).toBe("Mar 1, 2026");
   });
 });

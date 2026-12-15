@@ -123,6 +123,35 @@ describe("LedgerDetailView — content", () => {
       expect(screen.getByText("Emergency Fund")).toBeDefined();
       expect(screen.getByText("Vacation")).toBeDefined();
     });
+
+    it("leaves closed goals out of the list", () => {
+      const goals = [
+        makeGoal({ id: "g1", name: "Emergency Fund" }),
+        makeGoal({ id: "g2", name: "Concert", closedAt: "2026-02-20" }),
+      ];
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger()}
+          savingsGoals={goals}
+        />,
+      );
+      expect(screen.queryByText("Concert")).toBeNull();
+    });
+
+    it("counts only open goals in the header", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeSimpleLedger()}
+          savingsGoals={[
+            makeGoal({ id: "g1" }),
+            makeGoal({ id: "g2", closedAt: "2026-02-20" }),
+          ]}
+        />,
+      );
+      expect(screen.getByText(LEDGER_DETAIL_COPY.headerGoals(1))).toBeDefined();
+    });
   });
 
   describe("cash and investment split", () => {

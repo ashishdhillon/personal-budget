@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+/**
+ * How a goal is paid for: a single-purchase goal closes when its purchase is
+ * recorded; a multi-purchase goal stays open until the user closes it.
+ */
+export const SAVINGS_GOAL_KINDS = ["multi", "single"] as const;
+export type SavingsGoalKind = (typeof SAVINGS_GOAL_KINDS)[number];
+
 const FirebaseSavingsGoalPurchaseSchema = z.object({
   amount: z.number(),
   date: z.string(),
@@ -12,6 +19,12 @@ const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   fundedAmount: z.number().default(0),
   priority: z.number(),
   purchases: z.record(z.string(), FirebaseSavingsGoalPurchaseSchema).optional(),
+  // Absent on goals saved before kinds existed; see the converter.
+  kind: z.enum(SAVINGS_GOAL_KINDS).optional(),
+  closedAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 export type FirebaseSavingsGoalPurchase = z.infer<
@@ -47,6 +60,18 @@ export interface BudgetLedgerSavingsGoal {
   priority: number;
   /** Purchases made towards the goal, oldest first. */
   purchases: SavingsGoalPurchase[];
+  kind: SavingsGoalKind;
+  /**
+   * The calendar day the goal closed, as `YYYY-MM-DD`; absent while it is
+   * open. A closed goal keeps its purchases but takes no part in funding, and
+   * its `priority` is no longer meaningful.
+   */
+  closedAt?: string;
+}
+
+/** Whether the goal is still open: taking funding and purchases. */
+export function isGoalOpen(goal: Pick<BudgetLedgerSavingsGoal, "closedAt">) {
+  return goal.closedAt === undefined;
 }
 
 export function savingsGoalPurchaseToFirebase(
@@ -69,6 +94,8 @@ export function budgetLedgerSavingsGoalToFirebase(
     targetAmount: goal.targetAmount,
     fundedAmount: goal.fundedAmount,
     priority: goal.priority,
+    kind: goal.kind,
+    ...(goal.closedAt !== undefined ? { closedAt: goal.closedAt } : {}),
     ...(goal.purchases.length > 0
       ? {
           purchases: Object.fromEntries(
@@ -95,6 +122,12 @@ export function firebaseToBudgetLedgerSavingsGoal(
     targetAmount: parsed.targetAmount,
     fundedAmount: parsed.fundedAmount,
     priority: parsed.priority,
+    // A goal saved before kinds existed stayed open across purchases, so one
+    // with purchases reads as multi-purchase.
+    kind:
+      parsed.kind ??
+      (Object.keys(parsed.purchases ?? {}).length > 0 ? "multi" : "single"),
+    ...(parsed.closedAt !== undefined ? { closedAt: parsed.closedAt } : {}),
     purchases: Object.entries(parsed.purchases ?? {})
       .map(([purchaseId, purchase]) => ({
         id: purchaseId,

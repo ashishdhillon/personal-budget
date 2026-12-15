@@ -34,6 +34,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 3500,
         priority: 1,
+        kind: "single",
         purchases: [],
       },
       {
@@ -43,6 +44,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 2000,
         fundedAmount: 750,
         priority: 2,
+        kind: "single",
         purchases: [],
       },
       {
@@ -52,6 +54,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 15000,
         fundedAmount: 1000,
         priority: 3,
+        kind: "single",
         purchases: [],
       },
     ],
@@ -70,6 +73,7 @@ export const FullyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 10000,
         priority: 1,
+        kind: "single",
         purchases: [],
       },
       {
@@ -79,6 +83,7 @@ export const FullyFunded: Story = {
         targetAmount: 2000,
         fundedAmount: 2000,
         priority: 2,
+        kind: "single",
         purchases: [],
       },
     ],

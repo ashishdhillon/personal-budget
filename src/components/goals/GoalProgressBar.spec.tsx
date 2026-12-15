@@ -160,7 +160,7 @@ describe("GoalProgressBar — fully funded indicator", () => {
     ).toBeNull();
   });
 
-  it("says a fully spent goal is ready to mark done", () => {
+  it("says a fully spent goal is ready to close", () => {
     render(
       <GoalProgressBar
         fundedAmount={3000}

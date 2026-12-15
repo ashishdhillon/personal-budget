@@ -39,9 +39,7 @@ describe("GoalPurchaseForm — summary and notes", () => {
     fireEvent.change(screen.getByLabelText(COPY.notesLabel), {
       target: { value: "Booking ref QX4T7B" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: COPY.submitFinalButton }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: COPY.submitButton }));
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({

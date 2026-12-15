@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { userEvent, within } from "storybook/test";
 
+import { GOALS_LIST_COPY } from "./copy";
 import { GoalsListView } from "./GoalsListView";
 
 const meta: Meta<typeof GoalsListView> = {
@@ -52,6 +54,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 3500,
         priority: 1,
+        kind: "single",
         purchases: [],
       },
       {
@@ -61,6 +64,7 @@ export const PartiallyFunded: Story = {
         targetAmount: 5000,
         fundedAmount: 1200,
         priority: 2,
+        kind: "single",
         purchases: [],
       },
     ],
@@ -79,6 +83,7 @@ export const FullyFunded: Story = {
         targetAmount: 10000,
         fundedAmount: 10000,
         priority: 1,
+        kind: "single",
         purchases: [],
       },
     ],
@@ -97,6 +102,7 @@ export const MixedStates: Story = {
         targetAmount: 10000,
         fundedAmount: 10000,
         priority: 1,
+        kind: "single",
         purchases: [],
       },
       {
@@ -106,6 +112,7 @@ export const MixedStates: Story = {
         targetAmount: 5000,
         fundedAmount: 1200,
         priority: 2,
+        kind: "single",
         purchases: [],
       },
       {
@@ -115,6 +122,7 @@ export const MixedStates: Story = {
         targetAmount: 25000,
         fundedAmount: 8000,
         priority: 3,
+        kind: "single",
         purchases: [],
       },
       {
@@ -124,8 +132,52 @@ export const MixedStates: Story = {
         targetAmount: 15000,
         fundedAmount: 15000,
         priority: 4,
+        kind: "single",
         purchases: [],
       },
     ],
+  },
+};
+
+const completedGoals = [
+  {
+    id: "goal-5",
+    ledgerId: "ledger-2",
+    name: "Concert tickets",
+    targetAmount: 150,
+    fundedAmount: 150,
+    priority: 1,
+    kind: "single" as const,
+    closedAt: "2026-02-20",
+    purchases: [{ id: "p1", amount: 150, date: "2026-02-20" }],
+  },
+  {
+    id: "goal-6",
+    ledgerId: "ledger-1",
+    name: "Kitchen remodel",
+    targetAmount: 8000,
+    fundedAmount: 7400,
+    priority: 2,
+    kind: "multi" as const,
+    closedAt: "2026-03-14",
+    purchases: [
+      { id: "p2", amount: 5200, date: "2026-01-10" },
+      { id: "p3", amount: 2200, date: "2026-03-14" },
+    ],
+  },
+];
+
+export const CompletedGoals: Story = {
+  args: {
+    goals: completedGoals,
+    ledgerNames,
+    isLoading: false,
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("tab", {
+        name: GOALS_LIST_COPY.completedTab(2),
+      }),
+    );
   },
 };

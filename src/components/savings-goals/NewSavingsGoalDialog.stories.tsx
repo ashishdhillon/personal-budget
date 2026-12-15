@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { NewSavingsGoalDialogView } from "./NewSavingsGoalDialog";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "./NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "./NewSavingsGoalDialogView";
 
 const meta: Meta<typeof NewSavingsGoalDialogView> = {
   component: NewSavingsGoalDialogView,
@@ -16,6 +16,9 @@ const meta: Meta<typeof NewSavingsGoalDialogView> = {
     targetAmount: "",
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onTargetAmountChange: () => {},
+    kind: "single",
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onKindChange: () => {},
     nameError: undefined,
     targetAmountError: undefined,
     submitError: undefined,
@@ -51,5 +54,13 @@ export const Submitting: Story = {
     name: "Emergency Fund",
     targetAmount: "5000",
     isSubmitting: true,
+  },
+};
+
+export const SeveralPurchases: Story = {
+  args: {
+    name: "Vacation",
+    targetAmount: "3000",
+    kind: "multi",
   },
 };

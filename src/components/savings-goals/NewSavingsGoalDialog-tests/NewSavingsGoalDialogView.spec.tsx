@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { NewSavingsGoalDialogView } from "../NewSavingsGoalDialog";
 import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "../NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "../NewSavingsGoalDialogView";
 
 afterEach(cleanup);
 
@@ -16,6 +16,8 @@ function renderView(
     onNameChange: vi.fn(),
     targetAmount: "",
     onTargetAmountChange: vi.fn(),
+    kind: "single" as const,
+    onKindChange: vi.fn(),
     nameError: undefined,
     targetAmountError: undefined,
     submitError: undefined,

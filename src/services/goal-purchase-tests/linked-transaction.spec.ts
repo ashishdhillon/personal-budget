@@ -34,6 +34,7 @@ const storedGoals = {
     targetAmount: 3000,
     fundedAmount: 1200,
     priority: 1,
+    kind: "single",
     purchases: {
       airfare: { amount: 640, date: "2026-03-09", transactionId: "txn-air" },
       hotel: { amount: 300, date: "2026-03-10", transactionId: "txn-hotel" },

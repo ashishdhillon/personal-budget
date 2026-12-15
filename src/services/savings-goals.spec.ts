@@ -8,6 +8,7 @@ vi.mock("firebase/database", () => ({
   update: vi.fn(),
   push: vi.fn(),
   remove: vi.fn(),
+  runTransaction: vi.fn(),
 }));
 
 vi.mock("@/lib/firebase/client", () => ({
@@ -20,11 +21,13 @@ import {
   push,
   ref,
   remove,
+  runTransaction,
   set,
   update,
 } from "firebase/database";
 
 import {
+  changeLedgerGoals,
   createSavingsGoal,
   deleteSavingsGoal,
   getSavingsGoals,
@@ -71,6 +74,7 @@ describe("getSavingsGoals", () => {
       targetAmount: 5000,
       fundedAmount: 1000,
       priority: 1,
+      kind: "single",
       purchases: [],
     });
   });
@@ -87,6 +91,7 @@ describe("createSavingsGoal", () => {
       targetAmount: 2000,
       fundedAmount: 0,
       priority: 2,
+      kind: "single",
       purchases: [],
     });
 
@@ -104,6 +109,7 @@ describe("createSavingsGoal", () => {
         targetAmount: 2000,
         fundedAmount: 0,
         priority: 2,
+        kind: "single",
         purchases: [],
       }),
     ).rejects.toThrow("Failed to generate savings goal key");
@@ -125,5 +131,78 @@ describe("deleteSavingsGoal", () => {
     vi.mocked(remove).mockResolvedValue(undefined);
     await deleteSavingsGoal("uid-1", "ledger-1", "goal-1");
     expect(remove).toHaveBeenCalledWith(mockRef);
+  });
+});
+
+describe("changeLedgerGoals", () => {
+  type Updater = (
+    current: Record<string, unknown> | null,
+  ) => Record<string, Record<string, unknown>> | null | undefined;
+
+  const stored = {
+    trip: {
+      name: "Trip",
+      targetAmount: 3000,
+      fundedAmount: 900,
+      priority: 1,
+      kind: "multi",
+      closedAt: "2026-04-01",
+      futureField: "kept",
+      purchases: { p1: { amount: 400, date: "2026-03-09", note: "kept" } },
+    },
+    broken: { name: "Broken" },
+  };
+
+  async function capturedUpdater(
+    change: Parameters<typeof changeLedgerGoals>[2],
+    removedId?: string,
+  ): Promise<Updater> {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: true,
+      snapshot: { exists: () => true },
+    } as never);
+    await changeLedgerGoals("uid-1", "ledger-1", change, removedId);
+    return vi.mocked(runTransaction).mock.calls[0]?.[1] as Updater;
+  }
+
+  it("keeps fields the app does not know", async () => {
+    const updater = await capturedUpdater((goals) => goals);
+    expect(updater(stored)?.["trip"]?.["futureField"]).toBe("kept");
+  });
+
+  it("keeps purchase fields the app does not know", async () => {
+    const updater = await capturedUpdater((goals) => goals);
+    const purchases = updater(stored)?.["trip"]?.["purchases"] as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(purchases["p1"]?.["note"]).toBe("kept");
+  });
+
+  it("removes a field the change cleared", async () => {
+    const updater = await capturedUpdater((goals) =>
+      goals.map(({ closedAt: _closedAt, ...goal }) => goal),
+    );
+    expect(updater(stored)?.["trip"]?.["closedAt"]).toBeUndefined();
+  });
+
+  it("leaves a goal it cannot read as stored", async () => {
+    const updater = await capturedUpdater((goals) => goals);
+    expect(updater(stored)?.["broken"]).toEqual({ name: "Broken" });
+  });
+
+  it("drops a goal it cannot read when that goal is being removed", async () => {
+    const updater = await capturedUpdater((goals) => goals, "broken");
+    expect(updater(stored)?.["broken"]).toBeUndefined();
+  });
+
+  it("reports that nothing was saved when the change declines", async () => {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: false,
+      snapshot: { exists: () => true },
+    } as never);
+    expect(await changeLedgerGoals("uid-1", "ledger-1", () => undefined)).toBe(
+      false,
+    );
   });
 });

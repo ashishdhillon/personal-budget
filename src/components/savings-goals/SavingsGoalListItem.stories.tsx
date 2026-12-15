@@ -40,6 +40,7 @@ const goal = {
   targetAmount: 10000,
   fundedAmount: 3500,
   priority: 1,
+  kind: "single" as const,
   purchases: [],
 };
 

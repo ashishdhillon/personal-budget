@@ -9,7 +9,10 @@ import { SavingsGoalListView } from "@/components/savings-goals";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isGoalOpen,
+} from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
@@ -22,6 +25,7 @@ import type { LoadState } from "./load-state";
 export interface LedgerDetailViewProps {
   ledger: Ledger | undefined;
   transactions: BudgetLedgerTransaction[];
+  /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
   savingsGoals: BudgetLedgerSavingsGoal[];
   ledgerState: LoadState;
   transactionsState: LoadState;
@@ -64,10 +68,11 @@ export function LedgerDetailView({
     headingRef.current?.focus({ preventScroll: true });
   };
 
+  const openGoals = savingsGoals.filter(isGoalOpen);
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
   const states = [ledgerState, transactionsState, goalsState];
   const hasError = states.includes("error");
-  const isEmpty = transactions.length === 0 && savingsGoals.length === 0;
+  const isEmpty = transactions.length === 0 && openGoals.length === 0;
   // A ledger with a split keeps its usual layout even when it is empty.
   const showNextSteps =
     ledger !== undefined &&
@@ -82,7 +87,7 @@ export function LedgerDetailView({
   // rather than say there is nothing in it.
   const showTransactions =
     transactionsState !== "error" || transactions.length > 0;
-  const showGoals = goalsState !== "error" || savingsGoals.length > 0;
+  const showGoals = goalsState !== "error" || openGoals.length > 0;
 
   const capPart =
     ledger?.cashCap !== undefined
@@ -90,7 +95,7 @@ export function LedgerDetailView({
           currencyFormatter.format(ledger.cashCap),
         )
       : LEDGER_DETAIL_COPY.headerNoCashCap;
-  const goalsPart = LEDGER_DETAIL_COPY.headerGoals(savingsGoals.length);
+  const goalsPart = LEDGER_DETAIL_COPY.headerGoals(openGoals.length);
   const summaryLine = showSplit
     ? LEDGER_DETAIL_COPY.headerSummary(capPart, goalsPart)
     : goalsPart;
@@ -219,7 +224,7 @@ export function LedgerDetailView({
             ) : (
               showGoals && (
                 <SavingsGoalListView
-                  goals={savingsGoals}
+                  goals={openGoals}
                   onDelete={onDeleteGoal}
                   onEdit={onEditGoal}
                   onReorder={onReorderGoal}

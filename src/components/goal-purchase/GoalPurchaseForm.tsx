@@ -11,22 +11,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { currencyFormatter } from "@/lib/formatters";
 
 import { GOAL_PURCHASE_FORM_COPY } from "./copy";
-import { FinalPurchaseField } from "./FinalPurchaseField";
 import { PurchaseAmountField } from "./PurchaseAmountField";
 
 export interface PurchaseFormData {
   amount: number;
   date: Date;
   description: string;
-  isFinalPurchase: boolean;
   notes: string;
 }
 
 export interface GoalPurchaseFormProps {
-  /**
-   * What is left of the goal's target to spend: the pre-filled amount, and
-   * the amount at which the purchase is taken as the final one.
-   */
+  /** Whether recording the purchase closes the goal: a single-purchase goal. */
+  closesGoal?: boolean;
+  /** What is left of the goal's target to spend: the pre-filled amount. */
   defaultAmount: number;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
@@ -34,7 +31,7 @@ export interface GoalPurchaseFormProps {
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
   /**
    * Leave the amount empty instead of pre-filling what is left. Used after a
-   * purchase is recorded, so a second click cannot close the goal by accident.
+   * purchase is recorded, so a second click cannot record it again.
    */
   startBlank?: boolean;
 }
@@ -47,6 +44,7 @@ function localDateString(d: Date): string {
 }
 
 export function GoalPurchaseForm({
+  closesGoal = false,
   defaultAmount,
   ledgerCashBalance,
   ledgerName,
@@ -59,18 +57,11 @@ export function GoalPurchaseForm({
   const [dateStr, setDateStr] = useState(localDateString(new Date()));
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
-  // Paying what is left of the goal closes it, unless the user says otherwise.
-  const [finalPurchaseChoice, setFinalPurchaseChoice] = useState<
-    boolean | undefined
-  >();
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>();
 
-  const isFinalPurchase =
-    finalPurchaseChoice ??
-    (defaultAmount > 0 && parseFloat(amountStr) >= defaultAmount);
   // An overspent ledger has no cash to spend, not a negative amount of it.
   const availableCash = Math.max(0, ledgerCashBalance);
 
@@ -103,7 +94,6 @@ export function GoalPurchaseForm({
         amount,
         date,
         description,
-        isFinalPurchase,
         notes,
       });
     } catch {
@@ -194,10 +184,11 @@ export function GoalPurchaseForm({
             />
           </div>
 
-          <FinalPurchaseField
-            checked={isFinalPurchase}
-            onCheckedChange={setFinalPurchaseChoice}
-          />
+          {closesGoal && (
+            <p className="text-xs text-muted-foreground">
+              {GOAL_PURCHASE_FORM_COPY.closesGoalHint}
+            </p>
+          )}
 
           <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
             <span>{GOAL_PURCHASE_FORM_COPY.expenseNote(ledgerName)}</span>
@@ -224,8 +215,8 @@ export function GoalPurchaseForm({
               {GOAL_PURCHASE_FORM_COPY.cancelButton}
             </Link>
             <Button type="submit" disabled={isSubmitting}>
-              {isFinalPurchase
-                ? GOAL_PURCHASE_FORM_COPY.submitFinalButton
+              {closesGoal
+                ? GOAL_PURCHASE_FORM_COPY.submitClosingButton
                 : GOAL_PURCHASE_FORM_COPY.submitButton}
             </Button>
           </div>

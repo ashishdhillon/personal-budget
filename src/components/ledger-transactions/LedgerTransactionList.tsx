@@ -18,8 +18,8 @@ import { computeRunningBalances } from "./running-balances";
 
 export interface LedgerTransactionListViewProps {
   /**
-   * The names of the ledger's open goals, keyed by goal id. Leave it out
-   * until the goals have loaded: a goal missing from it is taken as closed.
+   * The names of the ledger's goals, open and closed, keyed by goal id. Leave it out
+   * until the goals have loaded: a goal missing from it is taken as deleted.
    */
   goalNames?: Partial<Record<string, string>>;
   ledgerName: string;
@@ -43,14 +43,14 @@ export function LedgerTransactionListView({
 }: LedgerTransactionListViewProps) {
   const rows = computeRunningBalances(transactions).map((tx) => ({
     ...tx,
-    // A goal purchase whose goal has closed keeps its mark, without a name.
+    // A goal purchase whose goal was deleted keeps its mark, without a name.
     goalLink:
       tx.goalId === undefined
         ? undefined
         : {
             goalId: tx.goalId,
             goalName: goalNames?.[tx.goalId],
-            isGoalClosed:
+            isGoalDeleted:
               goalNames !== undefined && goalNames[tx.goalId] === undefined,
           },
   }));
@@ -164,8 +164,8 @@ export function LedgerTransactionListView({
                       ) : (
                         <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                           <Target aria-hidden="true" className="size-3" />
-                          {tx.goalLink.isGoalClosed
-                            ? LEDGER_TRANSACTION_LIST_COPY.closedGoalLabel
+                          {tx.goalLink.isGoalDeleted
+                            ? LEDGER_TRANSACTION_LIST_COPY.deletedGoalLabel
                             : LEDGER_TRANSACTION_LIST_COPY.goalPurchaseLabel}
                         </span>
                       ))}
@@ -220,7 +220,7 @@ export function LedgerTransactionListView({
 
       <DeleteTransactionDialog
         goalName={deleteTarget?.goalLink?.goalName}
-        isGoalClosed={deleteTarget?.goalLink?.isGoalClosed ?? false}
+        isGoalDeleted={deleteTarget?.goalLink?.isGoalDeleted ?? false}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

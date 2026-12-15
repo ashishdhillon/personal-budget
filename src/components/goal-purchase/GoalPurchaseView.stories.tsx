@@ -6,7 +6,7 @@ import { GoalPurchaseView } from "./GoalPurchaseView";
 const meta: Meta<typeof GoalPurchaseView> = {
   component: GoalPurchaseView,
   title: "GoalPurchase/GoalPurchaseView",
-  args: { onComplete: fn(), onSubmit: fn() },
+  args: { onClose: fn(), onKindChange: fn(), onReopen: fn(), onSubmit: fn() },
 };
 
 export default meta;
@@ -19,6 +19,7 @@ const baseGoal = {
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
+  kind: "single" as const,
   purchases: [],
 };
 
@@ -30,6 +31,7 @@ const siblingGoals = [
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,
+    kind: "single" as const,
     purchases: [],
   },
   {
@@ -39,6 +41,7 @@ const siblingGoals = [
     targetAmount: 350,
     fundedAmount: 100,
     priority: 3,
+    kind: "single" as const,
     purchases: [],
   },
 ];
@@ -88,6 +91,7 @@ export const PartlySpent: Story = {
       name: "Trip to Lisbon",
       targetAmount: 3000,
       fundedAmount: 1200,
+      kind: "multi",
       purchases: [
         {
           id: "p1",
@@ -110,5 +114,26 @@ export const PartlySpent: Story = {
     monthlyAllocation: 400,
     referenceDate,
     siblingGoals,
+  },
+};
+
+export const Closed: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Concert tickets",
+      targetAmount: 150,
+      fundedAmount: 150,
+      closedAt: "2026-02-20",
+      purchases: [
+        { id: "p1", amount: 150, date: "2026-02-20", transactionId: "txn-1" },
+      ],
+    },
+    ledgerCashBalance: 2000,
+    ledgerName: "Emergency Fund",
+    purchaseEntries: { "txn-1": { description: "Concert tickets" } },
+    monthlyAllocation: 400,
+    referenceDate,
+    siblingGoals: [],
   },
 };

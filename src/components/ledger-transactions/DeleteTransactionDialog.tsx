@@ -14,10 +14,10 @@ import { Button } from "@/components/ui/button";
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "./copy";
 
 export interface DeleteTransactionDialogProps {
-  /** The open goal the transaction was a purchase for, when there is one. */
+  /** The goal the transaction was a purchase for, when there is one. */
   goalName?: string;
-  /** Whether the transaction was a purchase for a goal that has closed. */
-  isGoalClosed?: boolean;
+  /** Whether the transaction was a purchase for a goal since deleted. */
+  isGoalDeleted?: boolean;
   open: boolean;
   onConfirm: () => void;
   onOpenChange: (open: boolean) => void;
@@ -26,7 +26,7 @@ export interface DeleteTransactionDialogProps {
 /** Confirms deleting a transaction, naming its goal when it has one. */
 export function DeleteTransactionDialog({
   goalName,
-  isGoalClosed = false,
+  isGoalDeleted = false,
   open,
   onConfirm,
   onOpenChange,
@@ -40,8 +40,8 @@ export function DeleteTransactionDialog({
           <AlertDialogDescription>
             {goalName !== undefined
               ? COPY.deleteGoalPurchaseDescription(goalName)
-              : isGoalClosed
-                ? COPY.deleteClosedGoalPurchaseDescription
+              : isGoalDeleted
+                ? COPY.deleteDeletedGoalPurchaseDescription
                 : COPY.deleteConfirmDescription}
           </AlertDialogDescription>
           <div className="mt-6 flex justify-end gap-3">
