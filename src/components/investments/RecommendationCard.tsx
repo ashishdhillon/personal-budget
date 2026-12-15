@@ -5,8 +5,10 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { SetupChange } from "@/lib/reconciliation/investments-summary";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 
 import { RECOMMENDATION_CARD_COPY } from "./copy";
+import { explainTrade } from "./trade-explanation";
 
 export interface RecommendationCardProps {
   buysTotal: number;
@@ -18,6 +20,11 @@ export interface RecommendationCardProps {
    */
   recommendedAmount: number | undefined;
   sellsTotal: number;
+  /**
+   * The figures the saved trade was worked out from; absent on months saved
+   * before they were stored.
+   */
+  trade?: TradeBreakdown;
 }
 
 export function RecommendationCard({
@@ -25,6 +32,7 @@ export function RecommendationCard({
   change,
   recommendedAmount,
   sellsTotal,
+  trade,
 }: RecommendationCardProps) {
   const isUnknown = recommendedAmount === undefined;
   const amount = recommendedAmount ?? 0;
@@ -36,6 +44,16 @@ export function RecommendationCard({
       : amount < 0
         ? RECOMMENDATION_CARD_COPY.sell(magnitude)
         : RECOMMENDATION_CARD_COPY.hold;
+  const explanation =
+    isUnknown || trade === undefined
+      ? undefined
+      : explainTrade(trade).join(" ");
+  const reconcileNote =
+    change !== undefined
+      ? RECOMMENDATION_CARD_COPY.changed[change]
+      : isUnknown
+        ? RECOMMENDATION_CARD_COPY.notSaved
+        : undefined;
 
   return (
     <Card className="flex flex-col gap-2 p-4">
@@ -46,18 +64,17 @@ export function RecommendationCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-1 p-0">
         <p className="text-2xl font-bold tabular-nums">{headline}</p>
+        {explanation !== undefined && <p className="text-sm">{explanation}</p>}
         <p className="text-sm text-muted-foreground">
           {RECOMMENDATION_CARD_COPY.buysAndSells(
             currencyFormatter.format(buysTotal),
             currencyFormatter.format(sellsTotal),
           )}
         </p>
-        {(isUnknown || change !== undefined) && (
+        {reconcileNote !== undefined && (
           <p className="text-sm">
             <Link href="/reconcile" className="text-primary hover:underline">
-              {change === undefined
-                ? RECOMMENDATION_CARD_COPY.notSaved
-                : RECOMMENDATION_CARD_COPY.changed[change]}
+              {reconcileNote}
             </Link>
           </p>
         )}

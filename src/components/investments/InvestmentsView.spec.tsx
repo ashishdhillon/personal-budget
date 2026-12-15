@@ -7,6 +7,7 @@ import {
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
   makeSavedRecommendation,
+  makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
 
 import {
@@ -18,6 +19,7 @@ import {
   TARGET_ALLOCATION_COPY,
 } from "./copy";
 import { InvestmentsView, type InvestmentsViewProps } from "./InvestmentsView";
+import { explainTrade } from "./trade-explanation";
 
 afterEach(cleanup);
 
@@ -91,17 +93,36 @@ describe("InvestmentsView — with data", () => {
 });
 
 describe("InvestmentsView — saved month", () => {
-  it("shows the saved margin", () => {
+  it("explains the saved recommendation", () => {
+    const trade = makeTradeBreakdown({ margin: 215 });
     render(
       <InvestmentsView
         {...makeProps({
           summary: makeInvestmentsSummary({
-            recommendation: makeSavedRecommendation({ margin: 215 }),
+            recommendation: makeSavedRecommendation({ trade }),
           }),
         })}
       />,
     );
-    expect(screen.getByText("$215.00")).toBeDefined();
+    expect(screen.getByText(explainTrade(trade).join(" "))).toBeDefined();
+  });
+
+  it("puts the posture above the recommendation", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({
+            recommendation: makeSavedRecommendation(),
+          }),
+        })}
+      />,
+    );
+    const posture = screen.getByText(POSTURE_CARD_COPY.title);
+    const recommendation = screen.getByText(RECOMMENDATION_CARD_COPY.title);
+    expect(
+      posture.compareDocumentPosition(recommendation) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("notes when the setup has changed since the save", () => {
@@ -186,19 +207,6 @@ describe("InvestmentsView — no ledgers", () => {
   it("hides the recommendation", () => {
     render(<InvestmentsView {...props} />);
     expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
-  });
-
-  it("doesn't show a margin saved while there were ledgers", () => {
-    render(
-      <InvestmentsView
-        {...props}
-        summary={{
-          ...props.summary,
-          recommendation: makeSavedRecommendation({ margin: 215 }),
-        }}
-      />,
-    );
-    expect(screen.queryByText("$215.00")).toBeNull();
   });
 
   it("hides the holding split", () => {

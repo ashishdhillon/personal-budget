@@ -20,9 +20,57 @@ export interface TradeRecommendationInput {
   posture: Posture;
 }
 
+/** Which posture rule decided a trade; see `recommendTrade`. */
+export const TRADE_RULES = [
+  "aggressiveBuy",
+  "aggressiveSale",
+  "balancedBuy",
+  "balancedNone",
+  "balancedSale",
+  "conservativeBuy",
+  "conservativeSale",
+  "noLedgers",
+] as const;
+export type TradeRule = (typeof TRADE_RULES)[number];
+
+/** Only a trade with no ledgers has no ledger target. */
+export function ruleMatchesLedgers({
+  ledgerTarget,
+  rule,
+}: Pick<TradeBreakdown, "ledgerTarget" | "rule">): boolean {
+  return (ledgerTarget === undefined) === (rule === "noLedgers");
+}
+
+/**
+ * A month's recommended trade and the figures it was worked out from, in whole
+ * cents, so the trade can be explained with the calculation's own numbers.
+ */
+export interface TradeBreakdown {
+  /**
+   * How far investments would be above the ledgers' month-end investment
+   * portions had nothing been invested yet this month; zero when not ahead.
+   */
+  ahead: number;
+  alreadyInvestedThisMonth: number;
+  /** Still to buy (+) or to sell (−). */
+  amount: number;
+  /** Cash missing before any trade. */
+  cashGap: number;
+  /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */
+  ledgerTarget?: number;
+  /**
+   * Holdings less this month's contributions, minus the ledgers' month-start
+   * investment portions: ahead (+) or behind (−) before this month's trades.
+   */
+  margin: number;
+  posture: Posture;
+  /** The branch of the posture's rule that decided the trade. */
+  rule: TradeRule;
+}
+
 /**
  * The month's recommended trade under a posture: still to buy (+) or to sell
- * (−), in whole cents.
+ * (−), in whole cents, with the figures behind it.
  *
  * - Aggressive buys all the ledgers call for, even if that leaves cash short,
  *   and never sells in a month they call for a buy, even once it is made. In
@@ -49,8 +97,16 @@ export function recommendTrade({
   ledgerTarget: exactLedgerTarget,
   margin,
   posture,
-}: TradeRecommendationInput): number {
-  if (exactLedgerTarget === undefined) return 0;
+}: TradeRecommendationInput): TradeBreakdown {
+  const figures = {
+    alreadyInvestedThisMonth: toCents(alreadyInvestedThisMonth),
+    cashGap: toCents(cashGap),
+    margin: toCents(margin),
+    posture,
+  };
+  if (exactLedgerTarget === undefined) {
+    return { ...figures, ahead: 0, amount: 0, rule: "noLedgers" };
+  }
 
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
@@ -62,13 +118,35 @@ export function recommendTrade({
     Math.max(0, ledgerTarget - buyOffset - alreadyInvestedThisMonth),
   );
 
-  if (posture === Posture.Aggressive) {
-    return ledgerTarget > 0 ? buy : 0 - Math.min(cashGap, ahead);
+  const { amount, rule } = decide();
+  return { ...figures, ahead, amount, ledgerTarget, rule };
+
+  // Each posture's rule, and the trade it leads to.
+  function decide(): { amount: number; rule: TradeRule } {
+    switch (posture) {
+      case Posture.Aggressive:
+        return ledgerTarget > 0
+          ? { amount: buy, rule: "aggressiveBuy" }
+          : {
+              amount: 0 - toCents(Math.min(cashGap, ahead)),
+              rule: "aggressiveSale",
+            };
+      case Posture.Conservative:
+        return {
+          amount: buy - Math.max(ahead, -ledgerTarget, 0),
+          rule: ledgerTarget > 0 ? "conservativeBuy" : "conservativeSale",
+        };
+      case Posture.Balanced:
+        return ledgerTarget > 0
+          ? { amount: buy, rule: "balancedBuy" }
+          : ledgerTarget < 0
+            ? {
+                amount: toCents(
+                  Math.min(0, ledgerTarget - Math.min(0, margin)),
+                ),
+                rule: "balancedSale",
+              }
+            : { amount: 0, rule: "balancedNone" };
+    }
   }
-  if (posture === Posture.Conservative) {
-    return buy - Math.max(ahead, -ledgerTarget, 0);
-  }
-  return ledgerTarget < 0
-    ? toCents(Math.min(0, ledgerTarget - Math.min(0, margin)))
-    : buy;
 }

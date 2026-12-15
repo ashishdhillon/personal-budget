@@ -17,7 +17,7 @@ function trade(overrides: Partial<TradeRecommendationInput>): number {
     margin: 0,
     posture: Balanced,
     ...overrides,
-  });
+  }).amount;
 }
 
 describe("recommendTrade — Aggressive", () => {
@@ -187,4 +187,73 @@ describe("recommendTrade — money already invested", () => {
       ).toBe(-150);
     },
   );
+});
+
+describe("recommendTrade — breakdown", () => {
+  it("returns the figures the trade was worked out from, in cents", () => {
+    expect(
+      recommendTrade({
+        alreadyInvestedThisMonth: 100.004,
+        cashGap: 250.001,
+        ledgerTarget: 600.002,
+        margin: 750.003,
+        posture: Conservative,
+      }),
+    ).toEqual({
+      ahead: 150,
+      alreadyInvestedThisMonth: 100,
+      amount: -150,
+      cashGap: 250,
+      ledgerTarget: 600,
+      margin: 750,
+      posture: Conservative,
+      rule: "conservativeBuy",
+    });
+  });
+
+  const withoutLedgers = () =>
+    recommendTrade({
+      alreadyInvestedThisMonth: 0,
+      cashGap: 0,
+      ledgerTarget: undefined,
+      margin: 400,
+      posture: Balanced,
+    });
+
+  it("has no ledger target without ledgers", () => {
+    expect(withoutLedgers().ledgerTarget).toBeUndefined();
+  });
+
+  it("has nothing ahead without ledgers", () => {
+    expect(withoutLedgers().ahead).toBe(0);
+  });
+
+  it.each([
+    [Aggressive, 500, "aggressiveBuy"],
+    [Aggressive, 0, "aggressiveSale"],
+    [Aggressive, -100, "aggressiveSale"],
+    [Balanced, 500, "balancedBuy"],
+    [Balanced, 0, "balancedNone"],
+    [Balanced, -100, "balancedSale"],
+    [Conservative, 500, "conservativeBuy"],
+    [Conservative, 0, "conservativeSale"],
+    [Conservative, -100, "conservativeSale"],
+  ] as const)(
+    "names the %s rule for a ledger target of %d",
+    (posture, ledgerTarget, rule) => {
+      expect(
+        recommendTrade({
+          alreadyInvestedThisMonth: 0,
+          cashGap: 0,
+          ledgerTarget,
+          margin: 0,
+          posture,
+        }).rule,
+      ).toBe(rule);
+    },
+  );
+
+  it("names no rule but the lack of ledgers without them", () => {
+    expect(withoutLedgers().rule).toBe("noLedgers");
+  });
 });

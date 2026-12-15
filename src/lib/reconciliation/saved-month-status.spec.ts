@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import {
   makeReconciliation,
   makeReconciliationResult,
   makeSaveReconciliationInput,
+  makeTradeBreakdown,
 } from "./fixtures";
 import {
   savedMonthStatus,
@@ -45,6 +47,31 @@ describe("savedMonthStatus", () => {
       "when today's is the same",
       { result: makeReconciliationResult() },
     ],
+    [
+      undefined,
+      "when the current month was saved without a trade breakdown",
+      { result: makeReconciliationResult({ trade: makeTradeBreakdown() }) },
+    ],
+    [
+      undefined,
+      "when a past month was saved without a trade breakdown",
+      {
+        currentMonth: "2026-12",
+        result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+      },
+    ],
+    [
+      "canUpdate",
+      "when today's trade breakdown differs from the saved one",
+      {
+        result: makeReconciliationResult({
+          trade: makeTradeBreakdown({ posture: Posture.Conservative }),
+        }),
+        saved: makeReconciliation({
+          result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+        }),
+      },
+    ],
   ])("gives %s as the difference %s", (difference, _name, overrides) => {
     expect(savedMonthStatus(makeOptions(overrides)).savedResultDifference).toBe(
       difference,
@@ -59,6 +86,16 @@ describe("savedMonthStatus", () => {
       savedMonthStatus(makeOptions({ figuresAreCurrent: isCurrent }))
         .canUpdateResult,
     ).toBe(isCurrent);
+  });
+
+  it("doesn't offer to save again only to add a missing breakdown", () => {
+    expect(
+      savedMonthStatus(
+        makeOptions({
+          result: makeReconciliationResult({ trade: makeTradeBreakdown() }),
+        }),
+      ).canUpdateResult,
+    ).toBe(false);
   });
 
   it.each([

@@ -5,6 +5,7 @@ import type {
 
 import type { HoldingSnapshot } from "./current-allocation";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
+import type { TradeBreakdown } from "./posture-recommendation";
 import type { ReconciliationResult } from "./reconciliation-types";
 import { toCents } from "./to-cents";
 
@@ -40,9 +41,13 @@ export interface SavedRecommendation {
   change: SetupChange | undefined;
   /** How the buy splits across holdings; empty when the month is not a buy. */
   holdingSplit: HoldingSplitRow[];
-  margin: number;
   /** Still to buy (positive) or to sell (negative). */
   recommendedAmount: number;
+  /**
+   * The figures the trade was worked out from; absent on months saved before
+   * they were stored.
+   */
+  trade: TradeBreakdown | undefined;
 }
 
 export interface InvestmentsSummary {
@@ -93,8 +98,8 @@ export function computeInvestmentsSummary({
           accountName: nameById.get(accountId),
           amount: toCents(allocatedAmount),
         })),
-      margin: toCents(saved.result.investmentMargin),
       recommendedAmount: toCents(saved.result.recommendedInvestment),
+      trade: saved.result.trade,
     },
     sellsTotal: sum(targets.filter((t) => t < 0).map((t) => -t)),
     totalInvested: sum(ledgerFigures.map((f) => f.investmentBalance)),

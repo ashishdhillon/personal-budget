@@ -13,6 +13,7 @@ import {
   type SetupChange,
 } from "@/lib/reconciliation/investments-summary";
 import type { MonthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { sameResult } from "@/lib/reconciliation/save-reconciliation";
@@ -55,15 +56,35 @@ export async function getReconciliationPosture(uid: string): Promise<Posture> {
   }).reconciliationPosture;
 }
 
+/**
+ * The trade's figures as the Investments page explains them: the cash gap is
+ * shown only for Aggressive's sale rule, so it is otherwise taken as unchanged.
+ */
+function explainedTrade(
+  today: TradeBreakdown | undefined,
+  saved: TradeBreakdown,
+): TradeBreakdown | undefined {
+  return today && today.rule !== "aggressiveSale"
+    ? { ...today, cashGap: saved.cashGap }
+    : today;
+}
+
 /** Compares only the figures the Investments page shows. */
 function setupChange(
   today: ReconciliationResult | undefined,
   saved: ReconciliationResult,
 ): SetupChange | undefined {
   if (today === undefined) return "incomplete";
-  const { holdingAllocations, investmentMargin, recommendedInvestment } = today;
+  const { holdingAllocations, investmentMargin, recommendedInvestment, trade } =
+    today;
   return sameResult(
-    { ...saved, holdingAllocations, investmentMargin, recommendedInvestment },
+    {
+      ...saved,
+      holdingAllocations,
+      investmentMargin,
+      recommendedInvestment,
+      trade: saved.trade ? explainedTrade(trade, saved.trade) : undefined,
+    },
     saved,
   )
     ? undefined

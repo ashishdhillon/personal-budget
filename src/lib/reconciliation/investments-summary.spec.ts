@@ -4,6 +4,7 @@ import {
   makeInvestmentAccount,
   makeLedgerMonthFigures,
   makeReconciliationResult,
+  makeTradeBreakdown,
 } from "./fixtures";
 import {
   computeInvestmentsSummary,
@@ -50,7 +51,7 @@ describe("computeInvestmentsSummary — ledger totals", () => {
 });
 
 describe("computeInvestmentsSummary — saved month", () => {
-  it("takes the recommendation and margin from the saved result", () => {
+  it("takes the recommendation from the saved result", () => {
     expect(
       summaryOf({
         ledgerFigures: [
@@ -58,17 +59,22 @@ describe("computeInvestmentsSummary — saved month", () => {
         ],
         saved: {
           change: "different",
-          result: makeReconciliationResult({
-            investmentMargin: 85,
-            recommendedInvestment: -240,
-          }),
+          result: makeReconciliationResult({ recommendedInvestment: -240 }),
         },
       }).recommendation,
-    ).toMatchObject({
-      change: "different",
-      margin: 85,
-      recommendedAmount: -240,
-    });
+    ).toMatchObject({ change: "different", recommendedAmount: -240 });
+  });
+
+  it("takes the trade breakdown from the saved result", () => {
+    const trade = makeTradeBreakdown({ amount: -240, ledgerTarget: -240 });
+    expect(
+      summaryOf({
+        saved: {
+          change: undefined,
+          result: makeReconciliationResult({ trade }),
+        },
+      }).recommendation?.trade,
+    ).toEqual(trade);
   });
 
   it("names the holdings a buy is split across", () => {

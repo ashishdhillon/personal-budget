@@ -117,23 +117,22 @@ export function InvestmentsView({
       )}
 
       {!loadFailed && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {hasLedgers && (
-            <RecommendationCard
-              buysTotal={summary.buysTotal}
-              change={summary.recommendation?.change}
-              recommendedAmount={summary.recommendation?.recommendedAmount}
-              sellsTotal={summary.sellsTotal}
-            />
-          )}
-          <PostureCard
-            error={postureError}
-            isSaving={isSavingPosture}
-            margin={hasLedgers ? summary.recommendation?.margin : undefined}
-            onPostureChange={onPostureChange}
-            posture={posture}
-          />
-        </div>
+        <PostureCard
+          error={postureError}
+          isSaving={isSavingPosture}
+          onPostureChange={onPostureChange}
+          posture={posture}
+        />
+      )}
+
+      {!loadFailed && hasLedgers && (
+        <RecommendationCard
+          buysTotal={summary.buysTotal}
+          change={summary.recommendation?.change}
+          recommendedAmount={summary.recommendation?.recommendedAmount}
+          sellsTotal={summary.sellsTotal}
+          trade={summary.recommendation?.trade}
+        />
       )}
 
       {!loadFailed && (

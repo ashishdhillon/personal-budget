@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeReconciliation,
   makeReconciliationResult,
+  makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
 
 import {
@@ -129,6 +130,54 @@ describe("firebaseToReconciliation", () => {
       cashGap: 5010,
       tierTargets: { longTerm: 0 },
     });
+  });
+
+  it("reads back the saved trade breakdown", () => {
+    const trade = makeTradeBreakdown();
+    const stored = reconciliationToFirebase(
+      makeReconciliation({ result: makeReconciliationResult({ trade }) }),
+    );
+    expect(firebaseToReconciliation("2026-09", stored).result?.trade).toEqual(
+      trade,
+    );
+  });
+
+  it("stores no ledger target for a trade with no ledgers", () => {
+    const stored = reconciliationToFirebase(
+      makeReconciliation({
+        result: makeReconciliationResult({
+          trade: makeTradeBreakdown({
+            ledgerTarget: undefined,
+            rule: "noLedgers",
+          }),
+        }),
+      }),
+    );
+    expect(stored.result?.trade).not.toHaveProperty("ledgerTarget");
+  });
+
+  it("drops a trade breakdown it can't read but keeps the month", () => {
+    const stored = reconciliationToFirebase(
+      makeReconciliation({ result: makeReconciliationResult() }),
+    );
+    const parsed = firebaseToReconciliation("2026-09", {
+      ...stored,
+      result: { ...stored.result, trade: { posture: "reckless" } },
+    });
+    expect(parsed.result?.trade).toBeUndefined();
+  });
+
+  it("drops a trade breakdown whose rule doesn't fit its ledgers", () => {
+    const stored = reconciliationToFirebase(
+      makeReconciliation({
+        result: makeReconciliationResult({
+          trade: makeTradeBreakdown({ rule: "noLedgers" }),
+        }),
+      }),
+    );
+    expect(
+      firebaseToReconciliation("2026-09", stored).result?.trade,
+    ).toBeUndefined();
   });
 
   it("leaves the result absent when none was saved", () => {

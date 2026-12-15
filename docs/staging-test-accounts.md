@@ -56,6 +56,12 @@ Good to know:
   entered counts, so saving a month with one holding left blank, or with every
   balance at 0, reaches the partial and targets-only states of the current
   allocation.
+- **Try each investment recommendation case by re-saving one month.** Once a
+  month is saved, `/reconcile` keeps its values, so edit only the holding
+  balances and "Already invested this month" and save again. With the sample
+  data's $600 ledger buys, holdings totalling $2,750 put investments ahead
+  (Balanced recommends nothing) and $1,500 puts them behind. Change the posture
+  on `/investments` and re-save to see each posture's explanation.
 - **Date a deposit a day or more after an expense** to see it applied after that
   expense. Deposits are stored at UTC midnight and expenses at local midnight
   (#659), so a deposit and an expense both dated "today" can replay deposit first.

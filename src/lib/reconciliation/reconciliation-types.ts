@@ -10,6 +10,7 @@ import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { AllocationResult } from "./allocation-distribution";
 import type { DataCompletenessResult } from "./data-completeness";
 import type { LedgerMonthFigures } from "./ledger-month-figures";
+import type { TradeBreakdown } from "./posture-recommendation";
 import type { TierTargets } from "./tier-targets";
 import type { TierCurrentBalances, TierTransfer } from "./tier-transfers";
 
@@ -76,6 +77,11 @@ export interface ReconciliationResult {
   recommendedInvestment: number;
   tierTargets: TierTargets;
   tierTransfers: TierTransfer[];
+  /**
+   * The figures `recommendedInvestment` was worked out from, under the posture
+   * of the save; absent on months saved before it was stored.
+   */
+  trade?: TradeBreakdown;
   /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
   unallocatedCash: number;
 }

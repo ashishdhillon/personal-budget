@@ -26,14 +26,18 @@ export const Aggressive: Story = {
   args: { posture: Posture.Aggressive },
 };
 
-export const WithMargin: Story = {
-  args: { margin: 420, posture: Posture.Balanced },
+export const Expanded: Story = {
+  args: { defaultExpanded: true, posture: Posture.Balanced },
 };
 
 export const Saving: Story = {
-  args: { isSaving: true, posture: Posture.Balanced },
+  args: { defaultExpanded: true, isSaving: true, posture: Posture.Balanced },
 };
 
 export const SaveFailed: Story = {
-  args: { error: POSTURE_CARD_COPY.saveError, posture: Posture.Balanced },
+  args: {
+    defaultExpanded: true,
+    error: POSTURE_CARD_COPY.saveError,
+    posture: Posture.Balanced,
+  },
 };

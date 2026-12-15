@@ -127,3 +127,22 @@ describe("calculateReconciliation — sales by posture", () => {
     ).toMatchObject({ cashGap: 100, recommendedInvestment: 300 });
   });
 });
+
+describe("calculateReconciliation — trade breakdown", () => {
+  it("keeps the figures the trade was worked out from, gap before the trade", () => {
+    expect(
+      resultOf(
+        makeMonthInputs({ ahead: 400, cashNeeded: 5200, posture: Aggressive }),
+      ).trade,
+    ).toEqual({
+      ahead: 400,
+      alreadyInvestedThisMonth: 0,
+      amount: -200,
+      cashGap: 200,
+      ledgerTarget: 0,
+      margin: 400,
+      posture: Aggressive,
+      rule: "aggressiveSale",
+    });
+  });
+});

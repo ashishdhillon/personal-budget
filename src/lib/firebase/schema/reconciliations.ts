@@ -1,8 +1,14 @@
 import { z } from "zod";
 
+import {
+  ruleMatchesLedgers,
+  TRADE_RULES,
+  type TradeBreakdown,
+} from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { withCashGap } from "@/lib/reconciliation/saved-result";
 
+import { Posture } from "./investments";
 import { ReconciliationAccountTier } from "./reconciliation-accounts";
 
 /**
@@ -26,6 +32,20 @@ const tierTransferSchema = z.object({
   to: z.enum(ReconciliationAccountTier),
 });
 
+// RTDB drops an undefined field, so no ledgers reads back as an absent target.
+const tradeSchema = z
+  .object({
+    ahead: z.number(),
+    alreadyInvestedThisMonth: z.number(),
+    amount: z.number(),
+    cashGap: z.number(),
+    ledgerTarget: z.number().optional(),
+    margin: z.number(),
+    posture: z.enum(Posture),
+    rule: z.enum(TRADE_RULES),
+  })
+  .refine(ruleMatchesLedgers);
+
 // RTDB drops empty objects and arrays, so every collection is optional here.
 const FirebaseReconciliationResultSchema = z.object({
   cashBalances: tierAmountsSchema,
@@ -38,6 +58,9 @@ const FirebaseReconciliationResultSchema = z.object({
   recommendedInvestment: z.number(),
   tierTargets: tierAmountsSchema,
   tierTransfers: z.array(tierTransferSchema).optional(),
+  // Absent on months saved before it was stored; one that can't be read is
+  // dropped rather than losing the whole month.
+  trade: tradeSchema.optional().catch(undefined),
   unallocatedCash: z.number(),
 });
 
@@ -87,6 +110,17 @@ export interface Reconciliation {
   savedAt: Date;
 }
 
+// The Admin SDK refuses to write an undefined value.
+function tradeToFirebase({
+  ledgerTarget,
+  ...figures
+}: TradeBreakdown): FirebaseReconciliationResult["trade"] {
+  return {
+    ...figures,
+    ...(ledgerTarget !== undefined ? { ledgerTarget } : {}),
+  };
+}
+
 function resultToFirebase(
   result: ReconciliationResult,
 ): FirebaseReconciliationResult {
@@ -102,6 +136,9 @@ function resultToFirebase(
     recommendedInvestment: result.recommendedInvestment,
     tierTargets: result.tierTargets,
     tierTransfers: result.tierTransfers,
+    ...(result.trade !== undefined
+      ? { trade: tradeToFirebase(result.trade) }
+      : {}),
     unallocatedCash: result.unallocatedCash,
   };
 }
@@ -120,6 +157,7 @@ function firebaseToResult(
     recommendedInvestment: result.recommendedInvestment,
     tierTargets: result.tierTargets,
     tierTransfers: result.tierTransfers ?? [],
+    ...(result.trade !== undefined ? { trade: result.trade } : {}),
     unallocatedCash: result.unallocatedCash,
   };
   return result.cashGap === undefined
