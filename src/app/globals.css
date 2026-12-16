@@ -42,6 +42,57 @@
   --ring: oklch(0.6 0.13 258);
 }
 
+/* Toasts sit above the bottom navigation, which shows below the md width. */
+:root {
+  --toast-offset-bottom: 5rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --toast-offset-bottom: 1.5rem;
+  }
+}
+
+@theme {
+  /* A field's "Saved" mark: shown, then faded out by the time it is removed. */
+  --animate-save-fade: save-fade 2s ease-in forwards;
+
+  @keyframes save-fade {
+    0%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* A field's dotted ring: every dot pulses together while its edit waits. */
+  --animate-save-pulse: save-pulse 1.6s ease-in-out infinite;
+
+  @keyframes save-pulse {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  /* ...and each dot fades in turn while it saves, a trail around the ring. */
+  --animate-save-chase: save-chase 0.8s linear infinite;
+
+  @keyframes save-chase {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.15;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

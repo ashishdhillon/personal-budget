@@ -5,10 +5,8 @@ import {
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
-  fixedAmountsChanged,
   hasFixedAmount,
   withFixedAmounts,
-  withoutFixedAmounts,
 } from "@/lib/reconciliation/fixed-expenses";
 
 function makeExpense(
@@ -81,30 +79,5 @@ describe("withFixedAmounts", () => {
 
   it("doesn't fill in a varying expense", () => {
     expect(withFixedAmounts({}, [electric])).toEqual({});
-  });
-});
-
-describe("withoutFixedAmounts", () => {
-  it("leaves out only the fixed expenses' amounts", () => {
-    expect(
-      withoutFixedAmounts({ electric: 95, rent: 1700 }, [
-        electric,
-        makeExpense(),
-      ]),
-    ).toEqual({ electric: 95 });
-  });
-});
-
-describe("fixedAmountsChanged", () => {
-  it.each([
-    ["the saved amount is the same", { rent: 1800 }, false],
-    ["the saved amount differs", { rent: 1700 }, true],
-    ["no amount was saved", {}, true],
-  ])("when %s", (_name, savedAmounts: Record<string, number>, expected) => {
-    expect(fixedAmountsChanged(savedAmounts, [makeExpense()])).toBe(expected);
-  });
-
-  it("ignores varying expenses", () => {
-    expect(fixedAmountsChanged({ electric: 95 }, [electric])).toBe(false);
   });
 });

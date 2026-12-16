@@ -8,10 +8,10 @@ vi.mock("@/server/data/ledger-figures", () => ({
 }));
 
 import { Posture } from "@/lib/firebase/schema/investments";
-import { reconciliationToFirebase } from "@/lib/firebase/schema/reconciliations";
 import {
   makeLedgerMonthFigures,
   makeReconciliation,
+  toStoredReconciliation,
 } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import {
@@ -112,11 +112,8 @@ describe("getInvestmentsSummary", () => {
       stocks: { name: "Stocks", targetPercent: 60 },
     };
     const save = (month: string, holdingBalances: Record<string, number>) => {
-      stored[`users/uid-1/reconciliations/${month}`] = reconciliationToFirebase(
-        {
-          ...makeReconciliation({ holdingBalances }),
-          savedAt: new Date(`${month}-10T12:00:00Z`),
-        },
+      stored[`users/uid-1/reconciliations/${month}`] = toStoredReconciliation(
+        makeReconciliation({ holdingBalances, month }),
       );
     };
     save("2026-10", { bonds: 40, stocks: 60 });

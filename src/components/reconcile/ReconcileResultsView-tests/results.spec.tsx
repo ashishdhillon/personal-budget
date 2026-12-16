@@ -307,6 +307,7 @@ describe("ReconcileResultsView", () => {
     render(
       <ReconcileResultsView
         holdings={[]}
+        posture={Posture.Balanced}
         result={makeResult({
           holdingAllocations: [{ accountId: "gone", allocatedAmount: 175 }],
         })}
@@ -315,17 +316,6 @@ describe("ReconcileResultsView", () => {
     expect(
       screen.getByText(RECONCILE_RESULTS_VIEW_COPY.deletedHolding),
     ).toBeDefined();
-  });
-
-  it("leaves the posture out when it isn't given", () => {
-    render(
-      <ReconcileResultsView
-        holdings={holdings}
-        posture={undefined}
-        result={makeResult()}
-      />,
-    );
-    expect(screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.posture)).toBeNull();
   });
 
   it("lists how a buy splits across holdings, skipping zero amounts", () => {

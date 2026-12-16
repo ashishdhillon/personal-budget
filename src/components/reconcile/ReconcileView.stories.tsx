@@ -58,11 +58,13 @@ export const MissingInputs: Story = {
     cards: [{ id: "rewards", name: "Rewards Card" }],
     expenseAmounts: {},
     expenses,
+    fieldSaves: { "accountBalances/checking": { edit: 1, state: "saving" } },
     holdingBalances: { stocks: 8400 },
     holdings,
     month: "2026-05",
     onAccountBalanceChange: () => undefined,
     onAlreadyInvestedChange: () => undefined,
+    onRetrySave: () => undefined,
     onCardBalancesChange: () => undefined,
     onEditExpense: () => undefined,
     onExpenseAmountChange: () => undefined,
@@ -81,7 +83,7 @@ export const MissingInputs: Story = {
       result: undefined,
     },
     posture: Posture.Balanced,
-    saveBar: { hasUnsavedChanges: true, onSave: () => undefined },
+    saveStatus: { status: "saving" },
   },
 };
 
@@ -133,48 +135,20 @@ export const Complete: Story = {
         unallocatedCash: 3920,
       },
     },
-    saveBar: {
-      isComplete: true,
-      onSave: () => undefined,
-      savedAt: new Date("2026-05-31T18:00:00.000Z"),
+    saveStatus: {
+      status: "saved",
+      updatedAt: new Date("2026-05-31T18:00:00.000Z"),
     },
   },
 };
 
-export const SavedResultCanBeUpdated: Story = {
+export const SaveFailed: Story = {
   args: {
     ...Complete.args,
-    saveBar: {
-      canUpdateResult: true,
-      isComplete: true,
-      onSave: () => undefined,
-      savedAt: new Date("2026-05-31T18:00:00.000Z"),
-    },
-    savedResultDifference: "canUpdate",
-  },
-};
-
-export const SavedElsewhere: Story = {
-  args: {
-    ...Complete.args,
-    saveBar: {
-      hasUnsavedChanges: true,
-      isComplete: true,
-      onSave: () => undefined,
-      savedAt: new Date("2026-05-31T18:00:00.000Z"),
-    },
-    savedElsewhere: {
-      changes: [
-        {
-          entered: 3000,
-          id: "account-a1",
-          label: "Checking",
-          saved: 6200,
-        },
-      ],
-      onKeepEdits: () => undefined,
-      onUseSaved: () => undefined,
-      savedAt: new Date("2026-05-31T18:00:00.000Z"),
+    fieldSaves: { "expenseAmounts/rent": { edit: 2, state: "failed" } },
+    saveStatus: {
+      status: "idle",
+      updatedAt: new Date("2026-05-31T18:00:00.000Z"),
     },
   },
 };

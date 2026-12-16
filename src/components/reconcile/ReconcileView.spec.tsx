@@ -7,7 +7,7 @@ import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/Recon
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
-import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
+import { RECONCILE_SAVE_STATUS_VIEW_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import {
   ReconcileView,
   type ReconcileViewProps,
@@ -70,6 +70,8 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       cards={[]}
       expenseAmounts={{}}
       expenses={[]}
+      fieldSaves={{}}
+      onRetrySave={vi.fn()}
       holdingBalances={{}}
       holdings={[]}
       month="2026-05"
@@ -82,7 +84,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       onMonthChange={() => undefined}
       outcome={incomplete}
       posture={Posture.Balanced}
-      saveBar={{ onSave: () => undefined }}
+      saveStatus={{ status: "idle" }}
       {...props}
     />,
   );
@@ -129,20 +131,22 @@ describe("ReconcileView", () => {
     expect(onMonthChange).toHaveBeenCalledWith("2026-06");
   });
 
-  it("shows the month's save state", () => {
-    renderView({
-      saveBar: { hasUnsavedChanges: true, onSave: () => undefined },
-    });
+  it("shows how the month's inputs are saving", () => {
+    renderView({ saveStatus: { status: "saving" } });
     expect(
-      screen.getByText(RECONCILE_SAVE_BAR_VIEW_COPY.unsavedChanges),
+      screen.getByText(RECONCILE_SAVE_STATUS_VIEW_COPY.saving),
     ).toBeDefined();
   });
 
-  it("passes on that the saved result differs from today's", () => {
-    renderView({ outcome: complete, savedResultDifference: "differs" });
-    expect(
-      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers),
-    ).toBeDefined();
+  it("reports focus leaving the inputs, so their edits can be saved", () => {
+    const onInputsBlur = vi.fn();
+    renderView({ onInputsBlur });
+    fireEvent.blur(
+      screen.getByLabelText(
+        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+      ),
+    );
+    expect(onInputsBlur).toHaveBeenCalledOnce();
   });
 
   it("passes on that the figures couldn't be refreshed", () => {
@@ -157,15 +161,6 @@ describe("ReconcileView", () => {
     expect(
       screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.noLedgers),
     ).toBeDefined();
-  });
-
-  it("disables month steps while a save is in progress", () => {
-    renderView({ saveBar: { isSaving: true, onSave: () => undefined } });
-    expect(
-      screen.getByRole<HTMLButtonElement>("button", {
-        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
-      }).disabled,
-    ).toBe(true);
   });
 
   it("reports the amount already invested", () => {
@@ -261,41 +256,5 @@ describe("ReconcileView", () => {
       ],
     });
     expect(screen.queryByText("Old brokerage")).toBeNull();
-  });
-
-  describe("while asking which values to keep", () => {
-    const savedElsewhere = {
-      changes: [],
-      onKeepEdits: vi.fn(),
-      onUseSaved: vi.fn(),
-    };
-    const inputs = () =>
-      screen.getByRole<HTMLFieldSetElement>("group", {
-        name: RECONCILE_VIEW_COPY.inputsHeading,
-      });
-
-    it("locks the inputs", () => {
-      renderView({ savedElsewhere });
-      expect(inputs().disabled).toBe(true);
-    });
-
-    it("turns Save off", () => {
-      renderView({
-        saveBar: { hasUnsavedChanges: true, onSave: vi.fn() },
-        savedElsewhere,
-      });
-      expect(
-        screen
-          .getByRole("button", { name: RECONCILE_SAVE_BAR_VIEW_COPY.save })
-          .hasAttribute("disabled"),
-      ).toBe(true);
-    });
-
-    it("asks above the inputs", () => {
-      renderView({ savedElsewhere });
-      expect(inputs().previousElementSibling?.getAttribute("role")).toBe(
-        "alert",
-      );
-    });
   });
 });

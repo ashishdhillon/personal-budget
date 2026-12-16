@@ -8,10 +8,7 @@ vi.mock("@/server/data/ledger-figures", () => ({
 }));
 
 import { Posture } from "@/lib/firebase/schema/investments";
-import {
-  type CardBalances,
-  reconciliationToFirebase,
-} from "@/lib/firebase/schema/reconciliations";
+import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   makeLedgerMonthFigures,
   makeReconciliationResult,
@@ -53,15 +50,14 @@ describe("getInvestmentsSummary — recommendation", () => {
       result,
     }: StoredEntries = {},
   ) {
-    stored[`users/uid-1/reconciliations/${month}`] = reconciliationToFirebase({
+    stored[`users/uid-1/reconciliations/${month}`] = {
       accountBalances,
-      alreadyInvestedThisMonth: 0,
       cardBalances,
-      expenseAmounts: {},
       holdingBalances,
+      // A month saved before inputs were saved as entered also kept a result.
       ...(result !== undefined ? { result } : {}),
-      savedAt: new Date(`${month}-10T12:00:00Z`),
-    });
+      updatedAt: `${month}-10T12:00:00.000Z`,
+    };
   }
 
   async function recommendation() {
@@ -133,7 +129,7 @@ describe("getInvestmentsSummary — recommendation", () => {
     });
   });
 
-  it("ignores a result stored with the entries", async () => {
+  it("ignores a result an older month stored with the entries", async () => {
     storeEntries("2026-12", {
       result: makeReconciliationResult({ recommendedInvestment: 999 }),
     });

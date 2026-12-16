@@ -84,32 +84,6 @@ export const EstimatedBills: Story = {
   },
 };
 
-export const SavedResultDiffers: Story = {
-  args: { ...Current.args, savedResultDifference: "differs" },
-};
-
-export const SavedResultCanBeUpdated: Story = {
-  args: { ...Current.args, savedResultDifference: "canUpdate" },
-};
-
 export const RefreshFailed: Story = {
-  args: { ...SavedResultCanBeUpdated.args, refreshFailed: true },
-};
-
-export const SavedResultNeedsValues: Story = {
-  args: {
-    ...Current.args,
-    outcome: {
-      completeness: {
-        isComplete: false,
-        missingAccountIds: ["savings"],
-      },
-      estimatedExpenseIds: [],
-      holdingsNeeded: false,
-      missingCardIds: [],
-      missingHoldingIds: [],
-      result: makeReconciliationResult(),
-    },
-    savedResultDifference: "needsValues",
-  },
+  args: { ...Current.args, refreshFailed: true },
 };

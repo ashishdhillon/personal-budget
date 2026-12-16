@@ -15,6 +15,3 @@ type Story = StoryObj<typeof ReconcileMonthPickerView>;
 export const Enabled: Story = {};
 
 export const Disabled: Story = { args: { disabled: true } };
-
-/** Changing month asks first. */
-export const UnsavedChanges: Story = { args: { hasUnsavedChanges: true } };

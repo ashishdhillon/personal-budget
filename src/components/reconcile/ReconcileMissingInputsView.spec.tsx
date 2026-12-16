@@ -14,26 +14,6 @@ const accounts = [
 const holdings = [{ id: "h1", name: "Bonds", targetPercent: 40 }];
 
 describe("ReconcileMissingInputsView", () => {
-  it("says the values update a month that already has a saved result", () => {
-    render(
-      <ReconcileMissingInputsView
-        accounts={accounts}
-        cards={[]}
-        completeness={{
-          isComplete: false,
-          missingAccountIds: ["a2"],
-        }}
-        holdings={[]}
-        isUpdate
-        missingCardIds={[]}
-        missingHoldingIds={[]}
-      />,
-    );
-    expect(
-      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.bodyUpdate),
-    ).toBeDefined();
-  });
-
   it("lists only the accounts whose balance is missing", () => {
     render(
       <ReconcileMissingInputsView

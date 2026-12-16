@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   reconciliationState,
   renderPage,
+  storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { createReconciliationExpense } from "@/services/reconciliation-expenses";
-import { getReconciliation } from "@/services/reconciliations";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),
@@ -23,15 +23,13 @@ vi.mock("@/services/reconciliation-expenses", () => ({
   createReconciliationExpense: vi.fn(),
 }));
 
-vi.mock("@/services/reconciliations", () => ({
-  getReconciliation: vi.fn(),
-  ReconciliationConflictError: class extends Error {},
-  saveReconciliation: vi.fn(),
+vi.mock("@/hooks/use-stored-reconciliation", () => ({
+  useStoredReconciliation: () => storedState(null),
 }));
 
-beforeEach(() => {
-  vi.mocked(getReconciliation).mockResolvedValue(undefined);
-});
+vi.mock("@/services/reconciliations", () => ({
+  patchReconciliation: vi.fn(),
+}));
 
 afterEach(() => {
   cleanup();

@@ -18,8 +18,7 @@ export interface ReconcileResultsViewProps {
   /** Bills counted at their expected amount because none was entered. */
   estimatedBillCount?: number;
   holdings: InvestmentAccount[];
-  /** Omit when the result may have been saved under another posture. */
-  posture?: Posture;
+  posture: Posture;
   result: ReconciliationResult;
 }
 
@@ -87,12 +86,10 @@ export function ReconcileResultsView({
       )}
 
       <dl className="divide-y rounded-lg border text-sm">
-        {posture !== undefined && (
-          <div className="flex justify-between px-4 py-2">
-            <dt className="text-muted-foreground">{COPY.posture}</dt>
-            <dd>{COPY.postureLabels[posture]}</dd>
-          </div>
-        )}
+        <div className="flex justify-between px-4 py-2">
+          <dt className="text-muted-foreground">{COPY.posture}</dt>
+          <dd>{COPY.postureLabels[posture]}</dd>
+        </div>
         {figures.map((figure) => (
           <div key={figure.label} className="flex justify-between px-4 py-2">
             <dt className="text-muted-foreground">{figure.label}</dt>

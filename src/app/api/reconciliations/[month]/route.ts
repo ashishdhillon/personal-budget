@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { parseIsoTimestamp } from "@/lib/dates";
+import { formatIsoTimestamp } from "@/lib/dates";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { saveReconciliationRequestSchema } from "@/lib/reconciliation/save-reconciliation";
-import {
-  getReconciliation,
-  saveReconciliation,
-} from "@/server/data/reconciliations";
+import { reconciliationPatchSchema } from "@/lib/reconciliation/reconciliation-patch";
+import { deriveMonth } from "@/server/data/derive-month";
+import { patchReconciliation } from "@/server/data/reconciliations";
 import { withIdentity } from "@/server/http/with-identity";
 
 interface ReconciliationRouteContext {
@@ -17,29 +15,28 @@ function invalidMonth() {
   return NextResponse.json({ error: "month must be YYYY-MM" }, { status: 400 });
 }
 
-/** `GET /api/reconciliations/YYYY-MM` — the month's saved reconciliation. */
+/**
+ * `GET /api/reconciliations/YYYY-MM` — the month's stored inputs (`null` if
+ * none have been entered) and the outcome derived from them with today's setup.
+ */
 export const GET = withIdentity<ReconciliationRouteContext>(
   async (uid, _request, { params }) => {
     const { month } = await params;
-    if (!monthBounds(month)) {
+    const bounds = monthBounds(month);
+    if (!bounds) {
       return invalidMonth();
     }
-    const reconciliation = await getReconciliation(uid, month);
-    if (!reconciliation) {
-      return NextResponse.json(
-        { error: "Reconciliation not found" },
-        { status: 404 },
-      );
-    }
-    return NextResponse.json({ reconciliation });
+    const { inputs, outcome } = await deriveMonth(uid, month, bounds);
+    return NextResponse.json({ outcome, reconciliation: inputs ?? null });
   },
 );
 
 /**
- * `PUT /api/reconciliations/YYYY-MM` — saves or overwrites the month. Responds
- * 409 if it was saved again since the copy named by `replacesSavedAt`.
+ * `PATCH /api/reconciliations/YYYY-MM` — writes the inputs named in the body,
+ * `null` clearing one, and leaves the rest. Responds with the `updatedAt` it
+ * stamped on the month.
  */
-export const PUT = withIdentity<ReconciliationRouteContext>(
+export const PATCH = withIdentity<ReconciliationRouteContext>(
   async (uid, request, { params }) => {
     const { month } = await params;
     if (!monthBounds(month)) {
@@ -53,25 +50,13 @@ export const PUT = withIdentity<ReconciliationRouteContext>(
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
 
-    const parsed = saveReconciliationRequestSchema.safeParse(body);
+    const parsed = reconciliationPatchSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
     }
 
-    const { replacesSavedAt, ...input } = parsed.data;
-    const reconciliation = await saveReconciliation(uid, month, input, {
-      replacesSavedAt:
-        replacesSavedAt === null
-          ? undefined
-          : parseIsoTimestamp(replacesSavedAt),
-      savedAt: new Date(),
-    });
-    if (!reconciliation) {
-      return NextResponse.json(
-        { error: "Reconciliation was saved again since it was loaded" },
-        { status: 409 },
-      );
-    }
-    return NextResponse.json({ reconciliation });
+    const updatedAt = new Date();
+    await patchReconciliation(uid, month, parsed.data, updatedAt);
+    return NextResponse.json({ updatedAt: formatIsoTimestamp(updatedAt) });
   },
 );

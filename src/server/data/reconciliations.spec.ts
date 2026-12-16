@@ -5,23 +5,22 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import { reconciliationToFirebase } from "@/lib/firebase/schema/reconciliations";
 import {
   makeReconciliation,
-  makeSaveReconciliationInput,
+  toStoredReconciliation,
 } from "@/lib/reconciliation/fixtures";
 import {
   getReconciliation,
   listHoldingSnapshots,
-  saveReconciliation,
+  patchReconciliation,
 } from "@/server/data/reconciliations";
 
 const get = vi.fn();
-const transaction = vi.fn();
+const update = vi.fn();
 const ref = vi.fn();
 
 beforeEach(() => {
-  ref.mockReturnValue({ get, transaction });
+  ref.mockReturnValue({ get, update });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
 
@@ -36,7 +35,7 @@ describe("getReconciliation", () => {
     expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-11");
   });
 
-  it("returns undefined when the month was never saved", async () => {
+  it("returns undefined when nothing has been entered for the month", async () => {
     get.mockResolvedValue({ exists: () => false });
     expect(await getReconciliation("uid-1", "2026-11")).toBeUndefined();
   });
@@ -45,14 +44,14 @@ describe("getReconciliation", () => {
     const reconciliation = makeReconciliation({ month: "2026-10" });
     get.mockResolvedValue({
       exists: () => true,
-      val: () => reconciliationToFirebase(reconciliation),
+      val: () => toStoredReconciliation(reconciliation),
     });
     expect(await getReconciliation("uid-1", "2026-10")).toEqual(reconciliation);
   });
 });
 
 describe("getReconciliation with a malformed record", () => {
-  it("reads it as never saved", async () => {
+  it("reads it as blank", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     get.mockResolvedValue({
       exists: () => true,
@@ -62,114 +61,26 @@ describe("getReconciliation with a malformed record", () => {
   });
 });
 
-type Update = (current: unknown) => unknown;
-
-/**
- * Runs a transaction as the database does: the first call gets `null`, as the
- * record isn't read yet, and a result based on it is dropped if there is one.
- */
-function storeRecord(stored: unknown) {
-  const store = { record: stored };
-  transaction.mockImplementation((update: Update) => {
-    const first = update(null);
-    const next =
-      store.record === null || first === undefined
-        ? first
-        : update(store.record);
-    if (next !== undefined) {
-      store.record = next;
-    }
-    return Promise.resolve({
-      committed: next !== undefined,
-      snapshot: { exists: () => store.record !== null },
-    });
-  });
-  return store;
-}
-
-const older = makeReconciliation({
-  savedAt: new Date("2026-11-28T09:00:00.000Z"),
-});
-const newer = makeReconciliation({
-  alreadyInvestedThisMonth: 75,
-  savedAt: new Date("2026-11-29T09:00:00.000Z"),
-});
-const savedAt = new Date("2026-11-30T18:00:00.000Z");
-
-function save(replacesSavedAt: Date | undefined) {
-  return saveReconciliation("uid-1", "2026-11", makeSaveReconciliationInput(), {
-    replacesSavedAt,
-    savedAt,
-  });
-}
-
-describe("saveReconciliation", () => {
-  beforeEach(() => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
-  });
+describe("patchReconciliation", () => {
+  const updatedAt = new Date("2026-11-30T18:00:00.000Z");
 
   it("writes to the caller's record for the month", async () => {
-    storeRecord(null);
-    await save(undefined);
+    await patchReconciliation("uid-1", "2026-11", {}, updatedAt);
     expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliations/2026-11");
   });
 
-  it("keeps an unconfirmed save from other reads on the server", async () => {
-    storeRecord(null);
-    await save(undefined);
-    expect(transaction).toHaveBeenCalledWith(
-      expect.any(Function),
-      undefined,
-      false,
+  it("writes only the named inputs, with the update time", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { accountBalances: { a1: 1500 }, holdingBalances: { h1: null } },
+      updatedAt,
     );
-  });
-
-  it.each([
-    ["a month that was never saved", null, undefined],
-    [
-      "the copy it was edited from",
-      reconciliationToFirebase(older),
-      older.savedAt,
-    ],
-    ["a malformed record", { savedAt: 5 }, undefined],
-    [
-      "a record with an unreadable save time",
-      { ...reconciliationToFirebase(older), savedAt: "yesterday" },
-      undefined,
-    ],
-  ])("replaces %s", async (_name, stored, replacesSavedAt) => {
-    const store = storeRecord(stored);
-    await save(replacesSavedAt);
-    expect(store.record).toEqual(
-      reconciliationToFirebase(makeReconciliation({ savedAt })),
-    );
-  });
-
-  it.each([
-    ["a newer copy", reconciliationToFirebase(newer), older.savedAt],
-    [
-      "a copy saved since the month was opened unsaved",
-      reconciliationToFirebase(newer),
-      undefined,
-    ],
-    ["a record that is gone", null, older.savedAt],
-  ])("leaves %s as it was", async (_name, stored, replacesSavedAt) => {
-    const store = storeRecord(stored);
-    await save(replacesSavedAt);
-    expect(store.record).toEqual(stored);
-  });
-
-  it("returns the saved reconciliation", async () => {
-    storeRecord(reconciliationToFirebase(older));
-    expect(await save(older.savedAt)).toEqual(makeReconciliation({ savedAt }));
-  });
-
-  it.each([
-    ["there is a newer copy", reconciliationToFirebase(newer)],
-    ["the record is gone", null],
-  ])("returns undefined when %s", async (_name, stored) => {
-    storeRecord(stored);
-    expect(await save(older.savedAt)).toBeUndefined();
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "accountBalances/a1": 1500,
+      "holdingBalances/h1": null,
+      updatedAt: "2026-11-30T18:00:00.000Z",
+    });
   });
 });
 
@@ -187,7 +98,7 @@ describe("listHoldingSnapshots", () => {
         Object.fromEntries(
           Object.entries(months).map(([month, holdingBalances]) => [
             month,
-            reconciliationToFirebase(
+            toStoredReconciliation(
               makeReconciliation({ holdingBalances, month }),
             ),
           ]),
@@ -201,7 +112,7 @@ describe("listHoldingSnapshots", () => {
     expect(endAt).toHaveBeenCalledWith("2026-11");
   });
 
-  it("returns nothing when no month was saved", async () => {
+  it("returns nothing when no month has inputs", async () => {
     storeMonths({});
     expect(await listHoldingSnapshots("uid-1", "2026-11")).toEqual([]);
   });
@@ -214,7 +125,7 @@ describe("listHoldingSnapshots", () => {
     ]);
   });
 
-  it("skips a month saved without holding balances", async () => {
+  it("skips a month without holding balances", async () => {
     storeMonths({ "2026-09": { stocks: 100 }, "2026-10": {} });
     expect(
       (await listHoldingSnapshots("uid-1", "2026-11")).map((s) => s.month),

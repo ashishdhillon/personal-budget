@@ -2,10 +2,17 @@
 
 import { useId } from "react";
 
+import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
+import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
+import {
+  ALREADY_INVESTED_KEY,
+  amountKey,
+  type InputFieldKey,
+} from "@/lib/reconciliation/input-fields";
 
 function parseAmount(raw: string): number | undefined {
   return raw === "" ? undefined : Number(raw);
@@ -13,6 +20,10 @@ function parseAmount(raw: string): number | undefined {
 
 export interface ReconcileInvestmentInputsViewProps {
   alreadyInvested: number | undefined;
+  /** How each field's latest edit is saving, by field key. */
+  fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave?: () => void;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
   onAlreadyInvestedChange: (amount: number | undefined) => void;
@@ -24,6 +35,8 @@ export interface ReconcileInvestmentInputsViewProps {
 
 export function ReconcileInvestmentInputsView({
   alreadyInvested,
+  fieldSaves = {},
+  onRetrySave,
   holdingBalances,
   holdings,
   onAlreadyInvestedChange,
@@ -52,6 +65,7 @@ export function ReconcileInvestmentInputsView({
                 type="number"
                 step="0.01"
                 aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
+                aria-describedby={`${instanceId}-holding-${holding.id}-save`}
                 className="w-36 text-right"
                 value={holdingBalances[holding.id] ?? ""}
                 onChange={(e) => {
@@ -60,6 +74,12 @@ export function ReconcileInvestmentInputsView({
                     parseAmount(e.target.value),
                   );
                 }}
+              />
+              <ReconcileFieldSaveView
+                id={`${instanceId}-holding-${holding.id}-save`}
+                label={holding.name}
+                onRetry={onRetrySave}
+                save={fieldSaves[amountKey("holdingBalances", holding.id)]}
               />
             </li>
           ))}
@@ -74,6 +94,7 @@ export function ReconcileInvestmentInputsView({
           type="number"
           min={0}
           step="0.01"
+          aria-describedby={`${alreadyInvestedId}-save`}
           className="w-36 text-right"
           value={alreadyInvested ?? ""}
           onChange={(e) => {
@@ -82,6 +103,12 @@ export function ReconcileInvestmentInputsView({
               onAlreadyInvestedChange(amount);
             }
           }}
+        />
+        <ReconcileFieldSaveView
+          id={`${alreadyInvestedId}-save`}
+          label={COPY.alreadyInvestedLabel}
+          onRetry={onRetrySave}
+          save={fieldSaves[ALREADY_INVESTED_KEY]}
         />
       </div>
     </section>

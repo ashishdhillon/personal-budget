@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { Posture } from "@/lib/firebase/schema/investments";
 import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -12,6 +13,7 @@ function renderView(estimatedBillCount?: number) {
     <ReconcileResultsView
       estimatedBillCount={estimatedBillCount}
       holdings={[]}
+      posture={Posture.Balanced}
       result={makeReconciliationResult()}
     />,
   );

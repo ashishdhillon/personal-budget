@@ -3,10 +3,16 @@
 import { useId } from "react";
 
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
+import {
+  cardBalanceKey,
+  type InputFieldKey,
+} from "@/lib/reconciliation/input-fields";
 
 const FIELDS = [
   {
@@ -24,12 +30,18 @@ const FIELDS = [
 export interface ReconcileCardInputsViewProps {
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /** How each field's latest edit is saving, by field key. */
+  fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave?: () => void;
   onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
 }
 
 export function ReconcileCardInputsView({
   cardBalances,
   cards,
+  fieldSaves = {},
+  onRetrySave,
   onCardBalancesChange,
 }: ReconcileCardInputsViewProps) {
   const instanceId = useId();
@@ -55,6 +67,7 @@ export function ReconcileCardInputsView({
                   type="number"
                   step="0.01"
                   aria-label={field.ariaLabel(card.name)}
+                  aria-describedby={`${instanceId}-${card.id}-${field.key}-save`}
                   className="w-36 text-right"
                   value={cardBalances[card.id]?.[field.key] ?? ""}
                   onChange={(e) => {
@@ -64,6 +77,12 @@ export function ReconcileCardInputsView({
                       [field.key]: raw === "" ? undefined : Number(raw),
                     });
                   }}
+                />
+                <ReconcileFieldSaveView
+                  id={`${instanceId}-${card.id}-${field.key}-save`}
+                  label={field.ariaLabel(card.name)}
+                  onRetry={onRetrySave}
+                  save={fieldSaves[cardBalanceKey(card.id, field.key)]}
                 />
               </div>
             ))}

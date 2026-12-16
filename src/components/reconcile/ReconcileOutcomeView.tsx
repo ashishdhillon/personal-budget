@@ -12,7 +12,6 @@ import type {
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
 
 export interface ReconcileOutcomeViewProps {
   accounts: ReconciliationAccount[];
@@ -21,10 +20,8 @@ export interface ReconcileOutcomeViewProps {
   holdings: InvestmentAccount[];
   outcome: ReconciliationOutcome;
   posture: Posture;
-  /** The saved month or the cards may be out of date. */
+  /** The month's inputs or the cards may be out of date. */
   refreshFailed?: boolean;
-  /** Set when the result is the saved one and today's would differ. */
-  savedResultDifference?: SavedResultDifference;
 }
 
 /** The month's recommendation, or what is still needed to work it out. */
@@ -36,7 +33,6 @@ export function ReconcileOutcomeView({
   outcome,
   posture,
   refreshFailed = false,
-  savedResultDifference,
 }: ReconcileOutcomeViewProps) {
   const { result } = outcome;
 
@@ -47,22 +43,13 @@ export function ReconcileOutcomeView({
           {COPY.refreshFailed}
         </p>
       )}
-      {savedResultDifference !== undefined && (
-        <div className="text-sm text-muted-foreground">
-          <p>{COPY.savedResultDiffers}</p>
-          {savedResultDifference === "canUpdate" && !refreshFailed && (
-            <p>{COPY.saveToUpdate}</p>
-          )}
-        </div>
-      )}
-      {(result === undefined || savedResultDifference === "needsValues") && (
+      {result === undefined && (
         <ReconcileMissingInputsView
           accounts={accounts}
           cards={cards}
           completeness={outcome.completeness}
           holdings={holdings}
           holdingsNeeded={outcome.holdingsNeeded}
-          isUpdate={savedResultDifference === "needsValues"}
           missingCardIds={outcome.missingCardIds}
           missingHoldingIds={outcome.missingHoldingIds}
         />
@@ -76,14 +63,9 @@ export function ReconcileOutcomeView({
       )}
       {result !== undefined && (
         <ReconcileResultsView
-          // Today's estimates don't describe a saved result that differs.
-          estimatedBillCount={
-            savedResultDifference === undefined
-              ? outcome.estimatedExpenseIds.length
-              : 0
-          }
+          estimatedBillCount={outcome.estimatedExpenseIds.length}
           holdings={holdings}
-          posture={savedResultDifference === undefined ? posture : undefined}
+          posture={posture}
           result={result}
         />
       )}

@@ -1,14 +1,17 @@
+import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   firebaseToReconciliation,
   type Reconciliation,
-  reconciliationToFirebase,
 } from "@/lib/firebase/schema/reconciliations";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
-import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
+import {
+  patchPaths,
+  type ReconciliationPatch,
+} from "@/lib/reconciliation/reconciliation-patch";
 
 /**
- * Server-side reads and writes of saved monthly reconciliations over the
+ * Server-side reads and writes of monthly reconciliation inputs over the
  * Firebase Admin SDK, shared by the HTTP endpoint (UI) and, later, MCP tools.
  * Scoped to a `uid` derived once from a verified identity. `month` must be a
  * validated `YYYY-MM`.
@@ -29,8 +32,8 @@ export async function getReconciliation(
 }
 
 /**
- * The holding balances saved for each month up to `month`, partial saves
- * included, skipping months saved without any.
+ * The holding balances entered for each month up to `month`, partly entered
+ * months included, skipping months without any.
  */
 export async function listHoldingSnapshots(
   uid: string,
@@ -52,8 +55,9 @@ export async function listHoldingSnapshots(
   });
 }
 
-// A malformed record reads as unsaved, so the month can still be reopened and
-// saving overwrites it, rather than locking the month behind an error.
+// A malformed record reads as blank rather than locking the month behind an
+// error. It stays blank until the record is cleared: writing single fields
+// doesn't repair it.
 function storedReconciliation(
   month: string,
   data: unknown,
@@ -68,41 +72,19 @@ function storedReconciliation(
   }
 }
 
-export interface SaveReconciliationOptions {
-  /** When the copy being replaced was saved; absent if there was none. */
-  replacesSavedAt: Date | undefined;
-  savedAt: Date;
-}
-
 /**
- * Saves the month's reconciliation, replacing the copy saved at
- * `replacesSavedAt`. Returns `undefined`, saving nothing, if that is no longer
- * the month's saved copy.
+ * Writes the inputs named in `patch` to the month, as one multi-path update
+ * stamped with `updatedAt`. Fields not named are left as they are, so the last
+ * write to each field wins.
  */
-export async function saveReconciliation(
+export async function patchReconciliation(
   uid: string,
   month: string,
-  input: SaveReconciliationInput,
-  { replacesSavedAt, savedAt }: SaveReconciliationOptions,
-): Promise<Reconciliation | undefined> {
-  const reconciliation = { ...input, savedAt };
-  const replaceCopy = (current: unknown) => {
-    const stored =
-      current === null ? undefined : storedReconciliation(month, current);
-    if (stored?.savedAt.getTime() === replacesSavedAt?.getTime()) {
-      return reconciliationToFirebase(reconciliation);
-    }
-    // `null` can mean the record hasn't been read yet. Writing it back has the
-    // database check it and, if there is a record, call this again with it.
-    return current === null ? null : undefined;
-  };
-  // `false` keeps the values above to this call. By default, other reads on
-  // this server would see them before the database has accepted them.
-  const { committed, snapshot } = await reconciliationRef(
-    uid,
-    month,
-  ).transaction(replaceCopy, undefined, false);
-  return committed && snapshot.exists()
-    ? { ...reconciliation, month }
-    : undefined;
+  patch: ReconciliationPatch,
+  updatedAt: Date,
+): Promise<void> {
+  await reconciliationRef(uid, month).update({
+    ...patchPaths(patch),
+    updatedAt: formatIsoTimestamp(updatedAt),
+  });
 }

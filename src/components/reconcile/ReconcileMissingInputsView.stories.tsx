@@ -29,10 +29,6 @@ export const AccountsCardsAndHoldings: Story = {
   },
 };
 
-export const UpdatingSavedMonth: Story = {
-  args: { ...AccountsCardsAndHoldings.args, isUpdate: true },
-};
-
 export const NoAccounts: Story = {
   args: {
     accounts: [],

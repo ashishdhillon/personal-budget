@@ -2,7 +2,8 @@
  * The per-account data subtrees, keyed by account `key`, shaped exactly as the
  * Firebase layer stores them under `/users/{uid}/` (see docs/database-schema.md).
  * Deterministic keys + fixed timestamps keep re-runs byte-identical, except the
- * active user's current-month deposit, which is dated in the month the seed runs.
+ * active user's current-month deposit and partly entered reconciliation, which
+ * are dated in the month the seed runs.
  *
  * Shared by scripts/seed-staging.mjs, which Node runs directly, and the local
  * test users: keep this file free of imports and of non-erasable TypeScript.
@@ -16,6 +17,7 @@ export function buildProfiles() {
   // second one on the same day sorts after it with "l".
   const now = new Date();
   const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const reconciliationMonth = thisMonth.slice(0, 7);
   return {
     new: {},
     active: {
@@ -128,6 +130,19 @@ export function buildProfiles() {
         bonds: { name: "Bonds", targetPercent: 40 },
       },
       settings: { reconciliationPosture: "balanced" },
+      // This month is partly entered on Reconcile: the savings balance, the
+      // store card and the holdings are still blank, so there is no
+      // recommendation until they are.
+      reconciliations: {
+        [reconciliationMonth]: {
+          accountBalances: { "pursue-checking": 3200 },
+          cardBalances: {
+            "pursue-rewards": { statementBalance: 410, totalBalance: 520 },
+          },
+          expenseAmounts: { electric: 115 },
+          updatedAt: `${thisMonth}T12:00:00.000Z`,
+        },
+      },
       // Funding is derived from the ledger's transactions: the $1,500 deposit
       // splits by priority, and Concert tickets, full at $150, passes the rest
       // on, so the buffer has $900 and Vacation $450.

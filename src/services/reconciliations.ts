@@ -1,80 +1,69 @@
-import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
+import { parseIsoTimestamp } from "@/lib/dates";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
+import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /**
- * Client access to saved monthly reconciliations through
+ * Client access to a month's reconciliation inputs through
  * `/api/reconciliations/{month}`. The user is derived server-side from the
  * session cookie. `month` is `YYYY-MM`.
  */
 
-type ReconciliationJson = Omit<Reconciliation, "savedAt"> & {
-  savedAt: string;
+type ReconciliationJson = Omit<Reconciliation, "updatedAt"> & {
+  updatedAt?: string;
 };
 
 function reconciliationUrl(month: string): string {
   return `/api/reconciliations/${encodeURIComponent(month)}`;
 }
 
-function fromJson({ savedAt, ...rest }: ReconciliationJson): Reconciliation {
-  return { ...rest, savedAt: parseIsoTimestamp(savedAt) };
+function fromJson({ updatedAt, ...rest }: ReconciliationJson): Reconciliation {
+  return {
+    ...rest,
+    ...(updatedAt !== undefined
+      ? { updatedAt: parseIsoTimestamp(updatedAt) }
+      : {}),
+  };
 }
 
-/** The month's saved reconciliation, or `undefined` if it was never saved. */
+/**
+ * The month's stored inputs, or `null` if none have been entered. The response
+ * also carries the outcome derived on the server; /reconcile derives its own
+ * from these inputs, so only the inputs are kept.
+ */
 export async function getReconciliation(
   month: string,
-): Promise<Reconciliation | undefined> {
+): Promise<Reconciliation | null> {
   const response = await fetch(reconciliationUrl(month));
-  if (response.status === 404) {
-    return undefined;
-  }
   if (!response.ok) {
     throw new Error(
       `Reconciliation request failed: ${String(response.status)}`,
     );
   }
   const { reconciliation } = (await response.json()) as {
-    reconciliation: ReconciliationJson;
+    reconciliation: ReconciliationJson | null;
   };
-  return fromJson(reconciliation);
-}
-
-/** The month was saved again after the copy a save would have replaced. */
-export class ReconciliationConflictError extends Error {
-  override name = "ReconciliationConflictError";
+  return reconciliation === null ? null : fromJson(reconciliation);
 }
 
 /**
- * Saves the month's reconciliation, replacing the copy saved at
- * `replacesSavedAt` (absent if it was never saved). Throws a
- * `ReconciliationConflictError` if the month has been saved again since.
+ * Writes the inputs named in `patch` to the month, `null` clearing one, and
+ * returns the `updatedAt` stamped on it. With `keepalive`, the request
+ * outlives the page, for a write flushed as it is closed.
  */
-export async function saveReconciliation(
+export async function patchReconciliation(
   month: string,
-  input: SaveReconciliationInput,
-  replacesSavedAt: Date | undefined,
-): Promise<Reconciliation> {
+  patch: ReconciliationPatch,
+  { keepalive = false }: { keepalive?: boolean } = {},
+): Promise<Date> {
   const response = await fetch(reconciliationUrl(month), {
-    body: JSON.stringify({
-      ...input,
-      replacesSavedAt:
-        replacesSavedAt === undefined
-          ? null
-          : formatIsoTimestamp(replacesSavedAt),
-    }),
+    body: JSON.stringify(patch),
     headers: { "Content-Type": "application/json" },
-    method: "PUT",
+    keepalive,
+    method: "PATCH",
   });
-  if (response.status === 409) {
-    throw new ReconciliationConflictError(
-      `Reconciliation for ${month} was saved again since it was loaded`,
-    );
-  }
   if (!response.ok) {
-    throw new Error(`Reconciliation save failed: ${String(response.status)}`);
+    throw new Error(`Reconciliation update failed: ${String(response.status)}`);
   }
-  const { reconciliation } = (await response.json()) as {
-    reconciliation: ReconciliationJson;
-  };
-  return fromJson(reconciliation);
+  const { updatedAt } = (await response.json()) as { updatedAt: string };
+  return parseIsoTimestamp(updatedAt);
 }

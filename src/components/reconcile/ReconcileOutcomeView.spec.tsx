@@ -56,16 +56,6 @@ describe("ReconcileOutcomeView", () => {
     ).toBeDefined();
   });
 
-  it("says nothing about today's estimates beside a saved result that differs", () => {
-    renderView({
-      outcome: { ...outcome, estimatedExpenseIds: ["power"] },
-      savedResultDifference: "canUpdate",
-    });
-    expect(
-      screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(1)),
-    ).toBeNull();
-  });
-
   it("shows the missing inputs when there is no result", () => {
     renderView({ outcome: { ...outcome, result: undefined } });
     expect(
@@ -93,75 +83,8 @@ describe("ReconcileOutcomeView", () => {
     );
   });
 
-  it("omits the saved-result note by default", () => {
-    renderView();
-    expect(
-      screen.queryByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers),
-    ).toBeNull();
-  });
-
   it("shows the posture beside a result worked out with it", () => {
     renderView();
     expect(screen.getByText(RECONCILE_RESULTS_VIEW_COPY.posture)).toBeDefined();
-  });
-});
-
-describe("ReconcileOutcomeView — saved result unlike today's", () => {
-  it.each(["canUpdate", "differs", "needsValues"] as const)(
-    "notes the difference when it is %s",
-    (savedResultDifference) => {
-      renderView({ savedResultDifference });
-      expect(
-        screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.savedResultDiffers),
-      ).toBeDefined();
-    },
-  );
-
-  it("leaves out today's posture", () => {
-    renderView({ savedResultDifference: "differs" });
-    expect(screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.posture)).toBeNull();
-  });
-
-  it("says saving updates a result that can be updated", () => {
-    renderView({ savedResultDifference: "canUpdate" });
-    expect(
-      screen.getByText(RECONCILE_OUTCOME_VIEW_COPY.saveToUpdate),
-    ).toBeDefined();
-  });
-
-  it("doesn't suggest saving when the figures couldn't be refreshed", () => {
-    renderView({
-      refreshFailed: true,
-      savedResultDifference: "canUpdate",
-    });
-    expect(
-      screen.queryByText(RECONCILE_OUTCOME_VIEW_COPY.saveToUpdate),
-    ).toBeNull();
-  });
-
-  it("doesn't suggest saving a result that can't be updated", () => {
-    renderView({ savedResultDifference: "differs" });
-    expect(
-      screen.queryByText(RECONCILE_OUTCOME_VIEW_COPY.saveToUpdate),
-    ).toBeNull();
-  });
-
-  it("lists the values needed before it can be updated", () => {
-    renderView({
-      outcome: {
-        ...outcome,
-        completeness: {
-          isComplete: false,
-          missingAccountIds: ["a1"],
-        },
-      },
-      savedResultDifference: "needsValues",
-    });
-    expect(screen.getByText("Checking")).toBeDefined();
-  });
-
-  it("keeps showing the saved result while values are needed", () => {
-    renderView({ savedResultDifference: "needsValues" });
-    expect(screen.getByText(RECONCILE_RESULTS_VIEW_COPY.heading)).toBeDefined();
   });
 });

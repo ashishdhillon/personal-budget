@@ -3,7 +3,10 @@ import {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import type {
+  FirebaseReconciliation,
+  Reconciliation,
+} from "@/lib/firebase/schema/reconciliations";
 import type {
   HoldingSplitRow,
   InvestmentsSummary,
@@ -13,7 +16,6 @@ import type {
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
-import type { SaveReconciliationInput } from "@/lib/reconciliation/save-reconciliation";
 
 export function makeInvestmentAccount(
   overrides: Partial<InvestmentAccount> = {},
@@ -127,9 +129,9 @@ export function makeReconciliationResult(
   };
 }
 
-export function makeSaveReconciliationInput(
-  overrides: Partial<SaveReconciliationInput> = {},
-): SaveReconciliationInput {
+export function makeReconciliation(
+  overrides: Partial<Reconciliation> = {},
+): Reconciliation {
   return {
     accountBalances: { "account-a": 1500 },
     alreadyInvestedThisMonth: 130,
@@ -138,18 +140,20 @@ export function makeSaveReconciliationInput(
     },
     expenseAmounts: { "expense-a": 240 },
     holdingBalances: { "holding-a": 6650 },
-    result: makeReconciliationResult(),
+    month: "2026-11",
+    updatedAt: new Date("2026-11-30T18:00:00.000Z"),
     ...overrides,
   };
 }
 
-export function makeReconciliation(
-  overrides: Partial<Reconciliation> = {},
-): Reconciliation {
+/** The reconciliation as RTDB stores it, for faking a stored month. */
+export function toStoredReconciliation({
+  month: _month,
+  updatedAt,
+  ...inputs
+}: Reconciliation): FirebaseReconciliation {
   return {
-    ...makeSaveReconciliationInput(),
-    month: "2026-11",
-    savedAt: new Date("2026-11-30T18:00:00.000Z"),
-    ...overrides,
+    ...inputs,
+    ...(updatedAt !== undefined ? { updatedAt: updatedAt.toISOString() } : {}),
   };
 }

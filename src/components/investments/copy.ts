@@ -43,7 +43,7 @@ export const RECOMMENDATION_CARD_COPY = {
 export const MISSING_INPUTS_CARD_COPY = {
   balances: {
     description:
-      "Enter and save your cash account, card and holding balances for this month on Reconcile to see what to buy or sell.",
+      "Enter your cash account, card and holding balances for this month on Reconcile to see what to buy or sell.",
     title: "Enter this month's balances",
   },
   cashAccounts: {

@@ -51,22 +51,22 @@ Good to know:
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
 - **Plain `localhost` is unchanged** and keeps the normal sign-in page.
-- **The sample data has no saved month,** so `/investments` asks you to enter
-  this month's balances in place of a recommendation, and shows targets only,
-  until you save one on `/reconcile`. A save with only some holding balances
-  entered counts, so saving a month with one holding left blank, or with every
-  balance at 0, reaches the partial and targets-only states of the current
-  allocation.
+- **The sample data's current month is only partly entered,** so `/investments`
+  asks you to enter this month's balances in place of a recommendation, and
+  shows targets only, until the rest are entered on `/reconcile`. Each value
+  saves as it is entered. Entering only some holding balances counts, so leaving
+  one holding blank, or entering every balance as 0, reaches the partial and
+  targets-only states of the current allocation.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.
-- **Try each investment recommendation case by re-saving one month.** Once a
-  month is saved, `/reconcile` keeps its values, so edit only the holding
-  balances and "Already invested this month" and save again. With the sample
-  data's $600 ledger buys, holdings totalling $2,750 put investments ahead
-  (Balanced recommends nothing) and $1,500 puts them behind. `/investments`
-  works its recommendation out from the saved balances and today's setup, so
-  changing the posture there shows each posture's explanation at once.
+- **Try each investment recommendation case by editing the month.** On
+  `/reconcile`, edit only the holding balances and "Already invested this
+  month"; each change saves as it is entered. With the sample data's $600 ledger
+  buys, holdings totalling $2,750 put investments ahead (Balanced recommends
+  nothing) and $1,500 puts them behind. `/investments` works its
+  recommendation out from the stored balances and today's setup, so changing
+  the posture there shows each posture's explanation at once.
 - **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
   change shows on the goals at once. Closing, deleting or moving a goal uses up
   one of the sample data's open goals, so reset with **Start with sample data**
@@ -98,11 +98,11 @@ with a distinct, recognizable data profile. It never touches production — see
 [`src/server/test-user/staging-profiles.ts`](../src/server/test-user/staging-profiles.ts),
 which the local test users share.
 
-| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one of them, Car Maintenance, with a cap raised from $250 on Feb 1 so its January deposit keeps the split it had under the old cap; one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
-| `edge@staging.test`     | **Edge cases** — a goal fully funded by its ledger's deposit, whose target is above that ledger's cash cap (it shows the cash-cap warning).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one of them, Car Maintenance, with a cap raised from $250 on Feb 1 so its January deposit keeps the split it had under the old cap; one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts, a partly entered current month on Reconcile (checking, the rewards card, electric) and a Balanced posture. |
+| `edge@staging.test`     | **Edge cases** — a goal fully funded by its ledger's deposit, whose target is above that ledger's cash cap (it shows the cash-cap warning).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin

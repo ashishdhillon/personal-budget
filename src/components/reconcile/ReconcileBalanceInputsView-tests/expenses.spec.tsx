@@ -91,7 +91,7 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
     expect(onEditExpense).toHaveBeenCalledExactlyOnceWith(rent);
   });
 
-  it("shows the amount the month counts", () => {
+  it("shows a fixed expense at its own amount", () => {
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
@@ -99,7 +99,7 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
         expenseAmounts={{ rent: 1800 }}
       />,
     );
-    expect(screen.getByText("$1,800.00")).toBeDefined();
+    expect(screen.getByText("$1,900.00")).toBeDefined();
   });
 
   it("doesn't list a fixed expense charged to a card", () => {

@@ -1,30 +1,26 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   checkingInput,
   reconciliationState,
   renderPage,
+  storedMonth,
+  storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
-import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
+import { RECONCILE_SAVE_STATUS_VIEW_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
-import { savedReconciliationQueryKey } from "@/hooks/use-saved-reconciliation";
+import { dateTimeFormatter } from "@/lib/dates";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
-import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
-  getReconciliation,
-  saveReconciliation,
-} from "@/services/reconciliations";
+  currentReconciliationMonth,
+  shiftReconciliationMonth,
+} from "@/lib/reconciliation/reconciliation-month";
+import { patchReconciliation } from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
+const mockUseStoredReconciliation = vi.fn();
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),
@@ -35,20 +31,22 @@ vi.mock("@/hooks/use-reconciliation", () => ({
     mockUseReconciliation(...args),
 }));
 
+vi.mock("@/hooks/use-stored-reconciliation", () => ({
+  useStoredReconciliation: (...args: unknown[]): unknown =>
+    mockUseStoredReconciliation(...args),
+}));
+
 vi.mock("@/services/reconciliation-expenses", () => ({
   createReconciliationExpense: vi.fn(),
 }));
 
 vi.mock("@/services/reconciliations", () => ({
-  getReconciliation: vi.fn(),
-  ReconciliationConflictError: class extends Error {},
-  saveReconciliation: vi.fn(),
+  patchReconciliation: vi.fn(),
 }));
 
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue(reconciliationState(false));
-  vi.mocked(getReconciliation).mockResolvedValue(undefined);
-  vi.mocked(saveReconciliation).mockResolvedValue(makeReconciliation());
+  mockUseStoredReconciliation.mockReturnValue(storedState(null));
 });
 
 afterEach(() => {
@@ -61,127 +59,140 @@ function lastEntries(): unknown {
 }
 
 describe("ReconcilePage — loading a month", () => {
-  it("loads the month's saved entries", async () => {
-    vi.mocked(getReconciliation).mockResolvedValue(
-      makeReconciliation({
-        accountBalances: { a1: 1800 },
-        alreadyInvestedThisMonth: 60,
-        cardBalances: { rewards: { statementBalance: 310, totalBalance: 450 } },
-        expenseAmounts: { e1: 90 },
-        holdingBalances: { h1: 4000 },
-      }),
+  it("works out the month from its stored inputs", () => {
+    mockUseStoredReconciliation.mockReturnValue(
+      storedState(
+        makeReconciliation({
+          accountBalances: { a1: 1800 },
+          alreadyInvestedThisMonth: 60,
+          cardBalances: { rewards: { totalBalance: 450 } },
+          expenseAmounts: { e1: 90 },
+          holdingBalances: { h1: 4000 },
+        }),
+      ),
     );
     renderPage();
-    await waitFor(() => {
-      expect(lastEntries()).toEqual({
-        accountBalances: { a1: 1800 },
-        alreadyInvestedThisMonth: 60,
-        cardBalances: { rewards: { statementBalance: 310, totalBalance: 450 } },
-        expenseAmounts: { e1: 90 },
-        holdingBalances: { h1: 4000 },
-      });
+    expect(lastEntries()).toEqual({
+      accountBalances: { a1: 1800 },
+      alreadyInvestedThisMonth: 60,
+      cardBalances: { rewards: { totalBalance: 450 } },
+      expenseAmounts: { e1: 90 },
+      holdingBalances: { h1: 4000 },
     });
   });
 
-  it("requests the current month's saved entries", async () => {
+  it("counts an amount already invested not yet entered as nothing", () => {
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
     renderPage();
-    await waitFor(() => {
-      expect(vi.mocked(getReconciliation)).toHaveBeenCalledWith(
-        currentReconciliationMonth(),
-      );
-    });
+    expect(lastEntries()).toMatchObject({ alreadyInvestedThisMonth: 0 });
   });
 
-  it("keeps the inputs when a later refetch fails", async () => {
-    const queryClient = renderPage();
-    await waitFor(checkingInput);
-    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
-    await act(() => queryClient.refetchQueries());
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-    expect(checkingInput()).toBeDefined();
-  });
-
-  it("reloads a saved month opened again before another month loaded", async () => {
-    const saved = makeReconciliation({ accountBalances: { a1: 1800 } });
-    vi.mocked(getReconciliation).mockImplementation((month) =>
-      month === currentReconciliationMonth()
-        ? Promise.resolve(saved)
-        : new Promise(() => undefined),
+  it("opens the current month", () => {
+    renderPage();
+    expect(mockUseStoredReconciliation).toHaveBeenCalledWith(
+      "uid-1",
+      currentReconciliationMonth(),
     );
-    renderPage();
-    await waitFor(checkingInput);
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
-      }),
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: RECONCILE_MONTH_PICKER_VIEW_COPY.previousMonth,
-      }),
-    );
-    await waitFor(() => {
-      expect(checkingInput().value).toBe("1800");
-    });
   });
 
-  it("shows the load error when the month fails to load", async () => {
-    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
+  it("shows the stored values in the inputs", () => {
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
     renderPage();
-    await waitFor(() => {
-      expect(screen.getByRole("alert").textContent).toBe(
-        RECONCILE_VIEW_COPY.loadError,
-      );
-    });
+    expect(checkingInput().value).toBe("5000");
   });
 
-  it("hides Save when the month fails to load", async () => {
-    vi.mocked(getReconciliation).mockRejectedValue(new Error("offline"));
+  it("says when the inputs were last updated", () => {
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
     renderPage();
-    await waitFor(() => screen.getByRole("alert"));
     expect(
-      screen.queryByRole("button", { name: RECONCILE_SAVE_BAR_VIEW_COPY.save }),
-    ).toBeNull();
+      screen.getByText(
+        RECONCILE_SAVE_STATUS_VIEW_COPY.lastUpdated(
+          dateTimeFormatter.format(storedMonth.updatedAt),
+        ),
+      ),
+    ).toBeDefined();
   });
 
-  it("loads the month from fresh data rather than a stale cached copy", async () => {
-    vi.mocked(getReconciliation).mockResolvedValue(
-      makeReconciliation({ accountBalances: { a1: 2200 } }),
-    );
-    renderPage((queryClient) => {
-      queryClient.setQueryData(
-        savedReconciliationQueryKey("uid-1", currentReconciliationMonth()),
-        null,
-      );
-    });
-    await waitFor(() => {
-      expect(checkingInput().value).toBe("2200");
-    });
-  });
-
-  it("clears the entered values when the month changes", async () => {
+  it("says when nothing has been entered for the month", () => {
     renderPage();
-    fireEvent.change(await waitFor(checkingInput), {
-      target: { value: "500" },
+    expect(
+      screen.getByText(RECONCILE_SAVE_STATUS_VIEW_COPY.notEntered),
+    ).toBeDefined();
+  });
+
+  it("shows a value entered elsewhere as it arrives", () => {
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
+    const { rerender } = renderPage();
+    mockUseStoredReconciliation.mockReturnValue(
+      storedState({ ...storedMonth, accountBalances: { a1: 6200 } }),
+    );
+    rerender();
+    expect(checkingInput().value).toBe("6200");
+  });
+
+  it("shows a value entered elsewhere over one saved here once stored", async () => {
+    const storedAt = new Date("2026-12-12T09:00:00.000Z");
+    vi.mocked(patchReconciliation).mockResolvedValue(storedAt);
+    mockUseStoredReconciliation.mockReturnValue(storedState(storedMonth));
+    const { rerender } = renderPage();
+    fireEvent.change(checkingInput(), { target: { value: "5200" } });
+    fireEvent.blur(checkingInput());
+    await waitFor(() => {
+      expect(patchReconciliation).toHaveBeenCalledOnce();
     });
+    mockUseStoredReconciliation.mockReturnValue(
+      storedState({
+        ...storedMonth,
+        accountBalances: { a1: 5200 },
+        updatedAt: storedAt,
+      }),
+    );
+    rerender();
+    mockUseStoredReconciliation.mockReturnValue(
+      storedState({
+        ...storedMonth,
+        accountBalances: { a1: 6200 },
+        updatedAt: new Date("2026-12-12T10:00:00.000Z"),
+      }),
+    );
+    rerender();
+    expect(checkingInput().value).toBe("6200");
+  });
+
+  it("waits for the month's inputs before showing any", () => {
+    mockUseStoredReconciliation.mockReturnValue({
+      data: undefined,
+      error: undefined,
+      isLoading: true,
+    });
+    renderPage();
+    expect(screen.getByText(RECONCILE_VIEW_COPY.loading)).toBeDefined();
+  });
+
+  it("shows the load error when the month fails to load", () => {
+    mockUseStoredReconciliation.mockReturnValue({
+      data: undefined,
+      error: new Error("offline"),
+      isLoading: false,
+    });
+    renderPage();
+    expect(screen.getByRole("alert").textContent).toBe(
+      RECONCILE_VIEW_COPY.loadError,
+    );
+  });
+
+  it("opens the next month's inputs", async () => {
+    renderPage();
     fireEvent.click(
       screen.getByRole("button", {
         name: RECONCILE_MONTH_PICKER_VIEW_COPY.nextMonth,
       }),
     );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY.actionDiscard,
-      }),
-    );
     await waitFor(() => {
-      expect(lastEntries()).toEqual({
-        accountBalances: {},
-        alreadyInvestedThisMonth: 0,
-        cardBalances: {},
-        expenseAmounts: {},
-        holdingBalances: {},
-      });
+      expect(mockUseStoredReconciliation).toHaveBeenLastCalledWith(
+        "uid-1",
+        shiftReconciliationMonth(currentReconciliationMonth(), 1),
+      );
     });
   });
 });

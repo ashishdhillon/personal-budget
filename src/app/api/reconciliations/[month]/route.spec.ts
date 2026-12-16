@@ -4,44 +4,62 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
+vi.mock("@/server/data/derive-month", () => ({
+  deriveMonth: vi.fn(),
+}));
 vi.mock("@/server/data/reconciliations", () => ({
-  getReconciliation: vi.fn(),
-  saveReconciliation: vi.fn(),
+  patchReconciliation: vi.fn(),
 }));
 
-import { GET, PUT } from "@/app/api/reconciliations/[month]/route";
+import { GET, PATCH } from "@/app/api/reconciliations/[month]/route";
+import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeReconciliation,
-  makeSaveReconciliationInput,
+  makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
+import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
-import {
-  getReconciliation,
-  saveReconciliation,
-} from "@/server/data/reconciliations";
+import { deriveMonth } from "@/server/data/derive-month";
+import { patchReconciliation } from "@/server/data/reconciliations";
 
 const URL = "http://localhost/api/reconciliations";
+
+const outcome: ReconciliationOutcome = {
+  completeness: { isComplete: true, missingAccountIds: [] },
+  estimatedExpenseIds: [],
+  holdingsNeeded: false,
+  missingCardIds: [],
+  missingHoldingIds: [],
+  result: makeReconciliationResult({ recommendedInvestment: 75 }),
+};
 
 function context(month: string) {
   return { params: Promise.resolve({ month }) };
 }
 
-function putRequest(month: string, body: unknown): NextRequest {
+function patchRequest(month: string, body: unknown): NextRequest {
   return new NextRequest(`${URL}/${month}`, {
     body: typeof body === "string" ? body : JSON.stringify(body),
-    method: "PUT",
+    method: "PATCH",
   });
 }
 
-/** A save of a month that was never saved before. */
-function makeRequest() {
-  return { ...makeSaveReconciliationInput(), replacesSavedAt: null };
+function deriveWith(inputs: ReturnType<typeof makeReconciliation> | undefined) {
+  vi.mocked(deriveMonth).mockResolvedValue({
+    hasCashAccounts: true,
+    holdings: [],
+    inputs,
+    ledgerFigures: [],
+    outcome,
+    posture: Posture.Balanced,
+  });
 }
 
 beforeEach(() => {
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
-  vi.mocked(getReconciliation).mockResolvedValue(undefined);
-  vi.mocked(saveReconciliation).mockResolvedValue(makeReconciliation());
+  deriveWith(undefined);
+  vi.mocked(patchReconciliation).mockResolvedValue();
 });
 
 afterEach(() => {
@@ -66,136 +84,102 @@ describe("GET /api/reconciliations/[month]", () => {
     expect(response.status).toBe(400);
   });
 
-  it("returns 404 when the month was never saved", async () => {
+  it("derives the caller's month", async () => {
+    await GET(new NextRequest(`${URL}/2026-10`), context("2026-10"));
+    expect(deriveMonth).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "2026-10",
+      monthBounds("2026-10"),
+    );
+  });
+
+  it("returns null inputs for a month with nothing entered", async () => {
     const response = await GET(
       new NextRequest(`${URL}/2026-11`),
       context("2026-11"),
     );
-    expect(response.status).toBe(404);
+    const body = (await response.json()) as { reconciliation: unknown };
+    expect(body.reconciliation).toBeNull();
   });
 
-  it("returns the caller's saved reconciliation", async () => {
-    const reconciliation = makeReconciliation({ month: "2026-10" });
-    vi.mocked(getReconciliation).mockResolvedValue(reconciliation);
+  it("returns the month's inputs", async () => {
+    deriveWith(makeReconciliation({ month: "2026-10" }));
     const response = await GET(
       new NextRequest(`${URL}/2026-10`),
       context("2026-10"),
     );
-    expect(await response.json()).toEqual(
-      JSON.parse(JSON.stringify({ reconciliation })),
-    );
+    const body = (await response.json()) as {
+      reconciliation: { holdingBalances: unknown };
+    };
+    expect(body.reconciliation.holdingBalances).toEqual({ "holding-a": 6650 });
   });
 
-  it("reads the caller's record for the month", async () => {
-    await GET(new NextRequest(`${URL}/2026-10`), context("2026-10"));
-    expect(vi.mocked(getReconciliation).mock.calls).toEqual([
-      ["uid-1", "2026-10"],
-    ]);
+  it("returns the outcome derived from them", async () => {
+    const response = await GET(
+      new NextRequest(`${URL}/2026-11`),
+      context("2026-11"),
+    );
+    const body = (await response.json()) as {
+      outcome: { result: { recommendedInvestment: number } };
+    };
+    expect(body.outcome.result.recommendedInvestment).toBe(75);
   });
 });
 
-describe("PUT /api/reconciliations/[month]", () => {
+describe("PATCH /api/reconciliations/[month]", () => {
   it("returns 401 without an identity", async () => {
     vi.mocked(resolveIdentity).mockResolvedValue(undefined);
-    const response = await PUT(
-      putRequest("2026-11", makeRequest()),
+    const response = await PATCH(
+      patchRequest("2026-11", {}),
       context("2026-11"),
     );
     expect(response.status).toBe(401);
   });
 
   it("rejects a malformed month", async () => {
-    const response = await PUT(
-      putRequest("2026-1", makeRequest()),
-      context("2026-1"),
+    const response = await PATCH(
+      patchRequest("2026-13", {}),
+      context("2026-13"),
     );
     expect(response.status).toBe(400);
   });
 
   it("rejects a body that is not JSON", async () => {
-    const response = await PUT(
-      putRequest("2026-11", "not json"),
+    const response = await PATCH(
+      patchRequest("2026-11", "{"),
       context("2026-11"),
     );
     expect(response.status).toBe(400);
   });
 
-  it("rejects a negative amount already invested", async () => {
-    const response = await PUT(
-      putRequest("2026-11", {
-        ...makeRequest(),
-        alreadyInvestedThisMonth: -5,
-      }),
+  it("rejects a field it doesn't know", async () => {
+    const response = await PATCH(
+      patchRequest("2026-11", { savedAt: "2026-11-30T18:00:00.000Z" }),
       context("2026-11"),
     );
     expect(response.status).toBe(400);
   });
 
-  it("rejects an id that is not a valid database key", async () => {
-    const response = await PUT(
-      putRequest("2026-11", {
-        ...makeRequest(),
-        accountBalances: { "a/b": 10 },
-      }),
+  it("writes the named inputs to the caller's month", async () => {
+    await PATCH(
+      patchRequest("2026-11", { accountBalances: { a1: 1500 } }),
       context("2026-11"),
     );
-    expect(response.status).toBe(400);
+    expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "2026-11",
+      { accountBalances: { a1: 1500 } },
+      expect.any(Date),
+    );
   });
 
-  it("saves the entries for the caller's month", async () => {
-    const input = makeSaveReconciliationInput();
-    await PUT(
-      putRequest("2026-11", {
-        ...input,
-        replacesSavedAt: "2026-11-30T18:00:00.000Z",
-      }),
+  it("returns the update time it stamped", async () => {
+    const response = await PATCH(
+      patchRequest("2026-11", { holdingBalances: { h1: null } }),
       context("2026-11"),
     );
-    expect(vi.mocked(saveReconciliation).mock.calls).toEqual([
-      [
-        "uid-1",
-        "2026-11",
-        input,
-        {
-          replacesSavedAt: new Date("2026-11-30T18:00:00.000Z"),
-          savedAt: expect.any(Date) as Date,
-        },
-      ],
-    ]);
-  });
-
-  it("saves entries without a result", async () => {
-    const body = { ...makeRequest(), result: undefined };
-    const response = await PUT(putRequest("2026-11", body), context("2026-11"));
-    expect(response.status).toBe(200);
-  });
-
-  it("rejects a body that doesn't say which copy it replaces", async () => {
-    const response = await PUT(
-      putRequest("2026-11", makeSaveReconciliationInput()),
-      context("2026-11"),
-    );
-    expect(response.status).toBe(400);
-  });
-
-  it("returns 409 when the month was saved again meanwhile", async () => {
-    vi.mocked(saveReconciliation).mockResolvedValue(undefined);
-    const response = await PUT(
-      putRequest("2026-11", makeRequest()),
-      context("2026-11"),
-    );
-    expect(response.status).toBe(409);
-  });
-
-  it("returns the saved reconciliation", async () => {
-    const reconciliation = makeReconciliation({ month: "2026-11" });
-    vi.mocked(saveReconciliation).mockResolvedValue(reconciliation);
-    const response = await PUT(
-      putRequest("2026-11", makeRequest()),
-      context("2026-11"),
-    );
-    expect(await response.json()).toEqual(
-      JSON.parse(JSON.stringify({ reconciliation })),
-    );
+    const { updatedAt } = (await response.json()) as { updatedAt: string };
+    const stamped = vi.mocked(patchReconciliation).mock.calls[0]?.[3];
+    expect(updatedAt).toBe(stamped?.toISOString());
   });
 });

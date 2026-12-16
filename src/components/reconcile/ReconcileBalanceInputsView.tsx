@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,12 +13,21 @@ import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
+import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
+import {
+  amountKey,
+  type InputFieldKey,
+} from "@/lib/reconciliation/input-fields";
 
 export interface ReconcileBalanceInputsViewProps {
   accounts: ReconciliationAccount[];
   accountBalances: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   expenseAmounts: Record<string, number | undefined>;
+  /** How each field's latest edit is saving, by field key. */
+  fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** Resends the month's failed edits, from a field's failed mark. */
+  onRetrySave?: () => void;
   onAccountBalanceChange: (
     accountId: string,
     balance: number | undefined,
@@ -27,8 +37,6 @@ export interface ReconcileBalanceInputsViewProps {
     expenseId: string,
     amount: number | undefined,
   ) => void;
-  /** The amounts the month was saved with; absent if it never was. */
-  savedExpenseAmounts?: Record<string, number>;
 }
 
 export function ReconcileBalanceInputsView({
@@ -36,10 +44,11 @@ export function ReconcileBalanceInputsView({
   accountBalances,
   expenses,
   expenseAmounts,
+  fieldSaves = {},
+  onRetrySave,
   onAccountBalanceChange,
   onEditExpense,
   onExpenseAmountChange,
-  savedExpenseAmounts,
 }: ReconcileBalanceInputsViewProps) {
   const instanceId = useId();
   // Expenses that aren't set aside don't affect the targets, so need no amount.
@@ -78,6 +87,7 @@ export function ReconcileBalanceInputsView({
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                       account.name,
                     )}
+                    aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
                     value={currentValue ?? ""}
                     onChange={(e) => {
@@ -87,6 +97,12 @@ export function ReconcileBalanceInputsView({
                         raw === "" ? undefined : Number(raw),
                       );
                     }}
+                  />
+                  <ReconcileFieldSaveView
+                    id={`${inputId}-save`}
+                    label={account.name}
+                    onRetry={onRetrySave}
+                    save={fieldSaves[amountKey("accountBalances", account.id)]}
                   />
                 </li>
               );
@@ -107,14 +123,11 @@ export function ReconcileBalanceInputsView({
               return hasFixedAmount(expense) ? (
                 <ReconcileFixedExpenseView
                   key={expense.id}
-                  amount={currentValue ?? expense.typicalAmount}
-                  currentAmount={expense.typicalAmount}
-                  isSaved={savedExpenseAmounts !== undefined}
+                  amount={expense.typicalAmount}
                   name={expense.name}
                   onEdit={() => {
                     onEditExpense(expense);
                   }}
-                  savedAmount={savedExpenseAmounts?.[expense.id]}
                 />
               ) : (
                 <li key={expense.id} className="flex items-center gap-3">
@@ -139,6 +152,7 @@ export function ReconcileBalanceInputsView({
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,
                     )}
+                    aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
                     placeholder={currencyFormatter.format(
                       expense.typicalAmount,
@@ -151,6 +165,12 @@ export function ReconcileBalanceInputsView({
                         raw === "" ? undefined : Number(raw),
                       );
                     }}
+                  />
+                  <ReconcileFieldSaveView
+                    id={`${inputId}-save`}
+                    label={expense.name}
+                    onRetry={onRetrySave}
+                    save={fieldSaves[amountKey("expenseAmounts", expense.id)]}
                   />
                 </li>
               );
