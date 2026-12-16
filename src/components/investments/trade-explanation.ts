@@ -67,7 +67,7 @@ function ruleSentences(trade: TradeBreakdown): string[] {
 }
 
 /**
- * How a saved trade was reached under its posture, sentence by sentence, from
+ * How the month's trade was reached under its posture, sentence by sentence, from
  * the figures and rule `recommendTrade` worked it out with.
  */
 export function explainTrade(trade: TradeBreakdown): string[] {

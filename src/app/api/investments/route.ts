@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { getInvestmentsSummary } from "@/server/data/investments";
+import { getInvestmentsSummary } from "@/server/data/investments-summary";
 import { withIdentity } from "@/server/http/with-identity";
 
 /** `GET /api/investments?month=YYYY-MM` — the Investments page's figures. */

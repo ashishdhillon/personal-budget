@@ -5,6 +5,7 @@ import {
   HOLDING_SPLIT_COPY,
   INVESTMENTS_VIEW_COPY,
   LEDGER_INVESTMENT_TABLE_COPY,
+  MISSING_INPUTS_CARD_COPY,
   POSTURE_CARD_COPY,
   RECOMMENDATION_CARD_COPY,
   TARGET_ALLOCATION_COPY,
@@ -19,7 +20,7 @@ import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
-  makeSavedRecommendation,
+  makeRecommendation,
   makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
 
@@ -67,7 +68,7 @@ describe("InvestmentsView — with data", () => {
       <InvestmentsView
         {...makeProps({
           summary: makeInvestmentsSummary({
-            recommendation: makeSavedRecommendation({ recommendedAmount: 412 }),
+            recommendation: makeRecommendation({ recommendedAmount: 412 }),
           }),
         })}
       />,
@@ -77,31 +78,20 @@ describe("InvestmentsView — with data", () => {
     ).toBeDefined();
   });
 
-  it("asks to save the month in place of the holding split", () => {
-    render(
-      <InvestmentsView
-        {...makeProps({
-          summary: makeInvestmentsSummary({ recommendation: undefined }),
-        })}
-      />,
-    );
-    expect(screen.getByText(HOLDING_SPLIT_COPY.notSaved)).toBeDefined();
-  });
-
   it("renders the per-ledger table", () => {
     render(<InvestmentsView {...makeProps()} />);
     expect(screen.getByText(LEDGER_INVESTMENT_TABLE_COPY.title)).toBeDefined();
   });
 });
 
-describe("InvestmentsView — saved month", () => {
-  it("explains the saved recommendation", () => {
+describe("InvestmentsView — recommendation", () => {
+  it("explains the recommendation", () => {
     const trade = makeTradeBreakdown({ margin: 215 });
     render(
       <InvestmentsView
         {...makeProps({
           summary: makeInvestmentsSummary({
-            recommendation: makeSavedRecommendation({ trade }),
+            recommendation: makeRecommendation({ trade }),
           }),
         })}
       />,
@@ -114,7 +104,7 @@ describe("InvestmentsView — saved month", () => {
       <InvestmentsView
         {...makeProps({
           summary: makeInvestmentsSummary({
-            recommendation: makeSavedRecommendation(),
+            recommendation: makeRecommendation(),
           }),
         })}
       />,
@@ -126,25 +116,48 @@ describe("InvestmentsView — saved month", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+});
 
-  it("notes when the setup has changed since the save", () => {
-    render(
-      <InvestmentsView
-        {...makeProps({
-          summary: makeInvestmentsSummary({
-            recommendation: makeSavedRecommendation({ change: "different" }),
-          }),
-        })}
-      />,
-    );
+describe("InvestmentsView — balances missing", () => {
+  const props = makeProps({
+    summary: makeInvestmentsSummary({
+      recommendation: { missing: "balances" },
+    }),
+  });
+
+  it("links to Reconcile to enter them", () => {
+    render(<InvestmentsView {...props} />);
+    const link = screen.getByText(MISSING_INPUTS_CARD_COPY.balances.title);
+    expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
+  });
+
+  it("shows no recommendation", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();
+  });
+
+  it("hides the holding split", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.queryByText(HOLDING_SPLIT_COPY.title)).toBeNull();
+  });
+
+  it("still shows the ledgers' buys and sells", () => {
+    render(<InvestmentsView {...props} />);
     expect(
-      screen.getByText(RECOMMENDATION_CARD_COPY.changed.different),
+      screen.getByText(
+        RECOMMENDATION_CARD_COPY.buysAndSells("$450.00", "$120.00"),
+      ),
     ).toBeDefined();
+  });
+
+  it("still lets the user choose a posture", () => {
+    render(<InvestmentsView {...props} />);
+    expect(screen.getByText(POSTURE_CARD_COPY.title)).toBeDefined();
   });
 });
 
 describe("InvestmentsView — current allocation", () => {
-  it("works out current shares from the saved holding balances", () => {
+  it("works out current shares from the stored holding balances", () => {
     render(
       <InvestmentsView
         {...makeProps({
@@ -160,16 +173,23 @@ describe("InvestmentsView — current allocation", () => {
 });
 
 describe("InvestmentsView — no investment accounts", () => {
-  const props = makeProps({ accounts: [] });
+  const props = makeProps({
+    accounts: [],
+    summary: makeInvestmentsSummary({
+      recommendation: { missing: "holdings" },
+    }),
+  });
 
   it("offers to add the first holding", () => {
     render(<InvestmentsView {...props} />);
     expect(screen.getByText(TARGET_ALLOCATION_COPY.noHoldings)).toBeDefined();
   });
 
-  it("still shows the ledgers' recommendation", () => {
+  it("asks for a holding in place of the recommendation", () => {
     render(<InvestmentsView {...props} />);
-    expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
+    expect(
+      screen.getByText(MISSING_INPUTS_CARD_COPY.holdings.title),
+    ).toBeDefined();
   });
 
   it("hides the holding split", () => {
@@ -186,7 +206,7 @@ describe("InvestmentsView — buy that can't be split", () => {
         {...props}
         summary={{
           ...props.summary,
-          recommendation: makeSavedRecommendation({
+          recommendation: makeRecommendation({
             holdingSplit: [],
             recommendedAmount: 300,
           }),
@@ -253,7 +273,16 @@ describe("InvestmentsView — refresh failure", () => {
   });
 
   it("keeps showing the last good figures", () => {
-    render(<InvestmentsView {...makeProps({ refreshFailed: true })} />);
+    render(
+      <InvestmentsView
+        {...makeProps({
+          refreshFailed: true,
+          summary: makeInvestmentsSummary({
+            recommendation: makeRecommendation(),
+          }),
+        })}
+      />,
+    );
     expect(screen.getByText(RECOMMENDATION_CARD_COPY.title)).toBeDefined();
   });
 });

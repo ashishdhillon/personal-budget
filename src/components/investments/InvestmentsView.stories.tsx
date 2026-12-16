@@ -7,7 +7,7 @@ import {
   makeInvestmentAccount,
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
-  makeSavedRecommendation,
+  makeRecommendation,
   makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
 
@@ -47,8 +47,8 @@ const ledgerFigures = [
 
 const summary = makeInvestmentsSummary({ totalInvested: 8550 });
 
-const savedSummary = makeInvestmentsSummary({
-  recommendation: makeSavedRecommendation({
+const completeSummary = makeInvestmentsSummary({
+  recommendation: makeRecommendation({
     holdingSplit: [
       makeHoldingSplitRow({ amount: 240 }),
       makeHoldingSplitRow({
@@ -79,11 +79,11 @@ export const Loading: Story = {
   args: { ...base, isLoading: true },
 };
 
-export const NotSaved: Story = {
+export const BalancesMissing: Story = {
   args: base,
 };
 
-export const SavedMonth: Story = {
+export const CompleteMonth: Story = {
   args: {
     ...base,
     holdingSnapshot: {
@@ -94,16 +94,7 @@ export const SavedMonth: Story = {
       },
       month: "2026-11",
     },
-    summary: savedSummary,
-  },
-};
-
-export const ChangedSinceSave: Story = {
-  args: {
-    ...base,
-    summary: makeInvestmentsSummary({
-      recommendation: makeSavedRecommendation({ change: "different" }),
-    }),
+    summary: completeSummary,
   },
 };
 
@@ -113,7 +104,7 @@ export const NetSell: Story = {
     posture: Posture.Conservative,
     summary: makeInvestmentsSummary({
       buysTotal: 0,
-      recommendation: makeSavedRecommendation({
+      recommendation: makeRecommendation({
         holdingSplit: [],
         recommendedAmount: -240,
         trade: makeTradeBreakdown({
@@ -136,7 +127,7 @@ export const AheadOfLedgers: Story = {
     ...base,
     summary: makeInvestmentsSummary({
       buysTotal: 600,
-      recommendation: makeSavedRecommendation({
+      recommendation: makeRecommendation({
         holdingSplit: [],
         recommendedAmount: 0,
         trade: makeTradeBreakdown({
@@ -152,7 +143,14 @@ export const AheadOfLedgers: Story = {
 };
 
 export const NoInvestmentAccounts: Story = {
-  args: { ...base, accounts: [] },
+  args: {
+    ...base,
+    accounts: [],
+    summary: makeInvestmentsSummary({
+      recommendation: { missing: "holdings" },
+      totalInvested: 8550,
+    }),
+  },
 };
 
 export const NoLedgers: Story = {

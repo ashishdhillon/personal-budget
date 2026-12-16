@@ -35,22 +35,31 @@ export const RECOMMENDATION_CARD_COPY = {
   buy: (amount: string) => `Buy ${amount}`,
   buysAndSells: (buys: string, sells: string) =>
     `Ledgers: buys ${buys} · sells ${sells}`,
-  changed: {
-    different:
-      "This is from the month you saved. With your current setup and today's calculation, it would be different. Save the month again on Reconcile to update it.",
-    incomplete:
-      "This is from the month you saved. Your setup has changed since. Open Reconcile to see what it needs, then save the month again to update it.",
-  },
   hold: "Nothing to buy or sell",
-  notSaved:
-    "Enter every value for this month on Reconcile and save it to see what to buy or sell.",
   sell: (amount: string) => `Sell ${amount}`,
   title: "Recommended this month",
-  unknown: "Not known yet",
+} as const;
+
+export const MISSING_INPUTS_CARD_COPY = {
+  balances: {
+    description:
+      "Enter and save your cash account, card and holding balances for this month on Reconcile to see what to buy or sell.",
+    title: "Enter this month's balances",
+  },
+  cashAccounts: {
+    description:
+      "Add your cash accounts on the Accounts page, then enter this month's balances on Reconcile to see what to buy or sell.",
+    title: "Add a cash account",
+  },
+  holdings: {
+    description:
+      "Your ledgers hold money to invest. Add a holding below for it, then enter this month's balances on Reconcile to see what to buy or sell.",
+    title: "Add a holding",
+  },
 } as const;
 
 /**
- * Explains a saved trade one sentence at a time: what the ledgers ask, where
+ * Explains the month's trade one sentence at a time: what the ledgers ask, where
  * investments stand, then the posture's rule and what it leads to.
  */
 export const TRADE_EXPLANATION_COPY = {
@@ -73,8 +82,7 @@ export const TRADE_EXPLANATION_COPY = {
     `Before this month's trades, your investments were ${amount} behind your ledgers' invested balances.`,
   marginEven:
     "Before this month's trades, your investments matched your ledgers' invested balances.",
-  noLedgers:
-    "There were no ledgers when this month was saved, so there is nothing to buy or sell.",
+  noLedgers: "You have no ledgers, so there is nothing to buy or sell.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
   notAheadBeforeInvesting:
@@ -134,11 +142,8 @@ export const TARGET_ALLOCATION_COPY = {
 export const HOLDING_SPLIT_COPY = {
   columnAmount: "Buy",
   columnHolding: "Holding",
-  deletedHolding: "Deleted holding",
   noBuyThisMonth: "No buy to split this month.",
   noTargets: "Set your holdings' targets to see how this buy splits.",
-  notSaved:
-    "Enter every value for this month on Reconcile and save it to see how the buy splits across your holdings.",
   title: "This month's split",
 } as const;
 

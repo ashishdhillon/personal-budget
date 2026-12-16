@@ -1,4 +1,3 @@
-import { HOLDING_SPLIT_COPY } from "@/components/investments/copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
@@ -14,7 +13,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
       `The ${amount} to invest comes out of Long-term cash, but there won't be enough there to cover it, even after the transfers below. The targets are for after you invest it.`,
   },
   current: "Current",
-  deletedHolding: HOLDING_SPLIT_COPY.deletedHolding,
+  deletedHolding: "Deleted holding",
   estimatedBills: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
   gap: "Gap",

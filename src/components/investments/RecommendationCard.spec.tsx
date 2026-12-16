@@ -55,41 +55,8 @@ describe("RecommendationCard — ledger totals", () => {
   });
 });
 
-describe("RecommendationCard — month not saved", () => {
-  it("says the amount isn't known yet", () => {
-    render(
-      <RecommendationCard {...makeProps({ recommendedAmount: undefined })} />,
-    );
-    expect(screen.getByText(RECOMMENDATION_CARD_COPY.unknown)).toBeDefined();
-  });
-
-  it("links to Reconcile", () => {
-    render(
-      <RecommendationCard {...makeProps({ recommendedAmount: undefined })} />,
-    );
-    const link = screen.getByText(RECOMMENDATION_CARD_COPY.notSaved);
-    expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
-  });
-});
-
-describe("RecommendationCard — changed since the save", () => {
-  it.each(["different", "incomplete"] as const)(
-    "links to Reconcile when today's setup is %s",
-    (change) => {
-      render(<RecommendationCard {...makeProps({ change })} />);
-      const link = screen.getByText(RECOMMENDATION_CARD_COPY.changed[change]);
-      expect(link.closest("a")?.getAttribute("href")).toBe("/reconcile");
-    },
-  );
-
-  it("says nothing when the saved month is up to date", () => {
-    render(<RecommendationCard {...makeProps({ change: undefined })} />);
-    expect(screen.queryByRole("link")).toBeNull();
-  });
-});
-
 describe("RecommendationCard — explanation", () => {
-  it("explains how the saved trade was reached", () => {
+  it("explains how the trade was reached", () => {
     const trade = makeTradeBreakdown({
       ahead: 150,
       amount: 0,
@@ -112,14 +79,5 @@ describe("RecommendationCard — explanation", () => {
       RECOMMENDATION_CARD_COPY.buy("$330.00"),
       RECOMMENDATION_CARD_COPY.buysAndSells("$450.00", "$120.00"),
     ]);
-  });
-
-  it("explains nothing until the month is saved", () => {
-    render(
-      <RecommendationCard {...makeProps({ recommendedAmount: undefined })} />,
-    );
-    expect(
-      screen.queryByText(explainTrade(makeTradeBreakdown()).join(" ")),
-    ).toBeNull();
   });
 });

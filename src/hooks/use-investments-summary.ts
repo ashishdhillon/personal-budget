@@ -17,8 +17,9 @@ const NO_DATA: InvestmentsSummaryData = {
   posture: Posture.Balanced,
   summary: computeInvestmentsSummary({
     accounts: [],
+    hasCashAccounts: true,
     ledgerFigures: [],
-    saved: undefined,
+    outcome: { holdingsNeeded: false, result: undefined },
   }),
 };
 

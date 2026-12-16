@@ -8,7 +8,7 @@ import type {
   HoldingSplitRow,
   InvestmentsSummary,
   InvestmentsSummaryData,
-  SavedRecommendation,
+  Recommendation,
 } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
@@ -68,11 +68,10 @@ export function makeTradeBreakdown(
   };
 }
 
-export function makeSavedRecommendation(
-  overrides: Partial<SavedRecommendation> = {},
-): SavedRecommendation {
+export function makeRecommendation(
+  overrides: Partial<Recommendation> = {},
+): Recommendation {
   return {
-    change: undefined,
     holdingSplit: [makeHoldingSplitRow()],
     recommendedAmount: 330,
     trade: makeTradeBreakdown(),
@@ -85,7 +84,7 @@ export function makeInvestmentsSummary(
 ): InvestmentsSummary {
   return {
     buysTotal: 450,
-    recommendation: undefined,
+    recommendation: { missing: "balances" },
     sellsTotal: 120,
     totalInvested: 6400,
     ...overrides,

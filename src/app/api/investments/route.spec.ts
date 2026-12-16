@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
-vi.mock("@/server/data/investments", () => ({
+vi.mock("@/server/data/investments-summary", () => ({
   getInvestmentsSummary: vi.fn(),
 }));
 
@@ -16,7 +16,7 @@ import {
   makeLedgerMonthFigures,
 } from "@/lib/reconciliation/fixtures";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
-import { getInvestmentsSummary } from "@/server/data/investments";
+import { getInvestmentsSummary } from "@/server/data/investments-summary";
 
 const DATA = {
   accounts: [makeInvestmentAccount()],

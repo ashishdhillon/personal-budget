@@ -194,27 +194,3 @@ export const ConservativeHold: Story = {
 export const NoBreakdown: Story = {
   args: { buysTotal: 450, recommendedAmount: 330, sellsTotal: 120 },
 };
-
-export const NotSaved: Story = {
-  args: { buysTotal: 450, recommendedAmount: undefined, sellsTotal: 120 },
-};
-
-export const Changed: Story = {
-  args: {
-    buysTotal: 450,
-    change: "different",
-    recommendedAmount: 330,
-    sellsTotal: 120,
-    trade: makeTradeBreakdown(),
-  },
-};
-
-export const NeedsValues: Story = {
-  args: {
-    buysTotal: 450,
-    change: "incomplete",
-    recommendedAmount: 330,
-    sellsTotal: 120,
-    trade: makeTradeBreakdown(),
-  },
-};

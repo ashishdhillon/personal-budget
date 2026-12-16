@@ -11,6 +11,8 @@ export type { HoldingSplitViewProps } from "@/components/investments/HoldingSpli
 export { HoldingSplitView } from "@/components/investments/HoldingSplitView";
 export type { InvestmentsViewProps } from "@/components/investments/InvestmentsView";
 export { InvestmentsView } from "@/components/investments/InvestmentsView";
+export type { MissingInputsCardProps } from "@/components/investments/MissingInputsCard";
+export { MissingInputsCard } from "@/components/investments/MissingInputsCard";
 export type { MonthlyAggregationSummaryViewProps } from "@/components/investments/MonthlyAggregationSummaryView";
 export { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
 export type { PostureCardProps } from "@/components/investments/PostureCard";

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
 import { INVESTMENTS_VIEW_COPY } from "@/components/investments/copy";
 import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
+import { MissingInputsCard } from "@/components/investments/MissingInputsCard";
 import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
 import { PostureCard } from "@/components/investments/PostureCard";
 import { RecommendationCard } from "@/components/investments/RecommendationCard";
@@ -23,7 +24,7 @@ import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figur
 
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];
-  /** The latest saved holding balances; undefined until a month is saved. */
+  /** The latest stored holding balances; undefined until a month has any. */
   holdingSnapshot?: HoldingSnapshot;
   isLoading: boolean;
   isSavingPosture?: boolean;
@@ -59,6 +60,7 @@ export function InvestmentsView({
   const hasLedgers = ledgerFigures.length > 0;
   const hasAccounts = accounts.length > 0;
   const allocation = computeCurrentAllocation(accounts, holdingSnapshot);
+  const { recommendation } = summary;
 
   if (isLoading) {
     return (
@@ -124,15 +126,22 @@ export function InvestmentsView({
         />
       )}
 
-      {!loadFailed && hasLedgers && (
-        <RecommendationCard
-          buysTotal={summary.buysTotal}
-          change={summary.recommendation?.change}
-          recommendedAmount={summary.recommendation?.recommendedAmount}
-          sellsTotal={summary.sellsTotal}
-          trade={summary.recommendation?.trade}
-        />
-      )}
+      {!loadFailed &&
+        hasLedgers &&
+        ("missing" in recommendation ? (
+          <MissingInputsCard
+            buysTotal={summary.buysTotal}
+            missing={recommendation.missing}
+            sellsTotal={summary.sellsTotal}
+          />
+        ) : (
+          <RecommendationCard
+            buysTotal={summary.buysTotal}
+            recommendedAmount={recommendation.recommendedAmount}
+            sellsTotal={summary.sellsTotal}
+            trade={recommendation.trade}
+          />
+        ))}
 
       {!loadFailed && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -143,10 +152,10 @@ export function InvestmentsView({
             onDelete={onDeleteHolding}
             onEdit={onEditHolding}
           />
-          {hasLedgers && hasAccounts && (
+          {hasLedgers && hasAccounts && !("missing" in recommendation) && (
             <HoldingSplitView
-              isBuy={(summary.recommendation?.recommendedAmount ?? 0) > 0}
-              rows={summary.recommendation?.holdingSplit}
+              isBuy={recommendation.recommendedAmount > 0}
+              rows={recommendation.holdingSplit}
             />
           )}
         </div>

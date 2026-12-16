@@ -51,7 +51,8 @@ Good to know:
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
 - **Plain `localhost` is unchanged** and keeps the normal sign-in page.
-- **The sample data has no saved month,** so `/investments` shows targets only
+- **The sample data has no saved month,** so `/investments` asks you to enter
+  this month's balances in place of a recommendation, and shows targets only,
   until you save one on `/reconcile`. A save with only some holding balances
   entered counts, so saving a month with one holding left blank, or with every
   balance at 0, reaches the partial and targets-only states of the current
@@ -63,8 +64,9 @@ Good to know:
   month is saved, `/reconcile` keeps its values, so edit only the holding
   balances and "Already invested this month" and save again. With the sample
   data's $600 ledger buys, holdings totalling $2,750 put investments ahead
-  (Balanced recommends nothing) and $1,500 puts them behind. Change the posture
-  on `/investments` and re-save to see each posture's explanation.
+  (Balanced recommends nothing) and $1,500 puts them behind. `/investments`
+  works its recommendation out from the saved balances and today's setup, so
+  changing the posture there shows each posture's explanation at once.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from

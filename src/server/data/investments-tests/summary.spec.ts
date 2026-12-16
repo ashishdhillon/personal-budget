@@ -15,10 +15,10 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import {
-  getInvestmentsSummary,
   getReconciliationPosture,
   listInvestmentAccounts,
 } from "@/server/data/investments";
+import { getInvestmentsSummary } from "@/server/data/investments-summary";
 import {
   resetFakeDatabase,
   stored,
