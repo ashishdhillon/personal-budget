@@ -74,8 +74,8 @@ export const MissingInputs: Story = {
       completeness: {
         isComplete: false,
         missingAccountIds: ["savings", "mm"],
-        missingExpenseIds: ["rent"],
       },
+      estimatedExpenseIds: ["rent"],
       holdingsNeeded: false,
       missingCardIds: ["visa"],
       missingHoldingIds: ["bonds"],
@@ -102,8 +102,8 @@ export const Complete: Story = {
       completeness: {
         isComplete: true,
         missingAccountIds: [],
-        missingExpenseIds: [],
       },
+      estimatedExpenseIds: [],
       holdingsNeeded: false,
       missingCardIds: [],
       missingHoldingIds: [],

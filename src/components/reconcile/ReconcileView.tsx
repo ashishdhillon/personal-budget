@@ -205,7 +205,6 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accounts={cashAccounts}
             cards={cards}
-            expenses={expenses}
             hasNoLedgers={hasNoLedgers}
             holdings={holdings}
             outcome={outcome}

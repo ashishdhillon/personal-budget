@@ -17,7 +17,7 @@ export interface ReconcileSaveBarViewProps {
    * has values entered. A result that would differ today doesn't count.
    */
   hasUnsavedChanges?: boolean;
-  /** Every value is entered, so a save includes the result. */
+  /** Every balance is entered, so a save includes the result. */
   isComplete?: boolean;
   isSaving?: boolean;
   /** The user has to choose which values to keep before saving. */

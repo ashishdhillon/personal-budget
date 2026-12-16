@@ -16,6 +16,8 @@ import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy
 import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
 
 export interface ReconcileResultsViewProps {
+  /** Bills counted at their expected amount because none was entered. */
+  estimatedBillCount?: number;
   holdings: InvestmentAccount[];
   /** Omit when the result may have been saved under another posture. */
   posture?: Posture;
@@ -23,6 +25,7 @@ export interface ReconcileResultsViewProps {
 }
 
 export function ReconcileResultsView({
+  estimatedBillCount = 0,
   holdings,
   posture,
   result,
@@ -78,6 +81,11 @@ export function ReconcileResultsView({
   return (
     <section className="space-y-6">
       <h2 className="text-lg font-semibold">{COPY.heading}</h2>
+      {estimatedBillCount > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {COPY.estimatedBills(estimatedBillCount)}
+        </p>
+      )}
 
       <dl className="divide-y rounded-lg border text-sm">
         {posture !== undefined && (

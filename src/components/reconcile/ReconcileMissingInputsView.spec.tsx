@@ -2,7 +2,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
@@ -13,15 +12,6 @@ const accounts = [
   { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
   { id: "a2", name: "Savings", tier: ReconciliationAccountTier.Reserve },
 ];
-const expenses = [
-  {
-    id: "e1",
-    name: "Rent",
-    type: ReconciliationExpenseType.StatementBalance,
-    typicalAmount: 1500,
-  },
-];
-
 const holdings = [{ id: "h1", name: "Bonds", targetPercent: 40 }];
 
 describe("ReconcileMissingInputsView", () => {
@@ -33,9 +23,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: false,
           missingAccountIds: ["a2"],
-          missingExpenseIds: [],
         }}
-        expenses={[]}
         holdings={[]}
         isUpdate
         missingCardIds={[]}
@@ -55,9 +43,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: false,
           missingAccountIds: ["a2"],
-          missingExpenseIds: [],
         }}
-        expenses={expenses}
         holdings={holdings}
         missingCardIds={[]}
         missingHoldingIds={[]}
@@ -70,43 +56,18 @@ describe("ReconcileMissingInputsView", () => {
     ).toBe("Savings");
   });
 
-  it("lists the expenses whose amount is missing", () => {
-    render(
-      <ReconcileMissingInputsView
-        accounts={accounts}
-        cards={[]}
-        completeness={{
-          isComplete: false,
-          missingAccountIds: [],
-          missingExpenseIds: ["e1"],
-        }}
-        expenses={expenses}
-        holdings={holdings}
-        missingCardIds={[]}
-        missingHoldingIds={[]}
-      />,
-    );
-    expect(
-      screen.getByRole("list", {
-        name: RECONCILE_MISSING_INPUTS_VIEW_COPY.expensesLabel,
-      }).textContent,
-    ).toBe("Rent");
-  });
-
   it("omits the account list when no balance is missing", () => {
     render(
       <ReconcileMissingInputsView
         accounts={accounts}
         cards={[]}
         completeness={{
-          isComplete: false,
+          isComplete: true,
           missingAccountIds: [],
-          missingExpenseIds: ["e1"],
         }}
-        expenses={expenses}
         holdings={holdings}
         missingCardIds={[]}
-        missingHoldingIds={[]}
+        missingHoldingIds={["h1"]}
       />,
     );
     expect(
@@ -127,9 +88,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: true,
           missingAccountIds: [],
-          missingExpenseIds: [],
         }}
-        expenses={expenses}
         holdings={holdings}
         missingCardIds={["store"]}
         missingHoldingIds={[]}
@@ -150,9 +109,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: true,
           missingAccountIds: [],
-          missingExpenseIds: [],
         }}
-        expenses={expenses}
         holdings={holdings}
         missingCardIds={[]}
         missingHoldingIds={["h1"]}
@@ -173,9 +130,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: true,
           missingAccountIds: [],
-          missingExpenseIds: [],
         }}
-        expenses={expenses}
         holdings={[]}
         holdingsNeeded
         missingCardIds={[]}
@@ -195,9 +150,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: true,
           missingAccountIds: [],
-          missingExpenseIds: [],
         }}
-        expenses={[]}
         holdings={[]}
         holdingsNeeded
         missingCardIds={[]}
@@ -217,9 +170,7 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{
           isComplete: true,
           missingAccountIds: [],
-          missingExpenseIds: [],
         }}
-        expenses={[]}
         holdings={[]}
         missingCardIds={[]}
         missingHoldingIds={[]}

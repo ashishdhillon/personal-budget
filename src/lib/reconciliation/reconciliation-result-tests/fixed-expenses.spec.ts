@@ -6,11 +6,11 @@ import { makeInputs, rent, resultOf } from "./fixtures";
 const fixedRent = { ...rent, isFixed: true, typicalAmount: 1700 };
 
 describe("calculateReconciliation — fixed expenses", () => {
-  it("doesn't list a fixed expense as missing", () => {
-    const { completeness } = calculateReconciliation(
+  it("doesn't list a fixed expense as estimated", () => {
+    const { estimatedExpenseIds } = calculateReconciliation(
       makeInputs({ expenseAmounts: {}, expenses: [fixedRent] }),
     );
-    expect(completeness.missingExpenseIds).toEqual([]);
+    expect(estimatedExpenseIds).toEqual([]);
   });
 
   // Checking's $1,000 float plus the rent.

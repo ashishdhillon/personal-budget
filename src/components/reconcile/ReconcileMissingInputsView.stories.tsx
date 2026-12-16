@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
 
@@ -14,7 +13,7 @@ export default meta;
 
 type Story = StoryObj<typeof ReconcileMissingInputsView>;
 
-export const AccountsExpensesAndHoldings: Story = {
+export const AccountsCardsAndHoldings: Story = {
   args: {
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
@@ -24,16 +23,7 @@ export const AccountsExpensesAndHoldings: Story = {
     completeness: {
       isComplete: false,
       missingAccountIds: ["a1", "a2"],
-      missingExpenseIds: ["e1"],
     },
-    expenses: [
-      {
-        id: "e1",
-        name: "Rent",
-        type: ReconciliationExpenseType.StatementBalance,
-        typicalAmount: 1500,
-      },
-    ],
     holdings: [{ id: "h1", name: "Bonds", targetPercent: 40 }],
     missingCardIds: ["visa"],
     missingHoldingIds: ["h1"],
@@ -41,7 +31,7 @@ export const AccountsExpensesAndHoldings: Story = {
 };
 
 export const UpdatingSavedMonth: Story = {
-  args: { ...AccountsExpensesAndHoldings.args, isUpdate: true },
+  args: { ...AccountsCardsAndHoldings.args, isUpdate: true },
 };
 
 export const NoAccounts: Story = {
@@ -51,9 +41,7 @@ export const NoAccounts: Story = {
     completeness: {
       isComplete: true,
       missingAccountIds: [],
-      missingExpenseIds: [],
     },
-    expenses: [],
     holdings: [],
     missingCardIds: [],
     missingHoldingIds: [],
@@ -69,9 +57,7 @@ export const HoldingsNeeded: Story = {
     completeness: {
       isComplete: true,
       missingAccountIds: [],
-      missingExpenseIds: [],
     },
-    expenses: [],
     holdings: [],
     holdingsNeeded: true,
     missingCardIds: [],

@@ -1,0 +1,40 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+
+import { ReconcileResultsView } from "../ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "../ReconcileResultsView.copy";
+
+afterEach(cleanup);
+
+function renderView(estimatedBillCount?: number) {
+  render(
+    <ReconcileResultsView
+      estimatedBillCount={estimatedBillCount}
+      holdings={[]}
+      result={makeReconciliationResult()}
+    />,
+  );
+}
+
+describe("ReconcileResultsView — estimated bills", () => {
+  it("says how many bills are estimated", () => {
+    renderView(3);
+    expect(screen.getByText(COPY.estimatedBills(3))).toBeDefined();
+  });
+
+  it("names a single estimated bill in the singular", () => {
+    expect(COPY.estimatedBills(1)).toBe("Includes 1 estimated bill");
+  });
+
+  it("says nothing when no bill is estimated", () => {
+    renderView(0);
+    expect(screen.queryByText(/estimated bill/)).toBeNull();
+  });
+
+  it("says nothing by default", () => {
+    renderView();
+    expect(screen.queryByText(/estimated bill/)).toBeNull();
+  });
+});

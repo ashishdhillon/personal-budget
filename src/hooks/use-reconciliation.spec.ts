@@ -218,7 +218,7 @@ describe("useReconciliation", () => {
     expect(result.current.outcome.missingCardIds).toEqual(["visa"]);
   });
 
-  it("asks for the amount of an expense charged to a deleted card", () => {
+  it("estimates an expense charged to a deleted card", () => {
     mockExpenses.mockReturnValue([
       {
         cardId: "gone",
@@ -233,9 +233,7 @@ describe("useReconciliation", () => {
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
     );
-    expect(result.current.outcome.completeness.missingExpenseIds).toEqual([
-      "gym",
-    ]);
+    expect(result.current.outcome.estimatedExpenseIds).toEqual(["gym"]);
   });
 
   it("checks the cards against the expenses", () => {

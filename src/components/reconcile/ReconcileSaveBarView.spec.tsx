@@ -145,7 +145,7 @@ describe("ReconcileSaveBarView", () => {
     expect(screen.getByText(COPY.incompleteNote)).toBeDefined();
   });
 
-  it("hides the incomplete note when every value is entered", () => {
+  it("hides the incomplete note when every balance is entered", () => {
     render(<ReconcileSaveBarView isComplete onSave={vi.fn()} />);
     expect(screen.queryByText(COPY.incompleteNote)).toBeNull();
   });

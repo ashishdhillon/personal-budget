@@ -17,11 +17,6 @@ describe("calculateReconciliation — incomplete inputs", () => {
     expect(outcome.result).toBeUndefined();
   });
 
-  it("reports which expense amounts are missing", () => {
-    const outcome = calculateReconciliation(makeInputs({ expenseAmounts: {} }));
-    expect(outcome.completeness.missingExpenseIds).toEqual(["rent"]);
-  });
-
   it("reports which holding balances are missing", () => {
     const outcome = calculateReconciliation(
       makeInputs({ holdingBalances: { stocks: 200 } }),

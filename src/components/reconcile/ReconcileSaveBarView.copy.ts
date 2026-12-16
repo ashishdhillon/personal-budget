@@ -1,5 +1,5 @@
 export const RECONCILE_SAVE_BAR_VIEW_COPY = {
-  incompleteNote: "The result is saved once every value is entered.",
+  incompleteNote: "The result is saved once every balance is entered.",
   notSaved: "Not saved yet",
   resultNowAvailable:
     "This month was saved without a result. Save to store the result from today's setup.",

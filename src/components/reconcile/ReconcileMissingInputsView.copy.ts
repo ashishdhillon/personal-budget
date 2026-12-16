@@ -4,7 +4,6 @@ export const RECONCILE_MISSING_INPUTS_VIEW_COPY = {
   bodyUpdate:
     "Enter these values and save the month to update it to your current setup.",
   cardsLabel: "Credit card balances",
-  expensesLabel: "Expense amounts",
   heading: "Missing inputs",
   holdingsLabel: "Investment balances",
   noAccounts: "Add a cash account on the Accounts page to start reconciling.",

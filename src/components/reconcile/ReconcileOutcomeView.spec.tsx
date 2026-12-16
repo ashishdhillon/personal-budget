@@ -20,8 +20,8 @@ const outcome: ReconciliationOutcome = {
   completeness: {
     isComplete: true,
     missingAccountIds: [],
-    missingExpenseIds: [],
   },
+  estimatedExpenseIds: [],
   holdingsNeeded: false,
   missingCardIds: [],
   missingHoldingIds: [],
@@ -39,7 +39,6 @@ function renderView(props: Partial<ReconcileOutcomeViewProps> = {}) {
         },
       ]}
       cards={[]}
-      expenses={[]}
       holdings={[]}
       outcome={outcome}
       posture={Posture.Balanced}
@@ -49,6 +48,25 @@ function renderView(props: Partial<ReconcileOutcomeViewProps> = {}) {
 }
 
 describe("ReconcileOutcomeView", () => {
+  it("says how many bills the result estimates", () => {
+    renderView({
+      outcome: { ...outcome, estimatedExpenseIds: ["power", "water"] },
+    });
+    expect(
+      screen.getByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(2)),
+    ).toBeDefined();
+  });
+
+  it("says nothing about today's estimates beside a saved result that differs", () => {
+    renderView({
+      outcome: { ...outcome, estimatedExpenseIds: ["power"] },
+      savedResultDifference: "canUpdate",
+    });
+    expect(
+      screen.queryByText(RECONCILE_RESULTS_VIEW_COPY.estimatedBills(1)),
+    ).toBeNull();
+  });
+
   it("shows the missing inputs when there is no result", () => {
     renderView({ outcome: { ...outcome, result: undefined } });
     expect(
@@ -136,7 +154,6 @@ describe("ReconcileOutcomeView — saved result unlike today's", () => {
         completeness: {
           isComplete: false,
           missingAccountIds: ["a1"],
-          missingExpenseIds: [],
         },
       },
       savedResultDifference: "needsValues",

@@ -6,9 +6,9 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 import { currencyFormatter } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 
-import { ReconcileResultsView } from "./ReconcileResultsView";
-import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
-import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "./ReconcileTierTransfersView.copy";
+import { ReconcileResultsView } from "../ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY } from "../ReconcileResultsView.copy";
+import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "../ReconcileTierTransfersView.copy";
 
 afterEach(cleanup);
 

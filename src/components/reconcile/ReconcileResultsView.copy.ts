@@ -15,6 +15,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   },
   current: "Current",
   deletedHolding: HOLDING_SPLIT_COPY.deletedHolding,
+  estimatedBills: (count: number) =>
+    `Includes ${String(count)} estimated ${count === 1 ? "bill" : "bills"}`,
   gap: "Gap",
   gapHint: "The gap is how much more cash it would take to meet these targets.",
   grossInvestmentTarget: "Ledger investment target",
