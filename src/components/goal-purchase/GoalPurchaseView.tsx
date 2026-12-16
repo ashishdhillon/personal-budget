@@ -8,10 +8,18 @@ import { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
 import { GOAL_PURCHASE_VIEW_COPY } from "@/components/goal-purchase/copy";
 import type { PurchaseFormData } from "@/components/goal-purchase/GoalPurchaseForm";
 import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
-import type { PurchaseEntry } from "@/components/goal-purchase/GoalPurchaseSummary";
-import { GoalPurchaseSummary } from "@/components/goal-purchase/GoalPurchaseSummary";
+import {
+  GoalPurchaseHistory,
+  type PurchaseExpense,
+} from "@/components/goal-purchase/GoalPurchaseHistory";
 import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
-import { GoalKindField } from "@/components/savings-goals";
+import type { EditTransactionInput } from "@/components/ledger-transactions";
+import {
+  type EditSavingsGoalData,
+  EditSavingsGoalDialog,
+  GoalKindField,
+  type GoalLedgerOption,
+} from "@/components/savings-goals";
 import {
   type BudgetLedgerSavingsGoal,
   isGoalOpen,
@@ -24,13 +32,23 @@ export interface GoalPurchaseViewProps {
   goal: BudgetLedgerSavingsGoal;
   ledgerCashBalance: number;
   ledgerName: string;
+  /** Ledgers the goal can move to, its own included. */
+  ledgers: GoalLedgerOption[];
   monthlyAllocation: number;
-  /** Each linked expense's summary and notes, keyed by transaction id. */
-  purchaseEntries: Partial<Record<string, PurchaseEntry>>;
+  /** Each linked expense, keyed by transaction id. */
+  purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   referenceDate: Date;
   /** The ledger's other open goals. */
   siblingGoals: BudgetLedgerSavingsGoal[];
   onClose: () => Promise<void> | void;
+  /** Deletes a purchase's ledger expense, and the purchase with it. */
+  onDeletePurchase: (transactionId: string) => Promise<void>;
+  onEditGoal: (id: string, data: EditSavingsGoalData) => Promise<void>;
+  /** Saves a purchase's ledger expense; the purchase follows it. */
+  onEditPurchase: (
+    transactionId: string,
+    data: EditTransactionInput,
+  ) => Promise<void>;
   onKindChange: (kind: SavingsGoalKind) => Promise<void> | void;
   onReopen: () => Promise<void> | void;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
@@ -40,11 +58,15 @@ export function GoalPurchaseView({
   goal,
   ledgerCashBalance,
   ledgerName,
+  ledgers,
   monthlyAllocation,
   purchaseEntries,
   referenceDate,
   siblingGoals,
   onClose,
+  onDeletePurchase,
+  onEditGoal,
+  onEditPurchase,
   onKindChange,
   onReopen,
   onSubmit,
@@ -89,15 +111,25 @@ export function GoalPurchaseView({
               currencyFormatter.format(goal.targetAmount),
             )}
           </p>
-          {/* A single-purchase goal closes on its purchase; once reopened
-              with purchases, it can also be closed by hand. */}
-          {isOpen && (goal.kind === "multi" || goal.purchases.length > 0) && (
-            <CloseGoalDialog
-              goalName={goal.name}
-              unspentAmount={progress.fundedAvailable}
-              onClose={onClose}
-            />
-          )}
+          <div className="flex flex-wrap gap-2">
+            {isOpen && (
+              <EditSavingsGoalDialog
+                goal={goal}
+                ledgers={ledgers}
+                showTriggerLabel
+                onSave={onEditGoal}
+              />
+            )}
+            {/* A single-purchase goal closes on its purchase; once reopened
+                with purchases, it can also be closed by hand. */}
+            {isOpen && (goal.kind === "multi" || goal.purchases.length > 0) && (
+              <CloseGoalDialog
+                goalName={goal.name}
+                unspentAmount={progress.fundedAvailable}
+                onClose={onClose}
+              />
+            )}
+          </div>
         </div>
       </div>
 
@@ -122,11 +154,15 @@ export function GoalPurchaseView({
         <ClosedGoalNotice closedAt={goal.closedAt} onReopen={onReopen} />
       )}
 
-      <GoalPurchaseSummary
+      <GoalPurchaseHistory
+        goalName={goal.name}
+        isReadOnly={!isOpen}
         ledgerCashBalance={ledgerCashBalance}
         progress={progress}
         purchaseEntries={purchaseEntries}
         purchases={goal.purchases}
+        onDeletePurchase={onDeletePurchase}
+        onEditPurchase={onEditPurchase}
       />
 
       {isOpen && (

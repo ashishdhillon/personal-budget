@@ -1,18 +1,16 @@
 "use client";
 
 import { GOAL_PURCHASE_SUMMARY_COPY as COPY } from "@/components/goal-purchase/copy";
+import {
+  GoalPurchaseRow,
+  type PurchaseEntry,
+} from "@/components/goal-purchase/GoalPurchaseRow";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
+import { currencyFormatter } from "@/lib/formatters";
 import type { GoalProgress } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
-
-/** What a purchase's ledger expense says about it. */
-export interface PurchaseEntry {
-  description: string;
-  notes?: string;
-}
 
 export interface GoalPurchaseSummaryProps {
   /** The ledger's cash, to flag a still-funded amount that exceeds it. */
@@ -21,6 +19,14 @@ export interface GoalPurchaseSummaryProps {
   /** Each linked expense's summary and notes, keyed by transaction id. */
   purchaseEntries: Partial<Record<string, PurchaseEntry>>;
   purchases: SavingsGoalPurchase[];
+  onDeletePurchase?: (
+    purchase: SavingsGoalPurchase,
+    entry: PurchaseEntry,
+  ) => void;
+  onEditPurchase?: (
+    purchase: SavingsGoalPurchase,
+    entry: PurchaseEntry,
+  ) => void;
 }
 
 /** What has been spent on a goal, what is currently funded and what is left of its target. */
@@ -29,6 +35,8 @@ export function GoalPurchaseSummary({
   progress,
   purchaseEntries,
   purchases,
+  onDeletePurchase,
+  onEditPurchase,
 }: GoalPurchaseSummaryProps) {
   // An overspent ledger has no cash to spend, not a negative amount of it.
   const availableCash = Math.max(0, ledgerCashBalance);
@@ -95,31 +103,13 @@ export function GoalPurchaseSummary({
         ) : (
           <ul>
             {rows.map((purchase) => (
-              <li
+              <GoalPurchaseRow
                 key={purchase.id}
-                className="flex items-start justify-between gap-4 border-t px-4 py-2 text-sm"
-              >
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  {purchase.entry !== undefined && (
-                    <span className="truncate font-medium">
-                      {purchase.entry.description}
-                    </span>
-                  )}
-                  <span className="text-xs text-muted-foreground">
-                    {purchase.transactionId === undefined
-                      ? COPY.unlinkedPurchase(formatCalendarDay(purchase.date))
-                      : formatCalendarDay(purchase.date)}
-                  </span>
-                  {purchase.entry?.notes !== undefined && (
-                    <p className="whitespace-pre-line text-xs text-muted-foreground">
-                      {purchase.entry.notes}
-                    </p>
-                  )}
-                </div>
-                <span className="shrink-0 font-mono tabular-nums">
-                  {currencyFormatter.format(purchase.amount)}
-                </span>
-              </li>
+                entry={purchase.entry}
+                purchase={purchase}
+                onDelete={onDeletePurchase}
+                onEdit={onEditPurchase}
+              />
             ))}
           </ul>
         )}

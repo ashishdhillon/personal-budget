@@ -5,9 +5,16 @@ export { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
 export type { GoalPurchaseFormProps } from "@/components/goal-purchase/GoalPurchaseForm";
 export { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 export type {
-  GoalPurchaseSummaryProps,
+  GoalPurchaseHistoryProps,
+  PurchaseExpense,
+} from "@/components/goal-purchase/GoalPurchaseHistory";
+export { GoalPurchaseHistory } from "@/components/goal-purchase/GoalPurchaseHistory";
+export type {
+  GoalPurchaseRowProps,
   PurchaseEntry,
-} from "@/components/goal-purchase/GoalPurchaseSummary";
+} from "@/components/goal-purchase/GoalPurchaseRow";
+export { GoalPurchaseRow } from "@/components/goal-purchase/GoalPurchaseRow";
+export type { GoalPurchaseSummaryProps } from "@/components/goal-purchase/GoalPurchaseSummary";
 export { GoalPurchaseSummary } from "@/components/goal-purchase/GoalPurchaseSummary";
 export type { GoalPurchaseViewProps } from "@/components/goal-purchase/GoalPurchaseView";
 export { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";

@@ -51,3 +51,18 @@ export function computeGoalProgress(
     spentAmount,
   };
 }
+
+/**
+ * What a goal would become with a new target: ready to close once its
+ * purchases cover the target, else fully funded once its funding does.
+ */
+export function targetChangeOutcome(
+  goal: Pick<BudgetLedgerSavingsGoal, "fundedAmount" | "purchases">,
+  targetAmount: number,
+): "fully-funded" | "ready-to-close" | undefined {
+  const progress = computeGoalProgress({ ...goal, targetAmount });
+  if (progress.spentAmount > 0 && progress.remainingTarget <= 0) {
+    return "ready-to-close";
+  }
+  return progress.isFullyFunded ? "fully-funded" : undefined;
+}

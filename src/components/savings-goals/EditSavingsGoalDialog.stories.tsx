@@ -39,3 +39,13 @@ export const HighPriority: Story = {
     },
   },
 };
+
+export const WithLedgerChoice: Story = {
+  args: {
+    ledgers: [
+      { id: "ledger-1", name: "Emergency Fund" },
+      { id: "ledger-2", name: "Travel" },
+    ],
+    showTriggerLabel: true,
+  },
+};

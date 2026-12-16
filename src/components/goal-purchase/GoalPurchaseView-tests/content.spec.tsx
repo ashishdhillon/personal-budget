@@ -9,6 +9,7 @@ import {
   GOAL_PURCHASE_WARNING_COPY,
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
@@ -39,11 +40,15 @@ describe("GoalPurchaseView — header", () => {
           goal={makeGoal({ name: "New Laptop" })}
           ledgerCashBalance={10000}
           ledgerName="Tech Fund"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onClose={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
@@ -62,11 +67,15 @@ describe("GoalPurchaseView — header", () => {
           goal={makeGoal({ targetAmount: 10000 })}
           ledgerCashBalance={20000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onClose={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
@@ -89,11 +98,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={0}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onClose={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
@@ -110,11 +123,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal({ targetAmount: 5000 })}
           ledgerCashBalance={5000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onClose={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
@@ -131,11 +148,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[makeGoal({ id: "g2", name: "Vacation" })]}
           onClose={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
@@ -150,11 +171,15 @@ describe("GoalPurchaseView — panels", () => {
           goal={makeGoal()}
           ledgerCashBalance={10000}
           ledgerName="Primary"
+          ledgers={[]}
           purchaseEntries={{}}
           monthlyAllocation={500}
           referenceDate={referenceDate}
           siblingGoals={[]}
           onClose={vi.fn()}
+          onDeletePurchase={vi.fn()}
+          onEditGoal={vi.fn()}
+          onEditPurchase={vi.fn()}
           onKindChange={vi.fn()}
           onReopen={vi.fn()}
           onSubmit={vi.fn()}
@@ -180,11 +205,15 @@ function renderPartlySpent(ledgerCashBalance = 1000) {
       goal={partlySpentGoal}
       ledgerCashBalance={ledgerCashBalance}
       ledgerName="Travel"
+      ledgers={[]}
       purchaseEntries={{}}
       monthlyAllocation={500}
       referenceDate={referenceDate}
       siblingGoals={[]}
       onClose={vi.fn()}
+      onDeletePurchase={vi.fn()}
+      onEditGoal={vi.fn()}
+      onEditPurchase={vi.fn()}
       onKindChange={vi.fn()}
       onReopen={vi.fn()}
       onSubmit={vi.fn()}
@@ -215,6 +244,15 @@ describe("GoalPurchaseView — a partly bought goal", () => {
     ).toBe("$2,500.00");
   });
 
+  it("offers to edit the goal", () => {
+    renderPartlySpent();
+    expect(
+      screen.getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+      }),
+    ).toBeDefined();
+  });
+
   it("offers to close the goal", () => {
     renderPartlySpent();
     expect(
@@ -232,11 +270,15 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
+        ledgers={[]}
         purchaseEntries={{}}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
         onClose={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
         onKindChange={vi.fn()}
         onReopen={vi.fn()}
         onSubmit={vi.fn().mockResolvedValue(undefined)}
@@ -263,11 +305,15 @@ describe("GoalPurchaseView — after a purchase is recorded", () => {
         goal={partlySpentGoal}
         ledgerCashBalance={1000}
         ledgerName="Travel"
+        ledgers={[]}
         purchaseEntries={{}}
         monthlyAllocation={500}
         referenceDate={referenceDate}
         siblingGoals={[]}
         onClose={vi.fn()}
+        onDeletePurchase={vi.fn()}
+        onEditGoal={vi.fn()}
+        onEditPurchase={vi.fn()}
         onKindChange={vi.fn()}
         onReopen={vi.fn()}
         onSubmit={vi.fn().mockRejectedValue(new Error("offline"))}

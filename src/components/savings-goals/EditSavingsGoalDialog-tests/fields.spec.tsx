@@ -107,6 +107,7 @@ describe("EditSavingsGoalDialog", () => {
         expect(onSave).toHaveBeenCalledWith(goal.id, {
           name: "New Name",
           targetAmount: goal.targetAmount,
+          ledgerId: goal.ledgerId,
         });
       });
     });
@@ -127,6 +128,7 @@ describe("EditSavingsGoalDialog", () => {
         expect(onSave).toHaveBeenCalledWith(goal.id, {
           name: goal.name,
           targetAmount: 7500,
+          ledgerId: goal.ledgerId,
         });
       });
     });

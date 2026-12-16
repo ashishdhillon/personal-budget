@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress } from "@/lib/goal-progress";
+import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
 
 function makePurchase(amount: number, id = "p1"): SavingsGoalPurchase {
   return { id, amount, date: "2026-03-09", transactionId: `txn-${id}` };
@@ -98,5 +98,40 @@ describe("computeGoalProgress remaining target", () => {
     });
 
     expect(progress.remainingTarget).toBe(-150.4);
+  });
+});
+
+describe("targetChangeOutcome", () => {
+  it("is ready to close when the purchases cover the new target", () => {
+    expect(
+      targetChangeOutcome(
+        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        350,
+      ),
+    ).toBe("ready-to-close");
+  });
+
+  it("is fully funded when only the funding covers the new target", () => {
+    expect(
+      targetChangeOutcome(
+        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        800,
+      ),
+    ).toBe("fully-funded");
+  });
+
+  it("is neither while the new target is above the funding", () => {
+    expect(
+      targetChangeOutcome(
+        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        1200,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("is never ready to close with nothing spent", () => {
+    expect(
+      targetChangeOutcome({ fundedAmount: 0, purchases: [] }, 100),
+    ).toBeUndefined();
   });
 });
