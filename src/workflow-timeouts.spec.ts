@@ -16,6 +16,9 @@ const EXPECTED_TIMEOUT_MINUTES: Record<string, Record<string, number>> = {
     tests: 2,
     "type-check": 2,
   },
+  "database-rules.yml": {
+    rules: 2,
+  },
   "dependabot-audit.yml": {
     audit: 10,
   },

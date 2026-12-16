@@ -1,0 +1,89 @@
+name: Database Rules
+# Names the action, so whoever approves a production run can tell a check from a
+# deploy.
+run-name: "Database rules: ${{ github.event_name == 'push' && 'deploy' || inputs.action || 'check' }} ${{ inputs.environment || 'staging' }}"
+
+# Keeps the live Realtime Database security rules in step with
+# firebase/database.rules.json. Setup and runbook:
+# docs/database-rules-deployment.md.
+#
+#   push to main      deploys to staging when the rules change
+#   daily schedule    checks staging for drift
+#   manual run        checks or deploys either project; a production run waits
+#                     for approval on the `rules-production` environment
+#
+# Production is never checked on a schedule: Firebase has no permission that
+# reads rules without also granting write access to the data, so an unattended
+# check would need standing write access to production.
+#
+# Auth is keyless (Workload Identity Federation), so there are no secrets. Each
+# environment holds two variables: GCP_WORKLOAD_IDENTITY_PROVIDER and
+# GCP_SERVICE_ACCOUNT.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/database-rules.yml
+      - firebase/**
+      - scripts/database-rules.mjs
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Compare the live rules with the repo, or deploy them"
+        type: choice
+        options: [check, deploy]
+        default: check
+      environment:
+        description: "Firebase project (production waits for approval)"
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+# GitHub keeps one pending run per group, so the action is part of the group: a
+# check must not replace a queued deploy.
+concurrency:
+  group: database-rules-${{ github.ref }}-${{ inputs.environment || 'staging' }}-${{ github.event_name == 'push' && 'deploy' || inputs.action || 'check' }}
+  cancel-in-progress: false
+
+jobs:
+  rules:
+    name: Sync database rules
+    # Google also refuses any other ref; this skips the run instead of failing it.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment: rules-${{ inputs.environment || 'staging' }}
+    permissions:
+      contents: read
+      id-token: write # exchange the GitHub OIDC token for a Google one
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.x
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: >-
+            https://www.googleapis.com/auth/firebase.database,
+            https://www.googleapis.com/auth/userinfo.email
+      - name: Run
+        env:
+          ACTION: ${{ github.event_name == 'push' && 'deploy' || inputs.action || 'check' }}
+          ENVIRONMENT: ${{ inputs.environment || 'staging' }}
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node scripts/database-rules.mjs "$ACTION" --env="$ENVIRONMENT"
+      - name: Note that production is unchanged
+        if: github.event_name == 'push'
+        run: echo "Staging now has these rules. Production needs a manual run of this workflow." >> "$GITHUB_STEP_SUMMARY"

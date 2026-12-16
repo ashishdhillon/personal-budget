@@ -2,6 +2,8 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 import { describe, expect, it } from "vitest";
 
+import { parseRules } from "../scripts/database-rules.mjs";
+
 const rulesPath = resolve(
   import.meta.dirname,
   "../firebase/database.rules.json",
@@ -9,10 +11,10 @@ const rulesPath = resolve(
 const firebaseConfigPath = resolve(import.meta.dirname, "../firebase.json");
 
 function readRulesJson(): Record<string, unknown> {
-  const raw = readFileSync(rulesPath, "utf-8");
-  // Strip JS-style line comments before parsing (Firebase CLI allows them)
-  const stripped = raw.replace(/\/\/[^\n]*/g, "");
-  return JSON.parse(stripped) as Record<string, unknown>;
+  return parseRules(readFileSync(rulesPath, "utf-8")) as Record<
+    string,
+    unknown
+  >;
 }
 
 function getRulesRoot(rules: Record<string, unknown>): Record<string, unknown> {

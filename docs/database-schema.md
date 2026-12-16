@@ -117,7 +117,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
 
 ## Security Rules
 
-All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
+All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`, and [Deploying the Database Rules](database-rules-deployment.md) for how it reaches each project. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
 
 ## Design Notes
 

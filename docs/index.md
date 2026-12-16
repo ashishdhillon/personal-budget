@@ -21,6 +21,7 @@ This is a `type` convention, not a closed set — add a new value when none fits
 
 # Guide
 
+- [Deploying the Database Rules](database-rules-deployment.md) - How `firebase/database.rules.json` reaches the staging and production Realtime Databases, how drift is detected, and the one-time credential setup.
 - [Staging Test Accounts](staging-test-accounts.md) - Sign in locally as an isolated test user with no password at `<name>.localhost`, and the seeded email/password test users in the staging Firebase project.
 - [Testing the MCP server](mcp-server-testing.md) - Mint a staging ID token and exercise the MCP tools (locally or against a preview) from a Claude Code session or the CLI.
 

@@ -271,6 +271,10 @@ Once real user data is stored in production:
 - Before merging a breaking schema change, provide a migration script in `scripts/migrations/` that reads the old data shape and writes it in the new shape. The script must be idempotent (safe to run multiple times) and must not delete old data until the migration is verified complete.
 - Document the migration in `docs/database-schema.md` alongside the schema change.
 
+## Firebase Security Rules
+
+- Security rules live only in `firebase/database.rules.json`; never edit them in the Firebase console. The `Database Rules` workflow deploys them to staging on merge to `main`, and production needs a manual, approved run. See [`docs/database-rules-deployment.md`](docs/database-rules-deployment.md).
+
 ## GitHub Issues
 
 - When picking the next task from a milestone, use `gh issue list --milestone "<milestone title>" --state open`.
