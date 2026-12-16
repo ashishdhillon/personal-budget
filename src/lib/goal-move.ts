@@ -1,8 +1,10 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
+import { withSettingsRecorded } from "@/lib/goal-settings";
 
 /** Every ledger's goals, as stored: ledger id → goal id → goal. */
 export type StoredGoalsByLedger = Record<
@@ -12,6 +14,13 @@ export type StoredGoalsByLedger = Record<
 
 export interface GoalMove {
   goalId: string;
+  /** The calendar day of the move: the goal is funded in its new ledger from then on. */
+  movedAt: CalendarDay;
+  /**
+   * The id the goal leaves behind in its old ledger, as a deleted goal that
+   * keeps that ledger's history (see `moveGoal`).
+   */
+  tombstoneId: string;
   fromLedgerId: string;
   toLedgerId: string;
   name: string;
@@ -35,6 +44,16 @@ function isReadable(goalId: string, entry: unknown): boolean {
   }
 }
 
+/** A stored goal without what only meant something in its old ledger. */
+function withoutLedgerHistory(
+  goal: FirebaseBudgetLedgerSavingsGoal,
+): FirebaseBudgetLedgerSavingsGoal {
+  const rest = { ...goal };
+  delete rest.closedPeriods;
+  delete rest.priorSettings;
+  return rest;
+}
+
 /** A ledger's readable open goals, as stored. */
 function openGoals(
   goals: Record<string, FirebaseBudgetLedgerSavingsGoal>,
@@ -50,6 +69,14 @@ function openGoals(
  * close up their priorities. A closed goal stays closed and keeps its
  * priority, which no longer counts. A goal with purchases stays put: their
  * expenses are in its ledger. Goals the app can't read are left as stored.
+ *
+ * Its funding is derived from its ledger. The old ledger keeps the goal's
+ * history as a deleted goal under `tombstoneId`, closed on `movedAt`, so the
+ * funding it held there before the move stays as it was; the goal itself
+ * starts in the new ledger on `movedAt` with no closed periods or settings
+ * history. Carrying its funding across is the caller's: a transfer out of
+ * the old ledger and in to the new one (`isGoalTransferIn`). The goals left
+ * behind take their new priorities from `movedAt` on.
  */
 export function moveGoal(
   goals: StoredGoalsByLedger,
@@ -70,7 +97,13 @@ export function moveGoal(
   );
   const renumbered = openGoals(Object.fromEntries(staying))
     .sort(([, a], [, b]) => a.priority - b.priority)
-    .map(([id, g], index) => [id, { ...g, priority: index + 1 }] as const);
+    .map(
+      ([id, g], index) =>
+        [
+          id,
+          withSettingsRecorded(g, { ...g, priority: index + 1 }, move.movedAt),
+        ] as const,
+    );
   const toGoals = goals[move.toLedgerId] ?? {};
   // After the lowest open priority, even if earlier deletes left gaps.
   const lastPriority = Math.max(
@@ -85,11 +118,18 @@ export function moveGoal(
       [move.fromLedgerId]: {
         ...Object.fromEntries(staying),
         ...Object.fromEntries(renumbered),
+        [move.tombstoneId]: {
+          ...goal,
+          closedAt: goal.closedAt ?? move.movedAt,
+          deletedAt: move.movedAt,
+          movedGoalId: move.goalId,
+        },
       },
       [move.toLedgerId]: {
         ...toGoals,
         [move.goalId]: {
-          ...goal,
+          ...withoutLedgerHistory(goal),
+          createdAt: move.movedAt,
           name: move.name,
           targetAmount: move.targetAmount,
           priority: isOpen ? lastPriority + 1 : goal.priority,

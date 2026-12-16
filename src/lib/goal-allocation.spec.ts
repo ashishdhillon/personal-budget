@@ -1,22 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { allocateDeposit } from "@/lib/goal-allocation";
 
-function makeGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
-  return {
-    id: "goal-1",
-    ledgerId: "ledger-1",
-    name: "Test Goal",
-    targetAmount: 1000,
-    fundedAmount: 0,
-    priority: 1,
-    kind: "single",
-    purchases: [],
-    ...overrides,
-  };
+interface AllocationGoal {
+  id: string;
+  priority: number;
+}
+
+function makeGoal(overrides: Partial<AllocationGoal> = {}): AllocationGoal {
+  return { id: "goal-1", priority: 1, ...overrides };
 }
 
 describe("allocateDeposit — empty goals", () => {
@@ -92,7 +84,7 @@ describe("allocateDeposit — total always equals the deposit amount", () => {
       makeGoal({ id: "g2", priority: 2 }),
     ];
     const deposit = 100;
-    const result = allocateDeposit(goals, deposit, () => 0);
+    const result = allocateDeposit(goals, deposit);
     const total = Object.values(result).reduce((s, v) => s + v, 0);
     expect(total).toBe(deposit);
   });
@@ -104,7 +96,7 @@ describe("allocateDeposit — total always equals the deposit amount", () => {
       makeGoal({ id: "g3", priority: 3 }),
     ];
     const deposit = 100;
-    const result = allocateDeposit(goals, deposit, () => 0);
+    const result = allocateDeposit(goals, deposit);
     const total = Object.values(result).reduce((s, v) => s + v, 0);
     expect(total).toBe(deposit);
   });
@@ -116,23 +108,51 @@ describe("allocateDeposit — total always equals the deposit amount", () => {
       makeGoal({ id: "g3", priority: 3 }),
     ];
     const deposit = 999;
-    const result = allocateDeposit(goals, deposit, () => 0.5);
+    const result = allocateDeposit(goals, deposit);
     const total = Object.values(result).reduce((s, v) => s + v, 0);
     expect(total).toBe(deposit);
   });
 });
 
-describe("allocateDeposit — probabilistic penny rounding", () => {
-  it("rounds up the goal with the highest fractional remainder when random returns 0", () => {
-    // Priorities 1 and 2: exact = 66.666... and 33.333...
-    // floors: g1=66, g2=33 → extraPennies=1
-    // fracs: g1≈0.667 (larger), g2≈0.333
-    // random()=0 → threshold=0, iteration subtracts g1.frac first → g1 wins
-    const goal1 = makeGoal({ id: "g1", priority: 1 });
-    const goal2 = makeGoal({ id: "g2", priority: 2 });
-    const result = allocateDeposit([goal1, goal2], 100, () => 0);
-    expect(result["g1"]).toBe(67);
-    expect(result["g2"]).toBe(33);
+describe("allocateDeposit — deterministic penny rounding", () => {
+  it("gives the extra penny to the goal with the largest fractional remainder", () => {
+    // Priorities 1 and 2: exact = 66.666... and 33.333... → g1 has the larger remainder
+    const result = allocateDeposit(
+      [
+        makeGoal({ id: "g1", priority: 1 }),
+        makeGoal({ id: "g2", priority: 2 }),
+      ],
+      100,
+    );
+    expect(result).toEqual({ g1: 67, g2: 33 });
+  });
+
+  it("gives a tied penny to the higher-priority goal", () => {
+    // Priorities 2 and 2 are an even split: 0.5 cent each over 1 cent
+    const result = allocateDeposit(
+      [makeGoal({ id: "a", priority: 2 }), makeGoal({ id: "b", priority: 1 })],
+      1,
+    );
+    expect(result).toEqual({ a: 0, b: 1 });
+  });
+
+  it("breaks a tie between equal priorities by id", () => {
+    const result = allocateDeposit(
+      [makeGoal({ id: "b", priority: 1 }), makeGoal({ id: "a", priority: 1 })],
+      1,
+    );
+    expect(result).toEqual({ a: 1, b: 0 });
+  });
+
+  it("gives the same split whatever order the goals come in", () => {
+    const goals = [
+      makeGoal({ id: "g1", priority: 1 }),
+      makeGoal({ id: "g2", priority: 2 }),
+      makeGoal({ id: "g3", priority: 3 }),
+    ];
+    expect(allocateDeposit([...goals].reverse(), 101)).toEqual(
+      allocateDeposit(goals, 101),
+    );
   });
 
   it("each allocation is a non-negative integer", () => {
@@ -141,7 +161,7 @@ describe("allocateDeposit — probabilistic penny rounding", () => {
       makeGoal({ id: "g2", priority: 2 }),
       makeGoal({ id: "g3", priority: 3 }),
     ];
-    const result = allocateDeposit(goals, 100, () => 0.5);
+    const result = allocateDeposit(goals, 100);
     for (const cents of Object.values(result)) {
       expect(cents).toBeGreaterThanOrEqual(0);
       expect(Number.isInteger(cents)).toBe(true);

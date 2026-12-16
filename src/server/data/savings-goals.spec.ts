@@ -3,9 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
+vi.mock("@/server/data/transactions", () => ({
+  listTransactions: vi.fn(),
+}));
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import { getSavingsGoal, listSavingsGoals } from "@/server/data/savings-goals";
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  getFundedSavingsGoal,
+  getSavingsGoal,
+  listFundedSavingsGoals,
+  listSavingsGoals,
+} from "@/server/data/savings-goals";
+import { listTransactions } from "@/server/data/transactions";
 
 const child = vi.fn();
 const get = vi.fn();
@@ -44,7 +54,6 @@ describe("listSavingsGoals", () => {
         "goal-a": {
           name: "New laptop",
           targetAmount: 2000,
-          fundedAmount: 500,
           priority: 1,
         },
       }),
@@ -55,10 +64,10 @@ describe("listSavingsGoals", () => {
         ledgerId: "ledger-a",
         name: "New laptop",
         targetAmount: 2000,
-        fundedAmount: 500,
         priority: 1,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
     ]);
   });
@@ -70,7 +79,6 @@ describe("listSavingsGoals", () => {
         "goal-good": {
           name: "Vacation",
           targetAmount: 3000,
-          fundedAmount: 100,
           priority: 2,
         },
         "goal-bad": { invalid: true },
@@ -96,7 +104,6 @@ describe("getSavingsGoal", () => {
       val: () => ({
         name: "Emergency buffer",
         targetAmount: 5000,
-        fundedAmount: 1200,
         priority: 3,
       }),
     });
@@ -105,10 +112,49 @@ describe("getSavingsGoal", () => {
       ledgerId: "ledger-a",
       name: "Emergency buffer",
       targetAmount: 5000,
-      fundedAmount: 1200,
       priority: 3,
       kind: "single",
       purchases: [],
+      closedPeriods: [],
     });
+  });
+});
+
+describe("listFundedSavingsGoals", () => {
+  beforeEach(() => {
+    get.mockResolvedValue({
+      exists: () => true,
+      val: () => ({
+        "goal-a": { name: "Laptop", targetAmount: 2000, priority: 1 },
+        "goal-b": { name: "Desk", targetAmount: 2000, priority: 2 },
+      }),
+    });
+    vi.mocked(listTransactions).mockResolvedValue([
+      {
+        id: "tx-1",
+        ledgerId: "ledger-a",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2026-01-05",
+        amount: 300,
+        description: "Pay",
+        createdAt: new Date("2026-01-05T12:00:00.000Z"),
+        order: "V",
+      },
+    ]);
+  });
+
+  it("derives each goal's funding from the ledger's transactions", async () => {
+    const goals = await listFundedSavingsGoals("uid-1", "ledger-a");
+    expect(goals.map((goal) => goal.fundedAmount)).toEqual([200, 100]);
+  });
+
+  it("reads the ledger's transactions for the caller", async () => {
+    await listFundedSavingsGoals("uid-1", "ledger-a");
+    expect(listTransactions).toHaveBeenCalledWith("uid-1", "ledger-a");
+  });
+
+  it("funds one goal alongside its siblings", async () => {
+    const goal = await getFundedSavingsGoal("uid-1", "ledger-a", "goal-b");
+    expect(goal?.fundedAmount).toBe(100);
   });
 });

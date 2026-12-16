@@ -13,7 +13,6 @@ function makeStoredGoal(
   return {
     name: "Goal",
     targetAmount: 1000,
-    fundedAmount: 0,
     priority: 1,
     ...overrides,
   };
@@ -23,7 +22,15 @@ function makeGoals(): StoredGoalsByLedger {
   return {
     from: {
       car: makeStoredGoal({ name: "Car", priority: 1 }),
-      bike: makeStoredGoal({ name: "Bike", priority: 2, fundedAmount: 120 }),
+      bike: makeStoredGoal({
+        name: "Bike",
+        priority: 2,
+        createdAt: "2026-01-01",
+        closedPeriods: {
+          "2026-02-01": { closedAt: "2026-02-01", reopenedAt: "2026-03-01" },
+        },
+        priorSettings: { "2026-02-15": { priority: 1, targetAmount: 500 } },
+      }),
       tent: makeStoredGoal({ name: "Tent", priority: 3 }),
     },
     to: {
@@ -35,6 +42,8 @@ function makeGoals(): StoredGoalsByLedger {
 
 const MOVE: GoalMove = {
   goalId: "bike",
+  movedAt: "2026-05-04",
+  tombstoneId: "bike-old",
   fromLedgerId: "from",
   toLedgerId: "to",
   name: "E-bike",
@@ -75,8 +84,32 @@ describe("moveGoal", () => {
     });
   });
 
-  it("keeps the goal's funding", () => {
-    expect(moved()["to"]?.["bike"]?.fundedAmount).toBe(120);
+  it("starts the goal's funding in the new ledger on the day it moved", () => {
+    expect(moved()["to"]?.["bike"]?.createdAt).toBe("2026-05-04");
+  });
+
+  it("drops the closed periods it had in its old ledger", () => {
+    expect(moved()["to"]?.["bike"]?.closedPeriods).toBeUndefined();
+  });
+
+  it("leaves its history in its old ledger as a goal deleted on the day it moved", () => {
+    expect(moved()["from"]?.["bike-old"]).toMatchObject({
+      name: "Bike",
+      createdAt: "2026-01-01",
+      closedAt: "2026-05-04",
+      deletedAt: "2026-05-04",
+      movedGoalId: "bike",
+    });
+  });
+
+  it("drops the settings history it had in its old ledger", () => {
+    expect(moved()["to"]?.["bike"]?.priorSettings).toBeUndefined();
+  });
+
+  it("gives the goals left behind their new priorities from the day it moved", () => {
+    expect(moved()["from"]?.["tent"]?.priorSettings).toEqual({
+      "2026-05-04": { priority: 3, targetAmount: 1000 },
+    });
   });
 
   it("closes up the priorities of the goals left behind", () => {

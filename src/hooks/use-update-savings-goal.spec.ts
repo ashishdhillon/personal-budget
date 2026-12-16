@@ -98,7 +98,6 @@ describe("useUpdateSavingsGoal", () => {
           ledgerId: "ledger-1",
           name: "A",
           targetAmount: 1000,
-          fundedAmount: 0,
           priority: 1,
         },
         {
@@ -106,7 +105,6 @@ describe("useUpdateSavingsGoal", () => {
           ledgerId: "ledger-1",
           name: "B",
           targetAmount: 2000,
-          fundedAmount: 0,
           priority: 2,
         },
       ]);
@@ -142,7 +140,6 @@ describe("useUpdateSavingsGoal", () => {
           ledgerId: "ledger-1",
           name: "A",
           targetAmount: 1000,
-          fundedAmount: 0,
           priority: 1,
         },
       ]);

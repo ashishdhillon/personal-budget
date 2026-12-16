@@ -20,16 +20,15 @@ import {
   getDatabase,
   push,
   ref,
-  remove,
   runTransaction,
   set,
-  update,
 } from "firebase/database";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import {
   changeLedgerGoals,
   createSavingsGoal,
-  deleteSavingsGoal,
+  deleteSavingsGoalAndReorder,
   getSavingsGoals,
   updateSavingsGoal,
 } from "@/services/savings-goals";
@@ -60,7 +59,6 @@ describe("getSavingsGoals", () => {
         "goal-1": {
           name: "Emergency Fund",
           targetAmount: 5000,
-          fundedAmount: 1000,
           priority: 1,
         },
       }),
@@ -72,24 +70,24 @@ describe("getSavingsGoals", () => {
       ledgerId: "ledger-1",
       name: "Emergency Fund",
       targetAmount: 5000,
-      fundedAmount: 1000,
       priority: 1,
       kind: "single",
       purchases: [],
+      closedPeriods: [],
     });
   });
 });
 
 describe("createSavingsGoal", () => {
+  const newRef = { key: "goal-new", type: "new-ref" };
+
   it("pushes to firebase and returns the new goal", async () => {
-    const newRef = { key: "goal-new", type: "new-ref" };
     vi.mocked(push).mockReturnValue(newRef as never);
     vi.mocked(set).mockResolvedValue(undefined);
 
     const result = await createSavingsGoal("uid-1", "ledger-1", {
       name: "Vacation",
       targetAmount: 2000,
-      fundedAmount: 0,
       priority: 2,
       kind: "single",
       purchases: [],
@@ -101,13 +99,27 @@ describe("createSavingsGoal", () => {
     expect(result.name).toBe("Vacation");
   });
 
+  it("starts the goal's funding today", async () => {
+    vi.mocked(push).mockReturnValue(newRef as never);
+    vi.mocked(set).mockResolvedValue(undefined);
+
+    const result = await createSavingsGoal("uid-1", "ledger-1", {
+      name: "Vacation",
+      targetAmount: 2000,
+      priority: 2,
+      kind: "single",
+      purchases: [],
+    });
+
+    expect(result.createdAt).toBe(todayCalendarDay());
+  });
+
   it("throws when the new ref has no key", async () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
     await expect(
       createSavingsGoal("uid-1", "ledger-1", {
         name: "Vacation",
         targetAmount: 2000,
-        fundedAmount: 0,
         priority: 2,
         kind: "single",
         purchases: [],
@@ -117,20 +129,46 @@ describe("createSavingsGoal", () => {
 });
 
 describe("updateSavingsGoal", () => {
-  it("calls update with the partial fields", async () => {
-    vi.mocked(update).mockResolvedValue(undefined);
-    await updateSavingsGoal("uid-1", "ledger-1", "goal-1", {
-      fundedAmount: 500,
-    });
-    expect(update).toHaveBeenCalledWith(mockRef, { fundedAmount: 500 });
-  });
-});
+  type GoalsUpdater = (
+    current: Record<string, unknown> | null,
+  ) => Record<string, Record<string, unknown>> | null | undefined;
 
-describe("deleteSavingsGoal", () => {
-  it("calls remove on the goal ref", async () => {
-    vi.mocked(remove).mockResolvedValue(undefined);
-    await deleteSavingsGoal("uid-1", "ledger-1", "goal-1");
-    expect(remove).toHaveBeenCalledWith(mockRef);
+  const storedGoal = {
+    name: "Trip",
+    targetAmount: 3000,
+    priority: 1,
+    kind: "multi",
+  };
+
+  async function updatePriority(): Promise<GoalsUpdater> {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: true,
+      snapshot: { exists: () => true },
+    } as never);
+    await updateSavingsGoal("uid-1", "ledger-1", "trip", { priority: 3 });
+    return vi.mocked(runTransaction).mock.calls[0]?.[1] as GoalsUpdater;
+  }
+
+  it("saves the changed fields", async () => {
+    const updater = await updatePriority();
+    expect(updater({ trip: storedGoal })?.["trip"]?.["priority"]).toBe(3);
+  });
+
+  it("applies a new priority from today on", async () => {
+    const updater = await updatePriority();
+    expect(updater({ trip: storedGoal })?.["trip"]?.["priorSettings"]).toEqual({
+      [todayCalendarDay()]: { priority: 1, targetAmount: 3000 },
+    });
+  });
+
+  it("throws when the goal no longer exists", async () => {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: false,
+      snapshot: { exists: () => true },
+    } as never);
+    await expect(
+      updateSavingsGoal("uid-1", "ledger-1", "trip", { priority: 3 }),
+    ).rejects.toThrow("Savings goal trip no longer exists");
   });
 });
 
@@ -143,7 +181,6 @@ describe("changeLedgerGoals", () => {
     trip: {
       name: "Trip",
       targetAmount: 3000,
-      fundedAmount: 900,
       priority: 1,
       kind: "multi",
       closedAt: "2026-04-01",
@@ -204,5 +241,54 @@ describe("changeLedgerGoals", () => {
     expect(await changeLedgerGoals("uid-1", "ledger-1", () => undefined)).toBe(
       false,
     );
+  });
+});
+
+describe("deleteSavingsGoalAndReorder", () => {
+  type GoalsUpdater = (
+    current: Record<string, unknown> | null,
+  ) => Record<string, Record<string, unknown>> | null | undefined;
+
+  const stored = {
+    trip: { name: "Trip", targetAmount: 3000, priority: 1, kind: "multi" },
+    buffer: { name: "Buffer", targetAmount: 900, priority: 2, kind: "multi" },
+  };
+
+  async function deleteTrip(): Promise<GoalsUpdater> {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: true,
+      snapshot: { exists: () => true },
+    } as never);
+    await deleteSavingsGoalAndReorder("uid-1", "ledger-1", "trip");
+    return vi.mocked(runTransaction).mock.calls[0]?.[1] as GoalsUpdater;
+  }
+
+  it("keeps the goal, deleted and closed as of today", async () => {
+    const updater = await deleteTrip();
+    expect(updater(stored)?.["trip"]).toMatchObject({
+      closedAt: todayCalendarDay(),
+      deletedAt: todayCalendarDay(),
+    });
+  });
+
+  it("keeps the day a closed goal closed", async () => {
+    const updater = await deleteTrip();
+    expect(
+      updater({ trip: { ...stored.trip, closedAt: "2026-01-02" } })?.["trip"]?.[
+        "closedAt"
+      ],
+    ).toBe("2026-01-02");
+  });
+
+  it("closes up the open goals' priorities", async () => {
+    const updater = await deleteTrip();
+    expect(updater(stored)?.["buffer"]?.["priority"]).toBe(1);
+  });
+
+  it("closes up the open goals' priorities from today", async () => {
+    const updater = await deleteTrip();
+    expect(updater(stored)?.["buffer"]?.["priorSettings"]).toEqual({
+      [todayCalendarDay()]: { priority: 2, targetAmount: 900 },
+    });
   });
 });

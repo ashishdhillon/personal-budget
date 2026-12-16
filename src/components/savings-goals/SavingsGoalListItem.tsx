@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 
+import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
@@ -27,8 +28,8 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress } from "@/lib/goal-progress";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -36,7 +37,9 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 });
 
 export interface SavingsGoalListItemViewProps {
-  goal: BudgetLedgerSavingsGoal;
+  /** The ledger's cash cap: a target above it shows a warning. */
+  cashCap?: number;
+  goal: FundedSavingsGoal;
   deleteDialogOpen: boolean;
   dropdownOpen?: boolean;
   isFirst: boolean;
@@ -54,6 +57,7 @@ export interface SavingsGoalListItemViewProps {
 }
 
 export function SavingsGoalListItemView({
+  cashCap,
   goal,
   deleteDialogOpen,
   dropdownOpen,
@@ -84,7 +88,12 @@ export function SavingsGoalListItemView({
       </td>
       <td className="px-4 py-3 font-medium">{goal.name}</td>
       <td className="px-4 py-3 text-right font-mono text-sm">
-        {currencyFormatter.format(goal.targetAmount)}
+        <span className="inline-flex items-center justify-end gap-1">
+          {isTargetAboveCashCap(goal.targetAmount, cashCap) && (
+            <GoalCashCapWarning cashCap={cashCap} />
+          )}
+          {currencyFormatter.format(goal.targetAmount)}
+        </span>
       </td>
       <td className="px-4 py-3 text-right font-mono text-sm">
         {currencyFormatter.format(coveredAmount)}
@@ -175,7 +184,8 @@ export function SavingsGoalListItemView({
 }
 
 interface SavingsGoalListItemProps {
-  goal: BudgetLedgerSavingsGoal;
+  cashCap?: number;
+  goal: FundedSavingsGoal;
   isFirst: boolean;
   isLast: boolean;
   prevGoalId: string | undefined;
@@ -189,6 +199,7 @@ interface SavingsGoalListItemProps {
 }
 
 export function SavingsGoalListItem({
+  cashCap,
   goal,
   isFirst,
   isLast,
@@ -211,6 +222,7 @@ export function SavingsGoalListItem({
 
   return (
     <SavingsGoalListItemView
+      cashCap={cashCap}
       goal={goal}
       deleteDialogOpen={deleteDialogOpen}
       isFirst={isFirst}

@@ -15,7 +15,7 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import { ref, runTransaction } from "firebase/database";
+import { push, ref, runTransaction } from "firebase/database";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { editSavingsGoal } from "@/services/goal-edit";
@@ -28,10 +28,10 @@ function makeGoal(
     ledgerId: "from",
     name: "Bike",
     targetAmount: 800,
-    fundedAmount: 120,
     priority: 1,
     kind: "multi",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }
@@ -53,6 +53,7 @@ beforeEach(() => {
   vi.mocked(ref).mockImplementation(
     (_db, path) => ({ path: path ?? "" }) as never,
   );
+  vi.mocked(push).mockReturnValue({ key: "new-key" } as never);
 });
 
 afterEach(() => {
@@ -88,50 +89,55 @@ describe("editSavingsGoal", () => {
     expect(written()).toBeUndefined();
   });
 
-  it("moves the goal to the other ledger in one transaction", async () => {
-    const written = storeGoals({
+  const stored = {
+    budgetLedgerSavingsGoals: {
       from: { bike: { name: "Bike", targetAmount: 800, priority: 1 } },
       to: { roof: { name: "Roof", targetAmount: 9000, priority: 1 } },
+    },
+  };
+  const move = { name: "E-bike", targetAmount: 1500, ledgerId: "to" };
+
+  it("moves the goal in one transaction over the user's data", async () => {
+    storeGoals(stored);
+    await editSavingsGoal("uid-1", makeGoal(), move);
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
+      path: "users/uid-1",
     });
-    await editSavingsGoal("uid-1", makeGoal(), {
-      name: "E-bike",
-      targetAmount: 1500,
-      ledgerId: "to",
-    });
+  });
+
+  it("moves the goal to the other ledger", async () => {
+    const written = storeGoals(stored);
+    await editSavingsGoal("uid-1", makeGoal(), move);
     expect(written()).toMatchObject({
-      from: {},
-      to: { bike: { name: "E-bike", targetAmount: 1500, priority: 2 } },
+      budgetLedgerSavingsGoals: {
+        to: { bike: { name: "E-bike", targetAmount: 1500, priority: 2 } },
+      },
     });
   });
 
   it("refuses to move a goal whose stored record has purchases", async () => {
-    storeGoals({
-      from: {
-        bike: {
-          name: "Bike",
-          targetAmount: 800,
-          priority: 1,
-          purchases: { p1: { amount: 50, date: "2026-03-09" } },
+    const written = storeGoals({
+      budgetLedgerSavingsGoals: {
+        from: {
+          bike: {
+            name: "Bike",
+            targetAmount: 800,
+            priority: 1,
+            purchases: { p1: { amount: 50, date: "2026-03-09" } },
+          },
         },
       },
     });
-    await expect(
-      editSavingsGoal("uid-1", makeGoal(), {
-        name: "Bike",
-        targetAmount: 800,
-        ledgerId: "to",
-      }),
-    ).rejects.toThrow("has purchases");
+    await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(
+      "has purchases",
+    );
+    expect(written()).toBeUndefined();
   });
 
-  it("reports a goal that is gone when nothing is stored", async () => {
-    storeGoals(null);
-    await expect(
-      editSavingsGoal("uid-1", makeGoal(), {
-        name: "Bike",
-        targetAmount: 800,
-        ledgerId: "to",
-      }),
-    ).rejects.toThrow("no longer exists");
+  it("reports a goal that is gone", async () => {
+    storeGoals({ budgetLedgerSavingsGoals: {} });
+    await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(
+      "no longer exists",
+    );
   });
 });

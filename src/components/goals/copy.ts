@@ -12,7 +12,6 @@ export const GOALS_LIST_COPY = {
     count === 1 ? "1 goal" : `${String(count)} goals`,
   newGoalButton: "+ New goal",
   openTab: (count: number) => `Open Goals (${String(count)})`,
-  readyToPurchase: "Ready to purchase",
   sortByEta: "By ETA",
   sortByLedger: "By ledger",
   sortByPriority: "By priority",
@@ -33,4 +32,9 @@ export const GOAL_CARD_COPY = {
   spentLabel: (spent: string, stillFunded: string) =>
     `${spent} spent · ${stillFunded} currently funded`,
   toGoLabel: (amount: string) => `${amount} to go`,
+} as const;
+
+export const GOAL_CASH_CAP_WARNING_COPY = {
+  label: (cashCap: string) =>
+    `This target is above the ledger's ${cashCap} cash reserve, so part of its funding is held in investments, and buying it will draw on them.`,
 } as const;

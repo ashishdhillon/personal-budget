@@ -6,13 +6,13 @@ import {
   SAVINGS_GOAL_LIST_ITEM_COPY,
 } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
 function makeSavingsGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
+  overrides: Partial<FundedSavingsGoal> = {},
+): FundedSavingsGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -22,6 +22,7 @@ function makeSavingsGoal(
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }

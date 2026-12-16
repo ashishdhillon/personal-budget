@@ -11,6 +11,7 @@ const meta: Meta<typeof GoalLedgerField> = {
       { id: "ledger-1", name: "Emergency Fund" },
       { id: "ledger-2", name: "Travel" },
     ],
+    currentLedgerId: "ledger-1",
     value: "ledger-1",
     onChange: fn(),
   },
@@ -20,6 +21,10 @@ export default meta;
 type Story = StoryObj<typeof GoalLedgerField>;
 
 export const Movable: Story = {};
+
+export const Moving: Story = {
+  args: { value: "ledger-2" },
+};
 
 export const LockedByPurchases: Story = {
   args: { isLocked: true },

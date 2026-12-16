@@ -17,21 +17,21 @@ vi.mock("@/lib/firebase/client", () => ({
 
 import { get, ref, runTransaction, update } from "firebase/database";
 
-import type { FirebaseSavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
+import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   deleteTransactionAndGoalPurchase,
   updateTransactionAndGoalPurchase,
 } from "@/services/goal-purchase";
 
-type PurchaseUpdater = (
-  current: FirebaseSavingsGoalPurchase | null,
-) => FirebaseSavingsGoalPurchase | null;
+type StoredGoal = Partial<FirebaseBudgetLedgerSavingsGoal>;
+type GoalUpdater = (
+  current: StoredGoal | null,
+) => StoredGoal | null | undefined;
 
 const storedGoals = {
   trip: {
     name: "Trip",
     targetAmount: 3000,
-    fundedAmount: 1200,
     priority: 1,
     kind: "single",
     purchases: {
@@ -39,7 +39,7 @@ const storedGoals = {
       hotel: { amount: 300, date: "2026-03-10", transactionId: "txn-hotel" },
     },
   },
-  // Stored before fundedAmount existed: must never be rewritten.
+  // A sparse record from before kinds existed: must never be rewritten.
   laptop: { name: "Laptop", targetAmount: 1500, priority: 2 },
 };
 
@@ -88,20 +88,23 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-function purchaseUpdater(): PurchaseUpdater {
+function goalUpdater(): GoalUpdater {
   const call = vi.mocked(runTransaction).mock.calls[0];
   if (call === undefined) throw new Error("runTransaction was not called");
-  return call[1] as PurchaseUpdater;
+  return call[1] as GoalUpdater;
+}
+
+const airfare = { amount: 640, date: "2026-03-09", transactionId: "txn-air" };
+const hotel = { amount: 300, date: "2026-03-10", transactionId: "txn-hotel" };
+
+async function editAirfare(): Promise<GoalUpdater> {
+  await updateTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air", edit);
+  return goalUpdater();
 }
 
 describe("updateTransactionAndGoalPurchase", () => {
   it("saves the edited transaction", async () => {
-    await updateTransactionAndGoalPurchase(
-      "uid-1",
-      "ledger-1",
-      "txn-air",
-      edit,
-    );
+    await editAirfare();
 
     expect(update).toHaveBeenCalledWith(
       { path: "users/uid-1/budgetLedgerTransactions/ledger-1/txn-air" },
@@ -109,49 +112,80 @@ describe("updateTransactionAndGoalPurchase", () => {
     );
   });
 
-  it("updates only the linked purchase", async () => {
-    await updateTransactionAndGoalPurchase(
-      "uid-1",
-      "ledger-1",
-      "txn-air",
-      edit,
-    );
+  it("updates only the goal with the linked purchase", async () => {
+    await editAirfare();
 
     expect(vi.mocked(runTransaction).mock.calls.map((call) => call[0])).toEqual(
-      [
-        {
-          path: "users/uid-1/budgetLedgerSavingsGoals/ledger-1/trip/purchases/airfare",
-        },
-      ],
+      [{ path: "users/uid-1/budgetLedgerSavingsGoals/ledger-1/trip" }],
     );
   });
 
   it("gives the purchase the expense's amount and day", async () => {
-    await updateTransactionAndGoalPurchase(
-      "uid-1",
-      "ledger-1",
-      "txn-air",
-      edit,
-    );
+    const updater = await editAirfare();
 
     expect(
-      purchaseUpdater()({
-        amount: 640,
-        date: "2026-03-09",
-        transactionId: "txn-air",
-      }),
-    ).toEqual({ amount: 710, date: "2026-04-01", transactionId: "txn-air" });
+      updater({ kind: "multi", purchases: { airfare, hotel } })?.purchases,
+    ).toEqual({
+      airfare: { amount: 710, date: "2026-04-01", transactionId: "txn-air" },
+      hotel,
+    });
+  });
+
+  it("moves a closed single-purchase goal's closing day with its purchase", async () => {
+    const updater = await editAirfare();
+
+    expect(
+      updater({
+        kind: "single",
+        closedAt: "2026-03-09",
+        purchases: { airfare },
+      })?.closedAt,
+    ).toBe("2026-04-01");
+  });
+
+  it("keeps the closing day of a single-purchase goal closed by hand later", async () => {
+    const updater = await editAirfare();
+
+    expect(
+      updater({
+        kind: "single",
+        closedAt: "2026-03-20",
+        purchases: { airfare },
+      })?.closedAt,
+    ).toBe("2026-03-20");
+  });
+
+  it("keeps the closing day when another purchase that day may have closed the goal", async () => {
+    const updater = await editAirfare();
+
+    expect(
+      updater({
+        kind: "single",
+        closedAt: "2026-03-09",
+        purchases: { airfare, hotel: { ...hotel, date: "2026-03-09" } },
+      })?.closedAt,
+    ).toBe("2026-03-09");
+  });
+
+  it("keeps a closed multi-purchase goal's closing day", async () => {
+    const updater = await editAirfare();
+
+    expect(
+      updater({ kind: "multi", closedAt: "2026-03-20", purchases: { airfare } })
+        ?.closedAt,
+    ).toBe("2026-03-20");
   });
 
   it("never recreates a purchase removed meanwhile", async () => {
-    await updateTransactionAndGoalPurchase(
-      "uid-1",
-      "ledger-1",
-      "txn-air",
-      edit,
-    );
+    const updater = await editAirfare();
 
-    expect(purchaseUpdater()(null)).toBeNull();
+    expect(updater({ kind: "multi", purchases: { hotel } })).toBeUndefined();
+  });
+
+  it("never recreates a goal removed meanwhile", async () => {
+    const updater = await editAirfare();
+
+    expect(updater(null)).toBeNull();
   });
 
   it("writes no goal for a transaction no purchase links to", async () => {

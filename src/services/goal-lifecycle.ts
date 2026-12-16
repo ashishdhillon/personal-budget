@@ -12,7 +12,7 @@ import { changeLedgerGoals } from "@/services/savings-goals";
 
 /**
  * Closes a goal without recording another purchase. Its unspent funding flows
- * to the ledger's other open goals (see `closeGoalAmong`). Refused for a goal
+ * to the ledger's other open goals from today (see `closeGoalAmong`). Refused for a goal
  * that has closed or gone meanwhile.
  */
 export async function closeGoal(
@@ -28,7 +28,7 @@ export async function closeGoal(
 }
 
 /**
- * Reopens a closed goal, funded only for what it spent. Refused for a goal
+ * Reopens a closed goal: it fills again from today (see `reopenGoalAmong`). Refused for a goal
  * that has reopened or gone meanwhile.
  */
 export async function reopenGoal(
@@ -36,7 +36,7 @@ export async function reopenGoal(
   goal: BudgetLedgerSavingsGoal,
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-    reopenGoalAmong(goals, goal.id),
+    reopenGoalAmong(goals, goal.id, todayCalendarDay()),
   );
   if (!saved) {
     throw new Error(`Savings goal ${goal.id} is no longer closed`);

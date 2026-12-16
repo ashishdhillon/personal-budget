@@ -23,6 +23,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
     "No transactions yet. Record your first transaction to get started.",
   goalLinkLabel: (goalName: string) => `Goal: ${goalName}`,
   goalPurchaseLabel: "Goal purchase",
+  goalTransferLabel: "Goal funding moved between ledgers",
   title: "Transaction History",
   typeDeposit: "Deposit",
   typeExpense: "Expense",

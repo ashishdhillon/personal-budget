@@ -36,6 +36,7 @@ export const PartiallyFunded: Story = {
         priority: 1,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-2",
@@ -46,6 +47,7 @@ export const PartiallyFunded: Story = {
         priority: 2,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-3",
@@ -56,6 +58,7 @@ export const PartiallyFunded: Story = {
         priority: 3,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
     ],
   },
@@ -75,6 +78,7 @@ export const FullyFunded: Story = {
         priority: 1,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-2",
@@ -85,6 +89,7 @@ export const FullyFunded: Story = {
         priority: 2,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
     ],
   },

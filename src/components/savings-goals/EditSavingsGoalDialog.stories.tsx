@@ -15,6 +15,7 @@ const meta: Meta<typeof EditSavingsGoalDialog> = {
       priority: 1,
       kind: "single",
       purchases: [],
+      closedPeriods: [],
     },
     onSave: () => Promise.resolve(),
   },
@@ -36,6 +37,7 @@ export const HighPriority: Story = {
       priority: 2,
       kind: "single",
       purchases: [],
+      closedPeriods: [],
     },
   },
 };

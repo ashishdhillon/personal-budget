@@ -6,7 +6,7 @@ import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/c
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { Ledger } from "@/lib/types";
 
 export function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
@@ -40,8 +40,8 @@ export function makeTransaction(): BudgetLedgerTransaction {
 }
 
 export function makeGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
+  overrides: Partial<FundedSavingsGoal> = {},
+): FundedSavingsGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -51,6 +51,7 @@ export function makeGoal(
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }
@@ -67,7 +68,7 @@ export const baseProps = {
   onEditTransaction: vi.fn(),
   onReorderGoal: vi.fn().mockResolvedValue(undefined),
   onSaveLedger: vi.fn().mockResolvedValue(undefined),
-  savingsGoals: [] as BudgetLedgerSavingsGoal[],
+  savingsGoals: [] as FundedSavingsGoal[],
   transactions: [] as BudgetLedgerTransaction[],
   transactionsState: "ready",
 } as const;

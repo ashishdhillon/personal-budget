@@ -1,5 +1,13 @@
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
+type AllocationGoal = Pick<BudgetLedgerSavingsGoal, "id" | "priority">;
+
+/** Higher priority (lower number) first, then by id, so ties always break the same way. */
+function compareByPriority(a: AllocationGoal, b: AllocationGoal): number {
+  if (a.priority !== b.priority) return a.priority - b.priority;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
 /**
  * Allocates a deposit amount across savings goals using Zipf-weighted
  * distribution. The goal with priority 1 receives the largest share (weight 1),
@@ -7,64 +15,44 @@ import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goal
  * 1/3), and so on. All weights are normalised so the shares sum to 1.
  *
  * The deposit amount is treated as an integer number of the smallest currency
- * unit (e.g. cents). Fractional cents are distributed using probabilistic
- * rounding: extra pennies are assigned to goals by weighted random draw
- * proportional to each goal's fractional allocation, without replacement, so
- * the total always exactly equals `depositAmountCents`.
+ * unit (e.g. cents). Each goal gets the whole cents of its exact share; the
+ * cents left over go one each to the goals with the largest fractional
+ * remainders, ties going to the higher priority (then the lower id). So the
+ * total always exactly equals `depositAmountCents`, and the same inputs always
+ * give the same split: goal funding is derived by replaying the ledger, so it
+ * must come out the same on every read.
  *
  * @param goals - The goals to allocate the deposit across. Order does not
  *   matter — shares are determined by each goal's `priority` field.
  * @param depositAmountCents - The total deposit in the smallest currency unit.
- * @param random - Optional seeded random function (defaults to `Math.random`).
- *   Injected for deterministic testing.
  * @returns A map from goal ID to the integer cents allocated to that goal.
  */
 export function allocateDeposit(
-  goals: BudgetLedgerSavingsGoal[],
+  goals: AllocationGoal[],
   depositAmountCents: number,
-  random: () => number = Math.random,
 ): Record<string, number> {
   if (goals.length === 0) return {};
 
   const harmonic = goals.reduce((sum, g) => sum + 1 / g.priority, 0);
 
-  interface GoalAlloc {
-    frac: number;
-    floor: number;
-    id: string;
-  }
-
-  const allocs: GoalAlloc[] = goals.map((g) => {
+  const allocs = [...goals].sort(compareByPriority).map((g) => {
     const exact = (depositAmountCents * (1 / g.priority)) / harmonic;
     const floor = Math.floor(exact);
-    return { id: g.id, floor, frac: exact - floor };
+    return { goal: g, floor, frac: exact - floor };
   });
 
   const totalFloor = allocs.reduce((s, a) => s + a.floor, 0);
   const extraPennies = depositAmountCents - totalFloor;
 
-  // Distribute extra pennies using weighted random sampling without replacement.
-  // Each goal's probability of receiving a bonus cent is proportional to its
-  // fractional allocation remainder.
-  const bonuses = new Set<string>();
-  const remaining = allocs.filter((a) => a.frac > 0);
-
-  for (let i = 0; i < extraPennies; i++) {
-    const totalFrac = remaining.reduce((s, a) => s + a.frac, 0);
-    let threshold = random() * totalFrac;
-    for (let j = 0; j < remaining.length; j++) {
-      const candidate = remaining[j];
-      if (candidate === undefined) break;
-      threshold -= candidate.frac;
-      if (threshold <= 0) {
-        bonuses.add(candidate.id);
-        remaining.splice(j, 1);
-        break;
-      }
-    }
-  }
+  // A stable sort keeps priority order among equal remainders.
+  const bonuses = new Set(
+    [...allocs]
+      .sort((a, b) => b.frac - a.frac)
+      .slice(0, extraPennies)
+      .map((a) => a.goal.id),
+  );
 
   return Object.fromEntries(
-    allocs.map((a) => [a.id, a.floor + (bonuses.has(a.id) ? 1 : 0)]),
+    allocs.map((a) => [a.goal.id, a.floor + (bonuses.has(a.goal.id) ? 1 : 0)]),
   );
 }

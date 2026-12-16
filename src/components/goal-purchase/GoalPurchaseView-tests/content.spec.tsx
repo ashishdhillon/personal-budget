@@ -10,15 +10,15 @@ import {
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
 const referenceDate = new Date(2025, 5, 1);
 
 function makeGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
+  overrides: Partial<FundedSavingsGoal> = {},
+): FundedSavingsGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -28,6 +28,7 @@ function makeGoal(
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }

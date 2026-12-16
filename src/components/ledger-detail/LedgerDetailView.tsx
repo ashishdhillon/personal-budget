@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
-  type BudgetLedgerSavingsGoal,
+  type FundedSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
@@ -25,7 +25,7 @@ export interface LedgerDetailViewProps {
   ledger: Ledger | undefined;
   transactions: BudgetLedgerTransaction[];
   /** Every goal of the ledger: the open ones are listed, and closed ones still name their purchases. */
-  savingsGoals: BudgetLedgerSavingsGoal[];
+  savingsGoals: FundedSavingsGoal[];
   ledgerState: LoadState;
   transactionsState: LoadState;
   goalsState: LoadState;
@@ -226,6 +226,7 @@ export function LedgerDetailView({
             ) : (
               showGoals && (
                 <SavingsGoalListView
+                  cashCap={ledger?.cashCap}
                   goals={openGoals}
                   onDelete={onDeleteGoal}
                   onEdit={onEditGoal}

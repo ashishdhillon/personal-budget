@@ -73,3 +73,12 @@ export const FullySpent: Story = {
     targetAmount: 3000,
   },
 };
+
+export const TargetAboveCashCap: Story = {
+  args: {
+    cashCap: 500,
+    fundedAmount: 800,
+    spentAmount: 0,
+    targetAmount: 1200,
+  },
+};

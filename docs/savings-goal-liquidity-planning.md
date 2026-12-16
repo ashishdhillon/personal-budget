@@ -31,7 +31,7 @@ Let a savings goal carry an **expected purchase date** so the app can:
 
 The current model already supports this **without** tracking cash vs. investment per goal:
 
-- A savings goal is a scalar: `{ targetAmount, fundedAmount, priority, ledgerId }` (see `src/lib/firebase/schema/savings-goals.ts`). There is **no per-goal cash/investment split**.
+- A savings goal is a scalar: `{ targetAmount, priority, ledgerId }` (see `src/lib/firebase/schema/savings-goals/`), with its `fundedAmount` derived by replaying its ledger (`computeLedgerGoalFunding`) rather than stored. There is **no per-goal cash/investment split**.
 - Cash vs. investment lives at the **account tier** level (`ReconciliationAccountTier`: `Investment` vs. the cash tiers `ShortTerm` / `LongTerm` / `Reserve`). The reconcile engine reconciles _aggregate_ holdings against the _sum_ of goal funding.
 
 So "liquidate goal A's investments" is not a sale of segregated assets — it is **reassigning which goal backs the pooled investments while steering fresh cash to the goal that needs liquidity**. No shares are sold as long as some other goal is patient enough to keep backing those investments. This gives a precise:
@@ -59,7 +59,7 @@ Goal = a bucket of draws + an optional undated residual ("optimistic headroom")
 
 - The liquidity schedule is the **union of all draws** across all goals — airfare (paid in March), hotel (financed over 6 months), activities (May) each contribute their own dated/amortized cash demand, with no special-casing.
 - A goal-level date is the degenerate case (a goal with one draw). Model the general list-of-draws **at the data layer now** and expose only single-purchase input in the v1 UI — retrofitting a schedule onto a scalar later is the painful path; starting with a length-1 list is free.
-- `targetAmount` becomes derived (Σ draws + buffer); `fundedAmount` stays the scalar saved-so-far. A draw is a **planned outflow** — when paid, it draws down funding and the remaining schedule re-plans. The paid side exists today (#742): each goal stores its `purchases` (amount, date, linked ledger expense), and a paid purchase draws down the goal's _still-funded_ figure, derived as `max(fundedAmount, spent) - spent` from a `fundedAmount` that keeps counting spent money (see [`database-schema.md`](database-schema.md)). Dated future draws add to the same list.
+- `targetAmount` becomes derived (Σ draws + buffer); funding stays a single saved-so-far figure, derived by replaying the ledger (`computeLedgerGoalFunding`). A draw is a **planned outflow** — when paid, it draws down funding and the remaining schedule re-plans. The paid side exists today (#742): each goal stores its `purchases` (amount, date, linked ledger expense), and a paid purchase draws down the goal's _still-funded_ figure, derived as funding less spent, where funding keeps counting spent money and is never below it (see [`database-schema.md`](database-schema.md)). Dated future draws add to the same list.
 
 ### Liquidation policy → cash-demand schedule
 

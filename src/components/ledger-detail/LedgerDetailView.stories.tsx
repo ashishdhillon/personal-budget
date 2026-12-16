@@ -5,7 +5,7 @@ import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 const mockLedger = {
   id: "ledger-1",
@@ -39,7 +39,7 @@ const mockTransactions: BudgetLedgerTransaction[] = [
   },
 ];
 
-const mockGoals: BudgetLedgerSavingsGoal[] = [
+const mockGoals: FundedSavingsGoal[] = [
   {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -49,6 +49,7 @@ const mockGoals: BudgetLedgerSavingsGoal[] = [
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
   },
   {
     id: "goal-2",
@@ -59,6 +60,7 @@ const mockGoals: BudgetLedgerSavingsGoal[] = [
     priority: 2,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
   },
 ];
 

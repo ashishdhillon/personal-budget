@@ -29,6 +29,14 @@ export const noRestrictedSyntax = [
       "No bare `title` attribute for information. Use `InfoTooltip` (src/components/info-tooltip/).",
   },
   {
+    // "A warning icon is itself the cue": a hazard icon inside InfoTooltip
+    // shows beside its info icon, two cues for one tooltip.
+    selector:
+      "JSXElement[openingElement.name.name='InfoTooltip'] JSXOpeningElement[name.name=/^(TriangleAlert|AlertTriangle|CircleAlert|OctagonAlert)$/]",
+    message:
+      'No hazard icon inside `InfoTooltip`. Use `variant="warning"`, which shows the warning triangle in place of the info icon.',
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",

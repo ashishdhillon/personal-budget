@@ -121,22 +121,25 @@ export function buildProfiles() {
         bonds: { name: "Bonds", targetPercent: 40 },
       },
       settings: { reconciliationPosture: "balanced" },
+      // Funding is derived from the ledger's transactions: the $1,500 deposit
+      // splits by priority, and Concert tickets, full at $150, passes the rest
+      // on, so the buffer has $900 and Vacation $450.
       budgetLedgerSavingsGoals: {
         "emergency-fund": {
           "three-month-buffer": {
             name: "Three-month buffer",
             targetAmount: 9000,
-            fundedAmount: 1500,
             priority: 1,
             kind: "single",
+            createdAt: "2026-01-01",
           },
-          // Partly bought: $400 of its $900 funding is spent on airfare.
+          // Partly bought: $400 of its $450 funding is spent on airfare.
           vacation: {
             name: "Vacation",
             targetAmount: 3000,
-            fundedAmount: 900,
             priority: 2,
             kind: "multi",
+            createdAt: "2026-01-01",
             purchases: {
               airfare: {
                 amount: 400,
@@ -150,9 +153,9 @@ export function buildProfiles() {
           "concert-tickets": {
             name: "Concert tickets",
             targetAmount: 150,
-            fundedAmount: 150,
             priority: 3,
             kind: "single",
+            createdAt: "2026-01-01",
             closedAt: "2026-02-20",
             purchases: {
               tickets: {
@@ -224,14 +227,28 @@ export function buildProfiles() {
       budgetLedgers: {
         "capped-savings": { name: "Capped Savings", cashCap: 500 },
       },
+      budgetLedgerTransactions: {
+        "capped-savings": {
+          "tx-1": {
+            type: "deposit",
+            date: "2026-01-05",
+            amount: 1200,
+            description: "Lump sum",
+            createdAt: "2026-01-05T12:00:00.000Z",
+            order: "V",
+          },
+        },
+      },
+      // Funded in full by the deposit, though $700 of it sits in investments:
+      // its target is above the ledger's cash cap, which the app warns about.
       budgetLedgerSavingsGoals: {
         "capped-savings": {
           "fully-funded": {
             name: "Fully-funded goal",
             targetAmount: 1200,
-            fundedAmount: 1200,
             priority: 1,
             kind: "single",
+            createdAt: "2026-01-01",
           },
         },
       },

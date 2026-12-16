@@ -1,10 +1,14 @@
 "use client";
 
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GOAL_CARD_COPY } from "@/components/goals/copy";
+import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
+import { isTargetAboveCashCap } from "@/lib/goal-progress";
 
 export interface GoalProgressBarProps {
+  /** The ledger's cash cap: a target above it shows a warning. */
+  cashCap?: number;
   /** Funded so far, including what has been spent (see `computeGoalProgress`). */
   fundedAmount: number;
   spentAmount: number;
@@ -12,6 +16,7 @@ export interface GoalProgressBarProps {
 }
 
 export function GoalProgressBar({
+  cashCap,
   fundedAmount,
   spentAmount,
   targetAmount,
@@ -34,6 +39,9 @@ export function GoalProgressBar({
         <span className="text-sm text-muted-foreground">
           {GOAL_CARD_COPY.ofTarget(currencyFormatter.format(targetAmount))}
         </span>
+        {isTargetAboveCashCap(targetAmount, cashCap) && (
+          <GoalCashCapWarning cashCap={cashCap} />
+        )}
       </div>
 
       <Bar value={progressPercent} className="w-full" />
@@ -52,7 +60,7 @@ export function GoalProgressBar({
           {isFullySpent
             ? GOAL_CARD_COPY.fullySpent
             : isFullyFunded
-              ? GOALS_LIST_COPY.readyToPurchase
+              ? GOAL_CARD_COPY.fullyFunded
               : GOAL_CARD_COPY.toGoLabel(currencyFormatter.format(amountToGo))}
         </span>
       </div>

@@ -40,3 +40,13 @@ describe("computeZipfShares", () => {
     });
   });
 });
+
+describe("computeZipfShares — by rank", () => {
+  it("splits goals at priorities 2 and 3 as it would 1 and 2", () => {
+    const shares = computeZipfShares([
+      makeGoal({ id: "g2", priority: 2 }),
+      makeGoal({ id: "g3", priority: 3 }),
+    ]);
+    expect(shares.get("g2")).toBeCloseTo(2 / 3);
+  });
+});

@@ -13,6 +13,7 @@ import {
   type PurchaseExpense,
 } from "@/components/goal-purchase/GoalPurchaseHistory";
 import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
+import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import type { EditTransactionInput } from "@/components/ledger-transactions";
 import {
   type EditSavingsGoalData,
@@ -21,16 +22,18 @@ import {
   type GoalLedgerOption,
 } from "@/components/savings-goals";
 import {
-  type BudgetLedgerSavingsGoal,
+  type FundedSavingsGoal,
   isGoalOpen,
   type SavingsGoalKind,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import { computeGoalProgress } from "@/lib/goal-progress";
+import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 
 export interface GoalPurchaseViewProps {
-  goal: BudgetLedgerSavingsGoal;
+  goal: FundedSavingsGoal;
   ledgerCashBalance: number;
+  /** The ledger's cash cap: a target above it shows a warning. */
+  ledgerCashCap?: number;
   ledgerName: string;
   /** Ledgers the goal can move to, its own included. */
   ledgers: GoalLedgerOption[];
@@ -39,7 +42,7 @@ export interface GoalPurchaseViewProps {
   purchaseEntries: Partial<Record<string, PurchaseExpense>>;
   referenceDate: Date;
   /** The ledger's other open goals. */
-  siblingGoals: BudgetLedgerSavingsGoal[];
+  siblingGoals: FundedSavingsGoal[];
   onClose: () => Promise<void> | void;
   /** Deletes a purchase's ledger expense, and the purchase with it. */
   onDeletePurchase: (transactionId: string) => Promise<void>;
@@ -57,6 +60,7 @@ export interface GoalPurchaseViewProps {
 export function GoalPurchaseView({
   goal,
   ledgerCashBalance,
+  ledgerCashCap,
   ledgerName,
   ledgers,
   monthlyAllocation,
@@ -105,11 +109,15 @@ export function GoalPurchaseView({
           {GOAL_PURCHASE_VIEW_COPY.headerPrefix} · {goal.name}
         </h1>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">
+          <p className="flex items-center gap-1 text-sm text-muted-foreground">
             {GOAL_PURCHASE_VIEW_COPY.headerSummary(
               ledgerName,
               currencyFormatter.format(goal.targetAmount),
             )}
+            {isOpen &&
+              isTargetAboveCashCap(goal.targetAmount, ledgerCashCap) && (
+                <GoalCashCapWarning cashCap={ledgerCashCap} />
+              )}
           </p>
           <div className="flex flex-wrap gap-2">
             {isOpen && (

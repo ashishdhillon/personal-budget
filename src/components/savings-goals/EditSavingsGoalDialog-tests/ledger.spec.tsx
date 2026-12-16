@@ -6,7 +6,7 @@ import {
   GOAL_LEDGER_FIELD_COPY,
 } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
@@ -16,8 +16,8 @@ const LEDGERS = [
 ];
 
 function makeGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
+  overrides: Partial<FundedSavingsGoal> = {},
+): FundedSavingsGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -27,11 +27,12 @@ function makeGoal(
     priority: 1,
     kind: "multi",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }
 
-function openDialog(goal: BudgetLedgerSavingsGoal, withLedgers = true) {
+function openDialog(goal: FundedSavingsGoal, withLedgers = true) {
   const onSave = vi.fn().mockResolvedValue(undefined);
   render(
     <EditSavingsGoalDialog

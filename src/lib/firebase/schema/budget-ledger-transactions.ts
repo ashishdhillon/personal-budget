@@ -17,6 +17,7 @@ const FirebaseBudgetLedgerTransactionSchema = z.object({
   order: orderKeySchema,
   goalId: z.string().optional(),
   notes: z.string().optional(),
+  transferId: z.string().optional(),
 });
 
 export type FirebaseBudgetLedgerTransaction = z.infer<
@@ -38,10 +39,19 @@ export interface BudgetLedgerTransaction {
    * date changes, to sort after the rest of the day.
    */
   order: OrderKey;
-  /** The savings goal this expense was a purchase for, when it was one. */
+  /**
+   * The savings goal an expense was a purchase for, or a deposit brought
+   * funding into the ledger for (`isGoalPurchase`, `isGoalTransferIn`).
+   */
   goalId?: string;
   /** Longer detail kept with the expense, such as a receipt or booking reference. */
   notes?: string;
+  /**
+   * Shared by the two halves of a transfer between ledgers, such as a moved
+   * goal's funding (`isGoalTransfer`). Neither half is edited or deleted on
+   * its own.
+   */
+  transferId?: string;
 }
 
 /** A transaction as the user enters it, before it is saved. */
@@ -66,6 +76,9 @@ export function budgetLedgerTransactionToFirebase(
     order: orderKeySchema.parse(transaction.order),
     ...(transaction.goalId !== undefined ? { goalId: transaction.goalId } : {}),
     ...(transaction.notes !== undefined ? { notes: transaction.notes } : {}),
+    ...(transaction.transferId !== undefined
+      ? { transferId: transaction.transferId }
+      : {}),
   };
 }
 
@@ -86,5 +99,8 @@ export function firebaseToBudgetLedgerTransaction(
     order: parsed.order,
     ...(parsed.goalId !== undefined ? { goalId: parsed.goalId } : {}),
     ...(parsed.notes !== undefined ? { notes: parsed.notes } : {}),
+    ...(parsed.transferId !== undefined
+      ? { transferId: parsed.transferId }
+      : {}),
   };
 }

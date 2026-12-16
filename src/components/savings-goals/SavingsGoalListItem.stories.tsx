@@ -42,6 +42,7 @@ const goal = {
   priority: 1,
   kind: "single" as const,
   purchases: [],
+  closedPeriods: [],
 };
 
 export const Default: Story = {
@@ -100,6 +101,14 @@ export const Overfunded: Story = {
       ...goal,
       fundedAmount: 11500,
     },
+    deleteDialogOpen: false,
+  },
+};
+
+export const TargetAboveCashCap: Story = {
+  args: {
+    cashCap: 5000,
+    goal,
     deleteDialogOpen: false,
   },
 };

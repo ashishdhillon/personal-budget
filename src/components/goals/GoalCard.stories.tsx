@@ -18,11 +18,20 @@ const baseGoal = {
   priority: 1,
   kind: "single" as const,
   purchases: [],
+  closedPeriods: [],
 };
 
 export const PartiallyFunded: Story = {
   args: {
     goal: { ...baseGoal, fundedAmount: 3500 },
+    ledgerName: "Primary",
+  },
+};
+
+export const TargetAboveCashCap: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    ledgerCashCap: 5000,
     ledgerName: "Primary",
   },
 };
@@ -41,7 +50,7 @@ export const FullyFunded: Story = {
   },
 };
 
-export const ReadyToPurchase: Story = {
+export const FullyFundedSinglePurchase: Story = {
   args: {
     goal: {
       id: "goal-2",
@@ -52,6 +61,7 @@ export const ReadyToPurchase: Story = {
       priority: 2,
       kind: "single" as const,
       purchases: [],
+      closedPeriods: [],
     },
     ledgerName: "Tech Fund",
   },
@@ -68,6 +78,7 @@ export const UnfundedHighPriority: Story = {
       priority: 1,
       kind: "single" as const,
       purchases: [],
+      closedPeriods: [],
     },
     ledgerName: "Travel",
   },
@@ -84,6 +95,7 @@ export const Closed: Story = {
       priority: 1,
       kind: "single" as const,
       closedAt: "2026-02-20",
+      closedPeriods: [],
       purchases: [{ id: "p1", amount: 150, date: "2026-02-20" }],
     },
     ledgerName: "Emergency Fund",

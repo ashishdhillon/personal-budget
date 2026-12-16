@@ -13,10 +13,9 @@ import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger
 import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
-  type FirebaseSavingsGoalPurchase,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { closeGoalAmong } from "@/lib/goal-closing";
+import { closeGoalAmong, purchaseClosingDay } from "@/lib/goal-closing";
 import { changeLedgerGoals } from "@/services/savings-goals";
 import {
   createTransaction,
@@ -120,12 +119,17 @@ export async function purchaseGoal(
   }
 }
 
-/** Paths, under the ledger's goals, of the purchases linked to a transaction. */
-async function linkedPurchasePaths(
+interface LinkedPurchase {
+  goalId: string;
+  purchaseId: string;
+}
+
+/** The goal purchases, in the ledger's goals, linked to a transaction. */
+async function linkedPurchases(
   uid: string,
   ledgerId: string,
   transactionId: string,
-): Promise<string[]> {
+): Promise<LinkedPurchase[]> {
   const snapshot = await get(goalsRef(uid, ledgerId));
   if (!snapshot.exists()) return [];
   const goals = snapshot.val() as Record<
@@ -135,13 +139,16 @@ async function linkedPurchasePaths(
   return Object.entries(goals).flatMap(([goalId, goal]) =>
     Object.entries(goal?.purchases ?? {})
       .filter(([, purchase]) => purchase.transactionId === transactionId)
-      .map(([purchaseId]) => `${goalId}/purchases/${purchaseId}`),
+      .map(([purchaseId]) => ({ goalId, purchaseId })),
   );
 }
 
 /**
  * Saves an edited ledger transaction, and gives any goal purchase linked to
- * it the same amount and date.
+ * it the same amount and date. A single-purchase goal that closed on its
+ * purchase keeps closing on that purchase's day (`purchaseClosingDay`): goal
+ * funding replays by date, and a stale closing day would give the goal's
+ * funding away before (or after) the purchase it was for.
  */
 export async function updateTransactionAndGoalPurchase(
   uid: string,
@@ -150,22 +157,32 @@ export async function updateTransactionAndGoalPurchase(
   data: Parameters<typeof updateTransaction>[3],
 ): Promise<void> {
   await updateTransaction(uid, ledgerId, transactionId, data);
-  const paths = await linkedPurchasePaths(uid, ledgerId, transactionId);
+  const linked = await linkedPurchases(uid, ledgerId, transactionId);
   await Promise.all(
-    paths.map((path) =>
+    linked.map(({ goalId, purchaseId }) =>
       runTransaction(
-        ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${path}`),
-        (current: FirebaseSavingsGoalPurchase | null) =>
-          // Never recreate a purchase (or its goal) removed meanwhile. A null
-          // may only mean nothing is cached yet: writing it back makes Firebase
-          // retry with the stored purchase.
-          current === null
-            ? current
-            : {
-                ...current,
+        goalRef(uid, ledgerId, goalId),
+        (current: Partial<FirebaseBudgetLedgerSavingsGoal> | null) => {
+          // A null may only mean nothing is cached yet: writing it back makes
+          // Firebase retry with the stored goal.
+          if (current === null) return current;
+          const purchase = current.purchases?.[purchaseId];
+          // Never recreate a purchase removed meanwhile.
+          if (purchase === undefined) return undefined;
+          const closingDay = purchaseClosingDay(current, purchaseId, data.date);
+          return {
+            ...current,
+            purchases: {
+              ...current.purchases,
+              [purchaseId]: {
+                ...purchase,
                 amount: data.amount,
                 date: data.date,
               },
+            },
+            ...(closingDay !== undefined ? { closedAt: closingDay } : {}),
+          };
+        },
       ),
     ),
   );
@@ -180,13 +197,13 @@ export async function deleteTransactionAndGoalPurchase(
   ledgerId: string,
   transactionId: string,
 ): Promise<void> {
-  const paths = await linkedPurchasePaths(uid, ledgerId, transactionId);
+  const linked = await linkedPurchases(uid, ledgerId, transactionId);
   // The transaction path mirrors `transactionRef` in ./transactions.
   await update(ref(db(), `users/${uid}`), {
     [`budgetLedgerTransactions/${ledgerId}/${transactionId}`]: null,
     ...Object.fromEntries(
-      paths.map((path) => [
-        `budgetLedgerSavingsGoals/${ledgerId}/${path}`,
+      linked.map(({ goalId, purchaseId }) => [
+        `budgetLedgerSavingsGoals/${ledgerId}/${goalId}/purchases/${purchaseId}`,
         null,
       ]),
     ),

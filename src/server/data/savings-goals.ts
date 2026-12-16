@@ -3,7 +3,10 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
+  type FundedSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
+import { withGoalFunding } from "@/lib/goal-ledger-funding";
+import { listTransactions } from "@/server/data/transactions";
 
 /**
  * Server-side savings-goal reads over the Firebase Admin SDK — the shared layer
@@ -41,4 +44,32 @@ export async function getSavingsGoal(
     return undefined;
   }
   return firebaseToBudgetLedgerSavingsGoal(id, ledgerId, snapshot.val());
+}
+
+/**
+ * A ledger's goals with their funding, derived from the ledger's
+ * transactions (`withGoalFunding`), as the app shows them.
+ */
+export async function listFundedSavingsGoals(
+  uid: string,
+  ledgerId: string,
+): Promise<FundedSavingsGoal[]> {
+  const [goals, transactions] = await Promise.all([
+    listSavingsGoals(uid, ledgerId),
+    listTransactions(uid, ledgerId),
+  ]);
+  return withGoalFunding(goals, transactions);
+}
+
+/**
+ * One goal with its funding. Its sibling goals share the ledger's deposits,
+ * so the whole ledger is derived (`listFundedSavingsGoals`).
+ */
+export async function getFundedSavingsGoal(
+  uid: string,
+  ledgerId: string,
+  id: string,
+): Promise<FundedSavingsGoal | undefined> {
+  const goals = await listFundedSavingsGoals(uid, ledgerId);
+  return goals.find((goal) => goal.id === id);
 }

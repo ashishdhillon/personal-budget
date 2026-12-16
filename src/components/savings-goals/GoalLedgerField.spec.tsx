@@ -21,6 +21,7 @@ describe("GoalLedgerField", () => {
     render(
       <GoalLedgerField
         ledgers={LEDGERS}
+        currentLedgerId="ledger-1"
         value="ledger-1"
         onChange={onChange}
       />,
@@ -29,17 +30,35 @@ describe("GoalLedgerField", () => {
     expect(onChange).toHaveBeenCalledWith("ledger-2");
   });
 
-  it("says what moving does while the goal can move", () => {
+  it("warns about the move once another ledger is picked", () => {
     render(
-      <GoalLedgerField ledgers={LEDGERS} value="ledger-1" onChange={vi.fn()} />,
+      <GoalLedgerField
+        ledgers={LEDGERS}
+        currentLedgerId="ledger-1"
+        value="ledger-2"
+        onChange={vi.fn()}
+      />,
     );
-    expect(screen.getByText(COPY.moveHint)).toBeDefined();
+    expect(screen.getByText(COPY.moveWarning)).toBeDefined();
+  });
+
+  it("says nothing about moving while the goal's own ledger is picked", () => {
+    render(
+      <GoalLedgerField
+        ledgers={LEDGERS}
+        currentLedgerId="ledger-1"
+        value="ledger-1"
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(COPY.moveWarning)).toBeNull();
   });
 
   it("can't be changed when locked", () => {
     render(
       <GoalLedgerField
         ledgers={LEDGERS}
+        currentLedgerId="ledger-1"
         value="ledger-1"
         isLocked
         onChange={vi.fn()}
@@ -52,6 +71,7 @@ describe("GoalLedgerField", () => {
     render(
       <GoalLedgerField
         ledgers={LEDGERS}
+        currentLedgerId="ledger-1"
         value="ledger-1"
         isLocked
         onChange={vi.fn()}

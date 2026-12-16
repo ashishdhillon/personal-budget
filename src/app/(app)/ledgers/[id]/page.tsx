@@ -17,8 +17,8 @@ import { useCreateDeposit } from "@/hooks/use-create-deposit";
 import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
+import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
 import { useLedgers } from "@/hooks/use-ledgers";
-import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
@@ -62,7 +62,7 @@ export default function LedgerDetailPage() {
     savingsGoals,
     isLoading: goalsLoading,
     error: goalsError,
-  } = useSavingsGoals(uid, id);
+  } = useFundedSavingsGoals(uid, id);
   const { editGoal, reorderGoal } = useUpdateSavingsGoal(uid, id);
   const { mutate: deleteGoal } = useDeleteSavingsGoal(uid, id);
   const { mutateAsync: updateTransaction, isPending: isUpdatePending } =
@@ -106,7 +106,6 @@ export default function LedgerDetailPage() {
     await createSavingsGoal(uid, id, {
       name,
       targetAmount,
-      fundedAmount: 0,
       priority: savingsGoals.filter(isGoalOpen).length + 1,
       kind,
       purchases: [],

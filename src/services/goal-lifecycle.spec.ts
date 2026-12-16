@@ -15,6 +15,7 @@ vi.mock("@/lib/firebase/client", () => ({
 
 import { getDatabase, ref, runTransaction, set } from "firebase/database";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import type {
   BudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoal,
@@ -31,10 +32,10 @@ const goal: BudgetLedgerSavingsGoal = {
   ledgerId: "ledger-1",
   name: "Vacation",
   targetAmount: 3000,
-  fundedAmount: 900,
   priority: 1,
   kind: "multi",
   purchases: [{ id: "p", amount: 400, date: "2026-03-09" }],
+  closedPeriods: [],
 };
 
 function stored(
@@ -44,7 +45,6 @@ function stored(
     "goal-1": {
       name: "Vacation",
       targetAmount: 3000,
-      fundedAmount: 900,
       priority: 1,
       kind: "multi",
       purchases: { p: { amount: 400, date: "2026-03-09" } },
@@ -84,10 +84,21 @@ describe("closeGoal", () => {
     expect(set).not.toHaveBeenCalled();
   });
 
-  it("closes the goal, funded only for what it spent", async () => {
+  it("closes the goal today", async () => {
     resolves(true);
     await closeGoal("uid-1", goal);
-    expect(capturedUpdater()(stored())?.["goal-1"]?.fundedAmount).toBe(400);
+    expect(capturedUpdater()(stored())?.["goal-1"]?.closedAt).toBe(
+      todayCalendarDay(),
+    );
+  });
+
+  it("drops a funded amount stored before funding was derived", async () => {
+    resolves(true);
+    await closeGoal("uid-1", goal);
+    const legacy = { ...stored()["goal-1"], fundedAmount: 900 };
+    expect(
+      capturedUpdater()({ "goal-1": legacy } as StoredGoals)?.["goal-1"],
+    ).not.toHaveProperty("fundedAmount");
   });
 });
 
@@ -113,6 +124,15 @@ describe("reopenGoal", () => {
     await reopenGoal("uid-1", goal);
     const goals = capturedUpdater()(stored({ closedAt: "2026-04-01" }));
     expect(goals?.["goal-1"]?.closedAt).toBeUndefined();
+  });
+
+  it("stores the days it was closed as a closed period", async () => {
+    resolves(true);
+    await reopenGoal("uid-1", goal);
+    const goals = capturedUpdater()(stored({ closedAt: "2026-04-01" }));
+    expect(goals?.["goal-1"]?.closedPeriods).toEqual({
+      "2026-04-01": { closedAt: "2026-04-01", reopenedAt: todayCalendarDay() },
+    });
   });
 });
 

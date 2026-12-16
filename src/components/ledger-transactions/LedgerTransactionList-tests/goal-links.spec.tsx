@@ -118,3 +118,41 @@ describe("LedgerTransactionListView — before the goals have loaded", () => {
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });
 });
+
+describe("LedgerTransactionListView — a moved goal's funding transfer", () => {
+  function renderTransfer() {
+    render(
+      <LedgerTransactionListView
+        ledgerName="Travel"
+        transactions={[
+          {
+            ...makeExpense("tx-out", "Funding moved out", "bike-old"),
+            transferId: "bike-old",
+          },
+        ]}
+        goalNames={{}}
+        isLoading={false}
+        onAddExpense={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+        onEditTransaction={vi.fn()}
+      />,
+    );
+  }
+
+  it("marks it as goal funding moved between ledgers", () => {
+    renderTransfer();
+    expect(screen.getByText(COPY.goalTransferLabel)).toBeDefined();
+  });
+
+  it("doesn't call it a deleted goal's purchase", () => {
+    renderTransfer();
+    expect(screen.queryByText(COPY.deletedGoalLabel)).toBeNull();
+  });
+
+  it("can't be edited or deleted on its own", () => {
+    renderTransfer();
+    expect(
+      screen.queryAllByRole("button", { name: /Funding moved out/ }),
+    ).toEqual([]);
+  });
+});

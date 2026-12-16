@@ -1,11 +1,11 @@
 "use client";
 
-import { Pencil, Target, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
+import { LedgerTransactionGoalNote } from "@/components/ledger-transactions/LedgerTransactionGoalNote";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { formatCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { formatCurrency } from "@/lib/formatters";
+import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
 import { cn } from "@/lib/utils";
 
 export interface LedgerTransactionListViewProps {
@@ -43,9 +44,12 @@ export function LedgerTransactionListView({
 }: LedgerTransactionListViewProps) {
   const rows = computeRunningBalances(transactions).map((tx) => ({
     ...tx,
+    // Half of a moved goal's funding transfer: read-only, so the two halves
+    // never come apart.
+    isGoalTransfer: isGoalTransfer(tx),
     // A goal purchase whose goal was deleted keeps its mark, without a name.
     goalLink:
-      tx.goalId === undefined
+      tx.goalId === undefined || isGoalTransfer(tx)
         ? undefined
         : {
             goalId: tx.goalId,
@@ -151,25 +155,10 @@ export function LedgerTransactionListView({
                           {tx.notes}
                         </p>
                       )}
-                      {tx.goalLink !== undefined &&
-                        (tx.goalLink.goalName !== undefined ? (
-                          <Link
-                            href={`/goals/${tx.goalLink.goalId}/purchase`}
-                            className="mt-0.5 flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
-                          >
-                            <Target aria-hidden="true" className="size-3" />
-                            {LEDGER_TRANSACTION_LIST_COPY.goalLinkLabel(
-                              tx.goalLink.goalName,
-                            )}
-                          </Link>
-                        ) : (
-                          <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                            <Target aria-hidden="true" className="size-3" />
-                            {tx.goalLink.isGoalDeleted
-                              ? LEDGER_TRANSACTION_LIST_COPY.deletedGoalLabel
-                              : LEDGER_TRANSACTION_LIST_COPY.goalPurchaseLabel}
-                          </span>
-                        ))}
+                      <LedgerTransactionGoalNote
+                        isGoalTransfer={tx.isGoalTransfer}
+                        goalLink={tx.goalLink}
+                      />
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-sm">
                       {formatCurrency(
@@ -187,33 +176,35 @@ export function LedgerTransactionListView({
                       {formatCurrency(tx.runningBalance)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        {onEditTransaction !== undefined && (
+                      {!tx.isGoalTransfer && (
+                        <div className="flex items-center justify-end gap-1">
+                          {onEditTransaction !== undefined && (
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={`${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: ${tx.description}`}
+                              onClick={() => {
+                                onEditTransaction(tx);
+                              }}
+                            >
+                              <Pencil aria-hidden="true" className="size-4" />
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={`${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: ${tx.description}`}
+                            aria-label={`${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: ${tx.description}`}
                             onClick={() => {
-                              onEditTransaction(tx);
+                              handleDeleteClick(tx);
                             }}
                           >
-                            <Pencil aria-hidden="true" className="size-4" />
+                            <Trash2
+                              aria-hidden="true"
+                              className="size-4 text-destructive"
+                            />
                           </Button>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: ${tx.description}`}
-                          onClick={() => {
-                            handleDeleteClick(tx);
-                          }}
-                        >
-                          <Trash2
-                            aria-hidden="true"
-                            className="size-4 text-destructive"
-                          />
-                        </Button>
-                      </div>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

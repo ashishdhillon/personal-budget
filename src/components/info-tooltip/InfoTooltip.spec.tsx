@@ -80,6 +80,39 @@ describe("InfoTooltip", () => {
     expect(popupText()).toBeUndefined();
   });
 
+  it("shows the info icon by default", () => {
+    expect(renderTooltip().querySelector('[data-icon="info"]')).not.toBeNull();
+  });
+
+  describe("warning form", () => {
+    function renderWarning() {
+      render(<InfoTooltip label={LABEL} variant="warning" />);
+      return screen.getByRole("button");
+    }
+
+    it("shows the warning triangle as its only cue", () => {
+      const icons = Array.from(renderWarning().querySelectorAll("svg"));
+      expect(icons.map((icon) => icon.getAttribute("data-icon"))).toEqual([
+        "warning",
+      ]);
+    });
+
+    it("opens on keyboard focus", async () => {
+      const trigger = renderWarning();
+      await act(async () => {
+        trigger.focus();
+        await Promise.resolve();
+      });
+      expect(popupText()).toBe(LABEL);
+    });
+
+    it("opens on tap", async () => {
+      const trigger = renderWarning();
+      await tap(trigger);
+      expect(popupText()).toBe(LABEL);
+    });
+  });
+
   it("stays open when clicked with a mouse", async () => {
     const trigger = renderTooltip();
     await act(async () => {

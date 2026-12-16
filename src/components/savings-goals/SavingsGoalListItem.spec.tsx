@@ -1,18 +1,19 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GOAL_CASH_CAP_WARNING_COPY } from "@/components/goals/copy";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import {
   SavingsGoalListItem,
   SavingsGoalListItemView,
 } from "@/components/savings-goals/SavingsGoalListItem";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 
 function makeSavingsGoal(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
+  overrides: Partial<FundedSavingsGoal> = {},
+): FundedSavingsGoal {
   return {
     id: "goal-1",
     ledgerId: "ledger-1",
@@ -22,6 +23,7 @@ function makeSavingsGoal(
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }
@@ -90,7 +92,7 @@ describe("A delete action is available on each goal row", () => {
   });
 });
 
-describe("A confirmation dialog warns the user that funded progress will be lost", () => {
+describe("A confirmation dialog explains where the goal's funding goes", () => {
   it("shows the confirmation dialog title when delete is selected", async () => {
     const goal = makeSavingsGoal();
     render(
@@ -123,7 +125,7 @@ describe("A confirmation dialog warns the user that funded progress will be lost
     ).toBeDefined();
   });
 
-  it("shows a warning about funded progress being lost in the dialog", async () => {
+  it("says where the goal's funding goes in the dialog", async () => {
     const goal = makeSavingsGoal({ fundedAmount: 1000 });
     render(
       <table>
@@ -415,6 +417,45 @@ describe("dropdownOpen prop controls the dropdown menu open state statically", (
     );
     expect(
       screen.queryByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteMenuLabel),
+    ).toBeNull();
+  });
+});
+
+describe("A target above the ledger's cash cap shows a warning", () => {
+  function renderRow(cashCap: number | undefined) {
+    render(
+      <table>
+        <tbody>
+          <SavingsGoalListItemView
+            {...(cashCap !== undefined ? { cashCap } : {})}
+            goal={makeSavingsGoal({ targetAmount: 5000 })}
+            deleteDialogOpen={false}
+            isFirst={true}
+            isLast={true}
+            prevGoalId={undefined}
+            nextGoalId={undefined}
+            onDeleteDialogOpenChange={vi.fn()}
+            onDeleteMenuClick={vi.fn()}
+            onDeleteConfirm={vi.fn()}
+            onEdit={noop}
+            onReorder={noop}
+          />
+        </tbody>
+      </table>,
+    );
+  }
+
+  it("warns when the target is above the cash cap", () => {
+    renderRow(1000);
+    expect(
+      screen.getByText(GOAL_CASH_CAP_WARNING_COPY.label("$1,000.00")),
+    ).toBeDefined();
+  });
+
+  it("does not warn when the target is within the cash cap", () => {
+    renderRow(9000);
+    expect(
+      screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
     ).toBeNull();
   });
 });

@@ -31,10 +31,10 @@ function makeGoal(
     ledgerId: "ledger-1",
     name: "New Laptop",
     targetAmount: 1500,
-    fundedAmount: 1500,
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }

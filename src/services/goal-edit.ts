@@ -1,8 +1,12 @@
-import { getDatabase, ref, runTransaction } from "firebase/database";
+import { getDatabase, push, ref, runTransaction } from "firebase/database";
 
+import { todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { moveGoal, type StoredGoalsByLedger } from "@/lib/goal-move";
+import {
+  moveGoalWithFunding,
+  type StoredUserData,
+} from "@/lib/goal-move-with-funding";
 import { changeLedgerGoals } from "@/services/savings-goals";
 
 function db() {
@@ -18,13 +22,16 @@ export interface EditSavingsGoalInput {
 
 /**
  * Saves a goal's name and target, and moves it to another ledger when
- * `data.ledgerId` differs from its own. A moved goal keeps its funding and
- * goes last in the new ledger's priorities; the goals left behind close up.
- * A goal with purchases can't move: their expenses stay in its ledger.
+ * `data.ledgerId` differs from its own. A moved goal goes last in the new
+ * ledger's priorities and takes its unspent funding with it, as a transfer
+ * out of the old ledger and in to the new one on the day of the move, all in
+ * one write (`moveGoalWithFunding`); the old ledger keeps its history, and
+ * the goals left behind close up. A goal with purchases can't move: their
+ * expenses stay in its ledger.
  */
 export async function editSavingsGoal(
   uid: string,
-  goal: BudgetLedgerSavingsGoal,
+  goal: Pick<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
   data: EditSavingsGoalInput,
 ): Promise<void> {
   if (data.ledgerId === goal.ledgerId) {
@@ -42,24 +49,38 @@ export async function editSavingsGoal(
     if (!saved) throw new Error(`Savings goal ${goal.id} no longer exists`);
     return;
   }
+  const movedAt = todayCalendarDay();
+  const key = (path: string) => push(ref(db(), `users/${uid}/${path}`)).key;
+  const tombstoneId = key(`budgetLedgerSavingsGoals/${goal.ledgerId}`);
+  const transferOutId = key(`budgetLedgerTransactions/${goal.ledgerId}`);
+  const transferInId = key(`budgetLedgerTransactions/${data.ledgerId}`);
+  if (!tombstoneId || !transferOutId || !transferInId) {
+    throw new Error("Failed to generate keys for the goal move");
+  }
   let failure: "has-purchases" | "missing" | undefined;
-  // One transaction over every ledger's goals: the goal is never in both
-  // ledgers or neither, and a purchase recorded meanwhile stops the move.
+  // One transaction over the user's data: the goal moves, and its funding
+  // with it, all together or not at all. A purchase recorded meanwhile stops
+  // the move.
   const result = await runTransaction(
-    ref(db(), `users/${uid}/budgetLedgerSavingsGoals`),
-    (current: StoredGoalsByLedger | null) => {
-      // A null may only mean nothing is cached yet: write it back so Firebase
-      // retries with what is stored.
+    ref(db(), `users/${uid}`),
+    (current: StoredUserData | null) => {
+      // A null may only mean nothing is cached yet: write it back so
+      // Firebase retries with what is stored.
       if (current === null) return current;
-      const moved = moveGoal(current, {
+      const moved = moveGoalWithFunding(current, {
         goalId: goal.id,
+        movedAt,
+        tombstoneId,
+        transferOutId,
+        transferInId,
+        now: new Date(),
         fromLedgerId: goal.ledgerId,
         toLedgerId: data.ledgerId,
         name: data.name,
         targetAmount: data.targetAmount,
       });
       failure = moved.ok ? undefined : moved.reason;
-      return moved.ok ? moved.goals : undefined;
+      return moved.ok ? moved.data : undefined;
     },
   );
   if (failure === "has-purchases") {

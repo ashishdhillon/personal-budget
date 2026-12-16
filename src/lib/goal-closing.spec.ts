@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { allocateDeposit } from "@/lib/goal-allocation";
 import {
   canSwitchGoalKind,
   closeGoalAmong,
-  reflowToLedgerGoals,
+  purchaseClosingDay,
   reopenGoalAmong,
 } from "@/lib/goal-closing";
 
@@ -17,15 +16,13 @@ function makeGoal(
     ledgerId: "ledger-1",
     name: "Goal",
     targetAmount: 1000,
-    fundedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }
-
-const noRandom = () => 0;
 
 function byId(goals: BudgetLedgerSavingsGoal[] | undefined, id: string) {
   const goal = goals?.find((g) => g.id === id);
@@ -33,175 +30,62 @@ function byId(goals: BudgetLedgerSavingsGoal[] | undefined, id: string) {
   return goal;
 }
 
-describe("reflowToLedgerGoals", () => {
-  it("allocates as a deposit of the same amount would", () => {
-    const goals = [
-      makeGoal({ id: "a", priority: 1, targetAmount: 5000 }),
-      makeGoal({ id: "b", priority: 2, targetAmount: 5000 }),
-      makeGoal({ id: "c", priority: 3, targetAmount: 5000 }),
-    ];
-    const deposit = allocateDeposit(goals, 50000, noRandom);
-    const reflowed = reflowToLedgerGoals(goals, 500, noRandom);
-    expect(
-      Object.fromEntries(
-        Object.entries(reflowed).map(([id, amount]) => [id, amount * 100]),
-      ),
-    ).toEqual(deposit);
-  });
-
-  it("splits the amount by priority, as a deposit would be", () => {
-    const result = reflowToLedgerGoals(
-      [makeGoal({ id: "a", priority: 1 }), makeGoal({ id: "b", priority: 2 })],
-      300,
-      noRandom,
-    );
-    expect(result).toEqual({ a: 200, b: 100 });
-  });
-
-  it("gives a goal no more than it needs to reach its target", () => {
-    const result = reflowToLedgerGoals(
-      [
-        makeGoal({ id: "a", priority: 1, targetAmount: 50 }),
-        makeGoal({ id: "b", priority: 2 }),
-      ],
-      300,
-      noRandom,
-    );
-    expect(result).toEqual({ a: 50, b: 250 });
-  });
-
-  it("leaves out what no goal can take", () => {
-    const result = reflowToLedgerGoals(
-      [makeGoal({ id: "a", targetAmount: 120, fundedAmount: 100 })],
-      300,
-      noRandom,
-    );
-    expect(result).toEqual({ a: 20 });
-  });
-
-  it("gives nothing to a goal that is already fully funded", () => {
-    const result = reflowToLedgerGoals(
-      [makeGoal({ id: "a", targetAmount: 100, fundedAmount: 100 })],
-      300,
-      noRandom,
-    );
-    expect(result).toEqual({});
-  });
-
-  it("gives nothing to a closed goal that is short of its target", () => {
-    const result = reflowToLedgerGoals(
-      [
-        makeGoal({ id: "done", closedAt: "2026-01-01", priority: 1 }),
-        makeGoal({ id: "open", priority: 2, targetAmount: 100 }),
-      ],
-      300,
-      noRandom,
-    );
-    expect(result).toEqual({ open: 100 });
-  });
-
-  it("counts repaying a goal's overspending towards what it can take", () => {
-    // $80 funded, $100 spent, $100 target: $20 repays the spending, so the
-    // goal takes $20 to reach its target.
-    const result = reflowToLedgerGoals(
-      [
-        makeGoal({
-          id: "a",
-          targetAmount: 100,
-          fundedAmount: 80,
-          purchases: [{ id: "p", amount: 100, date: "2026-03-01" }],
-        }),
-      ],
-      300,
-      noRandom,
-    );
-    expect(result).toEqual({ a: 20 });
-  });
-
-  it("gives every cent when the goals can take it all", () => {
-    const result = reflowToLedgerGoals(
-      [
-        makeGoal({ id: "a", priority: 1 }),
-        makeGoal({ id: "b", priority: 2 }),
-        makeGoal({ id: "c", priority: 3 }),
-      ],
-      100,
-      noRandom,
-    );
-    const total = Object.values(result).reduce((sum, v) => sum + v, 0);
-    expect(Math.round(total * 100)).toBe(10000);
-  });
-});
-
 describe("closeGoalAmong", () => {
   const trip = makeGoal({
     id: "trip",
     priority: 1,
-    fundedAmount: 900,
     purchases: [{ id: "p", amount: 400, date: "2026-03-09" }],
   });
 
   it("marks the goal closed on the given day", () => {
-    const result = closeGoalAmong([trip], "trip", "2026-04-01", noRandom);
+    const result = closeGoalAmong([trip], "trip", "2026-04-01");
     expect(byId(result, "trip").closedAt).toBe("2026-04-01");
   });
 
-  it("keeps the goal funded only for what it spent", () => {
-    const result = closeGoalAmong([trip], "trip", "2026-04-01", noRandom);
-    expect(byId(result, "trip").fundedAmount).toBe(400);
-  });
-
-  it("leaves funding below what was spent as it was", () => {
-    const overspent = makeGoal({
-      id: "trip",
-      fundedAmount: 100,
-      purchases: [{ id: "p", amount: 400, date: "2026-03-09" }],
-    });
-    const result = closeGoalAmong([overspent], "trip", "2026-04-01", noRandom);
-    expect(byId(result, "trip").fundedAmount).toBe(100);
-  });
-
-  it("gives the unspent funding to the ledger's open goals", () => {
-    const buffer = makeGoal({ id: "buffer", priority: 2, targetAmount: 9000 });
-    const result = closeGoalAmong(
-      [trip, buffer],
-      "trip",
-      "2026-04-01",
-      noRandom,
-    );
-    expect(byId(result, "buffer").fundedAmount).toBe(500);
-  });
-
-  it("gives nothing to goals that are already closed", () => {
+  it("leaves goals that are already closed as they were", () => {
     const done = makeGoal({ id: "done", closedAt: "2026-01-01", priority: 4 });
-    const result = closeGoalAmong([trip, done], "trip", "2026-04-01", noRandom);
+    const result = closeGoalAmong([trip, done], "trip", "2026-04-01");
     expect(byId(result, "done")).toEqual(done);
   });
 
   it("closes up the open goals' priorities", () => {
-    const later = makeGoal({ id: "later", priority: 3 });
     const result = closeGoalAmong(
-      [makeGoal({ id: "first", priority: 1 }), trip, later].map((g) =>
-        g.id === "trip" ? { ...g, priority: 2 } : g,
-      ),
+      [
+        makeGoal({ id: "first", priority: 1 }),
+        { ...trip, priority: 2 },
+        makeGoal({ id: "later", priority: 3 }),
+      ],
       "trip",
       "2026-04-01",
-      noRandom,
     );
     expect(byId(result, "later").priority).toBe(2);
   });
 
+  it("closes a goal no earlier than the day it was last reopened", () => {
+    const reopened = makeGoal({
+      closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-03-01" }],
+    });
+    expect(
+      byId(closeGoalAmong([reopened], "goal-1", "2026-01-15"), "goal-1")
+        .closedAt,
+    ).toBe("2026-03-01");
+  });
+
+  it("closes a goal no earlier than the day it was created", () => {
+    const created = makeGoal({ createdAt: "2026-04-01" });
+    expect(
+      byId(closeGoalAmong([created], "goal-1", "2026-01-15"), "goal-1")
+        .closedAt,
+    ).toBe("2026-04-01");
+  });
+
   it("refuses a goal that is already closed", () => {
     const closed = { ...trip, closedAt: "2026-02-01" };
-    expect(
-      closeGoalAmong([closed], "trip", "2026-04-01", noRandom),
-    ).toBeUndefined();
+    expect(closeGoalAmong([closed], "trip", "2026-04-01")).toBeUndefined();
   });
 
   it("refuses a goal that is not there", () => {
-    expect(
-      closeGoalAmong([trip], "missing", "2026-04-01", noRandom),
-    ).toBeUndefined();
+    expect(closeGoalAmong([trip], "missing", "2026-04-01")).toBeUndefined();
   });
 });
 
@@ -210,12 +94,28 @@ describe("reopenGoalAmong", () => {
     id: "trip",
     priority: 1,
     closedAt: "2026-04-01",
-    fundedAmount: 400,
   });
 
   it("clears the closing day", () => {
-    const result = reopenGoalAmong([closed], "trip");
+    const result = reopenGoalAmong([closed], "trip", "2026-05-10");
     expect("closedAt" in byId(result, "trip")).toBe(false);
+  });
+
+  it("keeps the days it was closed as a closed period", () => {
+    const result = reopenGoalAmong([closed], "trip", "2026-05-10");
+    expect(byId(result, "trip").closedPeriods).toEqual([
+      { closedAt: "2026-04-01", reopenedAt: "2026-05-10" },
+    ]);
+  });
+
+  it("adds to the closed periods it already had", () => {
+    const earlier = { closedAt: "2026-01-01", reopenedAt: "2026-02-01" };
+    const result = reopenGoalAmong(
+      [{ ...closed, closedPeriods: [earlier] }],
+      "trip",
+      "2026-05-10",
+    );
+    expect(byId(result, "trip").closedPeriods).toHaveLength(2);
   });
 
   it("puts the goal after the ledger's open goals", () => {
@@ -226,30 +126,15 @@ describe("reopenGoalAmong", () => {
         makeGoal({ id: "b", priority: 2 }),
       ],
       "trip",
+      "2026-05-10",
     );
     expect(byId(result, "trip").priority).toBe(3);
   });
 
-  it("keeps funding for what it spent", () => {
-    const spent = {
-      ...closed,
-      purchases: [{ id: "p", amount: 400, date: "2026-03-09" }],
-    };
-    const result = reopenGoalAmong([spent], "trip");
-    expect(byId(result, "trip").fundedAmount).toBe(400);
-  });
-
-  it("drops funding for purchases removed since it closed", () => {
-    const shrunk = {
-      ...closed,
-      purchases: [{ id: "p", amount: 150, date: "2026-03-09" }],
-    };
-    const result = reopenGoalAmong([shrunk], "trip");
-    expect(byId(result, "trip").fundedAmount).toBe(150);
-  });
-
   it("refuses a goal that is open", () => {
-    expect(reopenGoalAmong([makeGoal({ id: "trip" })], "trip")).toBeUndefined();
+    expect(
+      reopenGoalAmong([makeGoal({ id: "trip" })], "trip", "2026-05-10"),
+    ).toBeUndefined();
   });
 });
 
@@ -268,5 +153,76 @@ describe("canSwitchGoalKind", () => {
 
   it("lets a goal without purchases become single-purchase", () => {
     expect(canSwitchGoalKind(makeGoal(), "single")).toBe(true);
+  });
+});
+
+describe("purchaseClosingDay", () => {
+  const bought = {
+    kind: "single" as const,
+    closedAt: "2026-03-09",
+    purchases: { p1: { amount: 400, date: "2026-03-09" } },
+  };
+
+  it("follows the purchase to its new day", () => {
+    expect(purchaseClosingDay(bought, "p1", "2026-03-12")).toBe("2026-03-12");
+  });
+
+  it("never moves the closing day before the goal was created", () => {
+    expect(
+      purchaseClosingDay(
+        { ...bought, createdAt: "2026-03-01" },
+        "p1",
+        "2026-02-01",
+      ),
+    ).toBe("2026-03-01");
+  });
+
+  it("never moves the closing day before the goal last reopened", () => {
+    expect(
+      purchaseClosingDay(
+        {
+          ...bought,
+          closedPeriods: {
+            "2026-02-01": { closedAt: "2026-02-01", reopenedAt: "2026-03-01" },
+          },
+        },
+        "p1",
+        "2026-02-15",
+      ),
+    ).toBe("2026-03-01");
+  });
+
+  it("follows a backdated purchase that closed the goal on its creation day", () => {
+    expect(
+      purchaseClosingDay(
+        {
+          ...bought,
+          createdAt: "2026-03-09",
+          purchases: { p1: { amount: 400, date: "2026-03-01" } },
+        },
+        "p1",
+        "2026-03-12",
+      ),
+    ).toBe("2026-03-12");
+  });
+
+  it("leaves a deleted goal's closing day where it was", () => {
+    expect(
+      purchaseClosingDay(
+        { ...bought, deletedAt: "2026-04-01" },
+        "p1",
+        "2026-06-01",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("leaves a goal closed by hand on another day", () => {
+    expect(
+      purchaseClosingDay(
+        { ...bought, closedAt: "2026-03-20" },
+        "p1",
+        "2026-03-12",
+      ),
+    ).toBeUndefined();
   });
 });

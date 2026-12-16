@@ -38,6 +38,18 @@ export const OpenOnHover: Story = {
   },
 };
 
+export const Warning: Story = {
+  args: { children: undefined, variant: "warning" },
+};
+
+export const WarningOpenOnHover: Story = {
+  args: { children: undefined, variant: "warning" },
+  play: async ({ canvasElement }) => {
+    await userEvent.hover(within(canvasElement).getByRole("button"));
+    await expect(popupText()).toBe(LABEL);
+  },
+};
+
 export const OpenOnKeyboardFocus: Story = {
   play: async () => {
     await userEvent.tab();

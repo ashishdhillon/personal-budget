@@ -214,6 +214,7 @@ When you add a rule or check:
 - Show every piece of hover-only information with `InfoTooltip` (`src/components/info-tooltip/`). The ShadCN `Tooltip` parts in `src/components/ui/tooltip.tsx` are the primitive behind it; don't use them directly for information (importing them outside `info-tooltip/` is ESLint-blocked).
 - It must show immediately: no hover delay. It also opens on keyboard focus, and on tap for touch screens, which have no hover.
 - It must always have a visible cue that more information is available. `InfoTooltip` gives its text a dotted underline and an info icon; don't restyle that away.
+- A warning icon is itself the cue. For a warning, use `InfoTooltip`'s `variant="warning"`, which shows the warning triangle in the warning colour in place of the info icon. Never pair a hazard icon with the info icon (a hazard icon inside `InfoTooltip` is ESLint-blocked).
 - Never use a bare `title` attribute for information (ESLint-blocked on DOM elements). It shows only after a delay, has no visual cue, and never appears on touch screens.
 - An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
 

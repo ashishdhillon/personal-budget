@@ -239,3 +239,34 @@ export const WithGoalPurchase: Story = {
     ],
   },
 };
+
+export const WithGoalTransfer: Story = {
+  args: {
+    isLoading: false,
+    goalNames: { roof: "Roof" },
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2024-01-01",
+        amount: 2500,
+        description: "January paycheck",
+        createdAt: new Date("2024-01-01T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "tx-2",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2024-02-01",
+        amount: 600,
+        description: "Funding for Bike, moved to another ledger",
+        goalId: "bike-old",
+        transferId: "bike-old",
+        createdAt: new Date("2024-02-01T12:00:00.000Z"),
+        order: "V",
+      },
+    ],
+  },
+};

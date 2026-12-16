@@ -45,6 +45,7 @@ export const Loading: Story = {
 export const PartiallyFunded: Story = {
   args: {
     ledgerNames,
+    ledgerCashCaps: { "ledger-1": 5000 },
     isLoading: false,
     goals: [
       {
@@ -56,6 +57,7 @@ export const PartiallyFunded: Story = {
         priority: 1,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-2",
@@ -66,6 +68,7 @@ export const PartiallyFunded: Story = {
         priority: 2,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
     ],
   },
@@ -85,6 +88,7 @@ export const FullyFunded: Story = {
         priority: 1,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
     ],
   },
@@ -104,6 +108,7 @@ export const MixedStates: Story = {
         priority: 1,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-2",
@@ -114,6 +119,7 @@ export const MixedStates: Story = {
         priority: 2,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-3",
@@ -124,6 +130,7 @@ export const MixedStates: Story = {
         priority: 3,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
       {
         id: "goal-4",
@@ -134,6 +141,7 @@ export const MixedStates: Story = {
         priority: 4,
         kind: "single",
         purchases: [],
+        closedPeriods: [],
       },
     ],
   },
@@ -149,6 +157,7 @@ const completedGoals = [
     priority: 1,
     kind: "single" as const,
     closedAt: "2026-02-20",
+    closedPeriods: [],
     purchases: [{ id: "p1", amount: 150, date: "2026-02-20" }],
   },
   {
@@ -160,6 +169,7 @@ const completedGoals = [
     priority: 2,
     kind: "multi" as const,
     closedAt: "2026-03-14",
+    closedPeriods: [],
     purchases: [
       { id: "p2", amount: 5200, date: "2026-01-10" },
       { id: "p3", amount: 2200, date: "2026-03-14" },

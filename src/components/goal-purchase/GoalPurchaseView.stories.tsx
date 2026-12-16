@@ -33,6 +33,7 @@ const baseGoal = {
   priority: 1,
   kind: "single" as const,
   purchases: [],
+  closedPeriods: [],
 };
 
 const siblingGoals = [
@@ -45,6 +46,7 @@ const siblingGoals = [
     priority: 2,
     kind: "single" as const,
     purchases: [],
+    closedPeriods: [],
   },
   {
     id: "goal-3",
@@ -55,6 +57,7 @@ const siblingGoals = [
     priority: 3,
     kind: "single" as const,
     purchases: [],
+    closedPeriods: [],
   },
 ];
 
@@ -81,6 +84,19 @@ export const WithSiblings: Story = {
     monthlyAllocation: 400,
     referenceDate,
     siblingGoals,
+  },
+};
+
+export const TargetAboveCashCap: Story = {
+  args: {
+    goal: baseGoal,
+    ledgerCashBalance: 2000,
+    ledgerCashCap: 500,
+    ledgerName: "Tech Fund",
+    purchaseEntries: {},
+    monthlyAllocation: 400,
+    referenceDate,
+    siblingGoals: [],
   },
 };
 

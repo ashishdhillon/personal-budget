@@ -7,13 +7,15 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/components/ui/tabs";
 import {
-  type BudgetLedgerSavingsGoal,
+  type FundedSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalsListViewProps {
-  goals: BudgetLedgerSavingsGoal[];
+  goals: FundedSavingsGoal[];
+  /** Each ledger's cash cap, by ledger id; a ledger without one is absent. */
+  ledgerCashCaps?: Record<string, number>;
   ledgerNames: Record<string, string>;
   isLoading: boolean;
   error?: Error;
@@ -21,11 +23,17 @@ export interface GoalsListViewProps {
 
 interface GoalGridProps {
   emptyMessage: string;
-  goals: BudgetLedgerSavingsGoal[];
+  goals: FundedSavingsGoal[];
+  ledgerCashCaps: Record<string, number>;
   ledgerNames: Record<string, string>;
 }
 
-function GoalGrid({ emptyMessage, goals, ledgerNames }: GoalGridProps) {
+function GoalGrid({
+  emptyMessage,
+  goals,
+  ledgerCashCaps,
+  ledgerNames,
+}: GoalGridProps) {
   return goals.length === 0 ? (
     <p className="py-12 text-center text-muted-foreground">{emptyMessage}</p>
   ) : (
@@ -34,6 +42,7 @@ function GoalGrid({ emptyMessage, goals, ledgerNames }: GoalGridProps) {
         <GoalCard
           key={goal.id}
           goal={goal}
+          ledgerCashCap={ledgerCashCaps[goal.ledgerId]}
           ledgerName={ledgerNames[goal.ledgerId] ?? goal.ledgerId}
         />
       ))}
@@ -43,6 +52,7 @@ function GoalGrid({ emptyMessage, goals, ledgerNames }: GoalGridProps) {
 
 export function GoalsListView({
   goals,
+  ledgerCashCaps = {},
   ledgerNames,
   isLoading,
   error,
@@ -140,6 +150,7 @@ export function GoalsListView({
             <GoalGrid
               emptyMessage={GOALS_LIST_COPY.emptyStateMessage}
               goals={openGoals}
+              ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}
             />
           </TabsPanel>
@@ -147,6 +158,7 @@ export function GoalsListView({
             <GoalGrid
               emptyMessage={GOALS_LIST_COPY.completedEmptyMessage}
               goals={closedGoals}
+              ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}
             />
           </TabsPanel>

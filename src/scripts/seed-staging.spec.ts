@@ -8,6 +8,8 @@ import {
   firebaseToInvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
+import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { withGoalFunding } from "@/lib/goal-ledger-funding";
 
 // The seed script is plain JS run as a subprocess (matching the repo's other
 // script specs). Its pure output is inspected via the `--dump-profiles` flag,
@@ -43,7 +45,7 @@ interface Transaction {
 interface Goal {
   name: string;
   targetAmount: number;
-  fundedAmount: number;
+  createdAt?: string;
   priority: number;
 }
 interface Annuity {
@@ -126,10 +128,24 @@ describe("seed-staging — profiles cover empty, rich, and edge-case accounts", 
 
   it("gives the edge account a fully-funded goal and a cash-capped ledger", () => {
     const edge = dumpProfiles().edge;
-    const goals = Object.values(edge.budgetLedgerSavingsGoals ?? {}).flatMap(
-      (byGoal) => Object.values(byGoal),
+    const goals = Object.entries(edge.budgetLedgerSavingsGoals ?? {}).flatMap(
+      ([ledgerId, byGoal]) =>
+        Object.entries(byGoal).map(([id, goal]) =>
+          firebaseToBudgetLedgerSavingsGoal(id, ledgerId, goal),
+        ),
     );
-    expect(goals.some((g) => g.fundedAmount === g.targetAmount)).toBe(true);
+    const transactions = Object.entries(
+      edge.budgetLedgerTransactions ?? {},
+    ).flatMap(([ledgerId, byTx]) =>
+      Object.entries(byTx).map(([id, tx]) =>
+        firebaseToBudgetLedgerTransaction(id, ledgerId, tx),
+      ),
+    );
+    expect(
+      withGoalFunding(goals, transactions).some(
+        (g) => g.fundedAmount === g.targetAmount,
+      ),
+    ).toBe(true);
     const ledgers = Object.values(edge.budgetLedgers ?? {});
     expect(ledgers.some((l) => typeof l.cashCap === "number")).toBe(true);
   });
@@ -155,7 +171,7 @@ describe("seed-staging — data matches the Firebase schema", () => {
       )) {
         for (const goal of Object.values(byGoal)) {
           expect(typeof goal.targetAmount).toBe("number");
-          expect(typeof goal.fundedAmount).toBe("number");
+          expect(goal).not.toHaveProperty("fundedAmount");
           expect(typeof goal.priority).toBe("number");
         }
       }

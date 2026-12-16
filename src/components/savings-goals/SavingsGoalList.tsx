@@ -3,10 +3,12 @@
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import { Card } from "@/components/ui/card";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 export interface SavingsGoalListViewProps {
-  goals: BudgetLedgerSavingsGoal[];
+  /** The ledger's cash cap: targets above it show a warning. */
+  cashCap?: number;
+  goals: FundedSavingsGoal[];
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
@@ -16,6 +18,7 @@ export interface SavingsGoalListViewProps {
 }
 
 export function SavingsGoalListView({
+  cashCap,
   goals,
   onDelete,
   onEdit,
@@ -67,6 +70,7 @@ export function SavingsGoalListView({
                 return (
                   <SavingsGoalListItem
                     key={goal.id}
+                    cashCap={cashCap}
                     goal={goal}
                     onDelete={onDelete}
                     onEdit={onEdit}

@@ -67,6 +67,16 @@ Good to know:
   (Balanced recommends nothing) and $1,500 puts them behind. `/investments`
   works its recommendation out from the saved balances and today's setup, so
   changing the posture there shows each posture's explanation at once.
+- **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
+  change shows on the goals at once. Closing, deleting or moving a goal uses up
+  one of the sample data's open goals, so reset with **Start with sample data**
+  between such tries. A multi-purchase goal closes from **Close goal** on its
+  page (`/goals/<id>/purchase`); a single-purchase goal closes when its purchase
+  is recorded. Moving a goal is in **Edit goal** on that page, which has the
+  Ledger field.
+- **To see the cash-cap warning locally,** move the sample data's Three-month
+  buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
+  The test-user page offers only the sample data, not the seeded `edge` profile.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
@@ -92,7 +102,7 @@ which the local test users share.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
-| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `edge@staging.test`     | **Edge cases** — a goal fully funded by its ledger's deposit, whose target is above that ledger's cash cap (it shows the cash-cap warning).                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin

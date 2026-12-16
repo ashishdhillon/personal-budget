@@ -1,132 +1,65 @@
-import {
-  type CalendarDay,
-  calendarDayMonthIndex,
-  calendarDayOf,
-} from "@/lib/calendar-day";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { calendarDayMonthIndex, calendarDayOf } from "@/lib/calendar-day";
+import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { GoalInflow } from "@/lib/goal-ledger-funding";
 import { computeGoalProgress } from "@/lib/goal-progress";
-import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
-import {
-  groupLedgerDays,
-  settleLedgerDay,
-} from "@/lib/reconciliation/ledger-balance";
-import { toCents } from "@/lib/reconciliation/to-cents";
+import { rankedByPriority } from "@/lib/goal-reflow";
 
 /**
- * Sums the cash the given transactions added to the ledger for its goals,
- * settling them one calendar day at a time as the ledger balance does
- * (`groupLedgerDays` / `settleLedgerDay`).
+ * Computes the average monthly amount a ledger's deposits offer its goals,
+ * from the inflows of `computeLedgerGoalFunding`. That replay counts each
+ * day's whole net deposit, cash or invested, leaving out goal purchases, and
+ * only what is left once negative unassigned money is refilled. So the rate
+ * projects exactly what funds goals, and fulfilling goals does not drag it
+ * toward zero.
  *
- * The replay follows the real ledger, goal purchases included, so the cash
- * cap's headroom is the ledger's real headroom. Each day is credited with
- * what settling its net without goal purchases would add to that real cash:
- * a goal purchase doesn't reduce the day it falls on, and the room it frees
- * under the cap is there for later deposits.
+ * The time window runs from the calendar month of the first inflow to the
+ * calendar month of the reference date (exclusive of the start month — e.g.
+ * January to June yields 5 months), clamped to a minimum of 1 month so a
+ * single-month history still yields a meaningful rate. With no inflow, the
+ * rate is 0.
  *
- * Only a day whose net without goal purchases is positive adds cash. When
- * `cashCap` is undefined, that whole net flows into cash. When a cap is set,
- * only the part that stays in cash counts, not what overflows into
- * investments. A day that repays an overspent (negative) cash balance counts
- * only what it adds above zero: repaying the overspending leaves nothing for
- * the ledger's goals.
- *
- * Also returns the first day that added cash, which starts the averaging
- * window, or undefined when no day did.
- */
-function sumCashAdded(
-  transactions: BudgetLedgerTransaction[],
-  cashCap: number | undefined,
-): { cashAdded: number; firstDay: CalendarDay | undefined } {
-  let balance = { cashBalance: 0, investmentBalance: 0 };
-  let cashAdded = 0;
-  let firstDay: CalendarDay | undefined;
-
-  for (const day of groupLedgerDays(transactions)) {
-    const goalPurchases = day.transactions
-      .filter(isGoalPurchase)
-      .reduce((sum, tx) => sum + tx.amount, 0);
-    const credited = settleLedgerDay(
-      balance,
-      toCents(day.net + goalPurchases),
-      cashCap,
-    );
-    const added =
-      Math.max(0, credited.cashBalance) - Math.max(0, balance.cashBalance);
-    if (added > 0) {
-      cashAdded += added;
-      firstDay ??= day.date;
-    }
-    balance = settleLedgerDay(balance, day.net, cashCap);
-  }
-
-  return { cashAdded, firstDay };
-}
-
-/**
- * Computes the average monthly deposit amount from a transaction history.
- *
- * The time window runs from the calendar month of the first day that added
- * cash to the calendar month of the reference date (exclusive of the start
- * month — e.g. January to June yields 5 months). A deposit whose day netted
- * nothing into cash does not start the window, so it cannot dilute the rate.
- * The window is clamped to a minimum of 1 month so a single-month history
- * still yields a meaningful rate. With no day that added cash, the rate is 0.
- *
- * Only transactions on or before `referenceDate` are included — future-dated
+ * Only inflows on or before `referenceDate` are included — future-dated
  * entries (possible via the deposit dialog) are excluded from both the sum
- * and the window's start, so they cannot inflate the projected rate.
- *
- * Transaction dates are calendar days, so they are compared with the local
- * calendar day of `referenceDate`: a deposit dated "today" is always included,
- * whatever the caller's UTC offset.
- *
- * The sum is the cash each day added, settling the history a day at a time
- * through the ledger's balance rules: a day's expenses net against its
- * deposits. Goal purchases (`isGoalPurchase`) are left out of the rate, both
- * the sum and the window's start, so a ledger whose goals are being bought
- * as planned doesn't project a rate near zero; the ledger's balances still
- * count them. When `cashCap` is provided, only what stayed in cash counts, so a
- * persistently-high cash balance does not overstate the projected rate. Omit
- * `cashCap` (or pass `undefined`) for ledgers with no cash cap, in which case
- * a day's whole positive net counts. Either way, a day that repays overspent
- * cash counts only what it adds above zero.
+ * and the window's start, so they cannot inflate the projected rate. Inflow
+ * dates are calendar days, so they are compared with the local calendar day
+ * of `referenceDate`: a deposit dated "today" is always included, whatever
+ * the caller's UTC offset.
  */
 export function computeMonthlyDepositRate(
-  transactions: BudgetLedgerTransaction[],
+  inflows: GoalInflow[],
   referenceDate: Date = new Date(),
-  cashCap?: number,
 ): number {
   const referenceDay = calendarDayOf(referenceDate);
-  const { cashAdded, firstDay } = sumCashAdded(
-    transactions.filter((tx) => tx.date <= referenceDay),
-    cashCap,
-  );
-
+  const counted = inflows.filter((inflow) => inflow.date <= referenceDay);
+  const firstDay = counted[0]?.date;
   if (firstDay === undefined) return 0;
 
+  const total = counted.reduce((sum, inflow) => sum + inflow.amount, 0);
   const refMonths = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
-  const startMonths = calendarDayMonthIndex(firstDay);
+  const monthsElapsed = Math.max(
+    1,
+    refMonths - calendarDayMonthIndex(firstDay),
+  );
 
-  const monthsElapsed = Math.max(1, refMonths - startMonths);
-
-  return cashAdded / monthsElapsed;
+  return total / monthsElapsed;
 }
 
 /**
  * Computes the Zipf weight for each goal in the set, normalised so all shares
- * sum to 1. The harmonic sum is computed once for the entire set, making this
+ * sum to 1. Weights go by rank (`rankedByPriority`), as the ledger's replay
+ * funds goals, so gaps in the priority numbers change nothing. The harmonic sum is computed once for the entire set, making this
  * O(n) regardless of how many per-goal projections are subsequently derived.
  *
  * Returns an empty Map when the harmonic sum is 0, which occurs when `goals`
  * is empty or when all goals have non-finite priorities.
  */
 export function computeZipfShares(
-  goals: BudgetLedgerSavingsGoal[],
+  goals: Pick<FundedSavingsGoal, "id" | "priority">[],
 ): Map<string, number> {
-  const harmonic = goals.reduce((sum, g) => sum + 1 / g.priority, 0);
+  const ranked = rankedByPriority(goals);
+  const harmonic = ranked.reduce((sum, g) => sum + 1 / g.priority, 0);
   if (harmonic === 0) return new Map();
-  return new Map(goals.map((g) => [g.id, 1 / g.priority / harmonic]));
+  return new Map(ranked.map((g) => [g.id, 1 / g.priority / harmonic]));
 }
 
 /**
@@ -142,7 +75,7 @@ export function computeZipfShares(
  * here to keep the total work O(n) instead of O(n²).
  */
 export function computeGoalEtaFromShare(
-  goal: BudgetLedgerSavingsGoal,
+  goal: FundedSavingsGoal,
   share: number,
   monthlyAllocation: number,
   referenceDate: Date = new Date(),
@@ -178,8 +111,8 @@ export function computeGoalEtaFromShare(
  * the harmonic sum for each goal.
  */
 export function computeGoalEta(
-  goal: BudgetLedgerSavingsGoal,
-  allGoals: BudgetLedgerSavingsGoal[],
+  goal: FundedSavingsGoal,
+  allGoals: Pick<FundedSavingsGoal, "priority">[],
   monthlyAllocation: number,
   referenceDate: Date = new Date(),
 ): Date | undefined {

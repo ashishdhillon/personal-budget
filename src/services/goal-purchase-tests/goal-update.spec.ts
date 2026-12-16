@@ -42,10 +42,10 @@ function makeGoal(
     ledgerId: "ledger-1",
     name: "Trip to Lisbon",
     targetAmount: 3000,
-    fundedAmount: 1200,
     priority: 1,
     kind: "multi",
     purchases: [],
+    closedPeriods: [],
     ...overrides,
   };
 }
@@ -57,7 +57,6 @@ function storedGoals(
     "goal-1": {
       name: "Trip to Lisbon",
       targetAmount: 3000,
-      fundedAmount: 1200,
       priority: 1,
       kind: "multi",
       purchases: { "purchase-old": { amount: 100, date: "2026-01-02" } },
@@ -66,7 +65,6 @@ function storedGoals(
     "goal-2": {
       name: "Buffer",
       targetAmount: 9000,
-      fundedAmount: 0,
       priority: 2,
       kind: "single",
     },
@@ -214,16 +212,6 @@ describe("purchaseGoal on a single-purchase goal", () => {
 
     const goals = capturedUpdater()(storedGoals({ kind: "single" }));
     expect(goals?.["goal-1"]?.purchases?.["purchase-new"]?.amount).toBe(640);
-  });
-
-  it("gives its unspent funding to the ledger's other open goals", async () => {
-    vi.mocked(runTransaction).mockResolvedValue(committed(true));
-
-    await recordPurchase();
-
-    // $1,200 funded, $740 spent: $460 goes to the only other open goal.
-    const goals = capturedUpdater()(storedGoals({ kind: "single" }));
-    expect(goals?.["goal-2"]?.fundedAmount).toBe(460);
   });
 });
 

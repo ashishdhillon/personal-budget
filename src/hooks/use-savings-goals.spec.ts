@@ -27,7 +27,6 @@ function makeFirebaseGoal() {
   return {
     name: "Emergency Fund",
     targetAmount: 5000,
-    fundedAmount: 1000,
     priority: 1,
   };
 }
@@ -90,7 +89,6 @@ describe("useSavingsGoals", () => {
         ledgerId: "ledger-1",
         name: "Emergency Fund",
         targetAmount: 5000,
-        fundedAmount: 1000,
         priority: 1,
       });
     });
