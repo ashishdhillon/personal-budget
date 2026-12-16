@@ -12,10 +12,11 @@ import {
   AddDepositDialogView,
 } from "@/components/ledgers/AddDepositDialog";
 import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
+import { todayCalendarDay } from "@/lib/calendar-day";
 
 afterEach(cleanup);
 
-const today = new Date().toISOString().slice(0, 10);
+const today = todayCalendarDay();
 
 function renderView(
   overrides: Partial<Parameters<typeof AddDepositDialogView>[0]> = {},

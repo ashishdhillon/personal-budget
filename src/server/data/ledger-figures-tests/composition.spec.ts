@@ -16,9 +16,11 @@ function makeDeposit(ledgerId: string, amount: number) {
     id: `tx-${ledgerId}`,
     ledgerId,
     type: BudgetLedgerTransactionType.Deposit,
-    date: new Date("2026-12-05T00:00:00.000Z"),
+    date: "2026-12-05",
     amount,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 

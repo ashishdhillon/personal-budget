@@ -3,7 +3,7 @@ import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-su
 /**
  * Client access to the Investments page's figures through `/api/investments`.
  * The user is derived server-side from the session cookie. `month` is
- * `YYYY-MM`; its bounds are UTC.
+ * `YYYY-MM`; a transaction falls in it by its calendar day.
  */
 export async function getInvestmentsSummary(
   month: string,

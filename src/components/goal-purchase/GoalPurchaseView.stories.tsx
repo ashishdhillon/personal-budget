@@ -119,13 +119,13 @@ export const PartlySpent: Story = {
     purchaseEntries: {
       "txn-1": {
         amount: 640,
-        date: new Date(2026, 2, 9),
+        date: "2026-03-09",
         description: "Airfare",
         notes: "Lisbon, return. Booking ref QX4T7B",
       },
       "txn-2": {
         amount: 85.5,
-        date: new Date(2026, 3, 2),
+        date: "2026-04-02",
         description: "Airport transfer",
       },
     },
@@ -152,7 +152,7 @@ export const Closed: Story = {
     purchaseEntries: {
       "txn-1": {
         amount: 150,
-        date: new Date(2026, 1, 20),
+        date: "2026-02-20",
         description: "Concert tickets",
       },
     },

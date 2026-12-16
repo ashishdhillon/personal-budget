@@ -6,6 +6,11 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  type CalendarDay,
+  calendarDayMonth,
+  todayCalendarDay,
+} from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
@@ -37,11 +42,10 @@ export function LedgerSummaryCards({
     totalBalance > 0 ? Math.round((cashBalance / totalBalance) * 100) : 0;
   const investedPercent = totalBalance > 0 ? 100 - cashPercent : 0;
 
-  const now = new Date();
-  const isThisMonth = (tx: BudgetLedgerTransaction) =>
-    tx.date.getFullYear() === now.getFullYear() &&
-    tx.date.getMonth() === now.getMonth();
-  const thisMonthTx = transactions.filter(isThisMonth);
+  const thisMonth = calendarDayMonth(todayCalendarDay());
+  const isThisMonth = (date: CalendarDay) =>
+    calendarDayMonth(date) === thisMonth;
+  const thisMonthTx = transactions.filter((tx) => isThisMonth(tx.date));
   const { cashChange, investmentChange } = calculateLedgerPeriodChange({
     cashCap: ledger?.cashCap,
     inPeriod: isThisMonth,

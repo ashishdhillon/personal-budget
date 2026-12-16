@@ -19,9 +19,11 @@ describe("useCreateTransaction", () => {
           id: "tx-id",
           ledgerId: "ledger-abc",
           type: BudgetLedgerTransactionType.Expense,
-          date: new Date("2024-03-15T00:00:00"),
+          date: "2024-03-15",
           amount: 42.5,
           description: "Groceries",
+          createdAt: new Date("2026-01-01T12:00:00.000Z"),
+          order: "V",
         });
 
       const { result } = renderHook(() =>
@@ -30,7 +32,7 @@ describe("useCreateTransaction", () => {
 
       await act(async () => {
         await result.current.addExpense({
-          date: new Date("2024-03-15T00:00:00"),
+          date: "2024-03-15",
           amount: 42.5,
           description: "Groceries",
         });
@@ -38,7 +40,7 @@ describe("useCreateTransaction", () => {
 
       expect(spy).toHaveBeenCalledWith("uid-123", "ledger-abc", {
         type: BudgetLedgerTransactionType.Expense,
-        date: new Date("2024-03-15T00:00:00"),
+        date: "2024-03-15",
         amount: 42.5,
         description: "Groceries",
       });
@@ -56,7 +58,7 @@ describe("useCreateTransaction", () => {
       await expect(
         act(async () => {
           await result.current.addExpense({
-            date: new Date("2024-03-15T00:00:00"),
+            date: "2024-03-15",
             amount: 10,
             description: "Test",
           });

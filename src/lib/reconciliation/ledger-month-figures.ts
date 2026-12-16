@@ -1,49 +1,34 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * The calendar day a transaction was dated, as that day's UTC midnight.
- *
- * Transaction dates are calendar-day picks, but deposits are stored at UTC
- * midnight and expenses at the browser's local midnight (#659). Local
- * midnight lies less than 12 hours from the picked day's UTC midnight for
- * timezones from UTC-11 to UTC+12, so rounding to the nearest UTC midnight
- * recovers the picked day for both conventions. Expenses entered at UTC+13 or
- * UTC+14 round to the previous day until #659 stores the picked day itself.
- */
-export function transactionCalendarDay(date: Date): Date {
-  return new Date(Math.round(date.getTime() / DAY_MS) * DAY_MS);
-}
 
 export interface MonthBounds {
-  /** First instant of the month (UTC). */
-  start: Date;
-  /** First instant of the following month (UTC); exclusive. */
-  end: Date;
+  /** The month's first calendar day, as `YYYY-MM-DD`. */
+  start: CalendarDay;
+  /** The following month's first calendar day; exclusive. */
+  end: CalendarDay;
 }
 
 /**
- * Parses a `YYYY-MM` month into its UTC bounds, or returns `undefined` when
- * the string is not a valid month. Compare a transaction against these bounds
- * by its `transactionCalendarDay`, not its raw instant.
+ * Parses a `YYYY-MM` month into its first calendar day and the next month's,
+ * or returns `undefined` when the string is not a valid month. Transactions
+ * are dated by calendar day, so they compare against these as strings.
  */
 export function monthBounds(month: string): MonthBounds | undefined {
   const match = MONTH_PATTERN.exec(month);
   if (!match) return undefined;
   const year = Number(match[1]);
-  const monthIndex = Number(match[2]) - 1;
-  const utcDate = (y: number, m: number) => {
-    const date = new Date(0);
-    date.setUTCFullYear(y, m, 1);
-    return date;
-  };
+  const monthNumber = Number(match[2]);
+  const next =
+    monthNumber === 12
+      ? { month: 1, year: year + 1 }
+      : { month: monthNumber + 1, year };
   return {
-    start: utcDate(year, monthIndex),
-    end: utcDate(year, monthIndex + 1),
+    start: `${month}-01`,
+    end: `${String(next.year).padStart(4, "0")}-${String(next.month).padStart(2, "0")}-01`,
   };
 }
 
@@ -75,20 +60,16 @@ export interface LedgerMonthFigures {
 /**
  * A ledger's cash and investment portions at the end of a month, and that
  * month's investment target. Each transaction counts on its picked calendar
- * day (`transactionCalendarDay`). Transactions before the month give the
- * starting balances; the month's own transactions are replayed from there.
+ * day. Transactions before the month give the starting balances; the month's
+ * own transactions are replayed from there.
  */
 export function calculateLedgerMonthFigures({
   bounds,
   ledger,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
-  const dated = transactions.map((tx) => ({
-    ...tx,
-    date: transactionCalendarDay(tx.date),
-  }));
-  const before = dated.filter((tx) => tx.date < bounds.start);
-  const during = dated.filter(
+  const before = transactions.filter((tx) => tx.date < bounds.start);
+  const during = transactions.filter(
     (tx) => tx.date >= bounds.start && tx.date < bounds.end,
   );
   const start = calculateLedgerBalance({
@@ -96,9 +77,8 @@ export function calculateLedgerMonthFigures({
     transactions: before,
   });
   // One replay through the month's end, each transaction on its picked day.
-  // This can differ from a replay of every raw instant (as the ledger page
-  // does) when later-dated transactions exist or when same-day ordering
-  // shifts, until #659 normalises stored dates.
+  // This differs from the ledger page's balance only when transactions are
+  // dated after the month.
   const end = calculateLedgerBalance({
     cashCap: ledger.cashCap,
     transactions: [...before, ...during],

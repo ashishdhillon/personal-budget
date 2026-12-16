@@ -10,7 +10,7 @@ const meta: Meta<typeof EditTransactionDialog> = {
     isSubmitting: false,
     onOpenChange: () => undefined,
     onSubmit: () => Promise.resolve(),
-    initialDate: new Date("2024-03-15T00:00:00"),
+    initialDate: "2024-03-15",
     initialAmount: 42.5,
     initialDescription: "Coffee",
   },

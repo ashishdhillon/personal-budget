@@ -7,6 +7,7 @@ import {
   update,
 } from "firebase/database";
 
+import type { CalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
@@ -25,7 +26,8 @@ import {
 
 export interface PurchaseGoalInput {
   amount: number;
-  date: Date;
+  /** The picked calendar day, as `YYYY-MM-DD`. */
+  date: CalendarDay;
   /** A short label for the expense; the goal's name when blank. */
   description: string;
   /** Longer detail for the expense, left off when blank. */
@@ -45,14 +47,6 @@ function goalRef(uid: string, ledgerId: string, goalId: string) {
     db(),
     `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}/${goalId}`,
   );
-}
-
-/** The local calendar day of `date`, as `YYYY-MM-DD`. */
-export function purchaseDay(date: Date): string {
-  const year = String(date.getFullYear()).padStart(4, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
 }
 
 /**
@@ -79,7 +73,6 @@ export async function purchaseGoal(
       ? { notes: data.notes.trim() }
       : {}),
   });
-  const day = purchaseDay(data.date);
   try {
     const purchaseId = push(goalRef(uid, goal.ledgerId, goal.id)).key;
     if (!purchaseId) {
@@ -95,7 +88,7 @@ export async function purchaseGoal(
           {
             id: purchaseId,
             amount: data.amount,
-            date: day,
+            date: data.date,
             transactionId: transaction.id,
           },
         ],
@@ -103,7 +96,7 @@ export async function purchaseGoal(
       const withPurchase = goals.map((g) => (g.id === goal.id ? purchased : g));
       // A single-purchase goal closes on the day of its purchase.
       return purchased.kind === "single"
-        ? closeGoalAmong(withPurchase, goal.id, day)
+        ? closeGoalAmong(withPurchase, goal.id, data.date)
         : withPurchase;
     });
     if (!saved) {
@@ -171,7 +164,7 @@ export async function updateTransactionAndGoalPurchase(
             : {
                 ...current,
                 amount: data.amount,
-                date: purchaseDay(data.date),
+                date: data.date,
               },
       ),
     ),

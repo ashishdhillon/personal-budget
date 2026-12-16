@@ -15,7 +15,7 @@ describe("computeMonthlyDepositRate", () => {
         makeTransaction({
           type: BudgetLedgerTransactionType.Expense,
           amount: 200,
-          date: new Date("2025-01-01"),
+          date: "2025-01-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(0);
@@ -23,19 +23,19 @@ describe("computeMonthlyDepositRate", () => {
   });
 
   describe("computes deposit rate over the correct time window", () => {
-    it("divides total deposits by calendar months from first deposit to reference", () => {
+    it("divides the cash added by calendar months from the first day that added cash to the reference", () => {
       // Jan to Jun = 5 calendar months; total = $1500 → $300/month
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-2",
           amount: 600,
-          date: new Date("2025-03-01"),
+          date: "2025-03-01",
         }),
         makeTransaction({
           id: "tx-3",
           amount: 300,
-          date: new Date("2025-05-01"),
+          date: "2025-05-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(300);
@@ -44,7 +44,7 @@ describe("computeMonthlyDepositRate", () => {
     it("uses a minimum window of 1 month when all deposits are in the reference month", () => {
       // All deposits in Jun 2025 → 0 elapsed months → clamped to 1
       const transactions = [
-        makeTransaction({ amount: 900, date: new Date("2025-06-01") }),
+        makeTransaction({ amount: 900, date: "2025-06-01" }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(900);
     });
@@ -54,17 +54,17 @@ describe("computeMonthlyDepositRate", () => {
       // cash below zero, so it doesn't reduce what the deposits add.
       // Window: Jan to Jun = 5 months → $240/month
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-expense",
           type: BudgetLedgerTransactionType.Expense,
           amount: 500,
-          date: new Date("2025-02-01"),
+          date: "2025-02-01",
         }),
         makeTransaction({
           id: "tx-2",
           amount: 600,
-          date: new Date("2025-04-01"),
+          date: "2025-04-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(240);
@@ -80,9 +80,9 @@ describe("computeMonthlyDepositRate", () => {
           id: "tx-expense",
           type: BudgetLedgerTransactionType.Expense,
           amount: 100,
-          date: new Date("2025-01-01"),
+          date: "2025-01-01",
         }),
-        makeTransaction({ amount: 600, date: new Date("2025-01-15") }),
+        makeTransaction({ amount: 600, date: "2025-01-15" }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(100);
     });
@@ -92,17 +92,17 @@ describe("computeMonthlyDepositRate", () => {
       // -$50; a $250 deposit repays $50, adds $100 to cash and invests $100.
       // Cash added above zero: $100 + $100 = $200 over Jan to Jun (5 months).
       const transactions = [
-        makeTransaction({ amount: 150, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 150, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-expense",
           type: BudgetLedgerTransactionType.Expense,
           amount: 200,
-          date: new Date("2025-02-01"),
+          date: "2025-02-01",
         }),
         makeTransaction({
           id: "tx-2",
           amount: 250,
-          date: new Date("2025-03-01"),
+          date: "2025-03-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE, 100)).toBe(40);
@@ -114,9 +114,9 @@ describe("computeMonthlyDepositRate", () => {
           id: "tx-expense",
           type: BudgetLedgerTransactionType.Expense,
           amount: 1000,
-          date: new Date("2025-01-01"),
+          date: "2025-01-01",
         }),
-        makeTransaction({ amount: 600, date: new Date("2025-03-01") }),
+        makeTransaction({ amount: 600, date: "2025-03-01" }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(0);
     });
@@ -126,7 +126,7 @@ describe("computeMonthlyDepositRate", () => {
     it("returns 0 when all deposits are after the reference date", () => {
       // Only future deposits (Jul 2025) — nothing to base a rate on
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-07-01") }),
+        makeTransaction({ amount: 600, date: "2025-07-01" }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(0);
     });
@@ -135,11 +135,11 @@ describe("computeMonthlyDepositRate", () => {
       // Past: Jan $600; future: Jul $1200 (should be excluded).
       // Window: Jan to Jun = 5 months → $120/month
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-future",
           amount: 1200,
-          date: new Date("2025-07-01"),
+          date: "2025-07-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(120);
@@ -149,19 +149,16 @@ describe("computeMonthlyDepositRate", () => {
       // Deposit on Jun 1 (same as REF_DATE) is not future — it counts.
       // Window is clamped to min 1; $900 / 1 = $900
       const transactions = [
-        makeTransaction({ amount: 900, date: new Date("2025-06-01") }),
+        makeTransaction({ amount: 900, date: "2025-06-01" }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(900);
     });
 
-    it("includes a UTC-midnight deposit on the same local calendar day as referenceDate", () => {
-      // Deposit dates travel through the system as UTC midnight (new Date("YYYY-MM-DD")).
-      // A same-day deposit must be included even when referenceDate has a time component,
-      // which requires normalising the comparison to local-date UTC midnight.
+    it("includes a deposit dated the same local calendar day as referenceDate", () => {
+      // A same-day deposit must be included even when referenceDate has a time component.
       const refDateWithTime = new Date(2025, 5, 15, 12, 0, 0); // June 15 at noon local
-      const sameDayDeposit = new Date("2025-06-15"); // UTC midnight June 15
       const transactions = [
-        makeTransaction({ amount: 300, date: sameDayDeposit }),
+        makeTransaction({ amount: 300, date: "2025-06-15" }),
       ];
       // $300 over min 1 month = $300/month
       expect(computeMonthlyDepositRate(transactions, refDateWithTime)).toBe(
@@ -169,16 +166,16 @@ describe("computeMonthlyDepositRate", () => {
       );
     });
 
-    it("excludes a UTC-midnight deposit dated the next local calendar day", () => {
-      // A deposit dated June 16 (UTC midnight) must be excluded when referenceDate is
+    it("excludes a deposit dated the next local calendar day", () => {
+      // A deposit dated June 16 must be excluded when referenceDate is
       // June 15 (any local time), because June 16 is a future date relative to June 15.
       const refDateWithTime = new Date(2025, 5, 15, 12, 0, 0); // June 15 at noon local
       const transactions = [
-        makeTransaction({ amount: 300, date: new Date("2025-06-15") }),
+        makeTransaction({ amount: 300, date: "2025-06-15" }),
         makeTransaction({
           id: "tx-next",
           amount: 600,
-          date: new Date("2025-06-16"),
+          date: "2025-06-16",
         }),
       ];
       // Only June 15 deposit ($300) counts — June 16 is excluded
@@ -192,11 +189,11 @@ describe("computeMonthlyDepositRate", () => {
       // to the sum or serve as the earliest-deposit anchor.
       // Only Jan 2025 ($600) counts: window = 5 months → $120/month.
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-future",
           amount: 600,
-          date: new Date("2026-01-01"), // Jan 2026 — clearly future
+          date: "2026-01-01", // Jan 2026 — clearly future
         }),
       ];
       // Only Jan 2025 deposit counts: $600 over 5 months = $120/month
@@ -211,11 +208,11 @@ describe("computeMonthlyDepositRate", () => {
       // split, not the $500-per-deposit upper bound the old clamp assumed.
       // Total cash: $500 over 5 months → $100/month.
       const transactions = [
-        makeTransaction({ amount: 800, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 800, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-2",
           amount: 600,
-          date: new Date("2025-04-01"),
+          date: "2025-04-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE, 500)).toBe(100);
@@ -225,11 +222,11 @@ describe("computeMonthlyDepositRate", () => {
       // cashCap = 1000; $600 then $400 keep the running cash balance at/under the
       // cap, so both flow fully into cash. Total: $1000 over 5 months → $200/month.
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-2",
           amount: 400,
-          date: new Date("2025-04-01"),
+          date: "2025-04-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE, 1000)).toBe(200);
@@ -242,26 +239,60 @@ describe("computeMonthlyDepositRate", () => {
       // expense the Mar deposit would have added $0 — the running balance is what
       // makes the split exact.
       const transactions = [
-        makeTransaction({ amount: 500, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 500, date: "2025-01-01" }),
         makeTransaction({
           id: "tx-expense",
           type: BudgetLedgerTransactionType.Expense,
           amount: 200,
-          date: new Date("2025-02-01"),
+          date: "2025-02-01",
         }),
         makeTransaction({
           id: "tx-2",
           amount: 400,
-          date: new Date("2025-03-01"),
+          date: "2025-03-01",
         }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE, 500)).toBe(140);
     });
 
+    it("nets a day's expenses against its deposits", () => {
+      // Jan: a $600 deposit and, entered after it, a $100 expense. The day adds
+      // $500 to cash whatever the entry order. $500 over 5 months → $100/month.
+      const transactions = [
+        makeTransaction({ amount: 600, date: "2025-01-01", order: "V" }),
+        makeTransaction({
+          id: "tx-expense",
+          type: BudgetLedgerTransactionType.Expense,
+          amount: 100,
+          date: "2025-01-01",
+          order: "l",
+        }),
+      ];
+      expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(100);
+    });
+
+    it("starts the window at the first day that added cash", () => {
+      // Jan 2: a $100 deposit and a $150 expense net -$50, adding no cash.
+      // Mar 2: a $260 deposit repays the $50 and adds $210. The window runs
+      // from March, not January: $210 over 3 months → $70/month.
+      const transactions = [
+        makeTransaction({ amount: 100, date: "2025-01-02", order: "V" }),
+        makeTransaction({
+          id: "tx-expense",
+          type: BudgetLedgerTransactionType.Expense,
+          amount: 150,
+          date: "2025-01-02",
+          order: "l",
+        }),
+        makeTransaction({ id: "tx-2", amount: 260, date: "2025-03-02" }),
+      ];
+      expect(computeMonthlyDepositRate(transactions, REF_DATE)).toBe(70);
+    });
+
     it("behaves identically to no cashCap when cashCap is undefined", () => {
       // $600 deposit, Jan to Jun = 5 months → $120/month with or without cap
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
       ];
       expect(computeMonthlyDepositRate(transactions, REF_DATE, undefined)).toBe(
         computeMonthlyDepositRate(transactions, REF_DATE),
@@ -269,7 +300,7 @@ describe("computeMonthlyDepositRate", () => {
     });
   });
 
-  describe("derives the window from UTC months regardless of local timezone", () => {
+  describe("derives the window from calendar months regardless of local timezone", () => {
     const originalTZ = process.env["TZ"];
     afterEach(() => {
       if (originalTZ === undefined) {
@@ -279,14 +310,13 @@ describe("computeMonthlyDepositRate", () => {
       }
     });
 
-    it("counts the earliest deposit's UTC month in a negative-offset timezone", () => {
-      // Deposit dates are stored as UTC midnight. In UTC-7, local-time getters on
-      // a UTC-midnight Jan 1 read the prior Dec 31, inflating the elapsed window by
-      // a month and lowering the rate. Pinning the timezone makes the regression
-      // deterministic even though CI itself runs in UTC.
+    it("counts the earliest deposit's calendar month in a timezone behind UTC", () => {
+      // A Jan 1 deposit must count from January in UTC-7: reading it as an
+      // instant would put it on Dec 31, inflating the window by a month and
+      // lowering the rate. CI runs in UTC, so the timezone is pinned here.
       process.env["TZ"] = "America/Denver";
       const transactions = [
-        makeTransaction({ amount: 600, date: new Date("2025-01-01") }),
+        makeTransaction({ amount: 600, date: "2025-01-01" }),
       ];
       const referenceDate = new Date(2025, 5, 15); // local June 15
       // Jan → Jun = 5 months; $600 / 5 = $120 (a local-getter regression yields $100)

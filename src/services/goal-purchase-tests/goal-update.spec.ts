@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("firebase/database", () => ({
+  get: vi.fn(() => Promise.resolve({ exists: () => false })),
   getDatabase: vi.fn(),
   push: vi.fn(),
   ref: vi.fn(),
@@ -79,7 +80,7 @@ function committed(exists: boolean) {
 async function recordPurchase(): Promise<void> {
   await purchaseGoal("uid-1", makeGoal(), {
     amount: 640,
-    date: new Date(2026, 2, 9),
+    date: "2026-03-09",
     description: "Airfare",
   });
 }
@@ -155,7 +156,7 @@ describe("purchaseGoal on a multi-purchase goal", () => {
 
     await purchaseGoal("uid-1", makeGoal(), {
       amount: 640,
-      date: new Date(2026, 2, 9),
+      date: "2026-03-09",
       description: "Airfare",
       notes: "  Booking ref QX4T7B  ",
     });
@@ -169,7 +170,7 @@ describe("purchaseGoal on a multi-purchase goal", () => {
 
     await purchaseGoal("uid-1", makeGoal(), {
       amount: 640,
-      date: new Date(2026, 2, 9),
+      date: "2026-03-09",
       description: "Airfare",
       notes: "   ",
     });

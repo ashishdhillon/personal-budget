@@ -31,7 +31,7 @@ function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
 }
 
 function makeActivity(overrides: Partial<LedgerActivity> = {}): LedgerActivity {
-  return { date: new Date(2026, 10, 15), amount: 120, ...overrides };
+  return { date: "2026-11-15", amount: 120, ...overrides };
 }
 
 function renderRow(
@@ -253,10 +253,26 @@ describe("LedgerListItemView", () => {
     it("renders the latest activity's date", () => {
       renderRow(
         makeLedger({
-          lastActivity: makeActivity({ date: new Date(2026, 11, 3) }),
+          lastActivity: makeActivity({ date: "2026-12-03" }),
         }),
       );
       expect(screen.getByText("Dec 3, 2026")).toBeDefined();
+    });
+
+    it("renders the latest activity's date in a timezone behind UTC", () => {
+      const originalTZ = process.env["TZ"];
+      process.env["TZ"] = "America/Los_Angeles";
+      try {
+        renderRow(
+          makeLedger({
+            lastActivity: makeActivity({ date: "2026-12-03" }),
+          }),
+        );
+        expect(screen.getByText("Dec 3, 2026")).toBeDefined();
+      } finally {
+        if (originalTZ === undefined) delete process.env["TZ"];
+        else process.env["TZ"] = originalTZ;
+      }
     });
   });
 

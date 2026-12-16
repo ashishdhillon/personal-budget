@@ -43,9 +43,26 @@ const storedGoals = {
   laptop: { name: "Laptop", targetAmount: 1500, priority: 2 },
 };
 
+function storedExpense(description: string) {
+  return {
+    type: "expense",
+    date: "2026-03-09",
+    amount: 640,
+    description,
+    createdAt: "2026-03-09T12:00:00.000Z",
+    order: "V",
+  };
+}
+
+const storedTransactions = {
+  "txn-air": storedExpense("Airfare"),
+  "txn-hotel": storedExpense("Hotel"),
+  "txn-rent": storedExpense("Rent"),
+};
+
 const edit = {
   amount: 710,
-  date: new Date(2026, 3, 1),
+  date: "2026-04-01",
   description: "Airfare, rebooked",
 };
 
@@ -53,10 +70,16 @@ beforeEach(() => {
   vi.mocked(ref).mockImplementation(
     (_db, path) => ({ path: path ?? "" }) as never,
   );
-  vi.mocked(get).mockResolvedValue({
-    exists: () => true,
-    val: () => storedGoals,
-  } as never);
+  vi.mocked(get).mockImplementation((query) => {
+    const { path } = query as unknown as { path: string };
+    return Promise.resolve({
+      exists: () => true,
+      val: () =>
+        path.includes("budgetLedgerTransactions")
+          ? storedTransactions
+          : storedGoals,
+    } as never);
+  });
   vi.mocked(update).mockResolvedValue(undefined);
   vi.mocked(runTransaction).mockResolvedValue({ committed: true } as never);
 });

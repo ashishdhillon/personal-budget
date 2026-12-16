@@ -1,15 +1,16 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
-  applyLedgerTransaction,
   balanceCents,
+  groupLedgerDays,
   type LedgerBalanceResult,
-  sortLedgerTransactions,
+  settleLedgerDay,
 } from "@/lib/reconciliation/ledger-balance";
 
 export interface LedgerPeriodChangeInput {
   cashCap: number | undefined;
-  /** Whether a transaction falls in the period, e.g. the current month. */
-  inPeriod: (tx: BudgetLedgerTransaction) => boolean;
+  /** Whether a calendar day falls in the period, e.g. the current month. */
+  inPeriod: (date: CalendarDay) => boolean;
   /** Every transaction of the ledger, not only the period's. */
   transactions: BudgetLedgerTransaction[];
 }
@@ -27,11 +28,12 @@ export interface LedgerPeriodChange {
 /**
  * How a period's transactions changed a ledger's cash and invested balances.
  *
- * Replays every transaction exactly as `calculateLedgerBalance` does, and
- * adds up the change each of the period's transactions made to each
- * balance. The figures therefore reconcile with the ledger's balances: the
- * cash and invested changes add up to the period's deposits minus expenses,
- * and each is the period's step in that balance's replay.
+ * Settles every day exactly as `calculateLedgerBalance` does
+ * (`groupLedgerDays` / `settleLedgerDay`), and adds up the change each of
+ * the period's days made to each balance. The figures therefore reconcile
+ * with the ledger's balances: the cash and invested changes add up to the
+ * period's deposits minus expenses, and each is the period's step in that
+ * balance's settlement.
  */
 export function calculateLedgerPeriodChange({
   cashCap,
@@ -41,9 +43,9 @@ export function calculateLedgerPeriodChange({
   let balance: LedgerBalanceResult = { cashBalance: 0, investmentBalance: 0 };
   let cashChange = 0;
   let investmentChange = 0;
-  for (const tx of sortLedgerTransactions(transactions)) {
-    const next = applyLedgerTransaction(balance, tx, cashCap);
-    if (inPeriod(tx)) {
+  for (const day of groupLedgerDays(transactions)) {
+    const next = settleLedgerDay(balance, day.net, cashCap);
+    if (inPeriod(day.date)) {
       cashChange += next.cashBalance - balance.cashBalance;
       investmentChange += next.investmentBalance - balance.investmentBalance;
     }

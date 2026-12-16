@@ -1,126 +1,116 @@
 import {
-  type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
+  type CalendarDay,
+  calendarDayMonthIndex,
+  calendarDayOf,
+} from "@/lib/calendar-day";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
+import { isGoalPurchase } from "@/lib/ledgers/goal-purchase";
 import {
-  applyLedgerTransaction,
-  sortLedgerTransactions,
+  groupLedgerDays,
+  settleLedgerDay,
 } from "@/lib/reconciliation/ledger-balance";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * Sums the cash each in-window deposit added to the ledger, by replaying the
- * transactions in the same order and through the same rules the ledger
- * balance uses (`sortLedgerTransactions` / `applyLedgerTransaction`).
+ * Sums the cash the given transactions added to the ledger for its goals,
+ * settling them one calendar day at a time as the ledger balance does
+ * (`groupLedgerDays` / `settleLedgerDay`).
  *
- * When `cashCap` is undefined, every deposit flows entirely into cash. When a
- * cap is set, only the part of each deposit that stayed in cash counts, not
- * what overflowed into investments. A deposit that repays an overspent
- * (negative) cash balance counts only what it adds above zero: repaying the
- * overspending leaves nothing for the ledger's goals.
+ * The replay follows the real ledger, goal purchases included, so the cash
+ * cap's headroom is the ledger's real headroom. Each day is credited with
+ * what settling its net without goal purchases would add to that real cash:
+ * a goal purchase doesn't reduce the day it falls on, and the room it frees
+ * under the cap is there for later deposits.
  *
- * `inWindowIds` restricts the accumulation to deposits within the projection
- * window, while the replay processes every transaction passed in so the
- * running balance reflects all activity preceding each in-window deposit.
+ * Only a day whose net without goal purchases is positive adds cash. When
+ * `cashCap` is undefined, that whole net flows into cash. When a cap is set,
+ * only the part that stays in cash counts, not what overflows into
+ * investments. A day that repays an overspent (negative) cash balance counts
+ * only what it adds above zero: repaying the overspending leaves nothing for
+ * the ledger's goals.
+ *
+ * Also returns the first day that added cash, which starts the averaging
+ * window, or undefined when no day did.
  */
-function sumWindowedCashDeposits(
+function sumCashAdded(
   transactions: BudgetLedgerTransaction[],
-  inWindowIds: Set<string>,
   cashCap: number | undefined,
-): number {
+): { cashAdded: number; firstDay: CalendarDay | undefined } {
   let balance = { cashBalance: 0, investmentBalance: 0 };
-  let windowedCash = 0;
+  let cashAdded = 0;
+  let firstDay: CalendarDay | undefined;
 
-  for (const tx of sortLedgerTransactions(transactions)) {
-    const next = applyLedgerTransaction(balance, tx, cashCap);
-    if (
-      tx.type === BudgetLedgerTransactionType.Deposit &&
-      inWindowIds.has(tx.id)
-    ) {
-      windowedCash +=
-        Math.max(0, next.cashBalance) - Math.max(0, balance.cashBalance);
+  for (const day of groupLedgerDays(transactions)) {
+    const goalPurchases = day.transactions
+      .filter(isGoalPurchase)
+      .reduce((sum, tx) => sum + tx.amount, 0);
+    const credited = settleLedgerDay(
+      balance,
+      toCents(day.net + goalPurchases),
+      cashCap,
+    );
+    const added =
+      Math.max(0, credited.cashBalance) - Math.max(0, balance.cashBalance);
+    if (added > 0) {
+      cashAdded += added;
+      firstDay ??= day.date;
     }
-    balance = next;
+    balance = settleLedgerDay(balance, day.net, cashCap);
   }
 
-  return windowedCash;
+  return { cashAdded, firstDay };
 }
 
 /**
  * Computes the average monthly deposit amount from a transaction history.
  *
- * The time window runs from the calendar month of the earliest deposit to the
- * calendar month of the reference date (exclusive of the start month — e.g.
- * January to June yields 5 months). The window is clamped to a minimum of 1
- * month so a single-month history still yields a meaningful rate.
+ * The time window runs from the calendar month of the first day that added
+ * cash to the calendar month of the reference date (exclusive of the start
+ * month — e.g. January to June yields 5 months). A deposit whose day netted
+ * nothing into cash does not start the window, so it cannot dilute the rate.
+ * The window is clamped to a minimum of 1 month so a single-month history
+ * still yields a meaningful rate. With no day that added cash, the rate is 0.
  *
- * The earliest deposit's month is read with UTC getters (deposit dates are
- * stored as UTC midnight), matching the filter above, while the reference
- * month uses local getters since `referenceDate` carries a local time. Reading
- * the deposit with local getters would, in negative-offset timezones, place a
- * UTC-midnight first-of-month date in the previous month and inflate the
- * window by one month.
- *
- * Only deposits on or before `referenceDate` are included — future-dated
+ * Only transactions on or before `referenceDate` are included — future-dated
  * entries (possible via the deposit dialog) are excluded from both the sum
- * and the earliest-deposit anchor, so they cannot inflate the projected rate.
+ * and the window's start, so they cannot inflate the projected rate.
  *
- * Deposit dates are stored as UTC midnight (from ISO date strings), while
- * `referenceDate` carries a local time component. The comparison is
- * normalised to UTC midnight of the local calendar day so that a deposit
- * dated "today" is always included regardless of the caller's UTC offset.
+ * Transaction dates are calendar days, so they are compared with the local
+ * calendar day of `referenceDate`: a deposit dated "today" is always included,
+ * whatever the caller's UTC offset.
  *
- * When `cashCap` is provided, the rate reflects only the part of each deposit
- * that stayed in cash, derived by replaying the full transaction history
- * through the ledger's balance rules, so a persistently-high cash balance does
- * not overstate the projected rate. Omit `cashCap` (or pass `undefined`) for
- * ledgers with no cash cap, in which case deposits contribute their full
- * amount. Either way, a deposit that repays overspent cash counts only what it
- * adds above zero.
+ * The sum is the cash each day added, settling the history a day at a time
+ * through the ledger's balance rules: a day's expenses net against its
+ * deposits. Goal purchases (`isGoalPurchase`) are left out of the rate, both
+ * the sum and the window's start, so a ledger whose goals are being bought
+ * as planned doesn't project a rate near zero; the ledger's balances still
+ * count them. When `cashCap` is provided, only what stayed in cash counts, so a
+ * persistently-high cash balance does not overstate the projected rate. Omit
+ * `cashCap` (or pass `undefined`) for ledgers with no cash cap, in which case
+ * a day's whole positive net counts. Either way, a day that repays overspent
+ * cash counts only what it adds above zero.
  */
 export function computeMonthlyDepositRate(
   transactions: BudgetLedgerTransaction[],
   referenceDate: Date = new Date(),
   cashCap?: number,
 ): number {
-  const refDayUTC = Date.UTC(
-    referenceDate.getFullYear(),
-    referenceDate.getMonth(),
-    referenceDate.getDate(),
-  );
-  const isInWindow = (tx: BudgetLedgerTransaction): boolean =>
-    Date.UTC(
-      tx.date.getUTCFullYear(),
-      tx.date.getUTCMonth(),
-      tx.date.getUTCDate(),
-    ) <= refDayUTC;
-
-  const deposits = transactions.filter(
-    (tx) => tx.type === BudgetLedgerTransactionType.Deposit && isInWindow(tx),
-  );
-
-  if (deposits.length === 0) return 0;
-
-  const inWindowIds = new Set(deposits.map((tx) => tx.id));
-  const totalCashDeposits = sumWindowedCashDeposits(
-    transactions.filter(isInWindow),
-    inWindowIds,
+  const referenceDay = calendarDayOf(referenceDate);
+  const { cashAdded, firstDay } = sumCashAdded(
+    transactions.filter((tx) => tx.date <= referenceDay),
     cashCap,
   );
 
-  const earliestDeposit = deposits.reduce((earliest, tx) =>
-    tx.date < earliest.date ? tx : earliest,
-  );
+  if (firstDay === undefined) return 0;
 
   const refMonths = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
-  const startMonths =
-    earliestDeposit.date.getUTCFullYear() * 12 +
-    earliestDeposit.date.getUTCMonth();
+  const startMonths = calendarDayMonthIndex(firstDay);
 
   const monthsElapsed = Math.max(1, refMonths - startMonths);
 
-  return totalCashDeposits / monthsElapsed;
+  return cashAdded / monthsElapsed;
 }
 
 /**

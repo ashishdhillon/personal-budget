@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { calendarDayOf } from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -16,9 +17,11 @@ function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `deposit-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Deposit,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "deposit",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 
@@ -29,9 +32,11 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
     id: `expense-${String(amount)}-${String(daysAgo)}`,
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Expense,
-    date,
+    date: calendarDayOf(date),
     amount,
     description: "expense",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
   };
 }
 
@@ -162,17 +167,53 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     expect(result.cashBalance).toBe(1000);
     expect(result.investmentBalance).toBe(300);
   });
+});
 
-  it("applies deposits before expenses on the same day so the deposit funds the expense", () => {
-    // Deposit 500 and spend 200 on the same day (daysAgo = 0).
-    // Even though the expense appears first in the array, the deposit must be
-    // processed first so the expense can be deducted from the resulting balance.
-    const result = calculateLedgerBalance({
-      cashCap: 1000,
-      transactions: [makeExpense(200, 0), makeDeposit(500, 0)],
+describe("calculateLedgerBalance — timezones", () => {
+  // From #659: at UTC-5, a $50 expense on Dec 1 and a $100 deposit on Dec 2
+  // used to replay in a different order in the browser than on the server.
+  const transactions: BudgetLedgerTransaction[] = [
+    {
+      id: "-Na",
+      ledgerId: "ledger-1",
+      type: BudgetLedgerTransactionType.Expense,
+      date: "2026-12-01",
+      amount: 50,
+      description: "expense",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
+    },
+    {
+      id: "-Nb",
+      ledgerId: "ledger-1",
+      type: BudgetLedgerTransactionType.Deposit,
+      date: "2026-12-02",
+      amount: 100,
+      description: "deposit",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
+    },
+  ];
+
+  function balanceIn(timeZone: string) {
+    const originalTZ = process.env["TZ"];
+    process.env["TZ"] = timeZone;
+    try {
+      return calculateLedgerBalance({ cashCap: 50, transactions });
+    } finally {
+      if (originalTZ === undefined) delete process.env["TZ"];
+      else process.env["TZ"] = originalTZ;
+    }
+  }
+
+  it("replays the Dec 1 expense before the Dec 2 deposit in a timezone behind UTC", () => {
+    // The expense overspends an empty ledger to -$50; the deposit repays it
+    // and fills cash to the $50 cap. Deposit first would invest $50 above the
+    // cap and the expense would then empty the cash.
+    expect(balanceIn("America/New_York")).toEqual({
+      cashBalance: 50,
+      investmentBalance: 0,
     });
-    expect(result.cashBalance).toBe(300);
-    expect(result.investmentBalance).toBe(0);
   });
 });
 

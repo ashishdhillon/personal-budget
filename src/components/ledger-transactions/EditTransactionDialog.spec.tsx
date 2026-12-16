@@ -38,7 +38,7 @@ const containerDefaultProps = {
   open: true,
   onOpenChange: vi.fn(),
   isSubmitting: false,
-  initialDate: new Date("2024-03-15T00:00:00"),
+  initialDate: "2024-03-15",
   initialAmount: 42.5,
   initialDescription: "Coffee",
 };
@@ -346,7 +346,7 @@ describe("EditTransactionDialog container — validation", () => {
     render(
       <EditTransactionDialog
         {...containerDefaultProps}
-        initialDate={new Date("2024-03-15T00:00:00")}
+        initialDate={"2024-03-15"}
         initialAmount={42.5}
         initialDescription="Coffee"
         onSubmit={onSubmit}
@@ -370,7 +370,7 @@ describe("EditTransactionDialog container — validation", () => {
       expect(onSubmit).toHaveBeenCalledTimes(1);
     });
     expect(onSubmit).toHaveBeenCalledWith({
-      date: new Date("2024-03-15T00:00:00"),
+      date: "2024-03-15",
       amount: 100,
       description: "Rent",
       notes: "",
@@ -384,7 +384,7 @@ describe("EditTransactionDialog container — validation", () => {
     render(
       <EditTransactionDialog
         {...containerDefaultProps}
-        initialDate={new Date(2024, 2, 15, 0, 0, 0)}
+        initialDate={"2024-03-15"}
         onSubmit={vi.fn().mockResolvedValue(undefined)}
       />,
     );
@@ -423,7 +423,7 @@ describe("EditTransactionDialog container — state sync across transactions", (
         onOpenChange={() => undefined}
         onSubmit={() => Promise.resolve()}
         isSubmitting={false}
-        initialDate={new Date(2024, 2, 15, 0, 0, 0)}
+        initialDate={"2024-03-15"}
         initialAmount={42.5}
         initialDescription="Coffee"
       />,
@@ -439,7 +439,7 @@ describe("EditTransactionDialog container — state sync across transactions", (
         onOpenChange={() => undefined}
         onSubmit={() => Promise.resolve()}
         isSubmitting={false}
-        initialDate={new Date(2024, 6, 4, 0, 0, 0)}
+        initialDate={"2024-07-04"}
         initialAmount={1000}
         initialDescription="Paycheck"
       />,

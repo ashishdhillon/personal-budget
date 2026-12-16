@@ -35,9 +35,32 @@ import {
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };
 
+function storedRecord(date: string, order: string) {
+  return {
+    type: BudgetLedgerTransactionType.Expense,
+    date,
+    amount: 10,
+    description: "Stored",
+    createdAt: "2026-01-01T12:00:00.000Z",
+    order,
+  };
+}
+
+function mockStored(records: Record<string, unknown>) {
+  vi.mocked(get).mockResolvedValue({
+    exists: () => true,
+    val: () => records,
+  } as never);
+}
+
+function lastPayload(mock: typeof set | typeof update) {
+  return vi.mocked(mock).mock.lastCall?.[1] as Record<string, unknown>;
+}
+
 beforeEach(() => {
   vi.mocked(getDatabase).mockReturnValue(mockDb as never);
   vi.mocked(ref).mockReturnValue(mockRef as never);
+  vi.mocked(get).mockResolvedValue({ exists: () => false } as never);
 });
 
 afterEach(() => {
@@ -57,9 +80,11 @@ describe("getTransactions", () => {
       val: () => ({
         "tx-1": {
           type: BudgetLedgerTransactionType.Expense,
-          date: "2024-03-01T00:00:00.000Z",
+          date: "2024-03-01",
           amount: 50,
           description: "Coffee",
+          createdAt: "2026-01-01T12:00:00.000Z",
+          order: "V",
         },
       }),
     } as never);
@@ -72,8 +97,10 @@ describe("getTransactions", () => {
       type: BudgetLedgerTransactionType.Expense,
       amount: 50,
       description: "Coffee",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
+      order: "V",
     });
-    expect(result[0]!.date).toBeInstanceOf(Date);
+    expect(result[0]!.date).toBe("2024-03-01");
   });
 });
 
@@ -83,7 +110,7 @@ describe("createTransaction", () => {
     vi.mocked(push).mockReturnValue(newRef as never);
     vi.mocked(set).mockResolvedValue(undefined);
 
-    const date = new Date("2024-03-01T00:00:00.000Z");
+    const date = "2024-03-01";
     const result = await createTransaction("uid-1", "ledger-1", {
       type: BudgetLedgerTransactionType.Deposit,
       date,
@@ -96,12 +123,50 @@ describe("createTransaction", () => {
     expect(result.amount).toBe(1000);
   });
 
+  it("stamps the time it was entered on the stored record", async () => {
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-12-15T23:04:05.678Z"),
+    });
+    try {
+      vi.mocked(push).mockReturnValue({ key: "tx-new" } as never);
+      vi.mocked(set).mockResolvedValue(undefined);
+      await createTransaction("uid-1", "ledger-1", {
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2026-12-15",
+        amount: 20,
+        description: "Lunch",
+      });
+      expect(vi.mocked(set).mock.lastCall?.[1]).toMatchObject({
+        createdAt: "2026-12-15T23:04:05.678Z",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("orders the new transaction after the rest of its day", async () => {
+    mockStored({
+      "tx-a": storedRecord("2026-12-15", "l"),
+      "tx-b": storedRecord("2026-12-16", "z"),
+    });
+    vi.mocked(push).mockReturnValue({ key: "tx-new" } as never);
+    vi.mocked(set).mockResolvedValue(undefined);
+    await createTransaction("uid-1", "ledger-1", {
+      type: BudgetLedgerTransactionType.Deposit,
+      date: "2026-12-15",
+      amount: 20,
+      description: "Covers the overspend",
+    });
+    expect((lastPayload(set)["order"] as string) > "l").toBe(true);
+  });
+
   it("throws when the new ref has no key", async () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
     await expect(
       createTransaction("uid-1", "ledger-1", {
         type: BudgetLedgerTransactionType.Deposit,
-        date: new Date(),
+        date: "2024-03-01",
         amount: 100,
         description: "Test",
       }),
@@ -119,8 +184,9 @@ describe("deleteTransaction", () => {
 
 describe("updateTransaction", () => {
   it("calls update on the transaction ref with the partial payload", async () => {
+    mockStored({ "tx-1": storedRecord("2024-03-01", "V") });
     vi.mocked(update).mockResolvedValue(undefined);
-    const date = new Date("2024-03-01T00:00:00.000Z");
+    const date = "2024-03-01";
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
       date,
       amount: 250,
@@ -131,16 +197,17 @@ describe("updateTransaction", () => {
       "users/uid-1/budgetLedgerTransactions/ledger-1/tx-1",
     );
     expect(update).toHaveBeenCalledWith(mockRef, {
-      date: "2024-03-01T00:00:00.000Z",
+      date: "2024-03-01",
       amount: 250,
       description: "Updated coffee",
     });
   });
 
   it("does not include a type field in the update payload", async () => {
+    mockStored({ "tx-1": storedRecord("2024-03-01", "V") });
     vi.mocked(update).mockResolvedValue(undefined);
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
-      date: new Date("2024-03-01T00:00:00.000Z"),
+      date: "2024-03-01",
       amount: 250,
       description: "Updated coffee",
     });
@@ -155,13 +222,39 @@ describe("updateTransaction", () => {
     ]);
     expect(payload["type"]).toBeUndefined();
   });
+
+  it("moves a transaction given a new day to the end of that day", async () => {
+    mockStored({
+      "tx-1": storedRecord("2024-03-01", "z"),
+      "tx-2": storedRecord("2024-03-02", "l"),
+    });
+    vi.mocked(update).mockResolvedValue(undefined);
+    await updateTransaction("uid-1", "ledger-1", "tx-1", {
+      date: "2024-03-02",
+      amount: 250,
+      description: "Moved",
+    });
+    const order = lastPayload(update)["order"] as string;
+    expect(order > "l").toBe(true);
+  });
+
+  it("throws instead of writing when the transaction no longer exists", async () => {
+    await expect(
+      updateTransaction("uid-1", "ledger-1", "tx-gone", {
+        date: "2024-03-01",
+        amount: 250,
+        description: "Deleted elsewhere",
+      }),
+    ).rejects.toThrow("Transaction tx-gone not found");
+  });
 });
 
 describe("updateTransaction notes", () => {
   async function updateWithNotes(notes: string | undefined) {
     vi.mocked(update).mockResolvedValue(undefined);
+    mockStored({ "tx-1": storedRecord("2024-03-01", "V") });
     await updateTransaction("uid-1", "ledger-1", "tx-1", {
-      date: new Date("2024-03-01T00:00:00.000Z"),
+      date: "2024-03-01",
       amount: 250,
       description: "Airfare",
       ...(notes !== undefined ? { notes } : {}),

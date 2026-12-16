@@ -12,10 +12,12 @@ function makeTransaction(
 ): BudgetLedgerTransaction {
   return {
     amount: 100,
-    date: new Date(2026, 11, 2),
+    createdAt: new Date("2026-12-02T12:00:00.000Z"),
+    date: "2026-12-02",
     description: "deposit",
     id: "tx-1",
     ledgerId: "ledger-1",
+    order: "V",
     type: BudgetLedgerTransactionType.Deposit,
     ...overrides,
   };
@@ -25,7 +27,7 @@ function makeTransaction(
 const overspent = [
   makeTransaction({
     amount: 25,
-    date: new Date(2026, 11, 1),
+    date: "2026-12-01",
     description: "groceries",
     id: "tx-expense",
     type: BudgetLedgerTransactionType.Expense,
@@ -48,19 +50,19 @@ describe("computeRunningBalances", () => {
     );
   });
 
-  it("puts a same-day deposit before an expense, as the balance does", () => {
+  it("lists same-day transactions in their display order", () => {
     const sameDay = [
+      makeTransaction({ order: "l" }),
       makeTransaction({
         amount: 40,
-        date: new Date(2026, 11, 2, 9),
         id: "tx-expense",
+        order: "V",
         type: BudgetLedgerTransactionType.Expense,
       }),
-      makeTransaction({ date: new Date(2026, 11, 2, 18) }),
     ];
     expect(computeRunningBalances(sameDay).map((tx) => tx.id)).toEqual([
-      "tx-1",
       "tx-expense",
+      "tx-1",
     ]);
   });
 });

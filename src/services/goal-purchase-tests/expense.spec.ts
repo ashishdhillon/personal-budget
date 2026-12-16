@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("firebase/database", () => ({
+  get: vi.fn(() => Promise.resolve({ exists: () => false })),
   getDatabase: vi.fn(),
   push: vi.fn(),
   ref: vi.fn(),
@@ -60,7 +61,7 @@ describe("purchaseGoal expense", () => {
       vi.mocked(set).mockResolvedValue(undefined);
 
       const goal = makeGoal({ ledgerId: "ledger-abc" });
-      const purchaseDate = new Date("2024-06-15T00:00:00.000Z");
+      const purchaseDate = "2024-06-15";
 
       await purchaseGoal("uid-1", goal, {
         amount: 1499.99,
@@ -77,7 +78,7 @@ describe("purchaseGoal expense", () => {
       };
       expect(payload.type).toBe(BudgetLedgerTransactionType.Expense);
       expect(payload.amount).toBe(1499.99);
-      expect(payload.date).toBe(purchaseDate.toISOString());
+      expect(payload.date).toBe(purchaseDate);
       expect(payload.description).toBe("Monitor");
     });
 
@@ -90,7 +91,7 @@ describe("purchaseGoal expense", () => {
 
       await purchaseGoal("uid-1", goal, {
         amount: 1500,
-        date: new Date("2024-06-15T00:00:00.000Z"),
+        date: "2024-06-15",
         description: "",
       });
 
@@ -108,7 +109,7 @@ describe("purchaseGoal expense", () => {
 
       await purchaseGoal("uid-1", goal, {
         amount: 1500,
-        date: new Date("2024-06-15T00:00:00.000Z"),
+        date: "2024-06-15",
         description: "   ",
       });
 
@@ -123,7 +124,7 @@ describe("purchaseGoal expense", () => {
 
       await purchaseGoal("uid-1", makeGoal({ id: "goal-laptop" }), {
         amount: 1500,
-        date: new Date("2024-06-15T00:00:00.000Z"),
+        date: "2024-06-15",
         description: "Laptop",
       });
 
@@ -140,7 +141,7 @@ describe("purchaseGoal expense", () => {
 
       await purchaseGoal("uid-1", goal, {
         amount: 500,
-        date: new Date("2024-01-01T00:00:00.000Z"),
+        date: "2024-01-01",
         description: "Vacation",
       });
 
@@ -166,7 +167,7 @@ describe("purchaseGoal expense", () => {
       await expect(
         purchaseGoal("uid-1", goal, {
           amount: 1500,
-          date: new Date("2024-06-01T00:00:00.000Z"),
+          date: "2024-06-01",
           description: "New laptop",
         }),
       ).rejects.toThrow("delete failed");
@@ -189,7 +190,7 @@ describe("purchaseGoal expense", () => {
 
       const thrown = await purchaseGoal("uid-1", goal, {
         amount: 1500,
-        date: new Date("2024-06-01T00:00:00.000Z"),
+        date: "2024-06-01",
         description: "New laptop",
       }).catch((e: unknown) => e);
 

@@ -3,12 +3,12 @@
 import { useMutation } from "@tanstack/react-query";
 
 import {
-  type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
+  type NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { createTransaction } from "@/services/transactions";
 
-type DepositInput = Omit<BudgetLedgerTransaction, "id" | "ledgerId" | "type">;
+type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
 export function useCreateDeposit(uid: string, ledgerId: string) {
   return useMutation({

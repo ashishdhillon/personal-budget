@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   firebaseToInvestmentAccount,
   Posture,
@@ -211,6 +212,20 @@ describe("seed-staging — data matches the Firebase schema", () => {
       firebaseToInvestmentAccount(id, entry),
     );
     expect(parsed.length).toBeGreaterThan(0);
+  });
+
+  it("dates every transaction as a calendar day the app reads", () => {
+    const profiles = dumpProfiles();
+    const parse = () =>
+      [profiles.active, profiles.edge].flatMap((profile) =>
+        Object.entries(profile.budgetLedgerTransactions ?? {}).flatMap(
+          ([ledgerId, byTx]) =>
+            Object.entries(byTx).map(([id, tx]) =>
+              firebaseToBudgetLedgerTransaction(id, ledgerId, tx),
+            ),
+        ),
+      );
+    expect(parse).not.toThrow();
   });
 
   it("dates a deposit in the current local month for the Investments page", () => {

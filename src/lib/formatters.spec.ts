@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
+import { currencyFormatter, formatCurrency } from "@/lib/formatters";
 
 describe("currencyFormatter — shared USD formatter", () => {
   it("formats a whole dollar amount in en-US USD style", () => {
@@ -16,8 +16,12 @@ describe("currencyFormatter — shared USD formatter", () => {
   });
 });
 
-describe("formatCalendarDay", () => {
-  it("writes the stored day, whatever the reader's timezone", () => {
-    expect(formatCalendarDay("2026-03-01")).toBe("Mar 1, 2026");
+describe("formatCurrency", () => {
+  it("writes a negative amount with a true minus sign", () => {
+    expect(formatCurrency(-1500)).toBe("−$1,500.00");
+  });
+
+  it("writes a positive amount unsigned", () => {
+    expect(formatCurrency(1500)).toBe("$1,500.00");
   });
 });

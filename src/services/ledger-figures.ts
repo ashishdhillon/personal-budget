@@ -3,7 +3,7 @@ import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figur
 /**
  * Client access to per-ledger monthly figures through `/api/ledger-figures`.
  * The user is derived server-side from the session cookie. `month` is
- * `YYYY-MM`; its bounds are UTC.
+ * `YYYY-MM`; a transaction falls in it by its calendar day.
  */
 export async function getLedgerMonthFigures(
   month: string,

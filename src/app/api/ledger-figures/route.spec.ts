@@ -43,14 +43,14 @@ describe("GET /api/ledger-figures", () => {
     expect(response.status).toBe(401);
   });
 
-  it("queries the caller's figures for the month's UTC bounds", async () => {
+  it("queries the caller's figures for the month's first days", async () => {
     await GET(makeRequest("?month=2026-12"), undefined);
     expect(vi.mocked(listLedgerMonthFigures).mock.calls).toEqual([
       [
         "uid-1",
         {
-          start: new Date("2026-12-01T00:00:00.000Z"),
-          end: new Date("2027-01-01T00:00:00.000Z"),
+          start: "2026-12-01",
+          end: "2027-01-01",
         },
       ],
     ]);

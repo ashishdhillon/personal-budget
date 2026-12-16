@@ -102,7 +102,7 @@ export const WithActivity: Story = {
         : {
             ...ledger,
             lastActivity: {
-              date: new Date(2026, 11, 3 - index),
+              date: index === 0 ? "2026-12-03" : "2026-12-01",
               amount: index === 0 ? -42.17 : 300,
             },
           },

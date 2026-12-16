@@ -24,11 +24,8 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  currencyFormatter,
-  dateFormatter,
-  signedCurrencyFormatter,
-} from "@/lib/formatters";
+import { formatCalendarDay } from "@/lib/calendar-day";
+import { currencyFormatter, signedCurrencyFormatter } from "@/lib/formatters";
 import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -63,9 +60,7 @@ export function LedgerListItemView({
   const activityAmount = activity
     ? signedCurrencyFormatter.format(activity.amount)
     : undefined;
-  const activityDate = activity
-    ? dateFormatter.format(activity.date)
-    : undefined;
+  const activityDate = activity ? formatCalendarDay(activity.date) : undefined;
 
   return (
     <tr

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
 import { EditTransactionDialogView } from "@/components/ledger-transactions/EditTransactionDialogView";
+import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 
 export type EditTransactionInput = Pick<
@@ -19,17 +20,11 @@ export interface EditTransactionDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: EditTransactionInput) => Promise<void>;
   isSubmitting: boolean;
-  initialDate: Date;
+  /** The transaction's calendar day, as `YYYY-MM-DD`. */
+  initialDate: CalendarDay;
   initialAmount: number;
   initialDescription: string;
   initialNotes?: string;
-}
-
-function toDateInputValue(date: Date): string {
-  const year = String(date.getFullYear()).padStart(4, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
 }
 
 export function EditTransactionDialog({
@@ -42,7 +37,7 @@ export function EditTransactionDialog({
   initialDescription,
   initialNotes = "",
 }: EditTransactionDialogProps) {
-  const [date, setDate] = useState(() => toDateInputValue(initialDate));
+  const [date, setDate] = useState(initialDate);
   const [amount, setAmount] = useState(() => String(initialAmount));
   const [description, setDescription] = useState(initialDescription);
   const [notes, setNotes] = useState(initialNotes);
@@ -54,7 +49,7 @@ export function EditTransactionDialog({
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
 
   const resetForm = () => {
-    setDate(toDateInputValue(initialDate));
+    setDate(initialDate);
     setAmount(String(initialAmount));
     setDescription(initialDescription);
     setNotes(initialNotes);
@@ -67,7 +62,7 @@ export function EditTransactionDialog({
   // Reset local state when the dialog is reused for a different transaction
   // (initial* props change while the component stays mounted). Adjusting
   // state during render avoids an extra effect-driven render pass.
-  const initialKey = `${String(initialDate.getTime())}|${String(initialAmount)}|${initialDescription}|${initialNotes}`;
+  const initialKey = `${initialDate}|${String(initialAmount)}|${initialDescription}|${initialNotes}`;
   const [syncedInitialKey, setSyncedInitialKey] = useState(initialKey);
   if (initialKey !== syncedInitialKey) {
     setSyncedInitialKey(initialKey);
@@ -85,16 +80,12 @@ export function EditTransactionDialog({
 
     let valid = true;
 
-    let parsedDate: Date | undefined;
     if (date.trim().length === 0) {
       setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateRequiredError);
       valid = false;
-    } else {
-      parsedDate = new Date(date + "T00:00:00");
-      if (isNaN(parsedDate.getTime())) {
-        setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
-        valid = false;
-      }
+    } else if (!isCalendarDay(date)) {
+      setDateError(EDIT_TRANSACTION_DIALOG_COPY.dateInvalidError);
+      valid = false;
     }
 
     const parsedAmount = parseFloat(amount);
@@ -113,13 +104,13 @@ export function EditTransactionDialog({
       valid = false;
     }
 
-    if (!valid || parsedDate === undefined) {
+    if (!valid) {
       return;
     }
 
     try {
       await onSubmit({
-        date: parsedDate,
+        date,
         amount: parsedAmount,
         description: description.trim(),
         notes: notes.trim(),

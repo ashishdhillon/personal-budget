@@ -13,9 +13,11 @@ function makeTransaction(
     id: "tx-1",
     ledgerId: "ledger-1",
     type: BudgetLedgerTransactionType.Deposit,
-    date: new Date("2026-11-01T12:00:00Z"),
+    date: "2026-11-01",
     amount: 42,
     description: "Paycheck",
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    order: "V",
     ...overrides,
   };
 }
@@ -26,13 +28,12 @@ describe("latestActivityByLedger", () => {
   });
 
   it("picks the most recent transaction per ledger regardless of order", () => {
-    const newest = new Date("2026-12-05T12:00:00Z");
     const result = latestActivityByLedger([
-      makeTransaction({ id: "a", date: new Date("2026-11-01T12:00:00Z") }),
-      makeTransaction({ id: "b", date: newest, amount: 75 }),
-      makeTransaction({ id: "c", date: new Date("2026-11-20T12:00:00Z") }),
+      makeTransaction({ id: "a", date: "2026-11-01" }),
+      makeTransaction({ id: "b", date: "2026-12-05", amount: 75 }),
+      makeTransaction({ id: "c", date: "2026-11-20" }),
     ]);
-    expect(result["ledger-1"]).toEqual({ date: newest, amount: 75 });
+    expect(result["ledger-1"]).toEqual({ date: "2026-12-05", amount: 75 });
   });
 
   it("signs an expense negative", () => {
@@ -55,7 +56,7 @@ describe("latestActivityByLedger", () => {
     ]);
   });
 
-  it("breaks a same-date tie in favour of the higher id when it comes first", () => {
+  it("breaks a same-day tie in favour of the higher id when it comes first", () => {
     const result = latestActivityByLedger([
       makeTransaction({ id: "-Nb", amount: 40 }),
       makeTransaction({ id: "-Na", amount: 5 }),
@@ -63,19 +64,36 @@ describe("latestActivityByLedger", () => {
     expect(result["ledger-1"]?.amount).toBe(40);
   });
 
-  it("breaks a same-date tie in favour of the higher id when it comes last", () => {
+  it("picks the same-day transaction entered last", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({
+        id: "-Na",
+        type: BudgetLedgerTransactionType.Expense,
+        amount: 5,
+        order: "l",
+      }),
+      makeTransaction({
+        id: "-Nb",
+        amount: 40,
+        order: "V",
+      }),
+    ]);
+    expect(result["ledger-1"]?.amount).toBe(-5);
+  });
+
+  it("picks a later day over a higher id", () => {
+    const result = latestActivityByLedger([
+      makeTransaction({ id: "-Nb", date: "2026-11-01", amount: 5 }),
+      makeTransaction({ id: "-Na", date: "2026-11-02", amount: 40 }),
+    ]);
+    expect(result["ledger-1"]?.amount).toBe(40);
+  });
+
+  it("breaks a same-day tie in favour of the higher id when it comes last", () => {
     const result = latestActivityByLedger([
       makeTransaction({ id: "-Na", amount: 5 }),
       makeTransaction({ id: "-Nb", amount: 40 }),
     ]);
     expect(result["ledger-1"]?.amount).toBe(40);
-  });
-
-  it("ignores a transaction with an unparseable date", () => {
-    const result = latestActivityByLedger([
-      makeTransaction({ id: "a", amount: 10 }),
-      makeTransaction({ id: "b", date: new Date("garbage"), amount: 99 }),
-    ]);
-    expect(result["ledger-1"]?.amount).toBe(10);
   });
 });

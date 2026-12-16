@@ -13,12 +13,13 @@ import {
   EditTransactionDialog,
   type EditTransactionInput,
 } from "@/components/ledger-transactions";
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 
 /** A purchase's ledger expense: the record its edits start from. */
 export interface PurchaseExpense extends PurchaseEntry {
   amount: number;
-  date: Date;
+  date: CalendarDay;
 }
 
 interface PurchaseSelection {

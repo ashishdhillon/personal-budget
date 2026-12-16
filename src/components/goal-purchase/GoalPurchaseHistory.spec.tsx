@@ -36,7 +36,7 @@ function renderHistory({
       purchaseEntries={{
         "tx-1": {
           amount: 400,
-          date: new Date(2026, 2, 9),
+          date: "2026-03-09",
           description: "Airfare",
           notes: "Seat 14A",
         },
@@ -80,7 +80,7 @@ describe("GoalPurchaseHistory — editing a purchase", () => {
     );
     await vi.waitFor(() => {
       expect(onEditPurchase).toHaveBeenCalledWith("tx-1", {
-        date: new Date("2026-03-09T00:00:00"),
+        date: "2026-03-09",
         amount: 450,
         description: "Airfare",
         notes: "Seat 14A",

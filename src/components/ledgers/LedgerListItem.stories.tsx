@@ -72,7 +72,7 @@ export const WithActivity: Story = {
   args: {
     ledger: {
       ...sampleLedger,
-      lastActivity: { date: new Date(2026, 11, 3), amount: -42.17 },
+      lastActivity: { date: "2026-12-03", amount: -42.17 },
     },
   },
 };

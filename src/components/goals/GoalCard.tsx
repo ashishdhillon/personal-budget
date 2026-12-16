@@ -6,11 +6,12 @@ import Link from "next/link";
 import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 import { Card } from "@/components/ui/card";
+import { formatCalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
+import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress } from "@/lib/goal-progress";
 
 export interface GoalCardProps {

@@ -21,7 +21,7 @@ const meta: Meta<typeof GoalPurchaseHistory> = {
     purchaseEntries: {
       "tx-1": {
         amount: 400,
-        date: new Date(2026, 2, 9),
+        date: "2026-03-09",
         description: "Airfare",
         notes: "Booking ref QX4T7B",
       },

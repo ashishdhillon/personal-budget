@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AddExpenseDialog } from "@/components/ledger-transactions/AddExpenseDialog";
 import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog.copy";
+import { todayCalendarDay } from "@/lib/calendar-day";
 
 afterEach(cleanup);
 
@@ -64,9 +65,8 @@ describe("AddExpenseDialog — Form fields: date (defaults to today), amount (re
         isSubmitting={false}
       />,
     );
-    const today = new Date().toISOString().split("T")[0];
     const dateInput = screen.getByLabelText(ADD_EXPENSE_DIALOG_COPY.dateLabel);
-    expect((dateInput as HTMLInputElement).value).toBe(today);
+    expect((dateInput as HTMLInputElement).value).toBe(todayCalendarDay());
   });
 
   it("renders the amount field", () => {
@@ -236,7 +236,7 @@ describe("AddExpenseDialog — Submitting persists the transaction via the servi
     fireEvent.click(screen.getByText(ADD_EXPENSE_DIALOG_COPY.submitButton));
     await waitFor(() => {
       expect(mockSubmit).toHaveBeenCalledWith({
-        date: new Date("2024-03-15T00:00:00"),
+        date: "2024-03-15",
         amount: 42.5,
         description: "Coffee",
       });

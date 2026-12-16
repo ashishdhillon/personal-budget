@@ -56,16 +56,15 @@ Good to know:
   entered counts, so saving a month with one holding left blank, or with every
   balance at 0, reaches the partial and targets-only states of the current
   allocation.
+- **Balances settle once per day**: a day's deposits and expenses net out before
+  the ledger's cash and investments change, so the order of transactions within
+  a day never changes a balance.
 - **Try each investment recommendation case by re-saving one month.** Once a
   month is saved, `/reconcile` keeps its values, so edit only the holding
   balances and "Already invested this month" and save again. With the sample
   data's $600 ledger buys, holdings totalling $2,750 put investments ahead
   (Balanced recommends nothing) and $1,500 puts them behind. Change the posture
   on `/investments` and re-save to see each posture's explanation.
-- **Date a deposit a day or more after an expense** to see it applied after that
-  expense. Deposits are stored at UTC midnight and expenses at local midnight
-  (#659), so a deposit and an expense both dated "today" can replay deposit first.
-  This matters when checking an overspent ledger's repayment.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
@@ -87,11 +86,11 @@ with a distinct, recognizable data profile. It never touches production — see
 [`src/server/test-user/staging-profiles.ts`](../src/server/test-user/staging-profiles.ts),
 which the local test users share.
 
-| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
-| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                                                                                                                                                                                                                                             |
+| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-user@staging.test` | **New user** — no data; the first-run empty state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `active@staging.test`   | **Active user** — three ledgers (two cash-capped, one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it), transactions, three savings goals (one multi-purchase and partly bought, its airfare linked to a ledger expense; one single-purchase goal closed by its purchase, under Completed Goals), two annuities, reconciliation accounts + expenses (every type, one charged to a card, one the same every month), two credit cards, two investment accounts and a Balanced posture. |
+| `edge@staging.test`     | **Edge cases** — a fully-funded goal (`fundedAmount == targetAmount`) and a cash-capped ledger.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin

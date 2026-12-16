@@ -188,7 +188,7 @@ describe("LedgerList", () => {
         makeLedger({
           id: "2",
           name: "Emergency Fund",
-          lastActivity: { date: new Date(2026, 11, 3), amount: 250 },
+          lastActivity: { date: "2026-12-03", amount: 250 },
         }),
       ];
       render(

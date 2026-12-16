@@ -9,13 +9,13 @@
  */
 export function buildProfiles() {
   // The Investments page summarizes the current month, so one deposit is dated
-  // in the local month the seed runs (the page asks for the browser's local
-  // month), on the 1st at UTC midnight as deposits are stored. Re-running in a
-  // later month moves it.
+  // the 1st of the local month the seed runs (the page asks for the browser's
+  // local month). Re-running in a later month moves it. Transaction dates are
+  // YYYY-MM-DD calendar days, and each transaction's createdAt is noon UTC on
+  // its day. A transaction alone on its day has the first order key, "V"; a
+  // second one on the same day sorts after it with "l".
   const now = new Date();
-  const thisMonth = new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), 1),
-  ).toISOString();
+  const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
   return {
     new: {},
     active: {
@@ -28,39 +28,48 @@ export function buildProfiles() {
         "car-maintenance": {
           "tx-1": {
             type: "deposit",
-            date: "2026-01-05T00:00:00.000Z",
+            date: "2026-01-05",
             amount: 300,
             description: "Monthly set-aside",
+            createdAt: "2026-01-05T12:00:00.000Z",
+            order: "V",
           },
           "tx-2": {
             type: "expense",
-            date: "2026-02-14T00:00:00.000Z",
+            date: "2026-02-14",
             amount: 180,
             description: "Oil change + tires",
+            createdAt: "2026-02-14T12:00:00.000Z",
+            order: "V",
           },
         },
         "emergency-fund": {
           "tx-1": {
             type: "deposit",
-            date: "2026-01-01T00:00:00.000Z",
+            date: "2026-01-01",
             amount: 1500,
             description: "Initial funding",
+            createdAt: "2026-01-01T12:00:00.000Z",
+            order: "V",
           },
-          // The first purchase towards the Vacation goal, linked from it. At
-          // noon UTC it falls on Mar 9 in every US timezone, as the purchase
-          // does.
+          // The first purchase towards the Vacation goal, linked from it, on
+          // the purchase's day.
           "tx-2": {
             type: "expense",
-            date: "2026-03-09T12:00:00.000Z",
+            date: "2026-03-09",
             amount: 400,
             description: "Airfare",
+            createdAt: "2026-03-09T12:00:00.000Z",
+            order: "V",
             goalId: "vacation",
             notes: "Lisbon, return. Booking ref QX4T7B",
           },
           // The one purchase of the closed Concert tickets goal.
           "tx-3": {
             type: "expense",
-            date: "2026-02-20T12:00:00.000Z",
+            date: "2026-02-20",
+            createdAt: "2026-02-20T12:00:00.000Z",
+            order: "V",
             amount: 150,
             description: "Concert tickets",
             goalId: "concert-tickets",
@@ -69,15 +78,38 @@ export function buildProfiles() {
         "long-term": {
           "tx-1": {
             type: "deposit",
-            date: "2026-01-10T00:00:00.000Z",
+            date: "2026-01-10",
             amount: 3000,
             description: "Opening balance",
+            createdAt: "2026-01-10T12:00:00.000Z",
+            order: "V",
+          },
+          // An expense larger than the ledger's cash and a deposit that covers
+          // it, on one day. The day nets to zero, so the balance is unchanged
+          // and nothing is sold from investment, whatever the entry order.
+          "tx-3": {
+            type: "expense",
+            date: "2026-03-02",
+            amount: 1200,
+            description: "Emergency repair",
+            createdAt: "2026-03-02T12:00:00.000Z",
+            order: "V",
+          },
+          "tx-4": {
+            type: "deposit",
+            date: "2026-03-02",
+            amount: 1200,
+            description: "Cover the repair",
+            createdAt: "2026-03-02T12:05:00.000Z",
+            order: "l",
           },
           "tx-2": {
             type: "deposit",
             date: thisMonth,
             amount: 600,
             description: "Monthly contribution",
+            createdAt: `${thisMonth}T12:00:00.000Z`,
+            order: "V",
           },
         },
       },

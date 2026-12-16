@@ -1,5 +1,4 @@
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
-import type { LedgerActivity } from "@/lib/ledgers/activity";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
 
 /**
@@ -19,27 +18,8 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-/** A ledger as `GET /api/ledgers` serializes it: dates arrive as ISO strings. */
-interface LedgerResponse extends BudgetLedger {
-  cashBalance: number;
-  investmentBalance: number;
-  lastActivity?: Omit<LedgerActivity, "date"> & { date: string };
-}
-
-function toLedger({ lastActivity, ...stored }: LedgerResponse): Ledger {
-  return {
-    ...stored,
-    ...(lastActivity && {
-      lastActivity: { ...lastActivity, date: new Date(lastActivity.date) },
-    }),
-  };
-}
-
 export async function getLedgers(): Promise<Ledger[]> {
-  const { ledgers } = await requestJson<{ ledgers: LedgerResponse[] }>(
-    "/api/ledgers",
-  );
-  return ledgers.map(toLedger);
+  return (await requestJson<{ ledgers: Ledger[] }>("/api/ledgers")).ledgers;
 }
 
 export async function createLedger(data: CreateLedgerInput): Promise<Ledger> {

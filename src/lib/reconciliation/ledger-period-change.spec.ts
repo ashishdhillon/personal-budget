@@ -10,27 +10,29 @@ import {
 } from "@/lib/reconciliation/ledger-balance";
 import { calculateLedgerPeriodChange } from "@/lib/reconciliation/ledger-period-change";
 
-const PERIOD_START = new Date(2026, 11, 1);
+const PERIOD_START = "2026-12-01";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},
 ): BudgetLedgerTransaction {
   return {
     amount: 100,
-    date: new Date(2026, 11, 10),
+    createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    date: "2026-12-10",
     description: "transaction",
     id: "tx-1",
     ledgerId: "ledger-1",
+    order: "V",
     type: BudgetLedgerTransactionType.Deposit,
     ...overrides,
   };
 }
 
-const inPeriod = (tx: BudgetLedgerTransaction) => tx.date >= PERIOD_START;
+const inPeriod = (date: string) => date >= PERIOD_START;
 
 const earlierDeposit = makeTransaction({
   amount: 500,
-  date: new Date(2026, 10, 5),
+  date: "2026-11-05",
   id: "tx-0",
 });
 
@@ -97,7 +99,7 @@ describe("calculateLedgerPeriodChange", () => {
       earlierDeposit,
       makeTransaction({
         amount: 0.1,
-        date: new Date(2026, 10, 20),
+        date: "2026-11-20",
         id: "tx-01",
       }),
     ];
@@ -105,13 +107,13 @@ describe("calculateLedgerPeriodChange", () => {
       makeTransaction({ amount: 333.33, id: "tx-1" }),
       makeTransaction({
         amount: 0.2,
-        date: new Date(2026, 11, 12),
+        date: "2026-12-12",
         id: "tx-2",
         type: BudgetLedgerTransactionType.Expense,
       }),
       makeTransaction({
         amount: 900,
-        date: new Date(2026, 11, 20),
+        date: "2026-12-20",
         id: "tx-3",
         type: BudgetLedgerTransactionType.Expense,
       }),
@@ -159,7 +161,7 @@ describe("calculateLedgerPeriodChange", () => {
       transactions: [
         makeTransaction({
           amount: 300,
-          date: new Date(2026, 10, 5),
+          date: "2026-11-05",
           id: "tx-0",
           type: BudgetLedgerTransactionType.Expense,
         }),
@@ -167,6 +169,41 @@ describe("calculateLedgerPeriodChange", () => {
       ],
     });
     expect(change.cashChange).toBe(200);
+  });
+
+  // Cash is full; a $1,200 expense and the $1,200 deposit covering it, on one
+  // day, net to zero: no sale and no buy, whatever the entry order.
+  function sameDayChange(expenseOrder: string, depositOrder: string) {
+    return calculateLedgerPeriodChange({
+      cashCap: 500,
+      inPeriod,
+      transactions: [
+        earlierDeposit,
+        makeTransaction({
+          amount: 1200,
+          id: "tx-expense",
+          order: expenseOrder,
+          type: BudgetLedgerTransactionType.Expense,
+        }),
+        makeTransaction({ amount: 1200, order: depositOrder }),
+      ],
+    });
+  }
+
+  it("settles a same-day pair entered expense first as one net", () => {
+    expect(sameDayChange("V", "l")).toEqual({
+      cashChange: 0,
+      investmentChange: 0,
+    });
+  });
+
+  it("settles a same-day pair entered deposit first as one net", () => {
+    // Applied one at a time, the deposit would overflow $1,200 into
+    // investment and the expense would then sell $700 of it.
+    expect(sameDayChange("l", "V")).toEqual({
+      cashChange: 0,
+      investmentChange: 0,
+    });
   });
 
   it("keeps every deposit in cash when the ledger has no cash cap", () => {

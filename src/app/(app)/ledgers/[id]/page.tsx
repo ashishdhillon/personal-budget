@@ -22,7 +22,10 @@ import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type {
+  BudgetLedgerTransaction,
+  NewBudgetLedgerTransaction,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   isGoalOpen,
   type SavingsGoalKind,
@@ -32,7 +35,7 @@ import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { updateLedger } from "@/services/ledgers";
 import { createSavingsGoal } from "@/services/savings-goals";
 
-type DepositInput = Omit<BudgetLedgerTransaction, "id" | "ledgerId" | "type">;
+type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
 
 export default function LedgerDetailPage() {
   const { id } = useParams<{ id: string }>();

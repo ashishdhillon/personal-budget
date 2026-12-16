@@ -3,22 +3,12 @@ export const currencyFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-export const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-});
-
-const calendarDayFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
-/** A `YYYY-MM-DD` day for display; it has no timezone, so format it as UTC. */
-export function formatCalendarDay(day: string): string {
-  return calendarDayFormatter.format(new Date(`${day}T00:00:00Z`));
+/**
+ * A USD amount with a true minus sign (U+2212) rather than a hyphen, so a
+ * negative amount never breaks across lines between the sign and the "$".
+ */
+export function formatCurrency(amount: number): string {
+  return currencyFormatter.format(amount).replace("-", "\u2212");
 }
 
 export const monthYearFormatter = new Intl.DateTimeFormat("en-US", {

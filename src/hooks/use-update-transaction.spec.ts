@@ -21,7 +21,7 @@ function makeWrapper() {
 }
 
 const sampleData = {
-  date: new Date("2024-03-15T00:00:00.000Z"),
+  date: "2024-03-15",
   amount: 250,
   description: "Updated coffee",
 };
