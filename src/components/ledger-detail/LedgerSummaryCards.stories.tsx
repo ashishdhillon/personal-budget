@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import { calendarDayOf } from "@/lib/calendar-day";
@@ -120,6 +121,66 @@ export const MonthWithSale: Story = {
         type: BudgetLedgerTransactionType.Expense,
       }),
     ],
+  },
+};
+
+/**
+ * At tablet width three cards across were too narrow for large balances (#809),
+ * so the total takes its own row and every figure stays inside its card.
+ */
+export const LargeBalancesTablet: Story = {
+  args: {
+    ledger: {
+      id: "ledger-1",
+      name: "Everyday Spending",
+      cashBalance: 987654321.09,
+      investmentBalance: 876543210.98,
+      cashCap: 900000000,
+    },
+    transactions: [
+      makeTransaction({ amount: 1500000000 }),
+      makeTransaction({
+        amount: 364197532.07,
+        date: firstOfThisMonth,
+        id: "tx-1",
+      }),
+    ],
+  },
+  globals: { viewport: { value: "tablet768" } },
+  parameters: {
+    viewport: {
+      options: {
+        tablet768: {
+          name: "Tablet (768px)",
+          styles: { height: "1024px", width: "768px" },
+          type: "tablet",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll("[data-slot=card]")];
+    await expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    }
+  },
+};
+
+/** At phone width the cards stack, and the same balances still fit. */
+export const LargeBalancesPhone: Story = {
+  ...LargeBalancesTablet,
+  globals: { viewport: { value: "phone375" } },
+  parameters: {
+    viewport: {
+      options: {
+        phone375: {
+          name: "Phone (375px)",
+          styles: { height: "812px", width: "375px" },
+          type: "mobile",
+        },
+      },
+    },
   },
 };
 

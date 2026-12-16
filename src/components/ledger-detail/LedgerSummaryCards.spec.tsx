@@ -258,4 +258,16 @@ describe("LedgerSummaryCards", () => {
       expect(screen.queryByTestId("cash-month-change")).toBeNull();
     });
   });
+
+  // happy-dom has no layout, so this pins the classes; the LargeBalancesTablet
+  // story measures the cards at 768px (#809).
+  it("gives the total its own row at tablet width with showSplit", () => {
+    render(
+      <LedgerSummaryCards ledger={ledger} transactions={[]} showSplit={true} />,
+    );
+    const totalCard = screen.getByText(
+      LEDGER_DETAIL_COPY.totalSectionTitle,
+    ).parentElement;
+    expect(totalCard?.className).toContain("md:col-span-2");
+  });
 });

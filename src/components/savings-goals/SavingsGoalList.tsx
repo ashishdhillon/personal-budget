@@ -36,54 +36,58 @@ export function SavingsGoalListView({
           {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
         </p>
       ) : (
+        // On the ledger page the goals sit in a 360px column, narrower than
+        // the table, so it scrolls inside its card like the transactions do.
         <Card className="overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                <th className="px-4 py-3 text-center">
-                  {SAVINGS_GOAL_LIST_COPY.columnPriority}
-                </th>
-                <th className="px-4 py-3">
-                  {SAVINGS_GOAL_LIST_COPY.columnName}
-                </th>
-                <th className="px-4 py-3 text-right">
-                  {SAVINGS_GOAL_LIST_COPY.columnTarget}
-                </th>
-                <th className="px-4 py-3 text-right">
-                  {SAVINGS_GOAL_LIST_COPY.columnFunded}
-                </th>
-                <th className="px-4 py-3">
-                  {SAVINGS_GOAL_LIST_COPY.columnProgress}
-                </th>
-                <th className="px-4 py-3">
-                  {SAVINGS_GOAL_LIST_COPY.columnActions}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((goal, index) => {
-                const isFirst = index === 0;
-                const isLast = index === sorted.length - 1;
-                const prevGoal = isFirst ? undefined : sorted[index - 1];
-                const nextGoal = isLast ? undefined : sorted[index + 1];
+          <div className="relative overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <th className="px-4 py-3 text-center">
+                    {SAVINGS_GOAL_LIST_COPY.columnPriority}
+                  </th>
+                  <th className="px-4 py-3">
+                    {SAVINGS_GOAL_LIST_COPY.columnName}
+                  </th>
+                  <th className="px-4 py-3 text-right">
+                    {SAVINGS_GOAL_LIST_COPY.columnTarget}
+                  </th>
+                  <th className="px-4 py-3 text-right">
+                    {SAVINGS_GOAL_LIST_COPY.columnFunded}
+                  </th>
+                  <th className="px-4 py-3">
+                    {SAVINGS_GOAL_LIST_COPY.columnProgress}
+                  </th>
+                  <th className="px-4 py-3">
+                    {SAVINGS_GOAL_LIST_COPY.columnActions}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((goal, index) => {
+                  const isFirst = index === 0;
+                  const isLast = index === sorted.length - 1;
+                  const prevGoal = isFirst ? undefined : sorted[index - 1];
+                  const nextGoal = isLast ? undefined : sorted[index + 1];
 
-                return (
-                  <SavingsGoalListItem
-                    key={goal.id}
-                    cashCap={cashCap}
-                    goal={goal}
-                    onDelete={onDelete}
-                    onEdit={onEdit}
-                    onReorder={onReorder}
-                    isFirst={isFirst}
-                    isLast={isLast}
-                    prevGoalId={prevGoal?.id}
-                    nextGoalId={nextGoal?.id}
-                  />
-                );
-              })}
-            </tbody>
-          </table>
+                  return (
+                    <SavingsGoalListItem
+                      key={goal.id}
+                      cashCap={cashCap}
+                      goal={goal}
+                      onDelete={onDelete}
+                      onEdit={onEdit}
+                      onReorder={onReorder}
+                      isFirst={isFirst}
+                      isLast={isLast}
+                      prevGoalId={prevGoal?.id}
+                      nextGoalId={nextGoal?.id}
+                    />
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
     </div>

@@ -111,7 +111,9 @@ export function LedgerTransactionListView({
         </p>
       ) : (
         <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* relative keeps the sr-only header, which is absolutely positioned,
+              inside the scroll area; otherwise it widens the page. */}
+          <div className="relative overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">

@@ -63,13 +63,15 @@ export function LedgerSummaryCards({
   return isLoading ? (
     <Skeleton className="h-36 w-full rounded-xl" />
   ) : (
+    // With a split, tablets put the total on its own row: three cards across
+    // are too narrow for large balances until lg.
     <div
       className={cn(
-        "grid grid-cols-1 gap-4",
-        showSplit ? "md:grid-cols-3" : "md:grid-cols-2",
+        "grid grid-cols-1 gap-4 md:grid-cols-2",
+        showSplit && "lg:grid-cols-3",
       )}
     >
-      <Card className="p-4">
+      <Card className={cn("p-4", showSplit && "md:col-span-2 lg:col-span-1")}>
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {LEDGER_DETAIL_COPY.totalSectionTitle}
         </p>
