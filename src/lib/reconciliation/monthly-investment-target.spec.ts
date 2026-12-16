@@ -40,7 +40,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
 describe("calculateMonthlyInvestmentTarget — no transactions", () => {
   it("returns zero net when there are no transactions", () => {
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 200,
       startingInvestmentBalance: 500,
       transactions: [],
@@ -52,7 +52,7 @@ describe("calculateMonthlyInvestmentTarget — no transactions", () => {
 describe("calculateMonthlyInvestmentTarget — deposits only", () => {
   it("returns zero net when deposits stay within the cash cap", () => {
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 0,
       startingInvestmentBalance: 300,
       transactions: [makeDeposit(400)],
@@ -62,7 +62,7 @@ describe("calculateMonthlyInvestmentTarget — deposits only", () => {
 
   it("returns positive net equal to overflow when deposits exceed the cap", () => {
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 0,
       startingInvestmentBalance: 0,
       transactions: [makeDeposit(1400)],
@@ -72,7 +72,7 @@ describe("calculateMonthlyInvestmentTarget — deposits only", () => {
 
   it("returns zero net when there is no cash cap (all deposits go to cash)", () => {
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       startingCashBalance: 0,
       startingInvestmentBalance: 150,
       transactions: [makeDeposit(600)],
@@ -83,7 +83,7 @@ describe("calculateMonthlyInvestmentTarget — deposits only", () => {
   it("accounts for existing cash balance when computing cap overflow", () => {
     // Cash is already 800 of 1000 cap; a 400 deposit puts 200 to cash and 200 to investment
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 800,
       startingInvestmentBalance: 0,
       transactions: [makeDeposit(400)],
@@ -95,7 +95,7 @@ describe("calculateMonthlyInvestmentTarget — deposits only", () => {
 describe("calculateMonthlyInvestmentTarget — expenses only", () => {
   it("returns zero net when expenses are covered by cash", () => {
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 500,
       startingInvestmentBalance: 300,
       transactions: [makeExpense(200)],
@@ -106,7 +106,7 @@ describe("calculateMonthlyInvestmentTarget — expenses only", () => {
   it("returns negative net when expenses draw from investment", () => {
     // Cash covers 100; remaining 150 drawn from investment
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 100,
       startingInvestmentBalance: 400,
       transactions: [makeExpense(250)],
@@ -118,7 +118,7 @@ describe("calculateMonthlyInvestmentTarget — expenses only", () => {
     // 50 cash + 200 investment = 250 total; expense of 400 exhausts everything
     // Net investment target = 0 - 200 = -200 (full starting investment drawn and clamped)
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 50,
       startingInvestmentBalance: 200,
       transactions: [makeExpense(400)],
@@ -133,7 +133,7 @@ describe("calculateMonthlyInvestmentTarget — mixed transactions", () => {
     // Then expense 300 (covered by cash, no investment draw)
     // Net investment = +500
     const result = calculateMonthlyInvestmentTarget({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 0,
       startingInvestmentBalance: 0,
       transactions: [makeDeposit(1500, 2), makeExpense(300, 1)],

@@ -1,8 +1,11 @@
+import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   type BudgetLedger,
+  budgetLedgerSettingsToFirebase,
   budgetLedgerToFirebase,
   type FirebaseBudgetLedger,
+  type FirebaseBudgetLedgerSettings,
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
@@ -10,8 +13,10 @@ import {
   latestActivityByLedger,
   type LedgerActivity,
 } from "@/lib/ledgers/activity";
+import { cashCapChangeDay, withCashCapRecorded } from "@/lib/ledgers/cash-cap";
+import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
-import type { CreateLedgerInput, UpdateLedgerInput } from "@/lib/types";
+import type { CreateLedgerInput } from "@/lib/types";
 import {
   listAllTransactions,
   listTransactions,
@@ -63,7 +68,7 @@ export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
   const transactionsByLedger = Map.groupBy(transactions, (tx) => tx.ledgerId);
   return ledgers.map((ledger) => {
     const { cashBalance, investmentBalance } = calculateLedgerBalance({
-      cashCap: ledger.cashCap,
+      ledger,
       transactions: transactionsByLedger.get(ledger.id) ?? [],
     });
     const lastActivity = activity[ledger.id];
@@ -105,7 +110,7 @@ export async function getLedgerBalance(
   }
   const transactions = await listTransactions(uid, id);
   const { cashBalance, investmentBalance } = calculateLedgerBalance({
-    cashCap: ledger.cashCap,
+    ledger,
     transactions,
   });
   return {
@@ -134,14 +139,34 @@ export async function createLedger(
 export async function updateLedger(
   uid: string,
   id: string,
-  input: UpdateLedgerInput,
+  input: UpdateLedgerBody,
 ): Promise<void> {
-  const updates: Partial<FirebaseBudgetLedger> = {};
+  const updates: Partial<FirebaseBudgetLedger> &
+    Record<`priorSettings/${CalendarDay}`, FirebaseBudgetLedgerSettings> = {};
   if (input.name !== undefined) {
     updates.name = input.name;
   }
   if (input.cashCap !== undefined) {
+    if (input.changedOn === undefined) {
+      throw new Error("changedOn is required when changing the cash cap");
+    }
     updates.cashCap = input.cashCap ?? null;
+    // Record the cap in force before the change under its day, so the days
+    // before it keep settling with that cap. Only that day's entry is
+    // written, so the rest of the history is never rewritten.
+    const before = await getLedger(uid, id);
+    if (before) {
+      const day = cashCapChangeDay(before, input.changedOn);
+      const recorded = withCashCapRecorded(
+        before,
+        { ...before, cashCap: input.cashCap ?? undefined },
+        day,
+      ).priorSettings?.[day];
+      if (recorded) {
+        updates[`priorSettings/${day}`] =
+          budgetLedgerSettingsToFirebase(recorded);
+      }
+    }
   }
   await userRef(uid).child(`budgetLedgers/${id}`).update(updates);
 }

@@ -80,7 +80,7 @@ export default function LedgerDetailPage() {
     ? {
         ...budgetLedger,
         ...calculateLedgerBalance({
-          cashCap: budgetLedger.cashCap,
+          ledger: budgetLedger,
           transactions,
         }),
       }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createLedger, getLedgers } from "@/services/ledgers";
+import { createLedger, getLedgers, updateLedger } from "@/services/ledgers";
 
 const fetchMock = vi.fn();
 
@@ -75,5 +75,32 @@ describe("createLedger", () => {
     respondWithCreated({ id: "ledger-new", name: "Travel", cashCap: 500 });
     const ledger = await createLedger({ name: "Travel", cashCap: 500 });
     expect([ledger.cashBalance, ledger.investmentBalance]).toEqual([0, 0]);
+  });
+});
+
+describe("updateLedger", () => {
+  beforeEach(() => {
+    // 18:00 on Mar 5 in the test's local zone.
+    vi.useFakeTimers({ now: new Date(2026, 2, 5, 18) });
+    respondWithCreated({ id: "ledger-1", name: "Savings", cashCap: 500 });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("sends the local today as the day a new cash cap applies from", async () => {
+    await updateLedger("ledger-1", { cashCap: 500 });
+    const init = fetchMock.mock.calls[0]?.[1] as { body: string };
+    expect(JSON.parse(init.body)).toEqual({
+      cashCap: 500,
+      changedOn: "2026-03-05",
+    });
+  });
+
+  it("sends no change day with a name-only edit", async () => {
+    await updateLedger("ledger-1", { name: "Renamed" });
+    const init = fetchMock.mock.calls[0]?.[1] as { body: string };
+    expect(JSON.parse(init.body)).toEqual({ name: "Renamed" });
   });
 });

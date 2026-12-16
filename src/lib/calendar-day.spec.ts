@@ -7,6 +7,7 @@ import {
   calendarDaySchema,
   formatCalendarDay,
   isCalendarDay,
+  isTodaySomewhere,
   todayCalendarDay,
 } from "@/lib/calendar-day";
 
@@ -78,5 +79,32 @@ describe("in a timezone behind UTC", () => {
 
   it("formatCalendarDay shows the same day", () => {
     expect(formatCalendarDay("2026-12-03")).toBe("Dec 3, 2026");
+  });
+});
+
+describe("isTodaySomewhere", () => {
+  // 02:00 UTC on Mar 5: Mar 4 at UTC−12, Mar 5 at UTC+14.
+  const now = new Date("2026-03-05T02:00:00.000Z");
+
+  it("accepts the day it still is in the furthest zone behind UTC", () => {
+    expect(isTodaySomewhere("2026-03-04", now)).toBe(true);
+  });
+
+  it("accepts UTC's day", () => {
+    expect(isTodaySomewhere("2026-03-05", now)).toBe(true);
+  });
+
+  it("refuses a day already over everywhere", () => {
+    expect(isTodaySomewhere("2026-03-03", now)).toBe(false);
+  });
+
+  it("refuses a day that has started nowhere", () => {
+    expect(isTodaySomewhere("2026-03-06", now)).toBe(false);
+  });
+
+  it("accepts the next day where it has started at UTC+14", () => {
+    expect(
+      isTodaySomewhere("2026-03-06", new Date("2026-03-05T11:00:00.000Z")),
+    ).toBe(true);
   });
 });

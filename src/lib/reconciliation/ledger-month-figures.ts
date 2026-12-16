@@ -1,6 +1,7 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import { isIsoMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { cashCapBefore, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
@@ -21,8 +22,7 @@ export function monthBounds(month: string): MonthBounds | undefined {
   return { start: `${month}-01`, end: `${shiftIsoMonth(month, 1)}-01` };
 }
 
-export interface LedgerMonthFiguresLedger {
-  cashCap?: number | undefined;
+export interface LedgerMonthFiguresLedger extends LedgerCashCaps {
   id: string;
   name: string;
 }
@@ -37,6 +37,7 @@ export interface LedgerMonthFiguresInput {
 export interface LedgerMonthFigures {
   /** Cash portion at the end of the month. */
   cashBalance: number;
+  /** The cash cap in force at the end of the month. */
   cashCap: number | undefined;
   /** Investment portion at the end of the month. */
   investmentBalance: number;
@@ -62,25 +63,25 @@ export function calculateLedgerMonthFigures({
     (tx) => tx.date >= bounds.start && tx.date < bounds.end,
   );
   const start = calculateLedgerBalance({
-    cashCap: ledger.cashCap,
+    ledger,
     transactions: before,
   });
   // One replay through the month's end, each transaction on its picked day.
   // This differs from the ledger page's balance only when transactions are
   // dated after the month.
   const end = calculateLedgerBalance({
-    cashCap: ledger.cashCap,
+    ledger,
     transactions: [...before, ...during],
   });
   const { netInvestmentTarget } = calculateMonthlyInvestmentTarget({
-    cashCap: ledger.cashCap,
+    ledger,
     startingCashBalance: start.cashBalance,
     startingInvestmentBalance: start.investmentBalance,
     transactions: during,
   });
   return {
     cashBalance: end.cashBalance,
-    cashCap: ledger.cashCap,
+    cashCap: cashCapBefore(ledger, bounds.end),
     investmentBalance: end.investmentBalance,
     ledgerId: ledger.id,
     ledgerName: ledger.name,

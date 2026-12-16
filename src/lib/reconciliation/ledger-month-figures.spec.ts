@@ -261,3 +261,32 @@ describe("calculateLedgerMonthFigures — overspent ledgers", () => {
     expect(figures.cashBalance).toBe(-50);
   });
 });
+
+describe("calculateLedgerMonthFigures — a cash cap change applies going forward", () => {
+  // $300 on Dec 5 and $300 on Dec 20 under a $200 cap, raised to $1,000 on
+  // Jan 1.
+  const ledger = {
+    cashCap: 1000,
+    id: "ledger-1",
+    name: "Primary",
+    priorSettings: { "2027-01-01": { cashCap: 200 } },
+  };
+  const transactions = [
+    makeTransaction({ amount: 300 }),
+    makeTransaction({ amount: 300, date: "2026-12-20", id: "tx-2" }),
+  ];
+
+  it("settles the month with the cap in force on each day", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ ledger, transactions }),
+    );
+    expect(figures.monthlyInvestmentTarget).toBe(400);
+  });
+
+  it("reports the cap in force at the month's end", () => {
+    const figures = calculateLedgerMonthFigures(
+      makeInput({ ledger, transactions }),
+    );
+    expect(figures.cashCap).toBe(200);
+  });
+});

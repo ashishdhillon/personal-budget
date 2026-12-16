@@ -4,12 +4,14 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { firebaseToBudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import {
   firebaseToInvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { withGoalFunding } from "@/lib/goal-ledger-funding";
+import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 
 // The seed script is plain JS run as a subprocess (matching the repo's other
 // script specs). Its pure output is inspected via the `--dump-profiles` flag,
@@ -35,6 +37,7 @@ function run(args: string[], env: NodeJS.ProcessEnv) {
 interface Ledger {
   name: string;
   cashCap?: number;
+  priorSettings?: Record<string, { cashCap: number | false }>;
 }
 interface Transaction {
   type: string;
@@ -251,6 +254,23 @@ describe("seed-staging — data matches the Firebase schema", () => {
       dumpProfiles().active.budgetLedgerTransactions ?? {},
     ).flatMap((byTx) => Object.values(byTx).map((tx) => tx.date));
     expect(dates.some((date) => date.startsWith(month))).toBe(true);
+  });
+
+  it("seeds a ledger whose earlier days settle with a replaced cash cap", () => {
+    const profile = dumpProfiles().active;
+    const ledger = firebaseToBudgetLedger(
+      "car-maintenance",
+      profile.budgetLedgers?.["car-maintenance"],
+    );
+    const transactions = Object.entries(
+      profile.budgetLedgerTransactions?.["car-maintenance"] ?? {},
+    ).map(([id, tx]) =>
+      firebaseToBudgetLedgerTransaction(id, "car-maintenance", tx),
+    );
+    expect(calculateLedgerBalance({ ledger, transactions })).toEqual({
+      cashBalance: 70,
+      investmentBalance: 50,
+    });
   });
 
   it("seeds the active account's posture as a known value", () => {

@@ -40,6 +40,26 @@ export function calendarDayOf(date: Date): CalendarDay {
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
 }
 
+/** The calendar day UTC is on at `date`. */
+function utcCalendarDayOf(date: Date): CalendarDay {
+  return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}`;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Whether `day` is today somewhere on Earth at `now`: on or after the day in
+ * the furthest timezone behind UTC (UTC−12) and on or before the day in the
+ * furthest ahead (UTC+14). A server, which can't know the user's timezone,
+ * accepts the user's today with this.
+ */
+export function isTodaySomewhere(day: CalendarDay, now: Date): boolean {
+  return (
+    day >= utcCalendarDayOf(new Date(now.getTime() - 12 * HOUR_MS)) &&
+    day <= utcCalendarDayOf(new Date(now.getTime() + 14 * HOUR_MS))
+  );
+}
+
 /** Today in the local timezone. */
 export function todayCalendarDay(): CalendarDay {
   return calendarDayOf(new Date());

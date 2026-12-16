@@ -1,13 +1,15 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { compareLedgerTransactions } from "@/lib/ledgers/transaction-order";
 import { applyDepositSplit } from "@/lib/reconciliation/deposit-split";
 import { applyExpenseDeduction } from "@/lib/reconciliation/expense-deduction";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface LedgerBalanceInput {
-  cashCap: number | undefined;
+  /** The ledger's cash caps; each day settles with the cap in force on it. */
+  ledger: LedgerCashCaps;
   startingCashBalance?: number;
   startingInvestmentBalance?: number;
   transactions: BudgetLedgerTransaction[];
@@ -60,9 +62,10 @@ export function balanceCents(amount: number): number {
 
 /**
  * Settles one day's net on a ledger's cash and investment balances, each
- * rounded to whole cents. A positive net is deposited (repaying overspent
- * cash, filling cash to the cap, overflowing to investment); a negative net
- * is spent (from cash, then investment, then overspending cash); zero changes
+ * rounded to whole cents, with `cashCap` the cap in force that day
+ * (`cashCapOn`). A positive net is deposited (repaying overspent cash,
+ * filling cash to the cap, overflowing to investment); a negative net is
+ * spent (from cash, then investment, then overspending cash); zero changes
  * nothing.
  */
 export function settleLedgerDay(
@@ -101,12 +104,13 @@ export function isOverspent(cashBalance: number): boolean {
  * after today.
  *
  * A day that nets positive repays any negative cash, then fills the cash
- * portion up to the cash cap; any amount above the cap overflows into the
- * investment portion. A day that nets negative deducts from cash first, then
- * from investment; whatever is left makes the cash balance negative. So a
- * same-day deposit funds a same-day expense whatever order they were entered
- * in. The investment balance never goes below zero. Nothing is clamped, so
- * the total always equals deposits minus expenses.
+ * portion up to the cash cap in force that day (`cashCapOn`); any amount above
+ * the cap overflows into the investment portion, so changing the cap re-splits
+ * only the days from the change on. A day that nets negative deducts from cash
+ * first, then from investment; whatever is left makes the cash balance
+ * negative. So a same-day deposit funds a same-day expense whatever order
+ * they were entered in. The investment balance never goes below zero.
+ * Nothing is clamped, so the total always equals deposits minus expenses.
  *
  * @param startingCashBalance - Initial cash balance before settling
  *   transactions. Defaults to 0. Pass a non-zero value to continue from an
@@ -116,13 +120,14 @@ export function isOverspent(cashBalance: number): boolean {
  *   from an arbitrary balance, e.g. when chaining multi-period calculations.
  */
 export function calculateLedgerBalance({
-  cashCap,
+  ledger,
   startingCashBalance = 0,
   startingInvestmentBalance = 0,
   transactions,
 }: LedgerBalanceInput): LedgerBalanceResult {
   return groupLedgerDays(transactions).reduce<LedgerBalanceResult>(
-    (balance, day) => settleLedgerDay(balance, day.net, cashCap),
+    (balance, day) =>
+      settleLedgerDay(balance, day.net, cashCapOn(ledger, day.date)),
     {
       cashBalance: startingCashBalance,
       investmentBalance: startingInvestmentBalance,

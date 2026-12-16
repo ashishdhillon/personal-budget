@@ -72,3 +72,47 @@ describe("firebaseToBudgetLedger", () => {
     expect(result.cashCap).toBeUndefined();
   });
 });
+
+describe("ledger priorSettings", () => {
+  it("stores a recorded no-cap entry as false", () => {
+    const result = budgetLedgerToFirebase({
+      name: "Savings",
+      cashCap: 500,
+      priorSettings: { "2026-03-05": { cashCap: undefined } },
+    });
+    expect(result.priorSettings).toEqual({ "2026-03-05": { cashCap: false } });
+  });
+
+  it("stores no priorSettings when there are none", () => {
+    const result = budgetLedgerToFirebase({ name: "Savings", cashCap: 500 });
+    expect(result.priorSettings).toBeUndefined();
+  });
+
+  it("reads a stored false cap as no cap", () => {
+    const result = firebaseToBudgetLedger("ledger-1", {
+      name: "Savings",
+      cashCap: 500,
+      priorSettings: { "2026-03-05": { cashCap: false } },
+    });
+    expect(result.priorSettings).toEqual({
+      "2026-03-05": { cashCap: undefined },
+    });
+  });
+
+  it("reads a stored cap", () => {
+    const result = firebaseToBudgetLedger("ledger-1", {
+      name: "Savings",
+      cashCap: 500,
+      priorSettings: { "2026-03-05": { cashCap: 200 } },
+    });
+    expect(result.priorSettings).toEqual({ "2026-03-05": { cashCap: 200 } });
+  });
+
+  it("reads a ledger without priorSettings as never changed", () => {
+    const result = firebaseToBudgetLedger("ledger-1", {
+      name: "Savings",
+      cashCap: 500,
+    });
+    expect(result.priorSettings).toBeUndefined();
+  });
+});

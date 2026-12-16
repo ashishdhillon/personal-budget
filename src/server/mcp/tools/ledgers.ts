@@ -55,7 +55,8 @@ const createLedgerTool = defineTool({
 const updateLedgerTool = defineTool({
   name: "update_ledger",
   title: "Update ledger",
-  description: "Update a budget ledger's name and/or cash cap.",
+  description:
+    "Update a budget ledger's name and/or cash cap (null removes the cap). Changing cashCap requires changedOn, the user's today as a YYYY-MM-DD calendar day: the new cap applies from that day on, and earlier days keep the cap they had, so past cash and invested balances don't change.",
   inputSchema: updateSchema,
   scopes: [LEDGERS_WRITE],
   handler: async (ctx, { id, ...updates }) => {

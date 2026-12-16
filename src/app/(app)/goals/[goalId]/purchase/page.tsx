@@ -88,7 +88,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
 
   const ledgerName = budgetLedger.name;
   const { cashBalance: ledgerCashBalance } = calculateLedgerBalance({
-    cashCap: budgetLedger.cashCap,
+    ledger: budgetLedger,
     transactions,
   });
   const monthlyAllocation = computeMonthlyDepositRate(inflows, referenceDate);

@@ -1,5 +1,6 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { cashCapOn, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import {
   balanceCents,
   groupLedgerDays,
@@ -8,7 +9,8 @@ import {
 } from "@/lib/reconciliation/ledger-balance";
 
 export interface LedgerPeriodChangeInput {
-  cashCap: number | undefined;
+  /** The ledger's cash caps; each day settles with the cap in force on it. */
+  ledger: LedgerCashCaps;
   /** Whether a calendar day falls in the period, e.g. the current month. */
   inPeriod: (date: CalendarDay) => boolean;
   /** Every transaction of the ledger, not only the period's. */
@@ -36,7 +38,7 @@ export interface LedgerPeriodChange {
  * balance's settlement.
  */
 export function calculateLedgerPeriodChange({
-  cashCap,
+  ledger,
   inPeriod,
   transactions,
 }: LedgerPeriodChangeInput): LedgerPeriodChange {
@@ -44,7 +46,7 @@ export function calculateLedgerPeriodChange({
   let cashChange = 0;
   let investmentChange = 0;
   for (const day of groupLedgerDays(transactions)) {
-    const next = settleLedgerDay(balance, day.net, cashCap);
+    const next = settleLedgerDay(balance, day.net, cashCapOn(ledger, day.date));
     if (inPeriod(day.date)) {
       cashChange += next.cashBalance - balance.cashBalance;
       investmentChange += next.investmentBalance - balance.investmentBalance;

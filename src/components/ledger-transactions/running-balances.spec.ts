@@ -42,7 +42,7 @@ describe("computeRunningBalances", () => {
 
   it("ends on the ledger's total balance", () => {
     const { cashBalance, investmentBalance } = calculateLedgerBalance({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       transactions: overspent,
     });
     expect(computeRunningBalances(overspent).at(-1)?.runningBalance).toBe(

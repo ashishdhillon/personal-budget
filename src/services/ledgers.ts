@@ -1,3 +1,4 @@
+import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
 
@@ -37,7 +38,15 @@ export async function updateLedger(
 ): Promise<void> {
   await requestJson<{ ledger: BudgetLedger }>(
     `/api/ledgers/${encodeURIComponent(id)}`,
-    { method: "PATCH", body: JSON.stringify(data) },
+    {
+      method: "PATCH",
+      // A new cash cap applies from today, in the user's timezone, on.
+      body: JSON.stringify(
+        data.cashCap === undefined
+          ? data
+          : { ...data, changedOn: todayCalendarDay() },
+      ),
+    },
   );
 }
 

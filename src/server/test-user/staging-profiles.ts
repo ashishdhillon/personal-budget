@@ -20,7 +20,14 @@ export function buildProfiles() {
     new: {},
     active: {
       budgetLedgers: {
-        "car-maintenance": { name: "Car Maintenance", cashCap: 2000 },
+        // The cap was raised from $250 on Feb 1 (#750). January's $300
+        // deposit keeps the split it had then, $250 cash and $50 invested, so
+        // the ledger holds $70 cash and $50 invested after February's expense.
+        "car-maintenance": {
+          name: "Car Maintenance",
+          cashCap: 2000,
+          priorSettings: { "2026-02-01": { cashCap: 250 } },
+        },
         "emergency-fund": { name: "Emergency Fund" },
         "long-term": { name: "Long-term Savings", cashCap: 1000 },
       },

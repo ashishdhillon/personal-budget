@@ -10,6 +10,7 @@ export {
   calendarDaySchema,
   formatCalendarDay,
   isCalendarDay,
+  isTodaySomewhere,
   todayCalendarDay,
 } from "@/lib/calendar-day";
 export { dateTimeFormatter, monthYearFormatter } from "@/lib/dates/formatters";

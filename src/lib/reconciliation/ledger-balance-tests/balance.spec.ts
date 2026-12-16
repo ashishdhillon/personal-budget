@@ -43,7 +43,7 @@ function makeExpense(amount: number, daysAgo = 0): BudgetLedgerTransaction {
 describe("calculateLedgerBalance — no transactions", () => {
   it("returns zero balances when there are no transactions", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [],
     });
     expect(result.cashBalance).toBe(0);
@@ -54,7 +54,7 @@ describe("calculateLedgerBalance — no transactions", () => {
 describe("calculateLedgerBalance — deposits only", () => {
   it("accumulates deposits into cash when total is below the cap", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [makeDeposit(300), makeDeposit(200)],
     });
     expect(result.cashBalance).toBe(500);
@@ -63,7 +63,7 @@ describe("calculateLedgerBalance — deposits only", () => {
 
   it("fills cash to the cap and overflows the remainder into investment", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [makeDeposit(800), makeDeposit(400)],
     });
     expect(result.cashBalance).toBe(1000);
@@ -72,7 +72,7 @@ describe("calculateLedgerBalance — deposits only", () => {
 
   it("accumulates all deposits into cash when there is no cash cap", () => {
     const result = calculateLedgerBalance({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       transactions: [makeDeposit(500), makeDeposit(300)],
     });
     expect(result.cashBalance).toBe(800);
@@ -83,7 +83,7 @@ describe("calculateLedgerBalance — deposits only", () => {
 describe("calculateLedgerBalance — expenses only", () => {
   it("overspends cash when expenses are applied to a zero balance", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [makeExpense(200)],
     });
     expect(result).toEqual({ cashBalance: -200, investmentBalance: 0 });
@@ -93,7 +93,7 @@ describe("calculateLedgerBalance — expenses only", () => {
 describe("calculateLedgerBalance — optional starting balances", () => {
   it("starts from the provided startingCashBalance instead of zero", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 400,
       transactions: [],
     });
@@ -103,7 +103,7 @@ describe("calculateLedgerBalance — optional starting balances", () => {
 
   it("starts from the provided startingInvestmentBalance instead of zero", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingInvestmentBalance: 250,
       transactions: [],
     });
@@ -115,7 +115,7 @@ describe("calculateLedgerBalance — optional starting balances", () => {
     // Cash already 800 of 1000 cap; deposit 400 fills 200 to cash and 200 to investment.
     // Starting investment 100 + 200 overflow = 300.
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 800,
       startingInvestmentBalance: 100,
       transactions: [makeDeposit(400)],
@@ -127,7 +127,7 @@ describe("calculateLedgerBalance — optional starting balances", () => {
   it("deducts an expense from the starting cash balance", () => {
     // Starting cash 500; expense 200; no investment draw needed.
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 500,
       startingInvestmentBalance: 300,
       transactions: [makeExpense(200)],
@@ -140,7 +140,7 @@ describe("calculateLedgerBalance — optional starting balances", () => {
 describe("calculateLedgerBalance — mixed transactions", () => {
   it("deducts expenses from cash before investment", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [makeDeposit(1500, 3), makeExpense(300, 2)],
     });
     expect(result.cashBalance).toBe(700);
@@ -149,7 +149,7 @@ describe("calculateLedgerBalance — mixed transactions", () => {
 
   it("draws from investment when an expense exceeds the cash balance", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [makeDeposit(1500, 3), makeExpense(1200, 2)],
     });
     expect(result.cashBalance).toBe(0);
@@ -161,7 +161,7 @@ describe("calculateLedgerBalance — mixed transactions", () => {
     // With cap 1000: first 500 fills cash, then 500 of 800 fills cash to cap,
     // remaining 300 goes to investment.
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       transactions: [makeDeposit(800, 1), makeDeposit(500, 2)],
     });
     expect(result.cashBalance).toBe(1000);
@@ -199,7 +199,7 @@ describe("calculateLedgerBalance — timezones", () => {
     const originalTZ = process.env["TZ"];
     process.env["TZ"] = timeZone;
     try {
-      return calculateLedgerBalance({ cashCap: 50, transactions });
+      return calculateLedgerBalance({ ledger: { cashCap: 50 }, transactions });
     } finally {
       if (originalTZ === undefined) delete process.env["TZ"];
       else process.env["TZ"] = originalTZ;
@@ -221,7 +221,7 @@ describe("calculateLedgerBalance — timezones", () => {
 describe("calculateLedgerBalance — overspent ledgers", () => {
   it("spending $25 from an empty ledger leaves -$25 cash", () => {
     const result = calculateLedgerBalance({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       transactions: [makeExpense(25, 1)],
     });
     expect(result).toEqual({ cashBalance: -25, investmentBalance: 0 });
@@ -229,7 +229,7 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
 
   it("a $100 deposit the next day repays the $25 first", () => {
     const result = calculateLedgerBalance({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       transactions: [makeExpense(25, 1), makeDeposit(100, 0)],
     });
     expect(result).toEqual({ cashBalance: 75, investmentBalance: 0 });
@@ -237,7 +237,7 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
 
   it("spending $200 from $100 cash and $50 invested leaves -$50 cash", () => {
     const result = calculateLedgerBalance({
-      cashCap: 100,
+      ledger: { cashCap: 100 },
       transactions: [makeDeposit(150, 2), makeExpense(200, 1)],
     });
     expect(result).toEqual({ cashBalance: -50, investmentBalance: 0 });
@@ -245,7 +245,7 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
 
   it("a $250 deposit then repays, fills the cap and invests the rest", () => {
     const result = calculateLedgerBalance({
-      cashCap: 100,
+      ledger: { cashCap: 100 },
       transactions: [
         makeDeposit(150, 2),
         makeExpense(200, 1),
@@ -257,7 +257,7 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
 
   it("keeps the total equal to deposits minus expenses", () => {
     const result = calculateLedgerBalance({
-      cashCap: 100,
+      ledger: { cashCap: 100 },
       transactions: [
         makeExpense(30, 4),
         makeDeposit(150, 3),
@@ -272,7 +272,7 @@ describe("calculateLedgerBalance — overspent ledgers", () => {
 describe("calculateLedgerBalance — float dust", () => {
   it("leaves exactly zero cash after spending exactly what was deposited", () => {
     const result = calculateLedgerBalance({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       transactions: [
         makeDeposit(10.1, 3),
         makeDeposit(20.2, 2),

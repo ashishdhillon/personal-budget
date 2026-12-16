@@ -41,7 +41,7 @@ describe("calculateLedgerBalance — balances settle once per day", () => {
   // both on one day.
   function settle(expenseOrder: string, depositOrder: string) {
     return calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 1000,
       transactions: [
         makeExpense({ amount: 1200, order: expenseOrder }),
@@ -68,7 +68,7 @@ describe("calculateLedgerBalance — balances settle once per day", () => {
     // The $300 expense alone is more than the $100 cash, but the $400 deposit
     // the same day covers it: the day adds $100 to cash.
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 100,
       startingInvestmentBalance: 500,
       transactions: [
@@ -83,7 +83,7 @@ describe("calculateLedgerBalance — balances settle once per day", () => {
     // The day nets -$300 against $100 of cash, so $200 comes from investments.
     // Expense first would sell $300 and the deposit would then refill cash.
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 100,
       startingInvestmentBalance: 500,
       transactions: [
@@ -96,7 +96,7 @@ describe("calculateLedgerBalance — balances settle once per day", () => {
 
   it("changes nothing on a day that nets zero", () => {
     const result = calculateLedgerBalance({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       startingCashBalance: 100,
       startingInvestmentBalance: 500,
       transactions: [

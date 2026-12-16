@@ -47,7 +47,7 @@ export function LedgerSummaryCards({
     calendarDayMonth(date) === thisMonth;
   const thisMonthTx = transactions.filter((tx) => isThisMonth(tx.date));
   const { cashChange, investmentChange } = calculateLedgerPeriodChange({
-    cashCap: ledger?.cashCap,
+    ledger: ledger ?? {},
     inPeriod: isThisMonth,
     transactions,
   });

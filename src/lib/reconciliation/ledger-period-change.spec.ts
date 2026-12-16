@@ -39,7 +39,7 @@ const earlierDeposit = makeTransaction({
 describe("calculateLedgerPeriodChange", () => {
   it("reports deposit overflow past the cash cap as a buy", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 500,
+      ledger: { cashCap: 500 },
       inPeriod,
       transactions: [earlierDeposit, makeTransaction({ amount: 1500 })],
     });
@@ -48,7 +48,7 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("leaves a buy's overflow out of the cash change", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 600,
+      ledger: { cashCap: 600 },
       inPeriod,
       transactions: [earlierDeposit, makeTransaction({ amount: 1500 })],
     });
@@ -57,7 +57,7 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("reports an expense that draws on invested money as a sale", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 200,
+      ledger: { cashCap: 200 },
       inPeriod,
       transactions: [
         earlierDeposit,
@@ -72,7 +72,7 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("reports no movement when the period stays within cash", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       inPeriod,
       transactions: [
         earlierDeposit,
@@ -87,7 +87,7 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("ignores transactions outside the period", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 100,
+      ledger: { cashCap: 100 },
       inPeriod,
       transactions: [earlierDeposit],
     });
@@ -119,15 +119,15 @@ describe("calculateLedgerPeriodChange", () => {
       }),
     ];
     const start = calculateLedgerBalance({
-      cashCap: 400,
+      ledger: { cashCap: 400 },
       transactions: before,
     });
     const end = calculateLedgerBalance({
-      cashCap: 400,
+      ledger: { cashCap: 400 },
       transactions: [...before, ...during],
     });
     const change = calculateLedgerPeriodChange({
-      cashCap: 400,
+      ledger: { cashCap: 400 },
       inPeriod,
       transactions: [...before, ...during],
     });
@@ -141,7 +141,7 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("counts an overspend in the period as a fall in cash", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       inPeriod,
       transactions: [
         earlierDeposit,
@@ -156,7 +156,7 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("counts a deposit that repays overspent cash as a rise in cash", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: 1000,
+      ledger: { cashCap: 1000 },
       inPeriod,
       transactions: [
         makeTransaction({
@@ -175,7 +175,7 @@ describe("calculateLedgerPeriodChange", () => {
   // day, net to zero: no sale and no buy, whatever the entry order.
   function sameDayChange(expenseOrder: string, depositOrder: string) {
     return calculateLedgerPeriodChange({
-      cashCap: 500,
+      ledger: { cashCap: 500 },
       inPeriod,
       transactions: [
         earlierDeposit,
@@ -208,10 +208,26 @@ describe("calculateLedgerPeriodChange", () => {
 
   it("keeps every deposit in cash when the ledger has no cash cap", () => {
     const change = calculateLedgerPeriodChange({
-      cashCap: undefined,
+      ledger: { cashCap: undefined },
       inPeriod,
       transactions: [earlierDeposit, makeTransaction({ amount: 5000 })],
     });
     expect(change.investmentChange).toBe(0);
+  });
+});
+
+describe("calculateLedgerPeriodChange — a cash cap change applies going forward", () => {
+  it("keeps an earlier period's split when the cap changes after it", () => {
+    // November's $500 deposit settles under the $200 cap in force then.
+    expect(
+      calculateLedgerPeriodChange({
+        inPeriod: (date) => date < PERIOD_START,
+        ledger: {
+          cashCap: 1000,
+          priorSettings: { "2026-12-01": { cashCap: 200 } },
+        },
+        transactions: [earlierDeposit, makeTransaction({ amount: 300 })],
+      }),
+    ).toEqual({ cashChange: 200, investmentChange: 300 });
   });
 });

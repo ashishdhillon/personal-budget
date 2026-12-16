@@ -1,8 +1,10 @@
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 
 export interface MonthlyInvestmentTargetInput {
-  cashCap: number | undefined;
+  /** The ledger's cash caps; each day settles with the cap in force on it. */
+  ledger: LedgerCashCaps;
   startingCashBalance: number;
   startingInvestmentBalance: number;
   transactions: BudgetLedgerTransaction[];
@@ -29,13 +31,13 @@ export interface MonthlyInvestmentTargetResult {
  * investment portion.
  */
 export function calculateMonthlyInvestmentTarget({
-  cashCap,
+  ledger,
   startingCashBalance,
   startingInvestmentBalance,
   transactions,
 }: MonthlyInvestmentTargetInput): MonthlyInvestmentTargetResult {
   const { investmentBalance } = calculateLedgerBalance({
-    cashCap,
+    ledger,
     startingCashBalance,
     startingInvestmentBalance,
     transactions,

@@ -1,5 +1,6 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { SavingsGoalSettings } from "@/lib/firebase/schema/savings-goals";
+import { settingsInForceOn, withPriorSettings } from "@/lib/settings-history";
 
 /** A goal, stored or not, with the settings that steer its funding. */
 interface GoalWithSettings extends SavingsGoalSettings {
@@ -15,12 +16,11 @@ export function goalSettingsOn(
   goal: GoalWithSettings,
   day: CalendarDay,
 ): SavingsGoalSettings {
-  const changedAfter = Object.keys(goal.priorSettings ?? {})
-    .filter((changedOn) => changedOn > day)
-    .sort()[0];
-  const prior =
-    changedAfter === undefined ? undefined : goal.priorSettings?.[changedAfter];
-  return prior ?? { priority: goal.priority, targetAmount: goal.targetAmount };
+  return settingsInForceOn(
+    { priority: goal.priority, targetAmount: goal.targetAmount },
+    goal.priorSettings,
+    day,
+  );
 }
 
 /**
@@ -42,15 +42,12 @@ export function withSettingsRecorded<T extends GoalWithSettings>(
   ) {
     return after;
   }
-  const history = after.priorSettings ?? {};
   return {
     ...after,
-    priorSettings: {
-      ...history,
-      [day]: history[day] ?? {
-        priority: before.priority,
-        targetAmount: before.targetAmount,
-      },
-    },
+    priorSettings: withPriorSettings(
+      after.priorSettings,
+      { priority: before.priority, targetAmount: before.targetAmount },
+      day,
+    ),
   };
 }
