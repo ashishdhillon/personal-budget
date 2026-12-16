@@ -18,6 +18,7 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
+import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
@@ -201,6 +202,9 @@ export function LedgerDetailView({
                       savingsGoals.map((goal) => [goal.id, goal.name]),
                     )
                   : undefined
+              }
+              cashCapChanges={
+                ledger === undefined ? undefined : cashCapChanges(ledger)
               }
               ledgerName={ledger?.name ?? ""}
               transactions={transactions}

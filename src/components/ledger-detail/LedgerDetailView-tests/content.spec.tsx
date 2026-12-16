@@ -8,7 +8,9 @@ import {
   makeGoal,
   makeLedger,
   makeSimpleLedger,
+  makeTransaction,
 } from "@/components/ledger-detail/LedgerDetailView-tests/fixtures";
+import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 
 afterEach(cleanup);
 
@@ -187,6 +189,26 @@ describe("LedgerDetailView — content", () => {
       );
       expect(
         screen.getByText(LEDGER_DETAIL_COPY.splitSectionTitle),
+      ).toBeDefined();
+    });
+  });
+
+  describe("transaction history", () => {
+    it("shows the ledger's cash cap changes", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger({
+            cashCap: 2000,
+            priorSettings: { "2026-05-01": { cashCap: 250 } },
+          })}
+          transactions={[makeTransaction()]}
+        />,
+      );
+      expect(
+        screen.getByText(
+          LEDGER_TRANSACTION_LIST_COPY.cashCapChanged("$2,000.00"),
+        ),
       ).toBeDefined();
     });
   });

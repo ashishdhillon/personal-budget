@@ -1,21 +1,22 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { CashCapChangeRow } from "@/components/ledger-transactions/CashCapChangeRow";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
-import { LedgerTransactionGoalNote } from "@/components/ledger-transactions/LedgerTransactionGoalNote";
+import { withCashCapChanges } from "@/components/ledger-transactions/history-rows";
+import {
+  LedgerTransactionRow,
+  type LedgerTransactionRowData,
+} from "@/components/ledger-transactions/LedgerTransactionRow";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { formatCurrency } from "@/lib/formatters";
+import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
-import { cn } from "@/lib/utils";
 
 export interface LedgerTransactionListViewProps {
   /**
@@ -23,6 +24,8 @@ export interface LedgerTransactionListViewProps {
    * until the goals have loaded: a goal missing from it is taken as deleted.
    */
   goalNames?: Partial<Record<string, string>>;
+  /** The ledger's cash cap changes in day order, each shown as a row on its day. */
+  cashCapChanges?: CashCapChange[];
   ledgerName: string;
   transactions: BudgetLedgerTransaction[];
   isLoading: boolean;
@@ -32,8 +35,12 @@ export interface LedgerTransactionListViewProps {
   onEditTransaction?: (transaction: BudgetLedgerTransaction) => void;
 }
 
+/** Date, type, description, amount, balance and actions. */
+const COLUMN_COUNT = 6;
+
 export function LedgerTransactionListView({
   goalNames,
+  cashCapChanges = [],
   ledgerName,
   transactions,
   isLoading,
@@ -42,7 +49,9 @@ export function LedgerTransactionListView({
   onDeleteTransaction,
   onEditTransaction,
 }: LedgerTransactionListViewProps) {
-  const rows = computeRunningBalances(transactions).map((tx) => ({
+  const rows: LedgerTransactionRowData[] = computeRunningBalances(
+    transactions,
+  ).map((tx) => ({
     ...tx,
     // Half of a moved goal's funding transfer: read-only, so the two halves
     // never come apart.
@@ -59,10 +68,10 @@ export function LedgerTransactionListView({
           },
   }));
   // Kept once the dialog closes, so its text holds while it animates out.
-  const [deleteTarget, setDeleteTarget] = useState<(typeof rows)[number]>();
+  const [deleteTarget, setDeleteTarget] = useState<LedgerTransactionRowData>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  function handleDeleteClick(row: (typeof rows)[number]) {
+  function handleDeleteClick(row: LedgerTransactionRowData) {
     setDeleteTarget(row);
     setIsDeleteOpen(true);
   }
@@ -140,76 +149,22 @@ export function LedgerTransactionListView({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((tx) => (
-                  <tr key={tx.id} className="border-b last:border-b-0">
-                    <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-foreground">
-                      {formatCalendarDay(tx.date)}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-sm">
-                      {tx.type === BudgetLedgerTransactionType.Deposit
-                        ? LEDGER_TRANSACTION_LIST_COPY.typeDeposit
-                        : LEDGER_TRANSACTION_LIST_COPY.typeExpense}
-                    </td>
-                    <td className="w-full px-4 py-3 text-sm wrap-anywhere">
-                      {tx.description}
-                      {tx.notes !== undefined && (
-                        <p className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">
-                          {tx.notes}
-                        </p>
-                      )}
-                      <LedgerTransactionGoalNote
-                        isGoalTransfer={tx.isGoalTransfer}
-                        goalLink={tx.goalLink}
-                      />
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-sm">
-                      {formatCurrency(
-                        tx.type === BudgetLedgerTransactionType.Expense
-                          ? -tx.amount
-                          : tx.amount,
-                      )}
-                    </td>
-                    <td
-                      className={cn(
-                        "whitespace-nowrap px-4 py-3 text-right font-mono text-sm",
-                        tx.runningBalance < 0 && "text-destructive",
-                      )}
-                    >
-                      {formatCurrency(tx.runningBalance)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {!tx.isGoalTransfer && (
-                        <div className="flex items-center justify-end gap-1">
-                          {onEditTransaction !== undefined && (
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={`${LEDGER_TRANSACTION_LIST_COPY.editButtonLabel}: ${tx.description}`}
-                              onClick={() => {
-                                onEditTransaction(tx);
-                              }}
-                            >
-                              <Pencil aria-hidden="true" className="size-4" />
-                            </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={`${LEDGER_TRANSACTION_LIST_COPY.deleteButtonLabel}: ${tx.description}`}
-                            onClick={() => {
-                              handleDeleteClick(tx);
-                            }}
-                          >
-                            <Trash2
-                              aria-hidden="true"
-                              className="size-4 text-destructive"
-                            />
-                          </Button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {withCashCapChanges(rows, cashCapChanges).map((row) =>
+                  row.kind === "cashCapChange" ? (
+                    <CashCapChangeRow
+                      key={`cash-cap-${row.change.day}`}
+                      change={row.change}
+                      columnCount={COLUMN_COUNT}
+                    />
+                  ) : (
+                    <LedgerTransactionRow
+                      key={row.transaction.id}
+                      transaction={row.transaction}
+                      onDelete={handleDeleteClick}
+                      onEdit={onEditTransaction}
+                    />
+                  ),
+                )}
               </tbody>
             </table>
           </div>

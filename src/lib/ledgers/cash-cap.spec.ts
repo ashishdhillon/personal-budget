@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   cashCapBefore,
   cashCapChangeDay,
+  cashCapChanges,
   cashCapOn,
   withCashCapRecorded,
 } from "@/lib/ledgers/cash-cap";
@@ -112,5 +113,70 @@ describe("cashCapChangeDay", () => {
 
   it("moves a change dated earlier to the latest recorded change", () => {
     expect(cashCapChangeDay(ledger, "2026-03-06")).toBe("2026-03-08");
+  });
+});
+
+describe("cashCapChanges", () => {
+  it("lists each change with the cap it set and the cap it replaced", () => {
+    expect(cashCapChanges(ledger)).toEqual([
+      {
+        day: "2026-03-05",
+        kind: "changed",
+        cashCap: 250,
+        previousCashCap: 100,
+      },
+      {
+        day: "2026-03-08",
+        kind: "changed",
+        cashCap: 600,
+        previousCashCap: 250,
+      },
+    ]);
+  });
+
+  it("leaves out a day whose changes cancel out", () => {
+    expect(
+      cashCapChanges({
+        cashCap: 300,
+        priorSettings: {
+          "2026-04-02": { cashCap: 300 },
+          "2026-04-03": { cashCap: 300 },
+        },
+      }),
+    ).toEqual([]);
+  });
+
+  it("lists a cap added to a ledger that had none", () => {
+    expect(
+      cashCapChanges({
+        cashCap: 300,
+        priorSettings: { "2026-04-02": { cashCap: undefined } },
+      }),
+    ).toEqual([{ day: "2026-04-02", kind: "set", cashCap: 300 }]);
+  });
+
+  it("lists a removed cap", () => {
+    expect(
+      cashCapChanges({
+        cashCap: undefined,
+        priorSettings: { "2026-04-02": { cashCap: 300 } },
+      }),
+    ).toEqual([{ day: "2026-04-02", kind: "removed", previousCashCap: 300 }]);
+  });
+
+  it("lists changes in day order whatever order the keys are stored in", () => {
+    expect(
+      cashCapChanges({
+        cashCap: 600,
+        priorSettings: {
+          "2026-03-08": { cashCap: 250 },
+          "2026-03-05": { cashCap: 100 },
+        },
+      }).map((change) => change.day),
+    ).toEqual(["2026-03-05", "2026-03-08"]);
+  });
+
+  it("lists nothing for a ledger without history", () => {
+    expect(cashCapChanges({ cashCap: 600 })).toEqual([]);
   });
 });
