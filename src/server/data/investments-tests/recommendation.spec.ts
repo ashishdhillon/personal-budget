@@ -104,6 +104,32 @@ describe("getInvestmentsSummary — recommendation", () => {
         posture: Posture.Balanced,
         rule: "balancedBuy",
       },
+      tradeByPosture: {
+        [Posture.Aggressive]: 200,
+        [Posture.Balanced]: 120,
+        [Posture.Conservative]: 120,
+      },
+    });
+  });
+
+  // At $1,500 the fund started $500 ahead, $300 more than this month's buy.
+  it("works out the trade each posture would recommend", async () => {
+    storeEntries("2026-12", { holdingBalances: { fund: 1500 } });
+    expect(await recommendation()).toMatchObject({
+      tradeByPosture: {
+        [Posture.Aggressive]: 200,
+        [Posture.Balanced]: 0,
+        [Posture.Conservative]: -300,
+      },
+    });
+  });
+
+  it("previews the same trade for the chosen posture as it recommends", async () => {
+    storeEntries("2026-12", { holdingBalances: { fund: 1500 } });
+    stored["users/uid-1/settings/reconciliationPosture"] = "conservative";
+    expect(await recommendation()).toMatchObject({
+      recommendedAmount: -300,
+      tradeByPosture: { [Posture.Conservative]: -300 },
     });
   });
 

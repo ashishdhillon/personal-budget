@@ -123,6 +123,11 @@ export function InvestmentsView({
           isSaving={isSavingPosture}
           onPostureChange={onPostureChange}
           posture={posture}
+          tradeByPosture={
+            hasLedgers && !("missing" in recommendation)
+              ? recommendation.tradeByPosture
+              : undefined
+          }
         />
       )}
 

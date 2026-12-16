@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import { POSTURE_CARD_COPY } from "@/components/investments/copy";
+import { tradeHeadline } from "@/components/investments/trade-headline";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -15,6 +16,11 @@ export interface PostureCardProps {
   isSaving?: boolean;
   onPostureChange: (posture: Posture) => void;
   posture: Posture;
+  /**
+   * What each posture would recommend this month, shown beside its option.
+   * Absent while the month has no recommendation.
+   */
+  tradeByPosture?: Record<Posture, number>;
 }
 
 const POSTURES: Record<
@@ -55,6 +61,7 @@ export function PostureCard({
   isSaving = false,
   onPostureChange,
   posture,
+  tradeByPosture,
 }: PostureCardProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const optionsId = useId();
@@ -87,23 +94,37 @@ export function PostureCard({
         <ul id={optionsId} hidden={!isExpanded} className="flex flex-col gap-3">
           {POSTURE_ORDER.map((value) => (
             <li key={value} className="flex flex-col items-start gap-1">
-              <Button
-                type="button"
-                size="sm"
-                variant={value === posture ? "default" : "outline"}
-                aria-describedby={`posture-${value}-description`}
-                aria-pressed={value === posture}
-                className="aria-disabled:opacity-50"
-                disabled={isSaving}
-                focusableWhenDisabled
-                onClick={() => {
-                  if (value !== posture) onPostureChange(value);
-                }}
-              >
-                {POSTURES[value].label}
-              </Button>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={value === posture ? "default" : "outline"}
+                  aria-describedby={
+                    tradeByPosture === undefined
+                      ? `${optionsId}-${value}-description`
+                      : `${optionsId}-${value}-trade ${optionsId}-${value}-description`
+                  }
+                  aria-pressed={value === posture}
+                  className="aria-disabled:opacity-50"
+                  disabled={isSaving}
+                  focusableWhenDisabled
+                  onClick={() => {
+                    if (value !== posture) onPostureChange(value);
+                  }}
+                >
+                  {POSTURES[value].label}
+                </Button>
+                {tradeByPosture !== undefined && (
+                  <span
+                    id={`${optionsId}-${value}-trade`}
+                    className="text-sm font-medium tabular-nums"
+                  >
+                    {tradeHeadline(tradeByPosture[value])}
+                  </span>
+                )}
+              </div>
               <p
-                id={`posture-${value}-description`}
+                id={`${optionsId}-${value}-description`}
                 className="text-xs text-muted-foreground"
               >
                 {POSTURES[value].description}

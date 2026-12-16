@@ -29,6 +29,18 @@ export const Expanded: Story = {
   args: { defaultExpanded: true, posture: Posture.Balanced },
 };
 
+export const ExpandedWithTrades: Story = {
+  args: {
+    defaultExpanded: true,
+    posture: Posture.Balanced,
+    tradeByPosture: {
+      [Posture.Aggressive]: 500,
+      [Posture.Balanced]: 0,
+      [Posture.Conservative]: -200,
+    },
+  },
+};
+
 export const Saving: Story = {
   args: { defaultExpanded: true, isSaving: true, posture: Posture.Balanced },
 };

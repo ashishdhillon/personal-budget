@@ -1,5 +1,5 @@
-import type {
-  InvestmentAccount,
+import {
+  type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
@@ -15,6 +15,8 @@ export interface InvestmentsSummaryInput {
   ledgerFigures: LedgerMonthFigures[];
   /** The month's outcome, derived from its stored entries and today's setup. */
   outcome: Pick<ReconciliationOutcome, "holdingsNeeded" | "result">;
+  /** The trade the month would recommend under each posture. */
+  tradeByPosture?: Record<Posture, number>;
 }
 
 /**
@@ -42,6 +44,11 @@ export interface Recommendation {
   recommendedAmount: number;
   /** The figures the trade was worked out from. */
   trade: TradeBreakdown | undefined;
+  /**
+   * What each posture would recommend this month: to buy (+) or to sell (−),
+   * to preview before choosing one.
+   */
+  tradeByPosture?: Record<Posture, number>;
 }
 
 export interface InvestmentsSummary {
@@ -74,6 +81,7 @@ export function computeInvestmentsSummary({
   hasCashAccounts,
   ledgerFigures,
   outcome: { holdingsNeeded, result },
+  tradeByPosture,
 }: InvestmentsSummaryInput): InvestmentsSummary {
   const sum = (values: number[]) =>
     toCents(values.reduce((total, value) => total + value, 0));
@@ -108,6 +116,17 @@ export function computeInvestmentsSummary({
             ),
             recommendedAmount: toCents(result.recommendedInvestment),
             trade: result.trade,
+            ...(tradeByPosture && {
+              tradeByPosture: {
+                [Posture.Aggressive]: toCents(
+                  tradeByPosture[Posture.Aggressive],
+                ),
+                [Posture.Balanced]: toCents(tradeByPosture[Posture.Balanced]),
+                [Posture.Conservative]: toCents(
+                  tradeByPosture[Posture.Conservative],
+                ),
+              },
+            }),
           },
     sellsTotal: sum(targets.filter((t) => t < 0).map((t) => -t)),
     totalInvested: sum(ledgerFigures.map((f) => f.investmentBalance)),

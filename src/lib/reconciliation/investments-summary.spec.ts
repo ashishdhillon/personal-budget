@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
   makeLedgerMonthFigures,
@@ -127,5 +128,36 @@ describe("computeInvestmentsSummary — recommendation", () => {
         }),
       ),
     ).toMatchObject({ holdingSplit: [] });
+  });
+
+  it("rounds each posture's trade to the cent", () => {
+    expect(
+      summaryOf({
+        outcome: { holdingsNeeded: false, result: makeReconciliationResult() },
+        tradeByPosture: {
+          [Posture.Aggressive]: 200.004,
+          [Posture.Balanced]: 0,
+          [Posture.Conservative]: -299.996,
+        },
+      }).recommendation,
+    ).toMatchObject({
+      tradeByPosture: {
+        [Posture.Aggressive]: 200,
+        [Posture.Balanced]: 0,
+        [Posture.Conservative]: -300,
+      },
+    });
+  });
+
+  it("leaves out each posture's trade while the month has no result", () => {
+    expect(
+      summaryOf({
+        tradeByPosture: {
+          [Posture.Aggressive]: 200,
+          [Posture.Balanced]: 0,
+          [Posture.Conservative]: -300,
+        },
+      }).recommendation,
+    ).toEqual({ missing: "balances" });
   });
 });

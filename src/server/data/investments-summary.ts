@@ -29,6 +29,7 @@ export async function getInvestmentsSummary(
     ledgerFigures,
     outcome,
     posture,
+    tradeByPosture,
   } = derived;
   return {
     accounts,
@@ -40,6 +41,7 @@ export async function getInvestmentsSummary(
       hasCashAccounts,
       ledgerFigures,
       outcome,
+      tradeByPosture,
     }),
   };
 }

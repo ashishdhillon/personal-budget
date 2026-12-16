@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { POSTURE_CARD_COPY } from "@/components/investments/copy";
+import {
+  POSTURE_CARD_COPY,
+  RECOMMENDATION_CARD_COPY,
+} from "@/components/investments/copy";
 import { PostureCard } from "@/components/investments/PostureCard";
 import { Posture } from "@/lib/firebase/schema/investments";
 
@@ -196,5 +199,49 @@ describe("PostureCard — choosing a posture", () => {
     // happy-dom keeps focus on natively disabled buttons; browsers drop it.
     expect(aggressive.hasAttribute("disabled")).toBe(false);
     expect(document.activeElement).toBe(aggressive);
+  });
+});
+
+describe("PostureCard — previewing each posture's trade", () => {
+  const tradeByPosture = {
+    [Posture.Aggressive]: 500,
+    [Posture.Balanced]: 0,
+    [Posture.Conservative]: -200,
+  };
+
+  it.each([
+    [
+      POSTURE_CARD_COPY.postureAggressive,
+      RECOMMENDATION_CARD_COPY.buy("$500.00"),
+    ],
+    [POSTURE_CARD_COPY.postureBalanced, RECOMMENDATION_CARD_COPY.hold],
+    [
+      POSTURE_CARD_COPY.postureConservative,
+      RECOMMENDATION_CARD_COPY.sell("$200.00"),
+    ],
+  ])("shows the trade %s would recommend", (label, trade) => {
+    render(
+      <PostureCard
+        defaultExpanded
+        onPostureChange={vi.fn()}
+        posture={Posture.Balanced}
+        tradeByPosture={tradeByPosture}
+      />,
+    );
+    const [tradeId] = (
+      option(label).getAttribute("aria-describedby") ?? ""
+    ).split(" ");
+    expect(document.getElementById(tradeId ?? "")?.textContent).toBe(trade);
+  });
+
+  it("shows no trades without a recommendation", () => {
+    render(
+      <PostureCard
+        defaultExpanded
+        onPostureChange={vi.fn()}
+        posture={Posture.Balanced}
+      />,
+    );
+    expect(screen.queryByText(RECOMMENDATION_CARD_COPY.hold)).toBeNull();
   });
 });

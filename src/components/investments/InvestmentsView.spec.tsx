@@ -156,6 +156,46 @@ describe("InvestmentsView — balances missing", () => {
   });
 });
 
+describe("InvestmentsView — previewing each posture's trade", () => {
+  const tradeByPosture = {
+    [Posture.Aggressive]: 640,
+    [Posture.Balanced]: 330,
+    [Posture.Conservative]: -75,
+  };
+  const summary = makeInvestmentsSummary({
+    recommendation: makeRecommendation({ tradeByPosture }),
+  });
+
+  it("shows each posture's trade in the posture picker", () => {
+    render(<InvestmentsView {...makeProps({ summary })} />);
+    expect(
+      screen.getByText(RECOMMENDATION_CARD_COPY.buy("$640.00")),
+    ).toBeDefined();
+  });
+
+  it("shows no trades while balances are missing", () => {
+    render(
+      <InvestmentsView
+        {...makeProps({
+          summary: makeInvestmentsSummary({
+            recommendation: { missing: "balances" },
+          }),
+        })}
+      />,
+    );
+    expect(
+      screen.queryByText(RECOMMENDATION_CARD_COPY.buy("$640.00")),
+    ).toBeNull();
+  });
+
+  it("shows no trades without ledgers", () => {
+    render(<InvestmentsView {...makeProps({ ledgerFigures: [], summary })} />);
+    expect(
+      screen.queryByText(RECOMMENDATION_CARD_COPY.buy("$640.00")),
+    ).toBeNull();
+  });
+});
+
 describe("InvestmentsView — current allocation", () => {
   it("works out current shares from the stored holding balances", () => {
     render(

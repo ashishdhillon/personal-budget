@@ -59,6 +59,12 @@ const completeSummary = makeInvestmentsSummary({
     ],
     // The ledgers net out to a $330 buy: $450 bought, $120 sold.
     trade: makeTradeBreakdown({ ledgerTarget: 330, margin: 0 }),
+    // Nothing is ahead or behind, so every posture buys what the ledgers ask.
+    tradeByPosture: {
+      [Posture.Aggressive]: 330,
+      [Posture.Balanced]: 330,
+      [Posture.Conservative]: 330,
+    },
   }),
   totalInvested: 8550,
 });
