@@ -5,11 +5,9 @@ import { useState } from "react";
 
 import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
 import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
+import { PurchaseDetailsFields } from "@/components/goal-purchase/PurchaseDetailsFields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   type CalendarDay,
   isCalendarDay,
@@ -32,6 +30,12 @@ export interface GoalPurchaseFormProps {
    * field follows it until the user types an amount of their own.
    */
   defaultAmount: number;
+  /**
+   * A purchase to fill the form with, such as one cancelled by reopening its
+   * goal. Its amount counts as the user's own: it no longer follows
+   * `defaultAmount`.
+   */
+  initial?: PurchaseFormData;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
   ledgerName: string;
@@ -46,6 +50,7 @@ export interface GoalPurchaseFormProps {
 export function GoalPurchaseForm({
   closesGoal = false,
   defaultAmount,
+  initial,
   ledgerCashBalance,
   ledgerName,
   onSubmit,
@@ -54,12 +59,20 @@ export function GoalPurchaseForm({
   // `undefined` until the user types: the field then follows `defaultAmount`,
   // which changes as the goal's target or purchases do. A blank start counts
   // as typed, so it stays blank.
-  const [typedAmount, setTypedAmount] = useState(startBlank ? "" : undefined);
+  const [typedAmount, setTypedAmount] = useState(
+    initial !== undefined
+      ? String(initial.amount)
+      : startBlank
+        ? ""
+        : undefined,
+  );
   const amountStr =
     typedAmount ?? (defaultAmount > 0 ? String(defaultAmount) : "");
-  const [dateStr, setDateStr] = useState(todayCalendarDay);
-  const [description, setDescription] = useState("");
-  const [notes, setNotes] = useState("");
+  const [dateStr, setDateStr] = useState(
+    () => initial?.date ?? todayCalendarDay(),
+  );
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [amountError, setAmountError] = useState<string | undefined>();
   const [dateError, setDateError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -129,62 +142,18 @@ export function GoalPurchaseForm({
             value={amountStr}
           />
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="purchase-date">
-              {GOAL_PURCHASE_FORM_COPY.dateLabel}
-            </Label>
-            <Input
-              id="purchase-date"
-              type="date"
-              value={dateStr}
-              onChange={(e) => {
-                setDateStr(e.target.value);
-                setDateError(undefined);
-              }}
-              aria-invalid={dateError !== undefined}
-              aria-describedby={
-                dateError !== undefined ? "purchase-date-error" : undefined
-              }
-            />
-            {dateError !== undefined && (
-              <p
-                id="purchase-date-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {dateError}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="purchase-summary">
-              {GOAL_PURCHASE_FORM_COPY.summaryLabel}
-            </Label>
-            <Input
-              id="purchase-summary"
-              placeholder={GOAL_PURCHASE_FORM_COPY.summaryPlaceholder}
-              value={description}
-              onChange={(e) => {
-                setDescription(e.target.value);
-              }}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="purchase-notes">
-              {GOAL_PURCHASE_FORM_COPY.notesLabel}
-            </Label>
-            <Textarea
-              id="purchase-notes"
-              rows={4}
-              placeholder={GOAL_PURCHASE_FORM_COPY.notesPlaceholder}
-              value={notes}
-              onChange={(e) => {
-                setNotes(e.target.value);
-              }}
-            />
-          </div>
+          <PurchaseDetailsFields
+            date={dateStr}
+            dateError={dateError}
+            description={description}
+            notes={notes}
+            onDateChange={(date) => {
+              setDateStr(date);
+              setDateError(undefined);
+            }}
+            onDescriptionChange={setDescription}
+            onNotesChange={setNotes}
+          />
 
           {closesGoal && (
             <p className="text-xs text-muted-foreground">

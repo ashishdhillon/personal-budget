@@ -41,6 +41,22 @@ export const AfterAPurchase: Story = {
   },
 };
 
+export const FilledFromCancelledPurchase: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    ledgerName: "Fun",
+    defaultAmount: 150,
+    initial: {
+      amount: 145,
+      date: "2026-02-21",
+      description: "Front row",
+      notes: "Gate B",
+    },
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSubmit: () => {},
+  },
+};
+
 export const NotEnoughCash: Story = {
   args: {
     ledgerCashBalance: 500,

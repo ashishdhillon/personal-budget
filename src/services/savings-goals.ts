@@ -17,7 +17,11 @@ import {
   isGoalDeleted,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { withSettingsRecorded } from "@/lib/goal-settings";
+import {
+  type LedgerGoalsChange,
+  rewriteLedgerGoals,
+  type StoredLedgerGoals,
+} from "@/lib/goal-ledger-rewrite";
 
 function db() {
   return getDatabase(getClientApp());
@@ -81,57 +85,12 @@ export async function updateSavingsGoal(
   if (!saved) throw new Error(`Savings goal ${id} no longer exists`);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 /**
- * A goal as `goal` says, over what was stored for it, so fields this version
- * of the app does not know are kept. The optional fields the app owns are
- * taken from `goal` alone, so clearing one (reopening clears `closedAt`)
- * removes it.
- */
-function overStoredGoal(
-  stored: unknown,
-  goal: BudgetLedgerSavingsGoal,
-): Record<string, unknown> {
-  const written = budgetLedgerSavingsGoalToFirebase(goal);
-  const base: Record<string, unknown> = isRecord(stored) ? { ...stored } : {};
-  const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
-  delete base["closedAt"];
-  delete base["closedPeriods"];
-  delete base["deletedAt"];
-  delete base["movedGoalId"];
-  delete base["priorSettings"];
-  // Funding is derived now; drop what older versions stored.
-  delete base["fundedAmount"];
-  delete base["purchases"];
-  return {
-    ...base,
-    ...written,
-    ...(written.purchases !== undefined
-      ? {
-          purchases: Object.fromEntries(
-            Object.entries(written.purchases).map(([id, purchase]) => [
-              id,
-              {
-                ...(isRecord(priorPurchases[id]) ? priorPurchases[id] : {}),
-                ...purchase,
-              },
-            ]),
-          ),
-        }
-      : {}),
-  };
-}
-
-/**
- * Rewrites a ledger's goals in one transaction: `change` gets every goal of
- * the ledger as stored and returns them all as they should be, or `undefined`
- * to leave them untouched. A changed target or priority applies from today
- * on: the settings it replaces are kept for the days before
- * (`withSettingsRecorded`). A stored goal the app cannot read is left as it
- * is, and never given to `change`, unless it is `removedId`.
+ * Rewrites a ledger's goals in one transaction (`rewriteLedgerGoals`):
+ * `change` gets every goal of the ledger as stored and returns them all as
+ * they should be, or `undefined` to leave them untouched. A changed target or
+ * priority applies from today on. A stored goal the app cannot read is left
+ * as it is, and never given to `change`, unless it is `removedId`.
  *
  * @returns Whether a change was saved: false when `change` declined, or when
  *   the ledger has no goals.
@@ -139,46 +98,23 @@ function overStoredGoal(
 export async function changeLedgerGoals(
   uid: string,
   ledgerId: string,
-  change: (
-    goals: BudgetLedgerSavingsGoal[],
-  ) => BudgetLedgerSavingsGoal[] | undefined,
+  change: LedgerGoalsChange,
   removedId?: string,
 ): Promise<boolean> {
   const result = await runTransaction(
     savingsGoalsRef(uid, ledgerId),
-    (current) => {
+    (current: StoredLedgerGoals | null) =>
       // A null may only mean nothing is cached yet: writing it back makes
       // Firebase retry with the stored goals.
-      if (current === null) return current;
-      const stored = current as Record<string, unknown>;
-      const goals: BudgetLedgerSavingsGoal[] = [];
-      const unreadable: Record<string, unknown> = {};
-      for (const [goalId, entry] of Object.entries(stored)) {
-        try {
-          goals.push(
-            firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry),
-          );
-        } catch {
-          if (goalId !== removedId) unreadable[goalId] = entry;
-        }
-      }
-      const next = change(goals);
-      if (next === undefined) return undefined;
-      const before = new Map(goals.map((goal) => [goal.id, goal]));
-      const today = todayCalendarDay();
-      return {
-        ...unreadable,
-        ...Object.fromEntries(
-          next.map((goal) => [
-            goal.id,
-            overStoredGoal(
-              stored[goal.id],
-              withSettingsRecorded(before.get(goal.id), goal, today),
-            ),
-          ]),
-        ),
-      };
-    },
+      current === null
+        ? current
+        : rewriteLedgerGoals(
+            current,
+            ledgerId,
+            change,
+            todayCalendarDay(),
+            removedId,
+          ),
   );
   return result.committed && result.snapshot.exists();
 }

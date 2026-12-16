@@ -20,6 +20,7 @@ import type {
   BudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
+import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
 
 type StoredGoals = Record<string, FirebaseBudgetLedgerSavingsGoal>;
@@ -112,27 +113,142 @@ describe("closeGoal refused", () => {
 });
 
 describe("reopenGoal", () => {
+  type UserUpdater = (current: unknown) => StoredUserData | null | undefined;
+
+  function userUpdater(): UserUpdater {
+    const call = vi.mocked(runTransaction).mock.calls[0];
+    if (call === undefined) throw new Error("runTransaction was not called");
+    return call[1] as UserUpdater;
+  }
+
+  const singleGoal: BudgetLedgerSavingsGoal = {
+    ...goal,
+    kind: "single",
+    closedAt: "2026-03-09",
+    purchases: [
+      { id: "p", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
+    ],
+  };
+
+  const closedSingle: StoredUserData = {
+    budgetLedgerSavingsGoals: {
+      "ledger-1": stored({
+        kind: "single",
+        closedAt: "2026-03-09",
+        purchases: {
+          p: { amount: 400, date: "2026-03-09", transactionId: "tx-1" },
+        },
+      }),
+    },
+    budgetLedgerTransactions: {
+      "ledger-1": {
+        "tx-1": {
+          type: "expense",
+          date: "2026-03-09",
+          amount: 400,
+          description: "Airfare",
+          createdAt: "2026-03-09T10:00:00.000Z",
+          order: "V",
+          goalId: "goal-1",
+        },
+      },
+    },
+  };
+
+  it("runs one transaction over the user's data", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(closedSingle);
+      return Promise.resolve({ committed: true } as never);
+    });
+    await reopenGoal("uid-1", singleGoal);
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
+      path: "users/uid-1",
+    });
+  });
+
+  it("waits for the server before showing the change", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(closedSingle);
+      return Promise.resolve({ committed: true } as never);
+    });
+    await reopenGoal("uid-1", singleGoal);
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[2]).toEqual({
+      applyLocally: false,
+    });
+  });
+
+  it("returns the cancelled purchase", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(closedSingle);
+      return Promise.resolve({ committed: true } as never);
+    });
+    expect(await reopenGoal("uid-1", singleGoal)).toMatchObject({
+      amount: 400,
+      description: "Airfare",
+    });
+  });
+
+  it("opens the goal", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(closedSingle);
+      return Promise.resolve({ committed: true } as never);
+    });
+    await reopenGoal("uid-1", singleGoal);
+    const data = userUpdater()(closedSingle);
+    expect(
+      data?.budgetLedgerSavingsGoals?.["ledger-1"]?.["goal-1"]?.closedAt,
+    ).toBeUndefined();
+  });
+
   it("fails when the goal is no longer closed", async () => {
-    resolves(false);
-    await expect(reopenGoal("uid-1", goal)).rejects.toThrow(
-      "Savings goal goal-1 is no longer closed",
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply({ budgetLedgerSavingsGoals: { "ledger-1": stored() } });
+      return Promise.resolve({ committed: false } as never);
+    });
+    await expect(reopenGoal("uid-1", singleGoal)).rejects.toThrow(
+      "Savings goal goal-1 can't be reopened",
     );
   });
 
-  it("clears the goal's closing day", async () => {
-    resolves(true);
-    await reopenGoal("uid-1", goal);
-    const goals = capturedUpdater()(stored({ closedAt: "2026-04-01" }));
-    expect(goals?.["goal-1"]?.closedAt).toBeUndefined();
+  it("fails when a later pass finds nothing stored", async () => {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(closedSingle);
+      apply(null);
+      return Promise.resolve({ committed: true } as never);
+    });
+    await expect(reopenGoal("uid-1", singleGoal)).rejects.toThrow(
+      "Savings goal goal-1 can't be reopened",
+    );
   });
 
-  it("stores the days it was closed as a closed period", async () => {
+  it("reopens a goal with nothing to cancel among its ledger's goals alone", async () => {
     resolves(true);
-    await reopenGoal("uid-1", goal);
-    const goals = capturedUpdater()(stored({ closedAt: "2026-04-01" }));
-    expect(goals?.["goal-1"]?.closedPeriods).toEqual({
-      "2026-04-01": { closedAt: "2026-04-01", reopenedAt: todayCalendarDay() },
+    await reopenGoal("uid-1", { ...goal, closedAt: "2026-03-09" });
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
+      path: "users/uid-1/budgetLedgerSavingsGoals/ledger-1",
     });
+  });
+
+  it("refuses a goal stored with a purchase its copy didn't show", async () => {
+    resolves(true);
+    await reopenGoal("uid-1", { ...goal, closedAt: "2026-03-09" });
+    const goals = capturedUpdater()(
+      stored({
+        kind: "single",
+        closedAt: "2026-03-09",
+        purchases: { p: { amount: 400, date: "2026-03-09" } },
+      }),
+    );
+    expect(goals).toBeUndefined();
+  });
+
+  it("clears a goal's closing when there is nothing to cancel", async () => {
+    resolves(true);
+    await reopenGoal("uid-1", { ...goal, closedAt: "2026-03-09" });
+    expect(
+      capturedUpdater()(stored({ closedAt: "2026-03-09" }))?.["goal-1"]
+        ?.closedAt,
+    ).toBeUndefined();
   });
 });
 

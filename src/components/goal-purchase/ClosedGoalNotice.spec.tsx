@@ -8,7 +8,10 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
-import { CLOSED_GOAL_NOTICE_COPY as COPY } from "@/components/goal-purchase/copy";
+import {
+  CLOSED_GOAL_NOTICE_COPY as COPY,
+  REOPEN_GOAL_DIALOG_COPY,
+} from "@/components/goal-purchase/copy";
 
 afterEach(cleanup);
 
@@ -34,5 +37,34 @@ describe("ClosedGoalNotice", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       COPY.submitError,
     );
+  });
+});
+
+describe("ClosedGoalNotice — reopening cancels a purchase", () => {
+  function renderNotice() {
+    render(
+      <ClosedGoalNotice
+        closedAt="2026-02-20"
+        cancelledPurchaseAmount={150}
+        onReopen={vi.fn()}
+      />,
+    );
+  }
+
+  it("says reopening takes the purchase out of the ledger", () => {
+    renderNotice();
+    expect(screen.getByText(COPY.reopenCancelsPurchaseHint)).toBeDefined();
+  });
+
+  it("asks before reopening", () => {
+    renderNotice();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: REOPEN_GOAL_DIALOG_COPY.triggerButton,
+      }),
+    );
+    expect(
+      screen.getByText(REOPEN_GOAL_DIALOG_COPY.description("$150.00")),
+    ).toBeDefined();
   });
 });

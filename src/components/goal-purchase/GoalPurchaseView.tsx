@@ -28,6 +28,7 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
+import { purchaseCancelledOnReopen } from "@/lib/goal-reopen";
 
 export interface GoalPurchaseViewProps {
   goal: FundedSavingsGoal;
@@ -53,7 +54,11 @@ export interface GoalPurchaseViewProps {
     data: EditTransactionInput,
   ) => Promise<void>;
   onKindChange: (kind: SavingsGoalKind) => Promise<void> | void;
-  onReopen: () => Promise<void> | void;
+  /**
+   * Reopens the goal. For a single-purchase goal this cancels its purchase,
+   * and resolves to its details, which refill the purchase form.
+   */
+  onReopen: () => Promise<PurchaseFormData | undefined>;
   onSubmit: (data: PurchaseFormData) => Promise<void> | void;
 }
 
@@ -76,13 +81,31 @@ export function GoalPurchaseView({
   onSubmit,
 }: GoalPurchaseViewProps) {
   const progress = computeGoalProgress(goal);
+  // What reopening would cancel, as its expense recorded it.
+  const toCancel = purchaseCancelledOnReopen(goal);
+  const toCancelExpense =
+    toCancel?.transactionId === undefined
+      ? undefined
+      : purchaseEntries[toCancel.transactionId];
   const isOpen = isGoalOpen(goal);
   // Bumped once a purchase is recorded, so the form starts afresh and blank.
   // Keyed on this rather than the goal's purchases, which change before the
   // save is confirmed.
   const [formKey, setFormKey] = useState(0);
+  // A purchase cancelled by reopening, to record again. Page state only:
+  // leaving the page drops it.
+  const [draft, setDraft] = useState<PurchaseFormData | undefined>();
   const [isKindSaving, setIsKindSaving] = useState(false);
   const [kindError, setKindError] = useState<string | undefined>();
+
+  // Remounted with the cancelled purchase, even if the goal's update
+  // already showed the form.
+  async function handleReopen() {
+    const cancelled = await onReopen();
+    if (cancelled === undefined) return;
+    setDraft(cancelled);
+    setFormKey((key) => key + 1);
+  }
 
   async function handleKindChange(kind: SavingsGoalKind) {
     setKindError(undefined);
@@ -128,8 +151,8 @@ export function GoalPurchaseView({
                 onSave={onEditGoal}
               />
             )}
-            {/* A single-purchase goal closes on its purchase; once reopened
-                with purchases, it can also be closed by hand. */}
+            {/* A single-purchase goal closes on its purchase. One open with
+                purchases, left by older versions, can be closed by hand. */}
             {isOpen && (goal.kind === "multi" || goal.purchases.length > 0) && (
               <CloseGoalDialog
                 goalName={goal.name}
@@ -159,7 +182,11 @@ export function GoalPurchaseView({
       </div>
 
       {!isOpen && goal.closedAt !== undefined && (
-        <ClosedGoalNotice closedAt={goal.closedAt} onReopen={onReopen} />
+        <ClosedGoalNotice
+          closedAt={goal.closedAt}
+          cancelledPurchaseAmount={toCancelExpense?.amount ?? toCancel?.amount}
+          onReopen={handleReopen}
+        />
       )}
 
       <GoalPurchaseHistory
@@ -181,9 +208,11 @@ export function GoalPurchaseView({
             defaultAmount={progress.leftToSpend}
             ledgerCashBalance={ledgerCashBalance}
             ledgerName={ledgerName}
+            initial={draft}
             startBlank={formKey > 0}
             onSubmit={async (data) => {
               await onSubmit(data);
+              setDraft(undefined);
               setFormKey((key) => key + 1);
             }}
           />
