@@ -2,11 +2,16 @@
 
 import { useState } from "react";
 
+import { editSavingsGoal } from "@/services/goal-edit";
 import { getSavingsGoals, updateSavingsGoal } from "@/services/savings-goals";
 
 export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  /**
+   * Saves a goal's name and target in place, as the goal page does
+   * (`editSavingsGoal`): refused if the goal was deleted or moved meanwhile.
+   */
   const editGoal = async (
     id: string,
     data: { name: string; targetAmount: number },
@@ -16,7 +21,7 @@ export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
     }
     setIsSubmitting(true);
     try {
-      await updateSavingsGoal(uid, ledgerId, id, data);
+      await editSavingsGoal(uid, { id, ledgerId }, { ...data, ledgerId });
     } finally {
       setIsSubmitting(false);
     }

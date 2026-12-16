@@ -7,7 +7,7 @@ import {
   moveGoalWithFunding,
   type StoredUserData,
 } from "@/lib/goal-move-with-funding";
-import { changeLedgerGoals } from "@/services/savings-goals";
+import { updateSavingsGoal } from "@/services/savings-goals";
 
 function db() {
   return getDatabase(getClientApp());
@@ -36,17 +36,11 @@ export async function editSavingsGoal(
 ): Promise<void> {
   if (data.ledgerId === goal.ledgerId) {
     // A transaction, not a plain update: a goal deleted or moved meanwhile
-    // must not come back as a half-written stub.
-    const saved = await changeLedgerGoals(uid, goal.ledgerId, (goals) =>
-      goals.some((g) => g.id === goal.id)
-        ? goals.map((g) =>
-            g.id === goal.id
-              ? { ...g, name: data.name, targetAmount: data.targetAmount }
-              : g,
-          )
-        : undefined,
-    );
-    if (!saved) throw new Error(`Savings goal ${goal.id} no longer exists`);
+    // is refused, never written back as a half-written stub.
+    await updateSavingsGoal(uid, goal.ledgerId, goal.id, {
+      name: data.name,
+      targetAmount: data.targetAmount,
+    });
     return;
   }
   const movedAt = todayCalendarDay();

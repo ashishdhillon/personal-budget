@@ -170,6 +170,19 @@ describe("updateSavingsGoal", () => {
       updateSavingsGoal("uid-1", "ledger-1", "trip", { priority: 3 }),
     ).rejects.toThrow("Savings goal trip no longer exists");
   });
+
+  it("leaves a deleted goal untouched", async () => {
+    const updater = await updatePriority();
+    expect(
+      updater({
+        trip: {
+          ...storedGoal,
+          closedAt: "2026-03-09",
+          deletedAt: "2026-03-09",
+        },
+      }),
+    ).toBeUndefined();
+  });
 });
 
 describe("changeLedgerGoals", () => {

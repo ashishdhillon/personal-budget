@@ -84,7 +84,12 @@ export function moveGoal(
 ): GoalMoveResult {
   const fromGoals = goals[move.fromLedgerId] ?? {};
   const goal = fromGoals[move.goalId];
-  if (goal === undefined || !isReadable(move.goalId, goal)) {
+  // A deleted goal is kept only for its ledger's history: it has gone.
+  if (
+    goal === undefined ||
+    !isReadable(move.goalId, goal) ||
+    goal.deletedAt !== undefined
+  ) {
     return { ok: false, reason: "missing" };
   }
   if (Object.keys(goal.purchases ?? {}).length > 0) {

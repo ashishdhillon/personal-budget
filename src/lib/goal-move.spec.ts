@@ -204,4 +204,17 @@ describe("moveGoal", () => {
       reason: "missing",
     });
   });
+
+  it("reports a goal deleted meanwhile as gone", () => {
+    const goals = makeGoals();
+    goals["from"] = {
+      ...goals["from"],
+      bike: makeStoredGoal({
+        name: "Bike",
+        closedAt: "2026-05-01",
+        deletedAt: "2026-05-01",
+      }),
+    };
+    expect(moveGoal(goals, MOVE)).toEqual({ ok: false, reason: "missing" });
+  });
 });

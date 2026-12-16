@@ -5,6 +5,12 @@ import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 
 const mockUpdateSavingsGoal = vi.fn();
 const mockGetSavingsGoals = vi.fn();
+const mockEditSavingsGoal = vi.fn();
+
+vi.mock("@/services/goal-edit", () => ({
+  editSavingsGoal: (...args: unknown[]): Promise<void> =>
+    mockEditSavingsGoal(...args) as Promise<void>,
+}));
 
 vi.mock("@/services/savings-goals", () => ({
   updateSavingsGoal: (...args: unknown[]): Promise<void> =>
@@ -20,8 +26,8 @@ afterEach(() => {
 
 describe("useUpdateSavingsGoal", () => {
   describe("editGoal", () => {
-    it("calls updateSavingsGoal with the provided id and data", async () => {
-      mockUpdateSavingsGoal.mockResolvedValue(undefined);
+    it("saves through editSavingsGoal, in the goal's own ledger", async () => {
+      mockEditSavingsGoal.mockResolvedValue(undefined);
       const { result } = renderHook(() =>
         useUpdateSavingsGoal("uid-1", "ledger-1"),
       );
@@ -33,20 +39,34 @@ describe("useUpdateSavingsGoal", () => {
         });
       });
 
-      expect(mockUpdateSavingsGoal).toHaveBeenCalledWith(
+      expect(mockEditSavingsGoal).toHaveBeenCalledWith(
         "uid-1",
-        "ledger-1",
-        "goal-1",
-        {
-          name: "Vacation Fund",
-          targetAmount: 3000,
-        },
+        { id: "goal-1", ledgerId: "ledger-1" },
+        { name: "Vacation Fund", targetAmount: 3000, ledgerId: "ledger-1" },
       );
+    });
+
+    it("rejects when editSavingsGoal rejects", async () => {
+      mockEditSavingsGoal.mockRejectedValue(
+        new Error("Savings goal goal-1 no longer exists"),
+      );
+      const { result } = renderHook(() =>
+        useUpdateSavingsGoal("uid-1", "ledger-1"),
+      );
+
+      await expect(
+        act(async () => {
+          await result.current.editGoal("goal-1", {
+            name: "X",
+            targetAmount: 1,
+          });
+        }),
+      ).rejects.toThrow("no longer exists");
     });
 
     it("sets isSubmitting to true during submission and false after", async () => {
       let resolve!: () => void;
-      mockUpdateSavingsGoal.mockReturnValue(
+      mockEditSavingsGoal.mockReturnValue(
         new Promise<void>((r) => {
           resolve = r;
         }),

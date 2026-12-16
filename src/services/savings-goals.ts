@@ -14,6 +14,7 @@ import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
   firebaseToBudgetLedgerSavingsGoal,
+  isGoalDeleted,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { withSettingsRecorded } from "@/lib/goal-settings";
@@ -60,7 +61,9 @@ export async function createSavingsGoal(
 
 /**
  * Changes a goal's name, target or priority. A new target or priority applies
- * from today on (see `changeLedgerGoals`).
+ * from today on (see `changeLedgerGoals`). Refused for a goal deleted or moved
+ * away meanwhile: a deleted goal is kept, hidden, for its ledger's history,
+ * and takes no edits once deleted.
  */
 export async function updateSavingsGoal(
   uid: string,
@@ -71,7 +74,7 @@ export async function updateSavingsGoal(
   >,
 ): Promise<void> {
   const saved = await changeLedgerGoals(uid, ledgerId, (goals) =>
-    goals.some((goal) => goal.id === id)
+    goals.some((goal) => goal.id === id && !isGoalDeleted(goal))
       ? goals.map((goal) => (goal.id === id ? { ...goal, ...data } : goal))
       : undefined,
   );
