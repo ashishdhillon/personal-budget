@@ -92,6 +92,8 @@ export function GoalPurchaseHistory({
     setIsSaving(true);
     try {
       await onEditPurchase(editing.transactionId, data);
+      // The user has moved on: an earlier failed delete no longer applies.
+      setDeleteError(false);
     } finally {
       setIsSaving(false);
     }

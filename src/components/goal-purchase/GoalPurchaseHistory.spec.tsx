@@ -153,4 +153,30 @@ describe("GoalPurchaseHistory — failures", () => {
       await screen.findByText(GOAL_PURCHASE_HISTORY_COPY.deleteError),
     ).toBeDefined();
   });
+
+  it("clears a failed delete's error once an edit saves", async () => {
+    renderHistory({ onDeletePurchase: vi.fn().mockRejectedValue(new Error()) });
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteButtonLabel("Airfare") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton,
+      }),
+    );
+    await screen.findByText(GOAL_PURCHASE_HISTORY_COPY.deleteError);
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.editButtonLabel("Airfare") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: EDIT_TRANSACTION_DIALOG_COPY.submitButton,
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(
+        screen.queryByText(GOAL_PURCHASE_HISTORY_COPY.deleteError),
+      ).toBeNull();
+    });
+  });
 });
