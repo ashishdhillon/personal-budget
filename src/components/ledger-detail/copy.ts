@@ -31,3 +31,10 @@ export const LEDGER_DETAIL_COPY = {
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,
 } as const;
+
+export const LEDGER_NOT_FOUND_COPY = {
+  backLink: "Back to Ledgers",
+  description:
+    "This ledger doesn't exist. It may have been deleted, or the link may be out of date.",
+  title: "Ledger not found",
+} as const;
