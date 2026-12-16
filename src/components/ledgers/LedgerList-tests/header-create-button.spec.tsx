@@ -1,10 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { LEDGERS_PAGE_COPY } from "@/components/ledgers/copy";
+import { LedgerList } from "@/components/ledgers/LedgerList";
 import type { Ledger } from "@/lib/types";
-
-import { LEDGERS_PAGE_COPY } from "../copy";
-import { LedgerList } from "../LedgerList";
 
 afterEach(cleanup);
 

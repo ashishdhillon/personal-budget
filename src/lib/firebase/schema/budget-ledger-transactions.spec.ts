@@ -4,7 +4,7 @@ import {
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
   firebaseToBudgetLedgerTransaction,
-} from "./budget-ledger-transactions";
+} from "@/lib/firebase/schema/budget-ledger-transactions";
 
 describe("budgetLedgerTransactionToFirebase", () => {
   it("serializes date to ISO string", () => {

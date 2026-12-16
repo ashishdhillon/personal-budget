@@ -3,9 +3,8 @@ import { z } from "zod";
 
 import { ledgerIdSchema } from "@/lib/ledgers/schema";
 import * as transactions from "@/server/data/transactions";
-
-import { defineTool } from "../define-tool";
-import { TRANSACTIONS_READ } from "../scopes";
+import { defineTool } from "@/server/mcp/define-tool";
+import { TRANSACTIONS_READ } from "@/server/mcp/scopes";
 
 const listSchema = z.object({ ledgerId: ledgerIdSchema });
 const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });

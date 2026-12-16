@@ -18,11 +18,10 @@ vi.mock("@/lib/firebase/client", () => ({
 import { get, ref, runTransaction, update } from "firebase/database";
 
 import type { FirebaseSavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-
 import {
   deleteTransactionAndGoalPurchase,
   updateTransactionAndGoalPurchase,
-} from "../goal-purchase";
+} from "@/services/goal-purchase";
 
 type PurchaseUpdater = (
   current: FirebaseSavingsGoalPurchase | null,

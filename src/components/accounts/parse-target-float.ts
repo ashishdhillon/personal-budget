@@ -1,7 +1,6 @@
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
-
-import { TARGET_FLOAT_FIELD_COPY } from "./TargetFloatField.copy";
 
 const AMOUNT = /^(\d+\.?\d*|\.\d+)$/;
 

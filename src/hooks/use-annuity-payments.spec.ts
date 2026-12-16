@@ -1,7 +1,7 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useAnnuityPayments } from "./use-annuity-payments";
+import { useAnnuityPayments } from "@/hooks/use-annuity-payments";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();

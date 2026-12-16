@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LandingPage } from "./LandingPage";
+import { LandingPage } from "@/components/home/LandingPage";
 
 const meta: Meta<typeof LandingPage> = {
   title: "Home/LandingPage",

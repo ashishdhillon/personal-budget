@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerList } from "./LedgerList";
+import { LedgerList } from "@/components/ledgers/LedgerList";
 
 const meta: Meta<typeof LedgerList> = {
   component: LedgerList,

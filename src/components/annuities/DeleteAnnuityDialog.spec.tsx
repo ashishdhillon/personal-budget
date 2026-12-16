@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DELETE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { DeleteAnnuityDialog } from "@/components/annuities/DeleteAnnuityDialog";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { DELETE_ANNUITY_DIALOG_COPY } from "./copy";
-import { DeleteAnnuityDialog } from "./DeleteAnnuityDialog";
 
 afterEach(cleanup);
 

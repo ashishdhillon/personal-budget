@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateReconciliation } from "../reconciliation-result";
-import { makeInputs, rent, resultOf } from "./fixtures";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import {
+  makeInputs,
+  rent,
+  resultOf,
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 const fixedRent = { ...rent, isFixed: true, typicalAmount: 1700 };
 

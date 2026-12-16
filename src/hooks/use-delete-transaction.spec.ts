@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import * as goalPurchaseService from "@/services/goal-purchase";
-
-import { useDeleteTransaction } from "./use-delete-transaction";
 
 afterEach(() => {
   cleanup();

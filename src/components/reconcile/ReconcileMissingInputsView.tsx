@@ -1,11 +1,10 @@
 "use client";
 
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
-
-import { RECONCILE_MISSING_INPUTS_VIEW_COPY as COPY } from "./ReconcileMissingInputsView.copy";
 
 export interface ReconcileMissingInputsViewProps {
   accounts: ReconciliationAccount[];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateInvestmentMargin } from "./investment-margin";
+import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
 
 describe("calculateInvestmentMargin — empty inputs", () => {
   it("returns zero margin when both account snapshots and ledger portions are empty", () => {

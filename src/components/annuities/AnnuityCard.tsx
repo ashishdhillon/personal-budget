@@ -1,10 +1,9 @@
 "use client";
 
+import { ANNUITY_CARD_COPY } from "@/components/annuities/copy";
 import { calculateRemainingPrincipal } from "@/lib/annuity-math";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { ANNUITY_CARD_COPY } from "./copy";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",

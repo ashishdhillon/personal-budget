@@ -7,6 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  checkingInput,
+  reconciliationState,
+  renderPage,
+} from "@/app/(app)/reconcile/page-tests/fixtures";
 import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
@@ -18,8 +23,6 @@ import {
   getReconciliation,
   saveReconciliation,
 } from "@/services/reconciliations";
-
-import { checkingInput, reconciliationState, renderPage } from "./fixtures";
 
 const mockUseReconciliation = vi.fn();
 

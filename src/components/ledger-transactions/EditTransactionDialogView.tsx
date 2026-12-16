@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { EDIT_TRANSACTION_DIALOG_COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-
-import { EDIT_TRANSACTION_DIALOG_COPY } from "./EditTransactionDialog.copy";
 
 export interface EditTransactionDialogViewProps {
   open: boolean;

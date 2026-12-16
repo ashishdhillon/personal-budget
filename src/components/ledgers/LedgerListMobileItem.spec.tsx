@@ -1,10 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import {
+  LEDGER_LIST_MOBILE_ITEM_COPY,
+  OVERSPENT_LABEL_COPY,
+} from "@/components/ledgers/copy";
+import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
 import type { Ledger } from "@/lib/types";
-
-import { LEDGER_LIST_MOBILE_ITEM_COPY, OVERSPENT_LABEL_COPY } from "./copy";
-import { LedgerListMobileItem } from "./LedgerListMobileItem";
 
 afterEach(cleanup);
 

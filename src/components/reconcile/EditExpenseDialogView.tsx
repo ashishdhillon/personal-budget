@@ -2,6 +2,7 @@
 
 import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -14,8 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { EDIT_EXPENSE_DIALOG_COPY } from "./EditExpenseDialog.copy";
 
 export interface EditExpenseDialogViewProps {
   cardId: string | undefined;

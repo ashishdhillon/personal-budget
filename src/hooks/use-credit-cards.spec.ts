@@ -7,15 +7,14 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-import { getCreditCards, updateCreditCard } from "@/services/credit-cards";
-
 import {
   useCreditCards,
   useDeleteCreditCard,
   useSaveCreditCard,
-} from "./use-credit-cards";
+} from "@/hooks/use-credit-cards";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import { getCreditCards, updateCreditCard } from "@/services/credit-cards";
 
 vi.mock("@/services/credit-cards", () => ({
   createCreditCard: vi.fn(),

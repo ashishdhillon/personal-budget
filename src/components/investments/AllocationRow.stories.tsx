@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { AllocationRow } from "@/components/investments/AllocationRow";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
-
-import { AllocationRow } from "./AllocationRow";
 
 const meta: Meta<typeof AllocationRow> = {
   component: AllocationRow,

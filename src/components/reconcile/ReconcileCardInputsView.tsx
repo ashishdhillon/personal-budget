@@ -2,12 +2,11 @@
 
 import { useId } from "react";
 
+import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
-
-import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "./ReconcileCardInputsView.copy";
 
 const FIELDS = [
   {

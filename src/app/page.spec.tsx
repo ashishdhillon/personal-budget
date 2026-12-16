@@ -1,9 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import Home from "@/app/page";
 import { LANDING_PAGE_COPY } from "@/components/home/LandingPage.copy";
-
-import Home from "./page";
 
 afterEach(cleanup);
 

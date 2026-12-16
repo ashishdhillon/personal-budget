@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
+import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
-
-import { AllocationDashboardView } from "./AllocationDashboardView";
-import { TARGET_ALLOCATION_COPY } from "./copy";
 
 afterEach(cleanup);
 

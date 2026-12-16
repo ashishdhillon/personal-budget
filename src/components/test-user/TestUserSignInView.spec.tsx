@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { TEST_USER_COPY } from "./copy";
-import { TestUserSignInView } from "./TestUserSignInView";
+import { TEST_USER_COPY } from "@/components/test-user/copy";
+import { TestUserSignInView } from "@/components/test-user/TestUserSignInView";
 
 afterEach(cleanup);
 

@@ -5,8 +5,10 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { rent, resultOf } from "./fixtures";
+import {
+  rent,
+  resultOf,
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — cash", () => {
   it("sums entered balances per cash tier", () => {

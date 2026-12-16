@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ReconcileDiscardChangesDialogView } from "./ReconcileDiscardChangesDialogView";
+import { ReconcileDiscardChangesDialogView } from "@/components/reconcile/ReconcileDiscardChangesDialogView";
 
 const meta: Meta<typeof ReconcileDiscardChangesDialogView> = {
   title: "Reconcile/ReconcileDiscardChangesDialogView",

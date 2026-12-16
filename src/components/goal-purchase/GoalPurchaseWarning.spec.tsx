@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_PURCHASE_WARNING_COPY as COPY } from "./copy";
-import { GoalPurchaseWarning } from "./GoalPurchaseWarning";
+import { GOAL_PURCHASE_WARNING_COPY as COPY } from "@/components/goal-purchase/copy";
+import { GoalPurchaseWarning } from "@/components/goal-purchase/GoalPurchaseWarning";
 
 afterEach(cleanup);
 

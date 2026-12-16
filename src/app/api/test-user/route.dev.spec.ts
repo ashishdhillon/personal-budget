@@ -5,9 +5,8 @@ vi.mock("@/server/test-user/provision", () => ({
   provisionTestUser: vi.fn(),
 }));
 
+import { POST } from "@/app/api/test-user/route.dev";
 import { provisionTestUser } from "@/server/test-user/provision";
-
-import { POST } from "./route.dev";
 
 const STAGING = "personal-budget-staging-a99af";
 const PRODUCTION = "personal-budget-7d028";

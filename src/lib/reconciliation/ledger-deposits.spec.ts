@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateLedgerDeposits } from "./ledger-deposits";
+import { calculateLedgerDeposits } from "@/lib/reconciliation/ledger-deposits";
 
 describe("calculateLedgerDeposits — single ledger", () => {
   it("deposits up to the cap deficit when unallocated cash covers it fully", () => {

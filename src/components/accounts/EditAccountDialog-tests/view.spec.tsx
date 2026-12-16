@@ -1,12 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { EditAccountDialogView } from "@/components/accounts/EditAccountDialogView";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { CREATE_ACCOUNT_DIALOG_COPY } from "../copy";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "../EditAccountDialog.copy";
-import { EditAccountDialogView } from "../EditAccountDialogView";
 
 afterEach(cleanup);
 

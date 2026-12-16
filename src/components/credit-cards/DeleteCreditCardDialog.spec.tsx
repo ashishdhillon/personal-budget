@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DeleteCreditCardDialog,
   type DeleteCreditCardDialogProps,
-} from "./DeleteCreditCardDialog";
-import { DELETE_CREDIT_CARD_DIALOG_COPY as COPY } from "./DeleteCreditCardDialog.copy";
+} from "@/components/credit-cards/DeleteCreditCardDialog";
+import { DELETE_CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 
 afterEach(cleanup);
 

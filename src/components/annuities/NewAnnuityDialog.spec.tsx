@@ -7,8 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { NEW_ANNUITY_DIALOG_COPY } from "./copy";
-import { NewAnnuityDialog, NewAnnuityDialogView } from "./NewAnnuityDialog";
+import { NEW_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import {
+  NewAnnuityDialog,
+  NewAnnuityDialogView,
+} from "@/components/annuities/NewAnnuityDialog";
 
 afterEach(cleanup);
 

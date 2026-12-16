@@ -1,7 +1,7 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
-import type { McpScope } from "./scopes";
+import type { McpScope } from "@/server/mcp/scopes";
 
 /**
  * The context every tool receives — a `uid` derived once from the verified

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { buyFunding, transfersNeedSale } from "./trade-funding";
+import {
+  buyFunding,
+  transfersNeedSale,
+} from "@/lib/reconciliation/trade-funding";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 

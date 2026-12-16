@@ -4,11 +4,10 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
 import {
   applyLedgerTransaction,
   sortLedgerTransactions,
-} from "./reconciliation/ledger-balance";
+} from "@/lib/reconciliation/ledger-balance";
 
 /**
  * Sums the cash each in-window deposit added to the ledger, by replaying the

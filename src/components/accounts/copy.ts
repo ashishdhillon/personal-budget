@@ -43,11 +43,11 @@ export const CREATE_ACCOUNT_DIALOG_COPY = {
   submitError: "Failed to add account. Please try again.",
   title: "New Account",
   typeLabel: "Account Type",
-  typePlaceholder: "Select a type…",
-  typeRequiredError: "Account type is required.",
   typeOptions: {
     "long-term": "Long-term (e.g. money market)",
     reserve: "Reserve (e.g. savings)",
     "short-term": "Short-term (e.g. checking)",
   },
+  typePlaceholder: "Select a type…",
+  typeRequiredError: "Account type is required.",
 } as const;

@@ -1,12 +1,11 @@
 "use client";
 
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import {
   type Annuity,
   firebaseToAnnuity,
 } from "@/lib/firebase/schema/annuities";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
-
-import { useRealtimeSubscription } from "./use-realtime-subscription";
 
 const NO_ANNUITIES: Annuity[] = [];
 

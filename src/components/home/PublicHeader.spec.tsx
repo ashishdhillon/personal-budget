@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { PublicHeader } from "./PublicHeader";
-import { PUBLIC_HEADER_COPY } from "./PublicHeader.copy";
+import { PublicHeader } from "@/components/home/PublicHeader";
+import { PUBLIC_HEADER_COPY } from "@/components/home/PublicHeader.copy";
 
 afterEach(cleanup);
 

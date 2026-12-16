@@ -1,10 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { GOAL_SIBLING_PROJECTIONS_COPY } from "@/components/goal-purchase/copy";
+import { GoalSiblingProjections } from "@/components/goal-purchase/GoalSiblingProjections";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { GOAL_SIBLING_PROJECTIONS_COPY } from "./copy";
-import { GoalSiblingProjections } from "./GoalSiblingProjections";
 
 afterEach(cleanup);
 

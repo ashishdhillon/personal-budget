@@ -4,13 +4,12 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
 import {
   fixedAmountsChanged,
   hasFixedAmount,
   withFixedAmounts,
   withoutFixedAmounts,
-} from "./fixed-expenses";
+} from "@/lib/reconciliation/fixed-expenses";
 
 function makeExpense(
   overrides: Partial<ReconciliationExpense> = {},

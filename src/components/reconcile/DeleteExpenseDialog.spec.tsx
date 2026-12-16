@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DeleteExpenseDialogView } from "./DeleteExpenseDialog";
-import { DELETE_EXPENSE_DIALOG_COPY } from "./DeleteExpenseDialog.copy";
+import { DeleteExpenseDialogView } from "@/components/reconcile/DeleteExpenseDialog";
+import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
 
 afterEach(cleanup);
 

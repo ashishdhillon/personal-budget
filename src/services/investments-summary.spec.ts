@@ -6,8 +6,7 @@ import {
   makeInvestmentsSummary,
   makeLedgerMonthFigures,
 } from "@/lib/reconciliation/fixtures";
-
-import { getInvestmentsSummary } from "./investments-summary";
+import { getInvestmentsSummary } from "@/services/investments-summary";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);

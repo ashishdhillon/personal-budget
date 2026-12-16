@@ -1,5 +1,7 @@
 "use client";
 
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import type {
   InvestmentAccount,
   Posture,
@@ -11,9 +13,6 @@ import {
   buyFunding,
   transfersNeedSale,
 } from "@/lib/reconciliation/trade-funding";
-
-import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "./ReconcileResultsView.copy";
-import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
 
 export interface ReconcileResultsViewProps {
   /** Bills counted at their expected amount because none was entered. */

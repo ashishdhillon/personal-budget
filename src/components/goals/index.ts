@@ -1,6 +1,6 @@
-export type { GoalCardProps } from "./GoalCard";
-export { GoalCard } from "./GoalCard";
-export type { GoalProgressBarProps } from "./GoalProgressBar";
-export { GoalProgressBar } from "./GoalProgressBar";
-export type { GoalsListViewProps } from "./GoalsListView";
-export { GoalsListView } from "./GoalsListView";
+export type { GoalCardProps } from "@/components/goals/GoalCard";
+export { GoalCard } from "@/components/goals/GoalCard";
+export type { GoalProgressBarProps } from "@/components/goals/GoalProgressBar";
+export { GoalProgressBar } from "@/components/goals/GoalProgressBar";
+export type { GoalsListViewProps } from "@/components/goals/GoalsListView";
+export { GoalsListView } from "@/components/goals/GoalsListView";

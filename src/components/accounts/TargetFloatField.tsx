@@ -1,9 +1,8 @@
 "use client";
 
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { TARGET_FLOAT_FIELD_COPY } from "./TargetFloatField.copy";
 
 export interface TargetFloatFieldProps {
   error: string | undefined;

@@ -1,5 +1,7 @@
 "use client";
 
+import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
@@ -7,9 +9,6 @@ import {
   type ReconciliationExpense,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { EXPENSES_VIEW_COPY } from "./ExpensesView.copy";
-import { EXPENSE_TYPE_COPY } from "./ExpenseType.copy";
 
 function countsAs(
   expense: ReconciliationExpense,

@@ -1,10 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
+import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView.copy";
 import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
-
-import { ReconcileResultsView } from "../ReconcileResultsView";
-import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "../ReconcileResultsView.copy";
 
 afterEach(cleanup);
 

@@ -1,10 +1,9 @@
 "use client";
 
+import { GOAL_KIND_FIELD_COPY as COPY } from "@/components/savings-goals/GoalKindField.copy";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
-
-import { GOAL_KIND_FIELD_COPY as COPY } from "./GoalKindField.copy";
 
 export interface GoalKindFieldProps {
   /** Distinguishes the field's ids when more than one is on a page. */

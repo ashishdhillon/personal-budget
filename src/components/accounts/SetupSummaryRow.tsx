@@ -1,8 +1,7 @@
 "use client";
 
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
 import { Card } from "@/components/ui/card";
-
-import { ACCOUNTS_PAGE_COPY } from "./copy";
 
 export interface SetupSummaryRowProps {
   label: string;

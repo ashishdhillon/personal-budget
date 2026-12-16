@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { postAuthPath } from "@/lib/auth/post-auth-path";
 import { AUTHENTICATED_HOME_PATH } from "@/lib/auth-constants";
-
-import { postAuthPath } from "./post-auth-path";
 
 describe("postAuthPath", () => {
   it("honours a same-origin relative path", () => {

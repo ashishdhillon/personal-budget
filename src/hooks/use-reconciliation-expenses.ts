@@ -1,12 +1,11 @@
 "use client";
 
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliationExpense,
   type ReconciliationExpense,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { useRealtimeSubscription } from "./use-realtime-subscription";
 
 const NO_EXPENSES: ReconciliationExpense[] = [];
 

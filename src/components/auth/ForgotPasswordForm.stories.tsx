@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ForgotPasswordFormView } from "./ForgotPasswordForm";
+import { ForgotPasswordFormView } from "@/components/auth/ForgotPasswordForm";
 
 const meta: Meta<typeof ForgotPasswordFormView> = {
   component: ForgotPasswordFormView,

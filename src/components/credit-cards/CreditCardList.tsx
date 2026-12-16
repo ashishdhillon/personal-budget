@@ -2,10 +2,9 @@
 
 import { useId } from "react";
 
+import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList.copy";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-
-import { CREDIT_CARD_LIST_COPY as COPY } from "./CreditCardList.copy";
 
 export interface CreditCardListProps {
   cards: CreditCard[];

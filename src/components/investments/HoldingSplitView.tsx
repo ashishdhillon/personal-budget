@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 
+import { HOLDING_SPLIT_COPY } from "@/components/investments/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { HoldingSplitRow } from "@/lib/reconciliation/investments-summary";
-
-import { HOLDING_SPLIT_COPY } from "./copy";
 
 export interface HoldingSplitViewProps {
   /** The month has a buy, whether or not it could be split. */

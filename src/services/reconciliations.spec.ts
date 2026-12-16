@@ -4,12 +4,11 @@ import {
   makeReconciliation,
   makeSaveReconciliationInput,
 } from "@/lib/reconciliation/fixtures";
-
 import {
   getReconciliation,
   ReconciliationConflictError,
   saveReconciliation,
-} from "./reconciliations";
+} from "@/services/reconciliations";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);

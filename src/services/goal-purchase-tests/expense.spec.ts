@@ -17,8 +17,7 @@ import { getDatabase, push, ref, remove, set } from "firebase/database";
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { purchaseGoal } from "../goal-purchase";
+import { purchaseGoal } from "@/services/goal-purchase";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

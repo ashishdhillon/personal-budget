@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 
+import { CreditCardDialog } from "@/components/credit-cards/CreditCardDialog";
+import { CreditCardList } from "@/components/credit-cards/CreditCardList";
+import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
+import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 import {
   useCreditCards,
   useDeleteCreditCard,
@@ -9,11 +13,6 @@ import {
 } from "@/hooks/use-credit-cards";
 import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-
-import { CreditCardDialog } from "./CreditCardDialog";
-import { CreditCardList } from "./CreditCardList";
-import { DeleteCreditCardDialog } from "./DeleteCreditCardDialog";
-import { DELETE_CREDIT_CARD_DIALOG_COPY } from "./DeleteCreditCardDialog.copy";
 
 export interface CreditCardSectionProps {
   uid: string;

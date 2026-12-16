@@ -1,5 +1,6 @@
 "use client";
 
+import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -8,8 +9,6 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { DELETE_ACCOUNT_DIALOG_COPY } from "./DeleteAccountDialog.copy";
 
 export interface DeleteAccountDialogViewProps {
   accountName: string;

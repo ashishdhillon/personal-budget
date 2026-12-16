@@ -5,8 +5,10 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { getAdminAuth } from "@/lib/firebase/admin";
-
-import { resolveIdentity, verifyBearerToken } from "./resolve-identity";
+import {
+  resolveIdentity,
+  verifyBearerToken,
+} from "@/server/auth/resolve-identity";
 
 const verifyIdToken = vi.fn();
 const verifySessionCookie = vi.fn();

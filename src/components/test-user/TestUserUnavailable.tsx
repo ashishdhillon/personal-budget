@@ -1,3 +1,4 @@
+import { TEST_USER_COPY } from "@/components/test-user/copy";
 import {
   Card,
   CardContent,
@@ -5,8 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-import { TEST_USER_COPY } from "./copy";
 
 export interface TestUserUnavailableProps {
   reason: keyof typeof TEST_USER_COPY.unavailable;

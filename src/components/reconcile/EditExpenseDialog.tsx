@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogView";
 import { availableCardId } from "@/lib/credit-cards/available-cards";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
@@ -9,9 +11,6 @@ import {
   type ReconciliationExpense,
   type ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { EDIT_EXPENSE_DIALOG_COPY } from "./EditExpenseDialog.copy";
-import { EditExpenseDialogView } from "./EditExpenseDialogView";
 
 export interface EditExpenseInput {
   /** Present even when undefined, which clears the expense's card. */

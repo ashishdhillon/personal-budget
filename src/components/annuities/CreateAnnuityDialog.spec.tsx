@@ -7,11 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialogView";
+import { AnnuityMode } from "@/components/annuities/types";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { CREATE_ANNUITY_DIALOG_COPY } from "./copy";
-import { CreateAnnuityDialogView } from "./CreateAnnuityDialogView";
-import { AnnuityMode } from "./types";
 
 afterEach(cleanup);
 
@@ -263,7 +262,8 @@ describe("CreateAnnuityDialogView", () => {
 
 describe("CreateAnnuityDialog integration", () => {
   it("calls onSubmit with derived monthly amount in pv mode", async () => {
-    const { CreateAnnuityDialog } = await import("./CreateAnnuityDialog");
+    const { CreateAnnuityDialog } =
+      await import("@/components/annuities/CreateAnnuityDialog");
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const onOpenChange = vi.fn();
 
@@ -323,7 +323,8 @@ describe("CreateAnnuityDialog integration", () => {
   });
 
   it("calls onSubmit with flat monthly amount in flat mode", async () => {
-    const { CreateAnnuityDialog } = await import("./CreateAnnuityDialog");
+    const { CreateAnnuityDialog } =
+      await import("@/components/annuities/CreateAnnuityDialog");
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
     render(

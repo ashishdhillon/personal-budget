@@ -3,10 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { applyInvestmentsChange } from "@/hooks/apply-investments-change";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { updateInvestmentAccount } from "@/services/investment-accounts";
-
-import { applyInvestmentsChange } from "./apply-investments-change";
 
 /**
  * Updates a holding and shows the change on the Investments page.

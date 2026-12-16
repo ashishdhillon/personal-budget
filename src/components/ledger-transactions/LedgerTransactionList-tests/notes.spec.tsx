@@ -1,9 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { LedgerTransactionListView } from "../LedgerTransactionList";
 
 afterEach(cleanup);
 

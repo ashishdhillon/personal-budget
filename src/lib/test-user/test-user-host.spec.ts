@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { testUserNameFromHost } from "./test-user-host";
+import { testUserNameFromHost } from "@/lib/test-user/test-user-host";
 
 describe("testUserNameFromHost", () => {
   it.each([

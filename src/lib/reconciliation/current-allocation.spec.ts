@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   computeCurrentAllocation,
   pickHoldingSnapshot,
-} from "./current-allocation";
-import { makeInvestmentAccount } from "./fixtures";
+} from "@/lib/reconciliation/current-allocation";
+import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
 
 const stocks = makeInvestmentAccount({ id: "stocks", targetPercent: 60 });
 const bonds = makeInvestmentAccount({ id: "bonds", targetPercent: 40 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { TEST_USER_COPY } from "@/components/test-user/copy";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,8 +11,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
-
-import { TEST_USER_COPY } from "./copy";
 
 export interface TestUserSignInViewProps {
   hasError?: boolean;

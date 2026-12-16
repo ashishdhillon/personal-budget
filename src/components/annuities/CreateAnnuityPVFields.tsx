@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { CREATE_ANNUITY_DIALOG_COPY } from "./copy";
+import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",

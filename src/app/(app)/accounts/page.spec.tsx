@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import AccountsPage from "@/app/(app)/accounts/page";
 import {
   ACCOUNTS_PAGE_COPY,
   CREATE_ACCOUNT_DIALOG_COPY,
@@ -14,8 +15,6 @@ import {
 import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import AccountsPage from "./page";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),

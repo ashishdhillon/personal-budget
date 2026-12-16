@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { AccountsView } from "@/components/accounts/AccountsView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { AccountsView } from "./AccountsView";
 
 const meta: Meta<typeof AccountsView> = {
   component: AccountsView,

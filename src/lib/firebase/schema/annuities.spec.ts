@@ -4,7 +4,7 @@ import {
   AnnuityMonthlyMode,
   annuityToFirebase,
   firebaseToAnnuity,
-} from "./annuities";
+} from "@/lib/firebase/schema/annuities";
 
 describe("annuityToFirebase", () => {
   it("serializes presentValue and annualRatePercent for PVDerived annuity", () => {

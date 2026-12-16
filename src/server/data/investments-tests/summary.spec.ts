@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
-vi.mock("../ledger-figures", () => ({
+vi.mock("@/server/data/ledger-figures", () => ({
   listLedgerMonthFigures: vi.fn(),
 }));
 
@@ -14,14 +14,16 @@ import {
   makeReconciliation,
 } from "@/lib/reconciliation/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-
 import {
   getInvestmentsSummary,
   getReconciliationPosture,
   listInvestmentAccounts,
-} from "../investments";
-import { listLedgerMonthFigures } from "../ledger-figures";
-import { resetFakeDatabase, stored } from "./fake-database";
+} from "@/server/data/investments";
+import {
+  resetFakeDatabase,
+  stored,
+} from "@/server/data/investments-tests/fake-database";
+import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
 const DECEMBER = monthBounds("2026-12")!;
 

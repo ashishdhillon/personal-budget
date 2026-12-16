@@ -7,8 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AppShellNavView, deriveInitials } from "./AppShellNav";
-import { APP_SHELL_COPY } from "./copy";
+import {
+  AppShellNavView,
+  deriveInitials,
+} from "@/components/app-shell/AppShellNav";
+import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
 afterEach(cleanup);
 

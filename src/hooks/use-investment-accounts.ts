@@ -1,12 +1,11 @@
 "use client";
 
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import {
   type FirebaseInvestmentAccount,
   firebaseToInvestmentAccount,
   type InvestmentAccount,
 } from "@/lib/firebase/schema/investments";
-
-import { useRealtimeSubscription } from "./use-realtime-subscription";
 
 const NO_ACCOUNTS: InvestmentAccount[] = [];
 

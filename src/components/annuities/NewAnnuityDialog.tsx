@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { NEW_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -11,8 +12,6 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { NEW_ANNUITY_DIALOG_COPY } from "./copy";
 
 export interface NewAnnuityDialogViewProps {
   open: boolean;

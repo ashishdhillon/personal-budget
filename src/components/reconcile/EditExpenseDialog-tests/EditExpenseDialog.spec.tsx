@@ -9,11 +9,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
+import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { EditExpenseDialog } from "../EditExpenseDialog";
-import { EDIT_EXPENSE_DIALOG_COPY } from "../EditExpenseDialog.copy";
 
 afterEach(cleanup);
 

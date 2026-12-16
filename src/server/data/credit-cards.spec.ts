@@ -5,13 +5,12 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
-
 import {
   createCreditCard,
   deleteCreditCard,
   listCreditCards,
   updateCreditCard,
-} from "./credit-cards";
+} from "@/server/data/credit-cards";
 
 const get = vi.fn();
 const push = vi.fn();

@@ -1,11 +1,10 @@
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
+import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
-
-import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
-import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 /** A value that differs from the saved one; an amount is absent while blank. */
 export interface EditedValue {

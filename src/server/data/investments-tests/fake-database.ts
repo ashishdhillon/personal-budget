@@ -1,8 +1,7 @@
 import { vi } from "vitest";
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
-
-import { listLedgerMonthFigures } from "../ledger-figures";
+import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
 /**
  * The fake database's values, keyed by path. Each spec must mock

@@ -7,9 +7,8 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { calculateReconciliation } from "../reconciliation-result";
-import type { ReconciliationInputs } from "../reconciliation-types";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
 export const checking: ReconciliationAccount = {
   id: "checking",

@@ -9,6 +9,7 @@ vi.mock("@/server/data/reconciliations", () => ({
   saveReconciliation: vi.fn(),
 }));
 
+import { GET, PUT } from "@/app/api/reconciliations/[month]/route";
 import {
   makeReconciliation,
   makeSaveReconciliationInput,
@@ -18,8 +19,6 @@ import {
   getReconciliation,
   saveReconciliation,
 } from "@/server/data/reconciliations";
-
-import { GET, PUT } from "./route";
 
 const URL = "http://localhost/api/reconciliations";
 

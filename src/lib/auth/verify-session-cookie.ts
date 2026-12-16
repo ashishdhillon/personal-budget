@@ -11,7 +11,7 @@
  * the signature against the certificate's public key (via {@link pemCertificateToSpki}).
  */
 
-import { base64ToBytes, pemCertificateToSpki } from "./x509-spki";
+import { base64ToBytes, pemCertificateToSpki } from "@/lib/auth/x509-spki";
 
 const SESSION_PUBLIC_KEYS_URL =
   "https://www.googleapis.com/identitytoolkit/v3/relyingparty/publicKeys";

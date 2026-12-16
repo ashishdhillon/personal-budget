@@ -3,13 +3,12 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useDeleteInvestmentAccount } from "@/hooks/use-delete-investment-account";
 import {
   makeInvestmentAccount,
   makeInvestmentsSummaryData,
 } from "@/lib/reconciliation/fixtures";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
-
-import { useDeleteInvestmentAccount } from "./use-delete-investment-account";
 
 const mockDeleteInvestmentAccount = vi.fn();
 

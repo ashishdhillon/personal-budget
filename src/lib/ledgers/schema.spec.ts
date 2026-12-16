@@ -4,7 +4,7 @@ import {
   createLedgerSchema,
   ledgerIdSchema,
   updateLedgerSchema,
-} from "./schema";
+} from "@/lib/ledgers/schema";
 
 describe("ledgerIdSchema", () => {
   it("accepts a valid key", () => {

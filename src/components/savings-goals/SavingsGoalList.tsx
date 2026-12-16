@@ -1,10 +1,9 @@
 "use client";
 
+import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import { Card } from "@/components/ui/card";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { SAVINGS_GOAL_LIST_COPY } from "./copy";
-import { SavingsGoalListItem } from "./SavingsGoalListItem";
 
 export interface SavingsGoalListViewProps {
   goals: BudgetLedgerSavingsGoal[];

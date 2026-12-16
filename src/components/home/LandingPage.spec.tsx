@@ -1,9 +1,9 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LandingPage } from "./LandingPage";
-import { LANDING_PAGE_COPY } from "./LandingPage.copy";
-import { PUBLIC_HEADER_COPY } from "./PublicHeader.copy";
+import { LandingPage } from "@/components/home/LandingPage";
+import { LANDING_PAGE_COPY } from "@/components/home/LandingPage.copy";
+import { PUBLIC_HEADER_COPY } from "@/components/home/PublicHeader.copy";
 
 afterEach(cleanup);
 

@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { verifySessionCookie } from "@/lib/auth/verify-session-cookie";
 import { SESSION_COOKIE_NAME } from "@/lib/auth-constants";
-
-import { config, middleware } from "./middleware";
+import { config, middleware } from "@/middleware";
 
 // Session-cookie verification (X.509 keys, signature) is exercised in
 // verify-session-cookie.spec.ts / x509-spki.spec.ts. Here we mock it to a

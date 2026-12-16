@@ -7,17 +7,16 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
 import {
   CLOSE_GOAL_DIALOG_COPY,
   CLOSED_GOAL_NOTICE_COPY,
   GOAL_PURCHASE_FORM_COPY,
   GOAL_PURCHASE_VIEW_COPY,
-} from "../copy";
-import type { GoalPurchaseViewProps } from "../GoalPurchaseView";
-import { GoalPurchaseView } from "../GoalPurchaseView";
+} from "@/components/goal-purchase/copy";
+import type { GoalPurchaseViewProps } from "@/components/goal-purchase/GoalPurchaseView";
+import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
+import { GOAL_KIND_FIELD_COPY } from "@/components/savings-goals";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
 

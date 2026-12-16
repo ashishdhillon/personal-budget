@@ -6,7 +6,6 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
 import {
   createLedger,
   deleteLedger,
@@ -15,7 +14,7 @@ import {
   type LedgerSummary,
   listLedgers,
   updateLedger,
-} from "./ledgers";
+} from "@/server/data/ledgers";
 
 const child = vi.fn();
 const get = vi.fn();

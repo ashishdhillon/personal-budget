@@ -3,6 +3,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
@@ -11,8 +12,6 @@ import {
   makeLedgerMonthFigures,
 } from "@/lib/reconciliation/fixtures";
 import * as investmentsService from "@/services/investments-summary";
-
-import { useInvestmentsSummary } from "./use-investments-summary";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });

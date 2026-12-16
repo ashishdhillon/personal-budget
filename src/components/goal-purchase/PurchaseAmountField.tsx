@@ -1,10 +1,9 @@
 "use client";
 
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
+import { GoalPurchaseWarning } from "@/components/goal-purchase/GoalPurchaseWarning";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
-import { GoalPurchaseWarning } from "./GoalPurchaseWarning";
 
 export interface PurchaseAmountFieldProps {
   /** The ledger's cash, never below zero; a larger amount gets a warning. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyDepositSplit } from "./deposit-split";
+import { applyDepositSplit } from "@/lib/reconciliation/deposit-split";
 
 describe("applyDepositSplit — no cash cap", () => {
   it("deposits entirely into cash when there is no cash cap", () => {

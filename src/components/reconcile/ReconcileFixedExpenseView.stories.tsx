@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ReconcileFixedExpenseView } from "./ReconcileFixedExpenseView";
+import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
 
 const meta: Meta<typeof ReconcileFixedExpenseView> = {
   component: ReconcileFixedExpenseView,

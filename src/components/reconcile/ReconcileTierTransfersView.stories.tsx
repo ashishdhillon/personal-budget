@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { ReconcileTierTransfersView } from "@/components/reconcile/ReconcileTierTransfersView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { ReconcileTierTransfersView } from "./ReconcileTierTransfersView";
 
 const meta: Meta<typeof ReconcileTierTransfersView> = {
   component: ReconcileTierTransfersView,

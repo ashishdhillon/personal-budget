@@ -1,5 +1,11 @@
 "use client";
 
+import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { CreateAnnuityFlatFields } from "@/components/annuities/CreateAnnuityFlatFields";
+import { CreateAnnuityModeToggle } from "@/components/annuities/CreateAnnuityModeToggle";
+import { CreateAnnuityNameField } from "@/components/annuities/CreateAnnuityNameField";
+import { CreateAnnuityPVFields } from "@/components/annuities/CreateAnnuityPVFields";
+import { AnnuityMode } from "@/components/annuities/types";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,13 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { CREATE_ANNUITY_DIALOG_COPY } from "./copy";
-import { CreateAnnuityFlatFields } from "./CreateAnnuityFlatFields";
-import { CreateAnnuityModeToggle } from "./CreateAnnuityModeToggle";
-import { CreateAnnuityNameField } from "./CreateAnnuityNameField";
-import { CreateAnnuityPVFields } from "./CreateAnnuityPVFields";
-import { AnnuityMode } from "./types";
 
 export interface CreateAnnuityDialogViewProps {
   annualRate: string;

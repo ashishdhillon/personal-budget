@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { creditCardToFirebase, firebaseToCreditCard } from "./credit-cards";
+import {
+  creditCardToFirebase,
+  firebaseToCreditCard,
+} from "@/lib/firebase/schema/credit-cards";
 
 describe("credit card schema", () => {
   it("stores only the name", () => {

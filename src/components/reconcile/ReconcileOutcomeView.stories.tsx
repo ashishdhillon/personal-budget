@@ -1,13 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   makeInvestmentAccount,
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
-
-import { ReconcileOutcomeView } from "./ReconcileOutcomeView";
 
 const meta: Meta<typeof ReconcileOutcomeView> = {
   title: "Reconcile/ReconcileOutcomeView",

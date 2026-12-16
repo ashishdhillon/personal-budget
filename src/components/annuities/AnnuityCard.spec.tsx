@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AnnuityCard } from "@/components/annuities/AnnuityCard";
+import { ANNUITY_CARD_COPY } from "@/components/annuities/copy";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { AnnuityCard } from "./AnnuityCard";
-import { ANNUITY_CARD_COPY } from "./copy";
 
 afterEach(cleanup);
 

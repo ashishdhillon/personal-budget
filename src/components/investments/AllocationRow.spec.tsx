@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  AllocationRow,
+  type AllocationRowProps,
+} from "@/components/investments/AllocationRow";
+import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
-
-import { AllocationRow, type AllocationRowProps } from "./AllocationRow";
-import { TARGET_ALLOCATION_COPY } from "./copy";
 
 afterEach(cleanup);
 

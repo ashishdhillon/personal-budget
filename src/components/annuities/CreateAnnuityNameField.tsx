@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { CREATE_ANNUITY_DIALOG_COPY } from "./copy";
+import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
 
 export interface CreateAnnuityNameFieldProps {
   name: string;

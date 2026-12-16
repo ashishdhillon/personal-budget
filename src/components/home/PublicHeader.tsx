@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { PUBLIC_HEADER_COPY } from "./PublicHeader.copy";
+import { PUBLIC_HEADER_COPY } from "@/components/home/PublicHeader.copy";
 
 export function PublicHeader() {
   return (

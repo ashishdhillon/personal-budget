@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  computeRemainingBalance,
+  computeRemainingTerm,
+} from "@/lib/annuity-status";
+import {
   type Annuity,
   AnnuityMonthlyMode,
 } from "@/lib/firebase/schema/annuities";
-
-import {
-  computeRemainingBalance,
-  computeRemainingTerm,
-} from "./annuity-status";
 
 function makeAnnuity(overrides: Partial<Annuity> = {}): Annuity {
   return {

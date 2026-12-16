@@ -1,13 +1,12 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { currencyFormatter } from "@/lib/formatters";
-import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-
 import {
   LEDGER_INVESTMENT_TABLE_COPY,
   MONTHLY_AGGREGATION_SUMMARY_COPY,
-} from "./copy";
+} from "@/components/investments/copy";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { currencyFormatter } from "@/lib/formatters";
+import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 
 export interface MonthlyAggregationSummaryViewProps {
   rows: LedgerMonthFigures[];

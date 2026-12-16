@@ -57,8 +57,8 @@ export const GOAL_PURCHASE_FORM_COPY = {
   notesPlaceholder:
     "Details worth keeping, like a flight's booking reference or where the receipt is",
   submitButton: "Record purchase",
-  submitError: "Something went wrong. Please try again.",
   submitClosingButton: "Record and close goal",
+  submitError: "Something went wrong. Please try again.",
   summaryLabel: "Summary",
   summaryPlaceholder: "e.g. Flights to Lisbon",
   title: "Record a purchase",

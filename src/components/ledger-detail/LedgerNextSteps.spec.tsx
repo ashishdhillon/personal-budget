@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LEDGER_DETAIL_COPY } from "./copy";
-import { LedgerNextSteps } from "./LedgerNextSteps";
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 
 afterEach(cleanup);
 

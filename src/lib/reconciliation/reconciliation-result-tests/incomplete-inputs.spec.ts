@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateReconciliation } from "../reconciliation-result";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import {
   checking,
   legacyInvestment,
   makeInputs,
   moneyMarket,
   savings,
-} from "./fixtures";
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — incomplete inputs", () => {
   it("returns no result when a cash balance is missing", () => {

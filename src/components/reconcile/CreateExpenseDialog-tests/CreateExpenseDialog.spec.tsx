@@ -3,10 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { EXPENSE_FIXED_FIELD_COPY } from "@/components/expenses/ExpenseFixedField.copy";
+import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { CreateExpenseDialog } from "../CreateExpenseDialog";
-import { CREATE_EXPENSE_DIALOG_COPY } from "../CreateExpenseDialog.copy";
 
 afterEach(cleanup);
 

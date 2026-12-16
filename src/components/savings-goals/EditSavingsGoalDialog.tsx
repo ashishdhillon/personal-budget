@@ -3,6 +3,7 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,8 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "./copy";
 
 export interface EditSavingsGoalDialogProps {
   goal: BudgetLedgerSavingsGoal;

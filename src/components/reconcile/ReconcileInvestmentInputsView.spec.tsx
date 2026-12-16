@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";
-import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
+import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 
 afterEach(cleanup);
 

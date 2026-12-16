@@ -1,9 +1,8 @@
 "use client";
 
+import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "@/components/reconcile/ReconcileTierTransfersView.copy";
 import { currencyFormatter } from "@/lib/formatters";
 import type { TierTransfer } from "@/lib/reconciliation/tier-transfers";
-
-import { RECONCILE_TIER_TRANSFERS_VIEW_COPY } from "./ReconcileTierTransfersView.copy";
 
 export interface ReconcileTierTransfersViewProps {
   /** There isn't enough cash to reach every target. */

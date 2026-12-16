@@ -8,11 +8,10 @@ vi.mock("@/server/data/ledger-figures", () => ({
   listLedgerMonthFigures: vi.fn(),
 }));
 
+import { GET } from "@/app/api/ledger-figures/route";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
-
-import { GET } from "./route";
 
 function makeRequest(query: string): NextRequest {
   return new NextRequest(`http://localhost/api/ledger-figures${query}`);

@@ -1,5 +1,8 @@
 "use client";
 
+import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -13,10 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
-
-import { AdvancedTargetFloat } from "./AdvancedTargetFloat";
-import { CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
-import { TargetFloatField } from "./TargetFloatField";
 
 // ReconciliationAccountTier is a string enum, so its values double as the
 // <select> option values; this lookup narrows a raw option string back to the

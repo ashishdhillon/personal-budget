@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
+import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
 
 const meta: Meta<typeof ReconcileCardInputsView> = {
   title: "Reconcile/ReconcileCardInputsView",

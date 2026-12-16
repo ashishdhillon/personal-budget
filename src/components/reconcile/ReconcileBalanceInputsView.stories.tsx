@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
 
 const meta: Meta<typeof ReconcileBalanceInputsView> = {
   component: ReconcileBalanceInputsView,

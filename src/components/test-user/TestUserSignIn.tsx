@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
+import { TestUserSignInView } from "@/components/test-user/TestUserSignInView";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
 import { signInAsTestUser } from "@/services/test-user";
-
-import { TestUserSignInView } from "./TestUserSignInView";
 
 export interface TestUserSignInProps {
   name: string;

@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { EditAccountDialogView } from "@/components/accounts/EditAccountDialogView";
+import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
-import { EditAccountDialogView } from "./EditAccountDialogView";
-import { parseTargetFloat } from "./parse-target-float";
 
 export interface EditAccountInput {
   name: string;

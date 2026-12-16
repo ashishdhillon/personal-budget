@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { currencyFormatter, formatCalendarDay } from "./formatters";
+import { currencyFormatter, formatCalendarDay } from "@/lib/formatters";
 
 describe("currencyFormatter — shared USD formatter", () => {
   it("formats a whole dollar amount in en-US USD style", () => {

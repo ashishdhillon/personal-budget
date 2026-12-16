@@ -1,8 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_PURCHASE_FORM_COPY, GOAL_PURCHASE_WARNING_COPY } from "./copy";
-import { PurchaseAmountField } from "./PurchaseAmountField";
+import {
+  GOAL_PURCHASE_FORM_COPY,
+  GOAL_PURCHASE_WARNING_COPY,
+} from "@/components/goal-purchase/copy";
+import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
 
 afterEach(cleanup);
 

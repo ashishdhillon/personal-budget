@@ -1,6 +1,5 @@
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { calculateLedgerBalance } from "./ledger-balance";
+import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 
 export interface MonthlyInvestmentTargetInput {
   cashCap: number | undefined;

@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
-
 import {
   firebaseToUserSettings,
   userSettingsToFirebase,
-} from "./user-settings";
+} from "@/lib/firebase/schema/user-settings";
 
 describe("firebaseToUserSettings", () => {
   it("maps 'aggressive' to Posture.Aggressive", () => {

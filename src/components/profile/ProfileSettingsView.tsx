@@ -1,9 +1,8 @@
 "use client";
 
+import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-
-import { PROFILE_SETTINGS_COPY } from "./copy";
 
 export interface ProfileSettingsViewProps {
   displayName: string;

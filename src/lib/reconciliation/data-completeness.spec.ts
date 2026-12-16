@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { checkDataCompleteness } from "./data-completeness";
+import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 
 function makeAccount(id: string) {
   return {

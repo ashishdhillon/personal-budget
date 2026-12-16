@@ -60,7 +60,8 @@ See [AGENTS.md](AGENTS.md) for the full list of code conventions, including:
 - Co-located test files (`Component.spec.tsx`) and stories (`Component.stories.tsx`)
 - User-facing strings in co-located copy files for i18n readiness
 - File size limits (~200 lines for source, ~300 lines for tests)
-- Alphabetical ordering for imports (ESLint-enforced), enum members, and barrel re-exports
+- Alphabetical ordering for imports, string-valued enum members, `as const` objects, and barrel re-exports (all ESLint-enforced; enums whose order sets their values are exempt)
+- Most conventions are ESLint-enforced, many by this repo's own rules in `eslint-rules/`. When review feedback repeats, prefer adding a rule over adding prose (see "Preventing Recurrence" in AGENTS.md)
 
 ## Commit Messages
 

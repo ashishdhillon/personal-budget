@@ -1,5 +1,7 @@
 "use client";
 
+import { GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GoalCard } from "@/components/goals/GoalCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,9 +11,6 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
-import { GOALS_LIST_COPY } from "./copy";
-import { GoalCard } from "./GoalCard";
 
 export interface GoalsListViewProps {
   goals: BudgetLedgerSavingsGoal[];

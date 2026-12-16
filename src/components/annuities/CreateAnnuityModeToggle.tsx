@@ -1,7 +1,7 @@
 "use client";
 
-import { CREATE_ANNUITY_DIALOG_COPY } from "./copy";
-import { AnnuityMode } from "./types";
+import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { AnnuityMode } from "@/components/annuities/types";
 
 export interface CreateAnnuityModeToggleProps {
   mode: AnnuityMode;

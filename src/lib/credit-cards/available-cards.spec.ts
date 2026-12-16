@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  availableCardId,
+  unlinkMissingCards,
+} from "@/lib/credit-cards/available-cards";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { availableCardId, unlinkMissingCards } from "./available-cards";
 
 const cards = [{ id: "visa", name: "Visa" }];
 

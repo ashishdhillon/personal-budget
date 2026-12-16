@@ -1,6 +1,5 @@
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import { toCents } from "./to-cents";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface TradeRecommendationInput {
   /** Contributions already made to investment holdings this month. */

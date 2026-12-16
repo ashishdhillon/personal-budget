@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { ADD_DEPOSIT_DIALOG_COPY } from "./AddDepositDialog.copy";
 
 type DepositInput = Omit<BudgetLedgerTransaction, "id" | "ledgerId" | "type">;
 

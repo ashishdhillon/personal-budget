@@ -4,8 +4,7 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { findEstimatedExpenseIds } from "./estimated-expenses";
+import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
 
 function makeExpense(
   id: string,

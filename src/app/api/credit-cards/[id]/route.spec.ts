@@ -9,10 +9,9 @@ vi.mock("@/server/data/credit-cards", () => ({
   updateCreditCard: vi.fn(),
 }));
 
+import { DELETE, PATCH } from "@/app/api/credit-cards/[id]/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { deleteCreditCard, updateCreditCard } from "@/server/data/credit-cards";
-
-import { DELETE, PATCH } from "./route";
 
 function context(id: string) {
   return { params: Promise.resolve({ id }) };

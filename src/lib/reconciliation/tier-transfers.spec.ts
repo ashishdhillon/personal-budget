@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { calculateTierTransfers } from "./tier-transfers";
+import { calculateTierTransfers } from "@/lib/reconciliation/tier-transfers";
 
 describe("calculateTierTransfers — short-term deficit", () => {
   it("draws from long-term when reserve is at target and long-term has surplus", () => {

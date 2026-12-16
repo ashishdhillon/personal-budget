@@ -4,8 +4,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { calculateMonthlyInvestmentTarget } from "./monthly-investment-target";
+import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
 
 function makeDeposit(amount: number, daysAgo = 0): BudgetLedgerTransaction {
   const date = new Date();

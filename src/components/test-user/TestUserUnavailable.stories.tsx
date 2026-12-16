@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { TestUserUnavailable } from "./TestUserUnavailable";
+import { TestUserUnavailable } from "@/components/test-user/TestUserUnavailable";
 
 const meta: Meta<typeof TestUserUnavailable> = {
   component: TestUserUnavailable,

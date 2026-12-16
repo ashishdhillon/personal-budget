@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { LedgerSummaryCards } from "./LedgerSummaryCards";
 
 const now = new Date();
 

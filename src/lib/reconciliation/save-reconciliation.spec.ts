@@ -4,7 +4,7 @@ import {
   makeReconciliation,
   makeReconciliationResult,
   makeSaveReconciliationInput,
-} from "./fixtures";
+} from "@/lib/reconciliation/fixtures";
 import {
   entriesMatchSaved,
   hasEntries,
@@ -12,7 +12,7 @@ import {
   sameResult,
   saveReconciliationSchema,
   toSaveReconciliationInput,
-} from "./save-reconciliation";
+} from "@/lib/reconciliation/save-reconciliation";
 
 function makeEntries(
   overrides: Partial<ReconciliationEntryValues> = {},

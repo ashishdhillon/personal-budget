@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateCashGap } from "./cash-gap";
+import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
 
 describe("calculateCashGap", () => {
   it.each([

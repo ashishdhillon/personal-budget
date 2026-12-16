@@ -1,4 +1,7 @@
-export type { AppShellNavViewProps } from "./AppShellNav";
-export { AppShellNav, AppShellNavView } from "./AppShellNav";
-export { APP_SHELL_COPY } from "./copy";
-export { NumberInputScrollGuard } from "./NumberInputScrollGuard";
+export type { AppShellNavViewProps } from "@/components/app-shell/AppShellNav";
+export {
+  AppShellNav,
+  AppShellNavView,
+} from "@/components/app-shell/AppShellNav";
+export { APP_SHELL_COPY } from "@/components/app-shell/copy";
+export { NumberInputScrollGuard } from "@/components/app-shell/NumberInputScrollGuard";

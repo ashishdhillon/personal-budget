@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { parseCollection } from "./parse-collection";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 
 interface Widget {
   id: string;

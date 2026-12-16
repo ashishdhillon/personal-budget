@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { calculateLongTermMinimum, calculateTierTargets } from "./tier-targets";
+import {
+  calculateLongTermMinimum,
+  calculateTierTargets,
+} from "@/lib/reconciliation/tier-targets";
 
 function makeAccount(
   id: string,

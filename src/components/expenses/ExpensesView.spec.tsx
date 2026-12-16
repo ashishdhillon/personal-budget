@@ -1,15 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { ExpensesViewProps } from "@/components/expenses/ExpensesView";
+import { ExpensesView } from "@/components/expenses/ExpensesView";
+import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
+import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
 import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import type { ExpensesViewProps } from "./ExpensesView";
-import { ExpensesView } from "./ExpensesView";
-import { EXPENSES_VIEW_COPY } from "./ExpensesView.copy";
-import { EXPENSE_TYPE_COPY } from "./ExpenseType.copy";
 
 afterEach(cleanup);
 

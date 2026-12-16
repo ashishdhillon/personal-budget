@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { EDIT_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,8 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { EDIT_ANNUITY_DIALOG_COPY } from "./copy";
 
 export interface EditAnnuityDialogViewProps {
   open: boolean;

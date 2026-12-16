@@ -1,13 +1,15 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  reconciliationState,
+  renderPage,
+} from "@/app/(app)/reconcile/page-tests/fixtures";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { createReconciliationExpense } from "@/services/reconciliation-expenses";
 import { getReconciliation } from "@/services/reconciliations";
-
-import { reconciliationState, renderPage } from "./fixtures";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   budgetLedgerSavingsGoalToFirebase,
   firebaseToBudgetLedgerSavingsGoal,
-} from "./savings-goals";
+} from "@/lib/firebase/schema/savings-goals";
 
 describe("budgetLedgerSavingsGoalToFirebase", () => {
   it("serializes all fields", () => {

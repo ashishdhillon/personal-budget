@@ -1,9 +1,8 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useReconciliationEntries } from "@/hooks/use-reconciliation-entries";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
-
-import { useReconciliationEntries } from "./use-reconciliation-entries";
 
 const saved = makeReconciliation({
   accountBalances: { checking: 5000 },

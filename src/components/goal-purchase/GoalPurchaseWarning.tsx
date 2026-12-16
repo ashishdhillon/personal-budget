@@ -1,8 +1,7 @@
 "use client";
 
+import { GOAL_PURCHASE_WARNING_COPY } from "@/components/goal-purchase/copy";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { GOAL_PURCHASE_WARNING_COPY } from "./copy";
 
 export interface GoalPurchaseWarningProps {
   /** Lets the amount input point at this message with aria-describedby. */

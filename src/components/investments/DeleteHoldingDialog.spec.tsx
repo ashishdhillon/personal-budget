@@ -10,8 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DeleteHoldingDialog,
   type DeleteHoldingDialogProps,
-} from "./DeleteHoldingDialog";
-import { DELETE_HOLDING_DIALOG_COPY } from "./DeleteHoldingDialog.copy";
+} from "@/components/investments/DeleteHoldingDialog";
+import { DELETE_HOLDING_DIALOG_COPY } from "@/components/investments/DeleteHoldingDialog.copy";
 
 afterEach(cleanup);
 

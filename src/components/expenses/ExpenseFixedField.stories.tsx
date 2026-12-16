@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ExpenseFixedField } from "./ExpenseFixedField";
+import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
 
 const meta: Meta<typeof ExpenseFixedField> = {
   title: "Expenses/ExpenseFixedField",

@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useDeleteLedger } from "@/hooks/use-delete-ledger";
 import * as ledgersService from "@/services/ledgers";
-
-import { useDeleteLedger } from "./use-delete-ledger";
 
 afterEach(() => {
   cleanup();

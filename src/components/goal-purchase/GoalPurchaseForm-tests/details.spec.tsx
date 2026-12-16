@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GOAL_PURCHASE_FORM_COPY as COPY } from "../copy";
-import { GoalPurchaseForm } from "../GoalPurchaseForm";
+import { GOAL_PURCHASE_FORM_COPY as COPY } from "@/components/goal-purchase/copy";
+import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 
 afterEach(cleanup);
 

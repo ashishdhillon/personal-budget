@@ -1,9 +1,8 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { useReconciliationExpenses } from "./use-reconciliation-expenses";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();

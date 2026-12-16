@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ExpenseFixedField } from "@/components/expenses/ExpenseFixedField";
+import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-
-import { CREATE_EXPENSE_DIALOG_COPY } from "./CreateExpenseDialog.copy";
 
 export interface CreateExpenseDialogViewProps {
   open: boolean;

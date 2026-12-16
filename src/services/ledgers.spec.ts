@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createLedger, getLedgers } from "./ledgers";
+import { createLedger, getLedgers } from "@/services/ledgers";
 
 const fetchMock = vi.fn();
 

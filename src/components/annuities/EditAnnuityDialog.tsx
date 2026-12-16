@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
+import { EDIT_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { EditAnnuityDialogView } from "@/components/annuities/EditAnnuityDialogView";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
-
-import { EDIT_ANNUITY_DIALOG_COPY } from "./copy";
-import { EditAnnuityDialogView } from "./EditAnnuityDialogView";
 
 export interface EditAnnuityInput {
   name: string;

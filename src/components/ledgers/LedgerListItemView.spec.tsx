@@ -7,15 +7,14 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { LedgerActivity } from "@/lib/ledgers/activity";
-import type { Ledger } from "@/lib/types";
-
 import {
   LEDGER_LIST_ITEM_COPY,
   LEDGERS_PAGE_COPY,
   OVERSPENT_LABEL_COPY,
-} from "./copy";
-import { LedgerListItemView } from "./LedgerListItem";
+} from "@/components/ledgers/copy";
+import { LedgerListItemView } from "@/components/ledgers/LedgerListItem";
+import type { LedgerActivity } from "@/lib/ledgers/activity";
+import type { Ledger } from "@/lib/types";
 
 afterEach(cleanup);
 

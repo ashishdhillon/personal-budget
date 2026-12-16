@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { DeleteAccountDialogView } from "./DeleteAccountDialog";
+import { DeleteAccountDialogView } from "@/components/accounts/DeleteAccountDialog";
 
 const meta: Meta<typeof DeleteAccountDialogView> = {
   component: DeleteAccountDialogView,

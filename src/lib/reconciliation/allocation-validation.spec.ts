@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { validateAllocationRatios } from "./allocation-validation";
+import { validateAllocationRatios } from "@/lib/reconciliation/allocation-validation";
 
 describe("validateAllocationRatios — valid inputs", () => {
   it("returns true when ratios sum to exactly 100", () => {

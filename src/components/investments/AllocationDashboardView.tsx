@@ -1,5 +1,7 @@
 "use client";
 
+import { AllocationRow } from "@/components/investments/AllocationRow";
+import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,9 +14,6 @@ import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { validateAllocationRatios } from "@/lib/reconciliation/allocation-validation";
 import type { CurrentAllocation } from "@/lib/reconciliation/current-allocation";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
-
-import { AllocationRow } from "./AllocationRow";
-import { TARGET_ALLOCATION_COPY } from "./copy";
 
 export interface AllocationDashboardViewProps {
   accounts: InvestmentAccount[];

@@ -8,6 +8,12 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useInvestmentsSummary } from "@/hooks/use-investments-summary";
+import { useSaveReconciliation } from "@/hooks/use-save-reconciliation";
+import {
+  savedReconciliationQueryKey,
+  useSavedReconciliation,
+} from "@/hooks/use-saved-reconciliation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentsSummaryData,
@@ -16,13 +22,6 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import * as investmentsService from "@/services/investments-summary";
 import * as reconciliationsService from "@/services/reconciliations";
-
-import { useInvestmentsSummary } from "./use-investments-summary";
-import { useSaveReconciliation } from "./use-save-reconciliation";
-import {
-  savedReconciliationQueryKey,
-  useSavedReconciliation,
-} from "./use-saved-reconciliation";
 
 const { Aggressive, Balanced } = Posture;
 

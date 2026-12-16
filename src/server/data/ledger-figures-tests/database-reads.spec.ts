@@ -6,8 +6,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-
-import { listLedgerMonthFigures } from "../ledger-figures";
+import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
 
 const STORED: Record<string, unknown> = {
   "users/uid-1/budgetLedgers": {

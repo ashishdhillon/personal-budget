@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
-import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "./ReconcileCardInputsView.copy";
+import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
+import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 
 afterEach(cleanup);
 

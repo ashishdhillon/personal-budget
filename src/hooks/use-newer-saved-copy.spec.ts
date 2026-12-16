@@ -1,12 +1,11 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
-
 import {
   type NewerSavedCopyOptions,
   useNewerSavedCopy,
-} from "./use-newer-saved-copy";
+} from "@/hooks/use-newer-saved-copy";
+import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 

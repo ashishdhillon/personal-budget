@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { EditedValue } from "@/components/reconcile/edited-values";
+import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
 import { Button } from "@/components/ui/button";
 import { currencyFormatter, dateTimeFormatter } from "@/lib/formatters";
-
-import type { EditedValue } from "./edited-values";
-import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 export interface ReconcileSavedElsewhereViewProps {
   /** The values the user can keep, which differ from the saved ones. */

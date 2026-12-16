@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EditTransactionDialog } from "../EditTransactionDialog";
-import { EDIT_TRANSACTION_DIALOG_COPY as COPY } from "../EditTransactionDialog.copy";
+import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
+import { EDIT_TRANSACTION_DIALOG_COPY as COPY } from "@/components/ledger-transactions/EditTransactionDialog.copy";
 
 afterEach(cleanup);
 

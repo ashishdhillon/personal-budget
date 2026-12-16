@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialogView";
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "./CreditCardDialog.copy";
-import { CreditCardDialogView } from "./CreditCardDialogView";
 
 export interface CreditCardDialogProps {
   /** The card to edit; absent to add one. Key the dialog by it. */

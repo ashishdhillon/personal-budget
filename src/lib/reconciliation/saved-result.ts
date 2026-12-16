@@ -1,6 +1,6 @@
-import { calculateCashGap } from "./cash-gap";
-import type { ReconciliationResult } from "./reconciliation-types";
-import { calculateTierTransfers } from "./tier-transfers";
+import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { calculateTierTransfers } from "@/lib/reconciliation/tier-transfers";
 
 /**
  * Completes a result saved before the cash gap was stored. Those results showed

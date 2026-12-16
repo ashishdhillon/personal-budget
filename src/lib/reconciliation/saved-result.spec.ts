@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { makeReconciliationResult } from "./fixtures";
-import { resultOf } from "./reconciliation-result-tests/fixtures";
-import { withCashGap } from "./saved-result";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
+import { withCashGap } from "@/lib/reconciliation/saved-result";
 
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 

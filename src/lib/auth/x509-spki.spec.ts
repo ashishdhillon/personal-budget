@@ -4,7 +4,7 @@ import {
   base64ToBytes,
   extractSpkiFromCertificate,
   pemCertificateToSpki,
-} from "./x509-spki";
+} from "@/lib/auth/x509-spki";
 
 // A real Firebase session-cookie signing certificate (from the identitytoolkit
 // `publicKeys` endpoint). Used only to prove the SPKI we slice out of an actual

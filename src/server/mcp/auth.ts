@@ -1,8 +1,7 @@
 import type { AuthInfo } from "@modelcontextprotocol/server";
 
 import { verifyBearerToken } from "@/server/auth/resolve-identity";
-
-import { ALL_SCOPES } from "./scopes";
+import { ALL_SCOPES } from "@/server/mcp/scopes";
 
 /**
  * The MCP `withMcpAuth` token verifier — the Bearer branch of the shared

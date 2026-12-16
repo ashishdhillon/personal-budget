@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { OVERSPENT_LABEL_COPY } from "./copy";
-import { OverspentLabel } from "./OverspentLabel";
+import { OVERSPENT_LABEL_COPY } from "@/components/ledgers/copy";
+import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 
 afterEach(cleanup);
 

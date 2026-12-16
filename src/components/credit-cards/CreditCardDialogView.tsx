@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -12,8 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "./CreditCardDialog.copy";
 
 export interface CreditCardDialogViewProps {
   isEditing?: boolean;

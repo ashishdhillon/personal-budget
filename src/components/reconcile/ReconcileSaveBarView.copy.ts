@@ -6,8 +6,8 @@ export const RECONCILE_SAVE_BAR_VIEW_COPY = {
   save: "Save month",
   saveConflict:
     "Nothing was saved, because this month has been saved again since you opened it. Make sure you're seeing the latest values before you save again.",
-  saveError: "Couldn't save this month. Try again.",
   saved: (when: string) => `Saved ${when}`,
+  saveError: "Couldn't save this month. Try again.",
   saving: "Saving…",
   unsavedChanges: "Unsaved changes",
 } as const;

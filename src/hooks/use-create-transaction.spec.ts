@@ -1,10 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import * as transactionsService from "@/services/transactions";
-
-import { useCreateTransaction } from "./use-create-transaction";
 
 afterEach(() => {
   cleanup();

@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { EditAccountDialogView } from "@/components/accounts/EditAccountDialogView";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { EditAccountDialogView } from "./EditAccountDialogView";
-import { TARGET_FLOAT_FIELD_COPY } from "./TargetFloatField.copy";
 
 const meta: Meta<typeof EditAccountDialogView> = {
   component: EditAccountDialogView,

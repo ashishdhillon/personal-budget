@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
 
-import { GOALS_LIST_COPY } from "./copy";
-import { GoalsListView } from "./GoalsListView";
+import { GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GoalsListView } from "@/components/goals/GoalsListView";
 
 const meta: Meta<typeof GoalsListView> = {
   component: GoalsListView,

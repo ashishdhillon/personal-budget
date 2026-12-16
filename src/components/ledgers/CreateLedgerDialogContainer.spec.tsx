@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CREATE_LEDGER_DIALOG_COPY } from "./copy";
-import { CreateLedgerDialogContainer } from "./CreateLedgerDialogContainer";
+import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
+import { CreateLedgerDialogContainer } from "@/components/ledgers/CreateLedgerDialogContainer";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ user: { uid: "test-uid" }, loading: false }),

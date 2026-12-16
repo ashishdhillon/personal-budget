@@ -2,11 +2,15 @@ export type {
   AuthContextValue,
   AuthProviderProps,
   AuthProviderViewProps,
-} from "./AuthProvider";
-export { AuthContext, AuthProvider, AuthProviderView } from "./AuthProvider";
-export type { ForgotPasswordFormViewProps } from "./ForgotPasswordForm";
-export { ForgotPasswordFormView } from "./ForgotPasswordForm";
-export type { SignInFormViewProps } from "./SignInForm";
-export { SignInFormView } from "./SignInForm";
-export type { SignUpFormViewProps } from "./SignUpForm";
-export { SignUpFormView } from "./SignUpForm";
+} from "@/components/auth/AuthProvider";
+export {
+  AuthContext,
+  AuthProvider,
+  AuthProviderView,
+} from "@/components/auth/AuthProvider";
+export type { ForgotPasswordFormViewProps } from "@/components/auth/ForgotPasswordForm";
+export { ForgotPasswordFormView } from "@/components/auth/ForgotPasswordForm";
+export type { SignInFormViewProps } from "@/components/auth/SignInForm";
+export { SignInFormView } from "@/components/auth/SignInForm";
+export type { SignUpFormViewProps } from "@/components/auth/SignUpForm";
+export { SignUpFormView } from "@/components/auth/SignUpForm";

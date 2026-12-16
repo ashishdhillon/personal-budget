@@ -1,6 +1,5 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { toCents } from "./to-cents";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /** Target cash balance for each tier, as produced by calculateTierTargets. */
 export interface TierTargets {

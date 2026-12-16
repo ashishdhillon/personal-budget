@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { computeGoalEta } from "../goal-funding";
-import { makeGoal, REF_DATE } from "./fixtures";
+import { computeGoalEta } from "@/lib/goal-funding";
+import { makeGoal, REF_DATE } from "@/lib/goal-funding-tests/fixtures";
 
 describe("computeGoalEta", () => {
   describe("returns undefined when there is no monthly allocation", () => {

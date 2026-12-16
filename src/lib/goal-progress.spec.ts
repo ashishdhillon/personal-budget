@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
-
-import { computeGoalProgress } from "./goal-progress";
+import { computeGoalProgress } from "@/lib/goal-progress";
 
 function makePurchase(amount: number, id = "p1"): SavingsGoalPurchase {
   return { id, amount, date: "2026-03-09", transactionId: `txn-${id}` };

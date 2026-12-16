@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { TargetFloatField } from "./TargetFloatField";
-import { TARGET_FLOAT_FIELD_COPY } from "./TargetFloatField.copy";
+import { TargetFloatField } from "@/components/accounts/TargetFloatField";
+import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 
 afterEach(cleanup);
 

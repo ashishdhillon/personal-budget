@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { GoalPurchaseForm } from "./GoalPurchaseForm";
+import { GoalPurchaseForm } from "@/components/goal-purchase/GoalPurchaseForm";
 
 const meta: Meta<typeof GoalPurchaseForm> = {
   component: GoalPurchaseForm,

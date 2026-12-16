@@ -32,7 +32,7 @@ import {
   deleteSavingsGoal,
   getSavingsGoals,
   updateSavingsGoal,
-} from "./savings-goals";
+} from "@/services/savings-goals";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

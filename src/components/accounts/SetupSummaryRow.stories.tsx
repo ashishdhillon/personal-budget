@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { SetupSummaryRow } from "./SetupSummaryRow";
+import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 
 const meta: Meta<typeof SetupSummaryRow> = {
   component: SetupSummaryRow,

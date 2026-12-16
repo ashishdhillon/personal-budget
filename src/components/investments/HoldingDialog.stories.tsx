@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { HOLDING_DIALOG_COPY } from "./HoldingDialog.copy";
-import { HoldingDialogView } from "./HoldingDialogView";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
+import { HoldingDialogView } from "@/components/investments/HoldingDialogView";
 
 const meta: Meta<typeof HoldingDialogView> = {
   component: HoldingDialogView,

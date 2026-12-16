@@ -3,11 +3,10 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 
+import { ReconcileDiscardChangesDialogView } from "@/components/reconcile/ReconcileDiscardChangesDialogView";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { Button } from "@/components/ui/button";
 import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
-
-import { ReconcileDiscardChangesDialogView } from "./ReconcileDiscardChangesDialogView";
-import { RECONCILE_MONTH_PICKER_VIEW_COPY as COPY } from "./ReconcileMonthPickerView.copy";
 
 export interface ReconcileMonthPickerViewProps {
   disabled?: boolean;

@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
-
-import { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
 
 const meta: Meta<typeof MonthlyAggregationSummaryView> = {
   component: MonthlyAggregationSummaryView,

@@ -2,9 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
-
-import { EDIT_EXPENSE_DIALOG_COPY } from "../EditExpenseDialog.copy";
-import { EditExpenseDialogView } from "../EditExpenseDialogView";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogView";
 
 afterEach(cleanup);
 

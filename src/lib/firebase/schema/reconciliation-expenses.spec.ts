@@ -6,7 +6,7 @@ import {
   hasReplacedType,
   reconciliationExpenseToFirebase,
   ReconciliationExpenseType,
-} from "./reconciliation-expenses";
+} from "@/lib/firebase/schema/reconciliation-expenses";
 
 describe("reconciliationExpenseToFirebase", () => {
   it("serializes all fields", () => {

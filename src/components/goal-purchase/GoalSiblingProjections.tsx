@@ -1,12 +1,11 @@
 "use client";
 
+import { GOAL_SIBLING_PROJECTIONS_COPY } from "@/components/goal-purchase/copy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { monthYearFormatter } from "@/lib/formatters";
 import { computeGoalEtaFromShare, computeZipfShares } from "@/lib/goal-funding";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
-import { GOAL_SIBLING_PROJECTIONS_COPY } from "./copy";
 
 export interface GoalSiblingProjectionsProps {
   monthlyAllocation: number;

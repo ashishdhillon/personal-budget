@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   firebaseToInvestmentAccount,
   investmentAccountToFirebase,
-} from "./investments";
+} from "@/lib/firebase/schema/investments";
 
 describe("investmentAccountToFirebase", () => {
   it("serializes all fields without the id", () => {

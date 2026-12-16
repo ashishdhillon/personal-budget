@@ -4,9 +4,8 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import * as goalPurchaseService from "@/services/goal-purchase";
-
-import { useUpdateTransaction } from "./use-update-transaction";
 
 afterEach(() => {
   cleanup();

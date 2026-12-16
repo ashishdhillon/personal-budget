@@ -3,11 +3,10 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useUpdateReconciliationPosture } from "@/hooks/use-update-reconciliation-posture";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { makeInvestmentsSummaryData } from "@/lib/reconciliation/fixtures";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
-
-import { useUpdateReconciliationPosture } from "./use-update-reconciliation-posture";
 
 const mockUpdateUserSettings = vi.fn();
 

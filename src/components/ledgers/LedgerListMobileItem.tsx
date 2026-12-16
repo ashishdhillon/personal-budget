@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 
+import {
+  LEDGER_LIST_MOBILE_ITEM_COPY,
+  LEDGERS_PAGE_COPY,
+} from "@/components/ledgers/copy";
+import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
 import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-import { LEDGER_LIST_MOBILE_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
-import { OverspentLabel } from "./OverspentLabel";
 
 export interface LedgerListMobileItemProps {
   ledger: Ledger;

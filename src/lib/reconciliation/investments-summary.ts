@@ -2,12 +2,11 @@ import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-
-import type { HoldingSnapshot } from "./current-allocation";
-import type { LedgerMonthFigures } from "./ledger-month-figures";
-import type { TradeBreakdown } from "./posture-recommendation";
-import type { ReconciliationResult } from "./reconciliation-types";
-import { toCents } from "./to-cents";
+import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
+import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * How today's setup compares with the one a month was saved with: it gives a

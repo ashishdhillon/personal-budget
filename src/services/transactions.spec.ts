@@ -25,13 +25,12 @@ import {
 } from "firebase/database";
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
 import {
   createTransaction,
   deleteTransaction,
   getTransactions,
   updateTransaction,
-} from "./transactions";
+} from "@/services/transactions";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

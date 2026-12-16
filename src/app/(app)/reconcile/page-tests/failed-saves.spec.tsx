@@ -1,16 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
-import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import { dateTimeFormatter } from "@/lib/formatters";
-import {
-  getReconciliation,
-  ReconciliationConflictError,
-  saveReconciliation,
-} from "@/services/reconciliations";
-
 import {
   checkingInput,
   enterChecking,
@@ -21,7 +11,16 @@ import {
   rent,
   saveButton,
   savedElsewhere,
-} from "./fixtures";
+} from "@/app/(app)/reconcile/page-tests/fixtures";
+import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
+import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
+import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import { dateTimeFormatter } from "@/lib/formatters";
+import {
+  getReconciliation,
+  ReconciliationConflictError,
+  saveReconciliation,
+} from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
 

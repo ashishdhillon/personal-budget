@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { NewAnnuityDialogView } from "./NewAnnuityDialog";
+import { NewAnnuityDialogView } from "@/components/annuities/NewAnnuityDialog";
 
 const meta: Meta<typeof NewAnnuityDialogView> = {
   component: NewAnnuityDialogView,

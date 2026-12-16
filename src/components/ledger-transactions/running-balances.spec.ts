@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
-
-import { computeRunningBalances } from "./running-balances";
 
 function makeTransaction(
   overrides: Partial<BudgetLedgerTransaction> = {},

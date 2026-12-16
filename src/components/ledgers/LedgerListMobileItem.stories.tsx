@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerListMobileItem } from "./LedgerListMobileItem";
+import { LedgerListMobileItem } from "@/components/ledgers/LedgerListMobileItem";
 
 const meta: Meta<typeof LedgerListMobileItem> = {
   component: LedgerListMobileItem,

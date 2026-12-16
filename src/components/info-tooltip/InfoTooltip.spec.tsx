@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { InfoTooltip } from "./InfoTooltip";
+import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
 
 afterEach(cleanup);
 

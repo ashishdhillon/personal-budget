@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NumberInputScrollGuard } from "./NumberInputScrollGuard";
+import { NumberInputScrollGuard } from "@/components/app-shell/NumberInputScrollGuard";
 
 beforeEach(() => {
   vi.useFakeTimers();

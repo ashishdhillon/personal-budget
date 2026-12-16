@@ -3,10 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { applyInvestmentsChange } from "@/hooks/apply-investments-change";
 import type { Posture } from "@/lib/firebase/schema/investments";
 import { updateUserSettings } from "@/services/user-settings";
-
-import { applyInvestmentsChange } from "./apply-investments-change";
 
 /**
  * Saves the posture and shows the change on the Investments page.

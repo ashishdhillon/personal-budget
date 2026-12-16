@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getLedgerMonthFigures } from "./ledger-figures";
+import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);

@@ -1,6 +1,19 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  HOLDING_SPLIT_COPY,
+  INVESTMENTS_VIEW_COPY,
+  LEDGER_INVESTMENT_TABLE_COPY,
+  POSTURE_CARD_COPY,
+  RECOMMENDATION_CARD_COPY,
+  TARGET_ALLOCATION_COPY,
+} from "@/components/investments/copy";
+import {
+  InvestmentsView,
+  type InvestmentsViewProps,
+} from "@/components/investments/InvestmentsView";
+import { explainTrade } from "@/components/investments/trade-explanation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
@@ -9,17 +22,6 @@ import {
   makeSavedRecommendation,
   makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
-
-import {
-  HOLDING_SPLIT_COPY,
-  INVESTMENTS_VIEW_COPY,
-  LEDGER_INVESTMENT_TABLE_COPY,
-  POSTURE_CARD_COPY,
-  RECOMMENDATION_CARD_COPY,
-  TARGET_ALLOCATION_COPY,
-} from "./copy";
-import { InvestmentsView, type InvestmentsViewProps } from "./InvestmentsView";
-import { explainTrade } from "./trade-explanation";
 
 afterEach(cleanup);
 

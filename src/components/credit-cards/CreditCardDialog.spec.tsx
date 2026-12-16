@@ -10,8 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CreditCardDialog,
   type CreditCardDialogProps,
-} from "./CreditCardDialog";
-import { CREDIT_CARD_DIALOG_COPY as COPY } from "./CreditCardDialog.copy";
+} from "@/components/credit-cards/CreditCardDialog";
+import { CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/CreditCardDialog.copy";
 
 afterEach(cleanup);
 

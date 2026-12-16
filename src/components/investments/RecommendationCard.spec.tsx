@@ -1,14 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
-
-import { RECOMMENDATION_CARD_COPY } from "./copy";
+import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
 import {
   RecommendationCard,
   type RecommendationCardProps,
-} from "./RecommendationCard";
-import { explainTrade } from "./trade-explanation";
+} from "@/components/investments/RecommendationCard";
+import { explainTrade } from "@/components/investments/trade-explanation";
+import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 

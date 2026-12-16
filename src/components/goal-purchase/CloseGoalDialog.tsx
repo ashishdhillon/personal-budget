@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { CLOSE_GOAL_DIALOG_COPY as COPY } from "@/components/goal-purchase/copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -14,8 +15,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { CLOSE_GOAL_DIALOG_COPY as COPY } from "./copy";
 
 export interface CloseGoalDialogProps {
   goalName: string;

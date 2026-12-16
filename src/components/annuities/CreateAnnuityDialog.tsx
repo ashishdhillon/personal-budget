@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 
+import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialogView";
+import { AnnuityMode } from "@/components/annuities/types";
 import { calculateMonthlyPayment } from "@/lib/annuity-math";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { CREATE_ANNUITY_DIALOG_COPY } from "./copy";
-import { CreateAnnuityDialogView } from "./CreateAnnuityDialogView";
-import { AnnuityMode } from "./types";
 
 export interface CreateAnnuityInput {
   annualRatePercent: number | undefined;

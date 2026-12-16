@@ -4,6 +4,17 @@ import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import {
+  LEDGER_LIST_ITEM_COPY,
+  LEDGERS_PAGE_COPY,
+} from "@/components/ledgers/copy";
+import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
+import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
+import {
+  openLedgerFromRow,
+  openLedgerFromRowInNewTab,
+} from "@/components/ledgers/ledger-row-click";
+import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 import { Bar } from "@/components/ui/bar";
 import {
   DropdownMenuItem,
@@ -21,15 +32,6 @@ import {
 import { isOverspent } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-import { LEDGER_LIST_ITEM_COPY, LEDGERS_PAGE_COPY } from "./copy";
-import { DeleteLedgerDialog } from "./DeleteLedgerDialog";
-import { EditLedgerDialog } from "./EditLedgerDialog";
-import {
-  openLedgerFromRow,
-  openLedgerFromRowInNewTab,
-} from "./ledger-row-click";
-import { OverspentLabel } from "./OverspentLabel";
 
 export interface LedgerListItemViewProps {
   ledger: Ledger;

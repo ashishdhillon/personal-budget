@@ -1,6 +1,5 @@
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-
-import type { ReconciliationEntryValues } from "./save-reconciliation";
+import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
 
 type Amounts = Record<string, number | undefined>;
 type Grouped = Record<string, Amounts | undefined>;

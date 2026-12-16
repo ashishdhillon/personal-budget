@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useRef } from "react";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
+import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
+import type { LoadState } from "@/components/ledger-detail/load-state";
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
 import { SavingsGoalListView } from "@/components/savings-goals";
@@ -16,11 +20,6 @@ import {
 import { currencyFormatter } from "@/lib/formatters";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
-
-import { LEDGER_DETAIL_COPY } from "./copy";
-import { LedgerNextSteps } from "./LedgerNextSteps";
-import { LedgerSummaryCards } from "./LedgerSummaryCards";
-import type { LoadState } from "./load-state";
 
 export interface LedgerDetailViewProps {
   ledger: Ledger | undefined;

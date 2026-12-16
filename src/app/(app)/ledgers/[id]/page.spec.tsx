@@ -2,9 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import LedgerDetailPage from "@/app/(app)/ledgers/[id]/page";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
-
-import LedgerDetailPage from "./page";
 
 const ready = { isLoading: false, error: undefined };
 const reads = vi.hoisted(() => ({

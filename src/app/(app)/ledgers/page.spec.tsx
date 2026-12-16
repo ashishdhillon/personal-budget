@@ -8,12 +8,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import LedgersPage from "@/app/(app)/ledgers/page";
 import {
   CREATE_LEDGER_DIALOG_COPY,
   LEDGERS_PAGE_COPY,
 } from "@/components/ledgers";
-
-import LedgersPage from "./page";
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 const service = vi.hoisted(() => ({

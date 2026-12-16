@@ -7,9 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as DIALOG_COPY } from "./ReconcileDiscardChangesDialogView.copy";
-import { ReconcileMonthPickerView } from "./ReconcileMonthPickerView";
-import { RECONCILE_MONTH_PICKER_VIEW_COPY as COPY } from "./ReconcileMonthPickerView.copy";
+import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as DIALOG_COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
+import { ReconcileMonthPickerView } from "@/components/reconcile/ReconcileMonthPickerView";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 
 afterEach(cleanup);
 

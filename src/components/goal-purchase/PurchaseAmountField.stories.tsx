@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { GOAL_PURCHASE_FORM_COPY } from "./copy";
-import { PurchaseAmountField } from "./PurchaseAmountField";
+import { GOAL_PURCHASE_FORM_COPY } from "@/components/goal-purchase/copy";
+import { PurchaseAmountField } from "@/components/goal-purchase/PurchaseAmountField";
 
 const meta: Meta<typeof PurchaseAmountField> = {
   args: { availableCash: 1100, onChange: fn() },

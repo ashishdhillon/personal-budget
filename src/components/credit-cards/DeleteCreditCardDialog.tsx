@@ -1,5 +1,6 @@
 "use client";
 
+import { DELETE_CREDIT_CARD_DIALOG_COPY as COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -8,8 +9,6 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { DELETE_CREDIT_CARD_DIALOG_COPY as COPY } from "./DeleteCreditCardDialog.copy";
 
 export interface DeleteCreditCardDialogProps {
   cardName: string;

@@ -1,14 +1,13 @@
 import { screen } from "@testing-library/react";
 import { vi } from "vitest";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { Ledger } from "@/lib/types";
-
-import { LEDGER_DETAIL_COPY } from "../copy";
 
 export function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
   return {
@@ -55,20 +54,20 @@ export function makeGoal(
 }
 
 export const baseProps = {
-  transactions: [] as BudgetLedgerTransaction[],
-  savingsGoals: [] as BudgetLedgerSavingsGoal[],
-  ledgerState: "ready",
-  transactionsState: "ready",
   goalsState: "ready",
-  onSaveLedger: vi.fn().mockResolvedValue(undefined),
-  onAddExpense: vi.fn(),
+  ledgerState: "ready",
   onAddDeposit: vi.fn(),
+  onAddExpense: vi.fn(),
   onAddGoal: vi.fn(),
-  onDeleteTransaction: vi.fn(),
-  onEditTransaction: vi.fn(),
   onDeleteGoal: vi.fn(),
+  onDeleteTransaction: vi.fn(),
   onEditGoal: vi.fn().mockResolvedValue(undefined),
+  onEditTransaction: vi.fn(),
   onReorderGoal: vi.fn().mockResolvedValue(undefined),
+  onSaveLedger: vi.fn().mockResolvedValue(undefined),
+  savingsGoals: [] as BudgetLedgerSavingsGoal[],
+  transactions: [] as BudgetLedgerTransaction[],
+  transactionsState: "ready",
 } as const;
 
 export const nextSteps = () =>

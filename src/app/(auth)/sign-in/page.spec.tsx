@@ -7,10 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import SignInPage from "@/app/(auth)/sign-in/page";
 import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
 import { AUTHENTICATED_HOME_PATH } from "@/lib/auth-constants";
-
-import SignInPage from "./page";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const nav = vi.hoisted(() => ({ search: "" }));

@@ -2,12 +2,11 @@
 
 import { useId } from "react";
 
+import { EXPENSE_CARD_FIELD_COPY as COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { EXPENSE_CARD_FIELD_COPY as COPY } from "./ExpenseCardField.copy";
 
 export interface ExpenseCardFieldProps {
   cardId: string | undefined;

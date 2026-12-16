@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { calculateReconciliation } from "../reconciliation-result";
-import { makeInputs, rent } from "./fixtures";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import {
+  makeInputs,
+  rent,
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — credit cards", () => {
   const cards = [{ id: "visa", name: "Visa" }];

@@ -1,7 +1,6 @@
+import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
 import { currencyFormatter } from "@/lib/formatters";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
-
-import { TRADE_EXPLANATION_COPY as COPY } from "./copy";
 
 const money = (amount: number) => currencyFormatter.format(Math.abs(amount));
 

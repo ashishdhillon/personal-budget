@@ -10,8 +10,7 @@ import {
   firebaseToReconciliationExpense,
   type ReconciliationExpense,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { listCreditCards } from "./credit-cards";
+import { listCreditCards } from "@/server/data/credit-cards";
 
 /**
  * Server-side read of what a reconciliation is set up with, over the Firebase

@@ -1,6 +1,13 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  checkingInput,
+  enterChecking,
+  opened,
+  openMonth,
+  reconciliationState,
+} from "@/app/(app)/reconcile/page-tests/fixtures";
 import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as DIALOG_COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
@@ -9,14 +16,6 @@ import {
   shiftReconciliationMonth,
 } from "@/lib/reconciliation/reconciliation-month";
 import { getReconciliation } from "@/services/reconciliations";
-
-import {
-  checkingInput,
-  enterChecking,
-  opened,
-  openMonth,
-  reconciliationState,
-} from "./fixtures";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),

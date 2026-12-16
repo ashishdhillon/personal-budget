@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { store } from "./index";
+import { store } from "@/store/index";
 
 const EXPECTED_INITIAL_STATE = { app: {} };
 

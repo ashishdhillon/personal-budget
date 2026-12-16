@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "../NewSavingsGoalDialog.copy";
-import { NewSavingsGoalDialogView } from "../NewSavingsGoalDialogView";
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
 
 afterEach(cleanup);
 

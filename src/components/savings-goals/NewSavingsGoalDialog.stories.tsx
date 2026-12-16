@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "./NewSavingsGoalDialog.copy";
-import { NewSavingsGoalDialogView } from "./NewSavingsGoalDialogView";
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
 
 const meta: Meta<typeof NewSavingsGoalDialogView> = {
   component: NewSavingsGoalDialogView,

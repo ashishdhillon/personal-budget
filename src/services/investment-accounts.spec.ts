@@ -29,7 +29,7 @@ import {
   deleteInvestmentAccount,
   getInvestmentAccounts,
   updateInvestmentAccount,
-} from "./investment-accounts";
+} from "@/services/investment-accounts";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

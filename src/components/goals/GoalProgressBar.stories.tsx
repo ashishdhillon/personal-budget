@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { GoalProgressBar } from "./GoalProgressBar";
+import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 
 const meta: Meta<typeof GoalProgressBar> = {
   component: GoalProgressBar,

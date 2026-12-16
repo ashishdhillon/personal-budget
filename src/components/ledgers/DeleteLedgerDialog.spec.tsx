@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LEDGER_LIST_ITEM_COPY } from "./copy";
-import { DeleteLedgerDialog } from "./DeleteLedgerDialog";
+import { LEDGER_LIST_ITEM_COPY } from "@/components/ledgers/copy";
+import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
 
 afterEach(cleanup);
 

@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogView";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { EditExpenseDialogView } from "./EditExpenseDialogView";
 
 const meta: Meta<typeof EditExpenseDialogView> = {
   component: EditExpenseDialogView,

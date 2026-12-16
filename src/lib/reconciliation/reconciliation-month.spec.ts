@@ -4,7 +4,7 @@ import {
   currentReconciliationMonth,
   formatReconciliationMonth,
   shiftReconciliationMonth,
-} from "./reconciliation-month";
+} from "@/lib/reconciliation/reconciliation-month";
 
 describe("currentReconciliationMonth", () => {
   it("formats the given date's local month with a leading zero", () => {

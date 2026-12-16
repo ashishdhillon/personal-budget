@@ -12,10 +12,9 @@ import {
   getAdminAuth,
   getAdminDatabase,
 } from "@/lib/firebase/admin";
-
-import { STAGING_DATABASE_URL } from "./gate";
-import { provisionTestUser } from "./provision";
-import { buildProfiles } from "./staging-profiles";
+import { STAGING_DATABASE_URL } from "@/server/test-user/gate";
+import { provisionTestUser } from "@/server/test-user/provision";
+import { buildProfiles } from "@/server/test-user/staging-profiles";
 
 const createCustomToken = vi.fn();
 const createUser = vi.fn();

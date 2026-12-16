@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ReconcileMonthPickerView } from "./ReconcileMonthPickerView";
+import { ReconcileMonthPickerView } from "@/components/reconcile/ReconcileMonthPickerView";
 
 const meta: Meta<typeof ReconcileMonthPickerView> = {
   title: "Reconcile/ReconcileMonthPickerView",

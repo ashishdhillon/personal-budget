@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DeleteAccountDialogView } from "./DeleteAccountDialog";
-import { DELETE_ACCOUNT_DIALOG_COPY } from "./DeleteAccountDialog.copy";
+import { DeleteAccountDialogView } from "@/components/accounts/DeleteAccountDialog";
+import { DELETE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/DeleteAccountDialog.copy";
 
 afterEach(cleanup);
 

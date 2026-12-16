@@ -19,7 +19,7 @@ import {
   createAnnuityPayment,
   deleteAnnuityPayment,
   getAnnuityPayments,
-} from "./annuity-payments";
+} from "@/services/annuity-payments";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

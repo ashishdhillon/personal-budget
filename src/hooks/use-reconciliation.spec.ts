@@ -7,6 +7,7 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useReconciliation } from "@/hooks/use-reconciliation";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -15,8 +16,6 @@ import {
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
-
-import { useReconciliation } from "./use-reconciliation";
 
 const checking = {
   id: "checking",
@@ -40,20 +39,20 @@ const mockCards = vi.fn(() => ({
 const cardsArgs = vi.fn();
 const mockGetLedgerMonthFigures = vi.fn();
 
-vi.mock("./use-credit-cards", () => ({
+vi.mock("@/hooks/use-credit-cards", () => ({
   useCreditCards: (...args: unknown[]) => {
     cardsArgs(...args);
     return mockCards();
   },
 }));
 
-vi.mock("./use-reconciliation-accounts", () => ({
+vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   useReconciliationAccounts: () => mockAccounts(),
 }));
 
 const mockExpenses = vi.fn(() => [] as ReconciliationExpense[]);
 
-vi.mock("./use-reconciliation-expenses", () => ({
+vi.mock("@/hooks/use-reconciliation-expenses", () => ({
   useReconciliationExpenses: () => ({
     error: undefined,
     isLoading: false,
@@ -61,7 +60,7 @@ vi.mock("./use-reconciliation-expenses", () => ({
   }),
 }));
 
-vi.mock("./use-investment-accounts", () => ({
+vi.mock("@/hooks/use-investment-accounts", () => ({
   useInvestmentAccounts: () => ({
     accounts: [{ id: "stocks", name: "Stocks", targetPercent: 100 }],
     error: undefined,
@@ -69,7 +68,7 @@ vi.mock("./use-investment-accounts", () => ({
   }),
 }));
 
-vi.mock("./use-reconciliation-posture", () => ({
+vi.mock("@/hooks/use-reconciliation-posture", () => ({
   useReconciliationPosture: () => ({
     error: undefined,
     isLoading: false,

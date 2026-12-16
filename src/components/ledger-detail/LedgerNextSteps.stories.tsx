@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerNextSteps } from "./LedgerNextSteps";
+import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 
 const meta: Meta<typeof LedgerNextSteps> = {
   title: "Ledgers/LedgerNextSteps",

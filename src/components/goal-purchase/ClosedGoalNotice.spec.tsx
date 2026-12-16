@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ClosedGoalNotice } from "./ClosedGoalNotice";
-import { CLOSED_GOAL_NOTICE_COPY as COPY } from "./copy";
+import { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
+import { CLOSED_GOAL_NOTICE_COPY as COPY } from "@/components/goal-purchase/copy";
 
 afterEach(cleanup);
 

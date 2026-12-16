@@ -2,8 +2,7 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { hasFixedAmount } from "./fixed-expenses";
+import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
 
 /**
  * The variable expenses with no amount entered: each counts at its expected

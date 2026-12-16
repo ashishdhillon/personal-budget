@@ -1,13 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
 import {
   ExpenseCardField,
   type ExpenseCardFieldProps,
-} from "./ExpenseCardField";
-import { EXPENSE_CARD_FIELD_COPY as COPY } from "./ExpenseCardField.copy";
+} from "@/components/expenses/ExpenseCardField";
+import { EXPENSE_CARD_FIELD_COPY as COPY } from "@/components/expenses/ExpenseCardField.copy";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 afterEach(cleanup);
 

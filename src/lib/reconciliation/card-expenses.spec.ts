@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
 import {
   cardExpenses,
   missingCardIds,
   splitCardBalances,
-} from "./card-expenses";
+} from "@/lib/reconciliation/card-expenses";
 
 describe("splitCardBalances", () => {
   it.each([

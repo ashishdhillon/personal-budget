@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ACCOUNTS_PAGE_COPY } from "./copy";
-import { SetupSummaryRow } from "./SetupSummaryRow";
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 
 afterEach(cleanup);
 

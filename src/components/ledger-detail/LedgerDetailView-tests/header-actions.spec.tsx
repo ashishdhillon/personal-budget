@@ -1,11 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
+import {
+  baseProps,
+  makeSimpleLedger,
+  makeTransaction,
+} from "@/components/ledger-detail/LedgerDetailView-tests/fixtures";
 import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
-
-import { LEDGER_DETAIL_COPY } from "../copy";
-import { LedgerDetailView } from "../LedgerDetailView";
-import { baseProps, makeSimpleLedger, makeTransaction } from "./fixtures";
 
 afterEach(cleanup);
 

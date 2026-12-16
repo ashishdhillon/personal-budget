@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { verifySessionCookie } from "./verify-session-cookie";
+import { verifySessionCookie } from "@/lib/auth/verify-session-cookie";
 
 const PROJECT_ID = "test-project";
 const KID = "vV_zYw";

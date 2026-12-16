@@ -1,11 +1,10 @@
 "use client";
 
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
-
-import { useRealtimeSubscription } from "./use-realtime-subscription";
 
 type GoalsByLedger = Record<string, Record<string, unknown>>;
 

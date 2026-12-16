@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import ExpensesPage from "@/app/(app)/expenses/page";
 import { EXPENSE_CARD_FIELD_COPY } from "@/components/expenses/ExpenseCardField.copy";
 import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
 import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
@@ -14,8 +15,6 @@ import { CREATE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/CreateExpense
 import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
 import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import ExpensesPage from "./page";
 
 const mocks = vi.hoisted(() => ({
   cardsArgs: vi.fn(),

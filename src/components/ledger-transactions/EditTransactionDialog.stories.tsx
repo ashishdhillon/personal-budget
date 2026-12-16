@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { EditTransactionDialog } from "./EditTransactionDialog";
+import { EditTransactionDialog } from "@/components/ledger-transactions/EditTransactionDialog";
 
 const meta: Meta<typeof EditTransactionDialog> = {
   component: EditTransactionDialog,

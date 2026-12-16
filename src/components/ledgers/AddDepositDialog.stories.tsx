@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { AddDepositDialogView } from "./AddDepositDialog";
-import { ADD_DEPOSIT_DIALOG_COPY } from "./AddDepositDialog.copy";
+import { AddDepositDialogView } from "@/components/ledgers/AddDepositDialog";
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
 
 const today = new Date().toISOString().slice(0, 10);
 

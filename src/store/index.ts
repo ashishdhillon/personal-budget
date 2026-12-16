@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 
-import { appSlice } from "./app-slice";
+import { appSlice } from "@/store/app-slice";
 
 export const store = configureStore({
   reducer: {

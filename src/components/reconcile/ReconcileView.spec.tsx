@@ -1,19 +1,21 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
+import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
+import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
+import {
+  ReconcileView,
+  type ReconcileViewProps,
+} from "@/components/reconcile/ReconcileView";
+import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-
-import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "./ReconcileCardInputsView.copy";
-import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
-import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
-import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "./ReconcileMonthPickerView.copy";
-import { RECONCILE_OUTCOME_VIEW_COPY } from "./ReconcileOutcomeView.copy";
-import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
-import { RECONCILE_SAVE_BAR_VIEW_COPY } from "./ReconcileSaveBarView.copy";
-import { ReconcileView, type ReconcileViewProps } from "./ReconcileView";
-import { RECONCILE_VIEW_COPY } from "./ReconcileView.copy";
 
 afterEach(cleanup);
 

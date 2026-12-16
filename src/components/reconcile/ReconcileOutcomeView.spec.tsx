@@ -1,18 +1,17 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
+import {
+  ReconcileOutcomeView,
+  type ReconcileOutcomeViewProps,
+} from "@/components/reconcile/ReconcileOutcomeView";
+import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
+import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-
-import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "./ReconcileMissingInputsView.copy";
-import {
-  ReconcileOutcomeView,
-  type ReconcileOutcomeViewProps,
-} from "./ReconcileOutcomeView";
-import { RECONCILE_OUTCOME_VIEW_COPY } from "./ReconcileOutcomeView.copy";
-import { RECONCILE_RESULTS_VIEW_COPY } from "./ReconcileResultsView.copy";
 
 afterEach(cleanup);
 

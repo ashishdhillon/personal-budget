@@ -7,10 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { SAVINGS_GOAL_LIST_COPY } from "./copy";
-import { SavingsGoalListView } from "./SavingsGoalList";
 
 afterEach(cleanup);
 

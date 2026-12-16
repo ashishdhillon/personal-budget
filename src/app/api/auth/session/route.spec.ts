@@ -12,9 +12,8 @@ vi.mock("next/headers", () => ({
 
 import { cookies } from "next/headers";
 
+import { POST } from "@/app/api/auth/session/route";
 import { getAdminAuth } from "@/lib/firebase/admin";
-
-import { POST } from "./route";
 
 const createSessionCookie = vi.fn();
 const setCookie = vi.fn();

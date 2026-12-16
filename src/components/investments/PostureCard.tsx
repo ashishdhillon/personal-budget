@@ -2,11 +2,10 @@
 
 import { useId, useState } from "react";
 
+import { POSTURE_CARD_COPY } from "@/components/investments/copy";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import { POSTURE_CARD_COPY } from "./copy";
 
 export interface PostureCardProps {
   /** Show every option from the start, rather than only the current posture. */

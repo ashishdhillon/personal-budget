@@ -8,9 +8,8 @@ import {
   updateLedgerSchema,
 } from "@/lib/ledgers/schema";
 import * as ledgers from "@/server/data/ledgers";
-
-import { defineTool } from "../define-tool";
-import { LEDGERS_READ, LEDGERS_WRITE } from "../scopes";
+import { defineTool } from "@/server/mcp/define-tool";
+import { LEDGERS_READ, LEDGERS_WRITE } from "@/server/mcp/scopes";
 
 const idSchema = z.object({ id: ledgerIdSchema });
 const updateSchema = z.object({ id: ledgerIdSchema, ...ledgerUpdateFields });

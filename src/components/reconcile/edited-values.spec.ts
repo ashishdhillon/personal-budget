@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { editedValues } from "@/components/reconcile/edited-values";
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
+import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
 import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/save-reconciliation";
-
-import { editedValues } from "./edited-values";
-import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "./ReconcileInvestmentInputsView.copy";
-import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "./ReconcileSavedElsewhereView.copy";
 
 function makeExpense(
   overrides: Partial<ReconciliationExpense> = {},

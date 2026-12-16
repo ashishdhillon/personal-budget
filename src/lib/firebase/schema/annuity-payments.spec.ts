@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   annuityPaymentToFirebase,
   firebaseToAnnuityPayment,
-} from "./annuity-payments";
+} from "@/lib/firebase/schema/annuity-payments";
 
 describe("annuityPaymentToFirebase", () => {
   it("serializes date to ISO string", () => {

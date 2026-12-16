@@ -1,0 +1,75 @@
+// `no-restricted-syntax` selectors that statically enforce prose conventions
+// from AGENTS.md. ESLint does not merge this rule's array across config
+// objects — the last matching config wins — so the test-file block in conventions.ts must
+// re-include these general selectors alongside its test-only additions.
+export const noRestrictedSyntax = [
+  {
+    // "No function-style imports": any inline TypeScript import type in type
+    // position — both the qualified `import("…").Type` form and the bare
+    // `import("…")` form. (Dynamic `await import("…")` for a value is
+    // untouched — it is not a TSImportType node.)
+    selector: "TSImportType",
+    message:
+      'No inline import types. Use a module-level `import type { … } from "…"` statement.',
+  },
+  {
+    // "No IIFEs": a function/arrow expression invoked in place.
+    selector:
+      "CallExpression[callee.type='FunctionExpression'], CallExpression[callee.type='ArrowFunctionExpression']",
+    message:
+      "No IIFEs. Extract a named helper, or compute the value with a plain expression.",
+  },
+  {
+    // "Never use a bare `title` attribute for information" — on a DOM element
+    // it shows late, has no visual cue and never shows on touch. (A `title`
+    // prop on a component, such as a dialog's heading, is fine.)
+    selector:
+      "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^[a-z]/] > JSXAttribute[name.name='title']",
+    message:
+      "No bare `title` attribute for information. Use `InfoTooltip` (src/components/info-tooltip/).",
+  },
+  {
+    // "Use async/await, not `.then()` chains."
+    selector: "CallExpression[callee.property.name='then']",
+    message: "Use async/await, not `.then()` chains.",
+  },
+];
+
+// Story-file superset: the general selectors plus "the only default export is
+// the required `export default meta`".
+export const storyNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "ExportDefaultDeclaration > :not(Identifier[name='meta'])",
+    message: "A story file's only default export is `export default meta`.",
+  },
+];
+
+// `no-restricted-imports` likewise does not merge across config objects, so
+// the story block repeats the general paths.
+export const restrictedImportPaths = [
+  {
+    // Hover information goes through InfoTooltip, which owns the no-delay,
+    // focus/tap and visible-cue requirements.
+    name: "@/components/ui/tooltip",
+    message:
+      "Show hover information with `InfoTooltip` (src/components/info-tooltip/), not the tooltip primitive.",
+  },
+];
+
+// Test-file superset: the general selectors plus the Vitest test conventions.
+export const testNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    // "Use `describe`/`it` from Vitest (not `test`)."
+    selector:
+      "CallExpression[callee.name='test'], CallExpression[callee.object.name='test']",
+    message: "Use `describe`/`it` from Vitest, not `test()`.",
+  },
+  {
+    // "Do not use `.toBeInTheDocument()`."
+    selector: "MemberExpression[property.name='toBeInTheDocument']",
+    message:
+      "Do not use `.toBeInTheDocument()`; use `.toBeDefined()` or check `.textContent`.",
+  },
+];

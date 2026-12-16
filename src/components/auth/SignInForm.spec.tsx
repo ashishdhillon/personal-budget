@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SignInFormView } from "./SignInForm";
-import { SIGN_IN_FORM_COPY } from "./SignInForm.copy";
+import { SignInFormView } from "@/components/auth/SignInForm";
+import { SIGN_IN_FORM_COPY } from "@/components/auth/SignInForm.copy";
 
 afterEach(cleanup);
 

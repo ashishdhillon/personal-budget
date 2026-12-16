@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { computeZipfShares } from "../goal-funding";
-import { makeGoal } from "./fixtures";
+import { computeZipfShares } from "@/lib/goal-funding";
+import { makeGoal } from "@/lib/goal-funding-tests/fixtures";
 
 describe("computeZipfShares", () => {
   describe("returns an empty Map when the goals list is empty", () => {

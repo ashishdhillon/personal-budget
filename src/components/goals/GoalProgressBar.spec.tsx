@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "./copy";
-import { GoalProgressBar } from "./GoalProgressBar";
+import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
+import { GoalProgressBar } from "@/components/goals/GoalProgressBar";
 
 afterEach(cleanup);
 

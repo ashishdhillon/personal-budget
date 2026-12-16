@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ReconcileSaveBarView } from "@/components/reconcile/ReconcileSaveBarView";
+import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
 import { dateTimeFormatter } from "@/lib/formatters";
-
-import { ReconcileSaveBarView } from "./ReconcileSaveBarView";
-import { RECONCILE_SAVE_BAR_VIEW_COPY as COPY } from "./ReconcileSaveBarView.copy";
 
 afterEach(cleanup);
 

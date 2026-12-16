@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { AnnuityPaymentHistoryTable } from "@/components/annuities/AnnuityPaymentHistoryTable";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { AnnuityPaymentHistoryTable } from "./AnnuityPaymentHistoryTable";
 
 const meta: Meta<typeof AnnuityPaymentHistoryTable> = {
   component: AnnuityPaymentHistoryTable,

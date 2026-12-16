@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GoalKindField } from "./GoalKindField";
-import { GOAL_KIND_FIELD_COPY as COPY } from "./GoalKindField.copy";
+import { GoalKindField } from "@/components/savings-goals/GoalKindField";
+import { GOAL_KIND_FIELD_COPY as COPY } from "@/components/savings-goals/GoalKindField.copy";
 
 afterEach(cleanup);
 

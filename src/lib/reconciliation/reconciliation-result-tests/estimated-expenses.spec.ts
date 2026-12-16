@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateReconciliation } from "../reconciliation-result";
-import { makeInputs, rent, resultOf } from "./fixtures";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import {
+  makeInputs,
+  rent,
+  resultOf,
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — estimated expenses", () => {
   it("returns a result when an expense amount isn't entered", () => {

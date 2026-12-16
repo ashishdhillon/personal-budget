@@ -12,8 +12,10 @@ import {
 } from "@/lib/ledgers/activity";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput, UpdateLedgerInput } from "@/lib/types";
-
-import { listAllTransactions, listTransactions } from "./transactions";
+import {
+  listAllTransactions,
+  listTransactions,
+} from "@/server/data/transactions";
 
 /**
  * Server-side ledger data access over the Firebase Admin SDK — the single layer

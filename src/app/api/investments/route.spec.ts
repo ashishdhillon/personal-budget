@@ -8,6 +8,7 @@ vi.mock("@/server/data/investments", () => ({
   getInvestmentsSummary: vi.fn(),
 }));
 
+import { GET } from "@/app/api/investments/route";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   makeInvestmentAccount,
@@ -16,8 +17,6 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { getInvestmentsSummary } from "@/server/data/investments";
-
-import { GET } from "./route";
 
 const DATA = {
   accounts: [makeInvestmentAccount()],

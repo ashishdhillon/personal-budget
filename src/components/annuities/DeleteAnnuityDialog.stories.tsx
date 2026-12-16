@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { DELETE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { DeleteAnnuityDialog } from "@/components/annuities/DeleteAnnuityDialog";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { DELETE_ANNUITY_DIALOG_COPY } from "./copy";
-import { DeleteAnnuityDialog } from "./DeleteAnnuityDialog";
 
 const meta: Meta<typeof DeleteAnnuityDialog> = {
   component: DeleteAnnuityDialog,

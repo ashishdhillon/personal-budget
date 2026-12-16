@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { CREATE_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,8 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreateLedgerInput } from "@/lib/types";
-
-import { CREATE_LEDGER_DIALOG_COPY } from "./copy";
 
 export interface CreateLedgerDialogProps {
   open: boolean;

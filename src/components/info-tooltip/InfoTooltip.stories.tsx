@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { InfoTooltip } from "./InfoTooltip";
+import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
 
 const LABEL = "Change this month";
 

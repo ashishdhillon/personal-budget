@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ReconcileDiscardChangesDialogView } from "./ReconcileDiscardChangesDialogView";
-import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as COPY } from "./ReconcileDiscardChangesDialogView.copy";
+import { ReconcileDiscardChangesDialogView } from "@/components/reconcile/ReconcileDiscardChangesDialogView";
+import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
 
 afterEach(cleanup);
 

@@ -4,8 +4,8 @@ import {
   computeGoalEta,
   computeGoalEtaFromShare,
   computeZipfShares,
-} from "../goal-funding";
-import { makeGoal, REF_DATE } from "./fixtures";
+} from "@/lib/goal-funding";
+import { makeGoal, REF_DATE } from "@/lib/goal-funding-tests/fixtures";
 
 describe("computeGoalEtaFromShare", () => {
   describe("returns undefined when there is no allocation or goal is funded", () => {

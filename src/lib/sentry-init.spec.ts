@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("DSN is read from environment config; no DSN is hardcoded in source", () => {
   it("calls Sentry.init with the DSN value passed to initSentry", async () => {
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
     const mockDsn = "https://abc123@o123456.ingest.sentry.io/789";
 
@@ -27,7 +27,7 @@ describe("DSN is read from environment config; no DSN is hardcoded in source", (
   });
 
   it("passes a different DSN when called with a different value", async () => {
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
     const altDsn = "https://xyz999@o654321.ingest.sentry.io/321";
 
@@ -39,7 +39,7 @@ describe("DSN is read from environment config; no DSN is hardcoded in source", (
 
 describe("Sentry is initialised only when NEXT_PUBLIC_SENTRY_DSN is present (no crashes in environments where it is absent)", () => {
   it("does not call Sentry.init when DSN is undefined", async () => {
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
 
     initSentry(undefined);
@@ -48,7 +48,7 @@ describe("Sentry is initialised only when NEXT_PUBLIC_SENTRY_DSN is present (no 
   });
 
   it("does not call Sentry.init when DSN is an empty string", async () => {
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
 
     initSentry("");
@@ -57,7 +57,7 @@ describe("Sentry is initialised only when NEXT_PUBLIC_SENTRY_DSN is present (no 
   });
 
   it("does not throw when DSN is undefined", async () => {
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
 
     expect(() => {
       initSentry(undefined);
@@ -67,7 +67,7 @@ describe("Sentry is initialised only when NEXT_PUBLIC_SENTRY_DSN is present (no 
 
 describe("Unhandled exceptions in client components are captured (init config enables error capture)", () => {
   it("disables performance tracing (tracesSampleRate: 0)", async () => {
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
 
     initSentry("https://abc123@o123456.ingest.sentry.io/789");
@@ -89,7 +89,7 @@ describe("Unhandled exceptions in server components / route handlers are capture
     const { init } = await import("@sentry/nextjs");
 
     // The instrumentation module reads the DSN from env and passes it to initSentry
-    const { register } = await import("../instrumentation");
+    const { register } = await import("@/instrumentation");
 
     await register();
 
@@ -109,7 +109,7 @@ describe("Unhandled exceptions in server components / route handlers are capture
 
     const { init } = await import("@sentry/nextjs");
 
-    const { register } = await import("../instrumentation");
+    const { register } = await import("@/instrumentation");
 
     await register();
 
@@ -126,7 +126,7 @@ describe("Unhandled exceptions in server components / route handlers are capture
 describe("Sentry errors from staging are distinguishable from production errors via environment tag", () => {
   it("initSentry passes NEXT_PUBLIC_APP_ENV as environment to Sentry.init", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_ENV", "production");
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
 
     initSentry("https://abc@o1.ingest.sentry.io/1");
@@ -138,7 +138,7 @@ describe("Sentry errors from staging are distinguishable from production errors 
 
   it("initSentry falls back to 'development' when NEXT_PUBLIC_APP_ENV is absent", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_ENV", "");
-    const { initSentry } = await import("./sentry-init");
+    const { initSentry } = await import("@/lib/sentry-init");
     const { init } = await import("@sentry/nextjs");
 
     initSentry("https://abc@o1.ingest.sentry.io/1");

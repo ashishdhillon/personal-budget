@@ -5,9 +5,8 @@ import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goal
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { ledgerIdSchema } from "@/lib/ledgers/schema";
 import * as savingsGoals from "@/server/data/savings-goals";
-
-import { defineTool } from "../define-tool";
-import { GOALS_READ } from "../scopes";
+import { defineTool } from "@/server/mcp/define-tool";
+import { GOALS_READ } from "@/server/mcp/scopes";
 
 const listSchema = z.object({ ledgerId: ledgerIdSchema });
 const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });

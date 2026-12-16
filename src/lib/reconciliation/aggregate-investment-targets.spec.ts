@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { aggregateMonthlyInvestmentTargets } from "./aggregate-investment-targets";
+import { aggregateMonthlyInvestmentTargets } from "@/lib/reconciliation/aggregate-investment-targets";
 
 describe("aggregateMonthlyInvestmentTargets — no targets", () => {
   it("returns an empty array when there are no ledger targets", () => {

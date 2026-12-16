@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { CREDIT_CARD_DIALOG_COPY } from "./CreditCardDialog.copy";
-import { CreditCardDialogView } from "./CreditCardDialogView";
+import { CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/CreditCardDialog.copy";
+import { CreditCardDialogView } from "@/components/credit-cards/CreditCardDialogView";
 
 const meta: Meta<typeof CreditCardDialogView> = {
   title: "CreditCards/CreditCardDialog",

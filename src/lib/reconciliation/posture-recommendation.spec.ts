@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
-
 import {
   recommendTrade,
   type TradeRecommendationInput,
-} from "./posture-recommendation";
+} from "@/lib/reconciliation/posture-recommendation";
 
 const { Aggressive, Balanced, Conservative } = Posture;
 

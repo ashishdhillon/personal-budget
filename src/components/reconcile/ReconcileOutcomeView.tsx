@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 
+import { ReconcileMissingInputsView } from "@/components/reconcile/ReconcileMissingInputsView";
+import { RECONCILE_OUTCOME_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
+import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
@@ -10,10 +13,6 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
-
-import { ReconcileMissingInputsView } from "./ReconcileMissingInputsView";
-import { RECONCILE_OUTCOME_VIEW_COPY as COPY } from "./ReconcileOutcomeView.copy";
-import { ReconcileResultsView } from "./ReconcileResultsView";
 
 export interface ReconcileOutcomeViewProps {
   accounts: ReconciliationAccount[];

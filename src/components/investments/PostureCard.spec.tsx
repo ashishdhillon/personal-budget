@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { POSTURE_CARD_COPY } from "@/components/investments/copy";
+import { PostureCard } from "@/components/investments/PostureCard";
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import { POSTURE_CARD_COPY } from "./copy";
-import { PostureCard } from "./PostureCard";
 
 afterEach(cleanup);
 

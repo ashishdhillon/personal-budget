@@ -5,9 +5,8 @@ vi.mock("@/server/auth/resolve-identity", () => ({
 }));
 
 import { verifyBearerToken } from "@/server/auth/resolve-identity";
-
-import { verifyToken } from "./auth";
-import { ALL_SCOPES } from "./scopes";
+import { verifyToken } from "@/server/mcp/auth";
+import { ALL_SCOPES } from "@/server/mcp/scopes";
 
 const request = new Request("https://example.test/api/mcp");
 

@@ -3,15 +3,14 @@
 import type { User } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
+import { hasPasswordProvider } from "@/components/profile/has-password-provider";
+import { UserProfileView } from "@/components/profile/UserProfileView";
 import {
   signOut,
   updateDisplayName,
   updateEmail,
   updatePassword,
 } from "@/services/auth";
-
-import { hasPasswordProvider } from "./has-password-provider";
-import { UserProfileView } from "./UserProfileView";
 
 interface UserProfileProps {
   user: User;

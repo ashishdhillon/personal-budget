@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateMonthlyPayment,
   calculateRemainingPrincipal,
-} from "./annuity-math";
+} from "@/lib/annuity-math";
 
 describe("calculateMonthlyPayment", () => {
   it("calculates the correct monthly payment for a known loan", () => {

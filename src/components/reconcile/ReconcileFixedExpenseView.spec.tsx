@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ReconcileFixedExpenseView,
   type ReconcileFixedExpenseViewProps,
-} from "./ReconcileFixedExpenseView";
-import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "./ReconcileFixedExpenseView.copy";
+} from "@/components/reconcile/ReconcileFixedExpenseView";
+import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 
 afterEach(cleanup);
 

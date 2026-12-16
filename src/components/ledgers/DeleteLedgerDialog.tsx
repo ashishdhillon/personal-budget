@@ -1,5 +1,6 @@
 "use client";
 
+import { LEDGER_LIST_ITEM_COPY } from "@/components/ledgers/copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -10,8 +11,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-
-import { LEDGER_LIST_ITEM_COPY } from "./copy";
 
 export interface DeleteLedgerDialogProps {
   open: boolean;

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { makeReconciliation } from "./fixtures";
+import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import {
   type EnteredValues,
   keepAmountEdits,
   keepEdits,
   type KeepEditsOptions,
   savedValues,
-} from "./keep-edits";
+} from "@/lib/reconciliation/keep-edits";
 
 describe("keepAmountEdits", () => {
   it.each([

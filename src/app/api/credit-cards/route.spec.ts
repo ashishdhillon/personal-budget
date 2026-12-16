@@ -9,10 +9,9 @@ vi.mock("@/server/data/credit-cards", () => ({
   listCreditCards: vi.fn(),
 }));
 
+import { GET, POST } from "@/app/api/credit-cards/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
-
-import { GET, POST } from "./route";
 
 const URL = "http://localhost/api/credit-cards";
 const visa = { id: "visa", name: "Visa" };

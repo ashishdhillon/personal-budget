@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
-
-import { AllocationDashboardView } from "./AllocationDashboardView";
 
 const meta: Meta<typeof AllocationDashboardView> = {
   component: AllocationDashboardView,

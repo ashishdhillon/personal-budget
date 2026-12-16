@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import type { ReconciliationInputs } from "../reconciliation-types";
-import { checking, moneyMarket, resultOf, savings } from "./fixtures";
+import {
+  checking,
+  moneyMarket,
+  resultOf,
+  savings,
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
+import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
 const { Aggressive, Balanced, Conservative } = Posture;
 

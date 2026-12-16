@@ -1,5 +1,6 @@
 "use client";
 
+import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -10,8 +11,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-
-import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "./copy";
 
 export interface DeleteTransactionDialogProps {
   /** The goal the transaction was a purchase for, when there is one. */

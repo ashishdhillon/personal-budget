@@ -1,16 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
-import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
-import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
-import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
-import { updateReconciliationExpense } from "@/services/reconciliation-expenses";
-import {
-  getReconciliation,
-  saveReconciliation,
-} from "@/services/reconciliations";
-
 import {
   checkingInput,
   enterChecking,
@@ -20,7 +10,16 @@ import {
   rentRow,
   saveButton,
   savedMonth,
-} from "./fixtures";
+} from "@/app/(app)/reconcile/page-tests/fixtures";
+import { EDIT_EXPENSE_DIALOG_COPY } from "@/components/reconcile/EditExpenseDialog.copy";
+import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
+import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
+import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
+import { updateReconciliationExpense } from "@/services/reconciliation-expenses";
+import {
+  getReconciliation,
+  saveReconciliation,
+} from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
 

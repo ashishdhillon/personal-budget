@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EDIT_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
+import { EditAnnuityDialogView } from "@/components/annuities/EditAnnuityDialogView";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
-import { EDIT_ANNUITY_DIALOG_COPY } from "./copy";
-import { EditAnnuityDialogView } from "./EditAnnuityDialogView";
 
 afterEach(cleanup);
 
@@ -131,7 +130,8 @@ describe("EditAnnuityDialogView — saving persists changes", () => {
 
 describe("EditAnnuityDialog integration — saves with updated name and monthly amount", () => {
   it("calls onSubmit with updated name and monthly amount", async () => {
-    const { EditAnnuityDialog } = await import("./EditAnnuityDialog");
+    const { EditAnnuityDialog } =
+      await import("@/components/annuities/EditAnnuityDialog");
     const onSave = vi.fn().mockResolvedValue(undefined);
     const annuity = makeAnnuity({ name: "Old Name", monthlyAmount: 100 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hasInvestmentSplit } from "./investment-split";
+import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
 
 describe("hasInvestmentSplit", () => {
   it("is false with no cash cap and no investment balance", () => {

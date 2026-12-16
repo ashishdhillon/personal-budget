@@ -1,5 +1,12 @@
 "use client";
 
+import { AdvancedTargetFloat } from "@/components/accounts/AdvancedTargetFloat";
+import {
+  ACCOUNTS_PAGE_COPY,
+  CREATE_ACCOUNT_DIALOG_COPY,
+} from "@/components/accounts/copy";
+import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialog.copy";
+import { TargetFloatField } from "@/components/accounts/TargetFloatField";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -13,11 +20,6 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
-
-import { AdvancedTargetFloat } from "./AdvancedTargetFloat";
-import { ACCOUNTS_PAGE_COPY, CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
-import { EDIT_ACCOUNT_DIALOG_COPY } from "./EditAccountDialog.copy";
-import { TargetFloatField } from "./TargetFloatField";
 
 const TYPE_LABELS: Partial<Record<ReconciliationAccountTier, string>> =
   CREATE_ACCOUNT_DIALOG_COPY.typeOptions;

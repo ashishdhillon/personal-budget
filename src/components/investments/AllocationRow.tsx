@@ -1,11 +1,10 @@
 "use client";
 
+import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { CurrentShare } from "@/lib/reconciliation/current-allocation";
-
-import { TARGET_ALLOCATION_COPY } from "./copy";
 
 export interface AllocationRowProps {
   account: InvestmentAccount;

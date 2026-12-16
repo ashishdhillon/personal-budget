@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ReconcileSavedElsewhereView } from "./ReconcileSavedElsewhereView";
+import { ReconcileSavedElsewhereView } from "@/components/reconcile/ReconcileSavedElsewhereView";
 
 const meta: Meta<typeof ReconcileSavedElsewhereView> = {
   title: "Reconcile/ReconcileSavedElsewhereView",

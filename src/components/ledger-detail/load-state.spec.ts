@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toLoadState } from "./load-state";
+import { toLoadState } from "@/components/ledger-detail/load-state";
 
 describe("toLoadState", () => {
   it("is ready when neither loading nor failed", () => {

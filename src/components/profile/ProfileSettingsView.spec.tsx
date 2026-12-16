@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { PROFILE_SETTINGS_COPY } from "./copy";
-import { ProfileSettingsView } from "./ProfileSettingsView";
+import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
+import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
 afterEach(cleanup);
 

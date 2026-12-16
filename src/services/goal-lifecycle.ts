@@ -7,9 +7,8 @@ import {
   closeGoalAmong,
   reopenGoalAmong,
 } from "@/lib/goal-closing";
-
-import { purchaseDay } from "./goal-purchase";
-import { changeLedgerGoals } from "./savings-goals";
+import { purchaseDay } from "@/services/goal-purchase";
+import { changeLedgerGoals } from "@/services/savings-goals";
 
 /**
  * Closes a goal without recording another purchase. Its unspent funding flows

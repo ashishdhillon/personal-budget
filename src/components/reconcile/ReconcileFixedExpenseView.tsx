@@ -1,10 +1,9 @@
 "use client";
 
+import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { Button } from "@/components/ui/button";
 import { currencyFormatter } from "@/lib/formatters";
 import { toCents } from "@/lib/reconciliation/to-cents";
-
-import { RECONCILE_FIXED_EXPENSE_VIEW_COPY as COPY } from "./ReconcileFixedExpenseView.copy";
 
 export interface ReconcileFixedExpenseViewProps {
   /** The amount the month counts: the saved one or the expense's. */

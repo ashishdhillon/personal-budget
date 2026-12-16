@@ -1,7 +1,6 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import type { ReconciliationResult } from "./reconciliation-types";
-import { toCents } from "./to-cents";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * Whether Long-term cash covers the recommended buy it settles: as it is, only

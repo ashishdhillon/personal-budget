@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { ExpenseCardField } from "@/components/expenses/ExpenseCardField";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { ExpenseCardField } from "./ExpenseCardField";
 
 const meta: Meta<typeof ExpenseCardField> = {
   title: "Expenses/ExpenseCardField",

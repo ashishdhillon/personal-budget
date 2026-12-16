@@ -1,11 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
+import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "../copy";
-import { LedgerTransactionListView } from "../LedgerTransactionList";
 
 afterEach(cleanup);
 

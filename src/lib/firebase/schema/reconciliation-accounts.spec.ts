@@ -4,7 +4,7 @@ import {
   firebaseToReconciliationAccount,
   ReconciliationAccountTier,
   reconciliationAccountToFirebase,
-} from "./reconciliation-accounts";
+} from "@/lib/firebase/schema/reconciliation-accounts";
 
 describe("reconciliationAccountToFirebase", () => {
   it("serializes all fields", () => {

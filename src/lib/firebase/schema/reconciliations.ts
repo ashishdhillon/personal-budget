@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   ruleMatchesLedgers,
   TRADE_RULES,
@@ -7,9 +9,6 @@ import {
 } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { withCashGap } from "@/lib/reconciliation/saved-result";
-
-import { Posture } from "./investments";
-import { ReconciliationAccountTier } from "./reconciliation-accounts";
 
 /**
  * A month's saved reconciliation: the values entered on /reconcile and, when

@@ -1,11 +1,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import {
+  baseProps,
+  makeExpense,
+} from "@/components/reconcile/ReconcileBalanceInputsView-tests/fixtures";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { ReconcileBalanceInputsView } from "../ReconcileBalanceInputsView";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "../ReconcileBalanceInputsView.copy";
-import { baseProps, makeExpense } from "./fixtures";
 
 afterEach(cleanup);
 

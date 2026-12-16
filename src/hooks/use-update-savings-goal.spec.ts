@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useUpdateSavingsGoal } from "./use-update-savings-goal";
+import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 
 const mockUpdateSavingsGoal = vi.fn();
 const mockGetSavingsGoals = vi.fn();

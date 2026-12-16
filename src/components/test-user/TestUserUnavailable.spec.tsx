@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { TEST_USER_COPY } from "./copy";
-import { TestUserUnavailable } from "./TestUserUnavailable";
+import { TEST_USER_COPY } from "@/components/test-user/copy";
+import { TestUserUnavailable } from "@/components/test-user/TestUserUnavailable";
 
 afterEach(cleanup);
 

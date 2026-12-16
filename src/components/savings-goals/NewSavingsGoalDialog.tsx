@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
+import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/NewSavingsGoalDialog.copy";
+import { NewSavingsGoalDialogView } from "@/components/savings-goals/NewSavingsGoalDialogView";
 import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
-
-import { NEW_SAVINGS_GOAL_DIALOG_COPY } from "./NewSavingsGoalDialog.copy";
-import { NewSavingsGoalDialogView } from "./NewSavingsGoalDialogView";
 
 export interface NewSavingsGoalDialogProps {
   open: boolean;

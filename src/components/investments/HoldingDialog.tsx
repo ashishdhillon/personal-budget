@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
+import { HoldingDialogView } from "@/components/investments/HoldingDialogView";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
-
-import { HOLDING_DIALOG_COPY } from "./HoldingDialog.copy";
-import { HoldingDialogView } from "./HoldingDialogView";
 
 export type HoldingInput = Pick<InvestmentAccount, "name" | "targetPercent">;
 

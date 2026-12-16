@@ -4,6 +4,11 @@ import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 
 import {
+  SAVINGS_GOAL_LIST_COPY,
+  SAVINGS_GOAL_LIST_ITEM_COPY,
+} from "@/components/savings-goals/copy";
+import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
+import {
   AlertDialogBackdrop,
   AlertDialogClose,
   AlertDialogDescription,
@@ -24,9 +29,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeGoalProgress } from "@/lib/goal-progress";
-
-import { SAVINGS_GOAL_LIST_COPY, SAVINGS_GOAL_LIST_ITEM_COPY } from "./copy";
-import { EditSavingsGoalDialog } from "./EditSavingsGoalDialog";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",

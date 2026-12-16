@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { DeleteLedgerDialog } from "./DeleteLedgerDialog";
+import { DeleteLedgerDialog } from "@/components/ledgers/DeleteLedgerDialog";
 
 const meta: Meta<typeof DeleteLedgerDialog> = {
   component: DeleteLedgerDialog,

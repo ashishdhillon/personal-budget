@@ -1,9 +1,8 @@
+import { calculateRemainingPrincipal } from "@/lib/annuity-math";
 import {
   type Annuity,
   AnnuityMonthlyMode,
 } from "@/lib/firebase/schema/annuities";
-
-import { calculateRemainingPrincipal } from "./annuity-math";
 
 interface AnnuityPaymentLike {
   amount: number;

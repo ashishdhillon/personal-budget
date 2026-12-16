@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import InvestmentsPage from "@/app/(app)/investments/page";
 import {
   INVESTMENTS_VIEW_COPY,
   POSTURE_CARD_COPY,
@@ -26,8 +27,6 @@ import {
 import * as accountsService from "@/services/investment-accounts";
 import * as summaryService from "@/services/investments-summary";
 import * as settingsService from "@/services/user-settings";
-
-import InvestmentsPage from "./page";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ loading: false, user: { uid: "uid-1" } }),

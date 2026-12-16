@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
+import {
+  type ParsedTargetFloat,
+  parseTargetFloat,
+} from "@/components/accounts/parse-target-float";
 import type { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
-import { CREATE_ACCOUNT_DIALOG_COPY } from "./copy";
-import { CreateAccountDialogView } from "./CreateAccountDialogView";
-import { type ParsedTargetFloat, parseTargetFloat } from "./parse-target-float";
-
-export type { CreateAccountDialogViewProps } from "./CreateAccountDialogView";
-export { CreateAccountDialogView } from "./CreateAccountDialogView";
+export type { CreateAccountDialogViewProps } from "@/components/accounts/CreateAccountDialogView";
+export { CreateAccountDialogView } from "@/components/accounts/CreateAccountDialogView";
 
 export interface CreateAccountInput {
   name: string;

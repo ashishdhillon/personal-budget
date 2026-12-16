@@ -1,14 +1,13 @@
 "use client";
 
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { SetupSummaryRow } from "@/components/accounts/SetupSummaryRow";
 import { Button } from "@/components/ui/button";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { ACCOUNTS_PAGE_COPY } from "./copy";
-import { SetupSummaryRow } from "./SetupSummaryRow";
 
 /** Most to least liquid: the order the account types are counted in. */
 const TIER_ORDER = [

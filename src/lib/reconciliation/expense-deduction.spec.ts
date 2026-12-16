@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyExpenseDeduction } from "./expense-deduction";
+import { applyExpenseDeduction } from "@/lib/reconciliation/expense-deduction";
 
 describe("applyExpenseDeduction — cash covers the expense", () => {
   it("deducts entirely from cash when cash is sufficient", () => {

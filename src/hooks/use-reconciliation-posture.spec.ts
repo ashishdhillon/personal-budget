@@ -1,9 +1,8 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import { useReconciliationPosture } from "./use-reconciliation-posture";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();

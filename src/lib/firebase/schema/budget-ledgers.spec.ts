@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   budgetLedgerToFirebase,
   firebaseToBudgetLedger,
-} from "./budget-ledgers";
+} from "@/lib/firebase/schema/budget-ledgers";
 
 describe("budgetLedgerToFirebase", () => {
   it("converts undefined cashCap to null", () => {

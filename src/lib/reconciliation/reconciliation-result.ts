@@ -2,26 +2,31 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { distributeInvestmentAllocation } from "./allocation-distribution";
-import { cardExpenses, missingCardIds } from "./card-expenses";
-import { calculateCashGap } from "./cash-gap";
-import { CASH_TIERS } from "./cash-tiers";
-import { checkDataCompleteness } from "./data-completeness";
-import { findEstimatedExpenseIds } from "./estimated-expenses";
-import { withFixedAmounts } from "./fixed-expenses";
-import { calculateInvestmentMargin } from "./investment-margin";
-import { recommendTrade } from "./posture-recommendation";
+import { distributeInvestmentAllocation } from "@/lib/reconciliation/allocation-distribution";
+import {
+  cardExpenses,
+  missingCardIds,
+} from "@/lib/reconciliation/card-expenses";
+import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
+import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
+import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
+import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
+import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
+import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
+import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
 import type {
   ReconciliationInputs,
   ReconciliationOutcome,
-} from "./reconciliation-types";
-import { calculateLongTermMinimum, calculateTierTargets } from "./tier-targets";
+} from "@/lib/reconciliation/reconciliation-types";
+import {
+  calculateLongTermMinimum,
+  calculateTierTargets,
+} from "@/lib/reconciliation/tier-targets";
 import {
   calculateTierTransfers,
   type TierCurrentBalances,
-} from "./tier-transfers";
-import { toCents } from "./to-cents";
+} from "@/lib/reconciliation/tier-transfers";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 function sumTier(
   accounts: ReconciliationAccount[],

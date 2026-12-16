@@ -1,9 +1,8 @@
 "use client";
 
+import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "@/components/goals/copy";
 import { Bar } from "@/components/ui/bar";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { GOAL_CARD_COPY, GOALS_LIST_COPY } from "./copy";
 
 export interface GoalProgressBarProps {
   /** Funded so far, including what has been spent (see `computeGoalProgress`). */

@@ -2,6 +2,12 @@
 
 import Link from "next/link";
 
+import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
+import { INVESTMENTS_VIEW_COPY } from "@/components/investments/copy";
+import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
+import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
+import { PostureCard } from "@/components/investments/PostureCard";
+import { RecommendationCard } from "@/components/investments/RecommendationCard";
 import { Card, CardContent } from "@/components/ui/card";
 import type {
   InvestmentAccount,
@@ -14,13 +20,6 @@ import {
 } from "@/lib/reconciliation/current-allocation";
 import type { InvestmentsSummary } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-
-import { AllocationDashboardView } from "./AllocationDashboardView";
-import { INVESTMENTS_VIEW_COPY } from "./copy";
-import { HoldingSplitView } from "./HoldingSplitView";
-import { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
-import { PostureCard } from "./PostureCard";
-import { RecommendationCard } from "./RecommendationCard";
 
 export interface InvestmentsViewProps {
   accounts: InvestmentAccount[];

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { AddExpenseDialog } from "./AddExpenseDialog";
+import { AddExpenseDialog } from "@/components/ledger-transactions/AddExpenseDialog";
 
 const meta: Meta<typeof AddExpenseDialog> = {
   component: AddExpenseDialog,

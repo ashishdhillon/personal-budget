@@ -1,5 +1,6 @@
 "use client";
 
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -10,8 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-import { HOLDING_DIALOG_COPY } from "./HoldingDialog.copy";
 
 export interface HoldingDialogViewProps {
   isSubmitting?: boolean;

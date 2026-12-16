@@ -19,8 +19,7 @@ import type {
   BudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
-
-import { closeGoal, reopenGoal, setGoalKind } from "./goal-lifecycle";
+import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
 
 type StoredGoals = Record<string, FirebaseBudgetLedgerSavingsGoal>;
 type GoalsUpdater = (

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { UserProfileView } from "./UserProfileView";
+import { UserProfileView } from "@/components/profile/UserProfileView";
 
 const meta: Meta<typeof UserProfileView> = {
   component: UserProfileView,

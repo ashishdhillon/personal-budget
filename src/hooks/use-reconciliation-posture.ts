@@ -1,9 +1,8 @@
 "use client";
 
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { firebaseToUserSettings } from "@/lib/firebase/schema/user-settings";
-
-import { useRealtimeSubscription } from "./use-realtime-subscription";
 
 export function useReconciliationPosture(uid: string) {
   const { data, isLoading, error } = useRealtimeSubscription(

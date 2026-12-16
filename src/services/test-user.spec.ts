@@ -1,14 +1,14 @@
 import { signInWithCustomToken } from "firebase/auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { establishServerSession } from "./auth";
-import { signInAsTestUser } from "./test-user";
+import { establishServerSession } from "@/services/auth";
+import { signInAsTestUser } from "@/services/test-user";
 
 vi.mock("firebase/auth", () => ({ signInWithCustomToken: vi.fn() }));
 vi.mock("@/lib/firebase/client", () => ({
   getClientAuth: vi.fn(() => "client-auth"),
 }));
-vi.mock("./auth", () => ({ establishServerSession: vi.fn() }));
+vi.mock("@/services/auth", () => ({ establishServerSession: vi.fn() }));
 
 const fetchMock = vi.fn();
 

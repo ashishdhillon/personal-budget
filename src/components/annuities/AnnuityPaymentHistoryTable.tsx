@@ -1,14 +1,13 @@
 "use client";
 
+import { ANNUITY_CARD_COPY } from "@/components/annuities/copy";
+import type { AnnuityPaymentRecord } from "@/components/annuities/types";
 import { Card } from "@/components/ui/card";
 import { calculateRemainingPrincipal } from "@/lib/annuity-math";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
 
-import { ANNUITY_CARD_COPY } from "./copy";
-import type { AnnuityPaymentRecord } from "./types";
-
-export type { AnnuityPaymentRecord } from "./types";
+export type { AnnuityPaymentRecord } from "@/components/annuities/types";
 
 export interface AnnuityPaymentHistoryTableProps {
   annuity: Annuity;

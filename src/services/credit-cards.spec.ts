@@ -5,7 +5,7 @@ import {
   deleteCreditCard,
   getCreditCards,
   updateCreditCard,
-} from "./credit-cards";
+} from "@/services/credit-cards";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);

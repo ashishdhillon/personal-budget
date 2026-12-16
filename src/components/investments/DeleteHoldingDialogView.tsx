@@ -1,5 +1,6 @@
 "use client";
 
+import { DELETE_HOLDING_DIALOG_COPY } from "@/components/investments/DeleteHoldingDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -8,8 +9,6 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { DELETE_HOLDING_DIALOG_COPY } from "./DeleteHoldingDialog.copy";
 
 export interface DeleteHoldingDialogViewProps {
   deleteError?: string;

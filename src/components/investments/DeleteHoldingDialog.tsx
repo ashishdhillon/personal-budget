@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { DELETE_HOLDING_DIALOG_COPY } from "./DeleteHoldingDialog.copy";
-import { DeleteHoldingDialogView } from "./DeleteHoldingDialogView";
+import { DELETE_HOLDING_DIALOG_COPY } from "@/components/investments/DeleteHoldingDialog.copy";
+import { DeleteHoldingDialogView } from "@/components/investments/DeleteHoldingDialogView";
 
 export interface DeleteHoldingDialogProps {
   holdingName: string;

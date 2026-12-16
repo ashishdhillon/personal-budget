@@ -16,13 +16,12 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { closeGoalAmong } from "@/lib/goal-closing";
-
-import { changeLedgerGoals } from "./savings-goals";
+import { changeLedgerGoals } from "@/services/savings-goals";
 import {
   createTransaction,
   deleteTransaction,
   updateTransaction,
-} from "./transactions";
+} from "@/services/transactions";
 
 export interface PurchaseGoalInput {
   amount: number;

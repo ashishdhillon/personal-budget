@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { RecommendationCard } from "@/components/investments/RecommendationCard";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { makeTradeBreakdown } from "@/lib/reconciliation/fixtures";
-
-import { RecommendationCard } from "./RecommendationCard";
 
 const meta: Meta<typeof RecommendationCard> = {
   component: RecommendationCard,

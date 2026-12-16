@@ -25,13 +25,12 @@ import {
 } from "firebase/database";
 
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
-
 import {
   createAnnuity,
   deleteAnnuity,
   getAnnuities,
   updateAnnuity,
-} from "./annuities";
+} from "@/services/annuities";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

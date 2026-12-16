@@ -9,8 +9,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AddExpenseDialog } from "./AddExpenseDialog";
-import { ADD_EXPENSE_DIALOG_COPY } from "./AddExpenseDialog.copy";
+import { AddExpenseDialog } from "@/components/ledger-transactions/AddExpenseDialog";
+import { ADD_EXPENSE_DIALOG_COPY } from "@/components/ledger-transactions/AddExpenseDialog.copy";
 
 afterEach(cleanup);
 

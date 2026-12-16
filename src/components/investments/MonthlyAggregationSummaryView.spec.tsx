@@ -1,13 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
-
 import {
   LEDGER_INVESTMENT_TABLE_COPY,
   MONTHLY_AGGREGATION_SUMMARY_COPY,
-} from "./copy";
-import { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
+} from "@/components/investments/copy";
+import { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
+import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 

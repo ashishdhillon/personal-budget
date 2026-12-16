@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { GoalKindField } from "./GoalKindField";
+import { GoalKindField } from "@/components/savings-goals/GoalKindField";
 
 const meta: Meta<typeof GoalKindField> = {
   component: GoalKindField,

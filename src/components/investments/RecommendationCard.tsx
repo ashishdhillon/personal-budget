@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 
+import { RECOMMENDATION_CARD_COPY } from "@/components/investments/copy";
+import { explainTrade } from "@/components/investments/trade-explanation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { SetupChange } from "@/lib/reconciliation/investments-summary";
 import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
-
-import { RECOMMENDATION_CARD_COPY } from "./copy";
-import { explainTrade } from "./trade-explanation";
 
 export interface RecommendationCardProps {
   buysTotal: number;

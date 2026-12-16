@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { OverspentLabel } from "./OverspentLabel";
+import { OverspentLabel } from "@/components/ledgers/OverspentLabel";
 
 const meta: Meta<typeof OverspentLabel> = {
   component: OverspentLabel,

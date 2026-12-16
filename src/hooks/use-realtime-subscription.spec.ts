@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useRealtimeSubscription } from "./use-realtime-subscription";
+import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 
 interface MockSnapshot {
   val: () => unknown;

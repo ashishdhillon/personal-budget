@@ -2,13 +2,15 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  AccountsView,
+  type AccountsViewProps,
+} from "@/components/accounts/AccountsView";
+import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currencyFormatter } from "@/lib/formatters";
-
-import { AccountsView, type AccountsViewProps } from "./AccountsView";
-import { ACCOUNTS_PAGE_COPY } from "./copy";
 
 afterEach(cleanup);
 

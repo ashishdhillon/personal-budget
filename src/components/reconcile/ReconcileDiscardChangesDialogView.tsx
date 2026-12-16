@@ -1,5 +1,6 @@
 "use client";
 
+import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileDiscardChangesDialogView.copy";
 import {
   AlertDialogBackdrop,
   AlertDialogDescription,
@@ -9,8 +10,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-
-import { RECONCILE_DISCARD_CHANGES_DIALOG_VIEW_COPY as COPY } from "./ReconcileDiscardChangesDialogView.copy";
 
 export interface ReconcileDiscardChangesDialogViewProps {
   /** The month with the unsaved changes, `YYYY-MM`. */

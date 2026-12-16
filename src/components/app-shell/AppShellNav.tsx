@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 import {
   Dialog,
   DialogBackdrop,
@@ -14,8 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-
-import { APP_SHELL_COPY } from "./copy";
 
 interface NavLink {
   href: string;

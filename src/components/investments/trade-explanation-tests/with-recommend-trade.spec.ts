@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
+import { explainTrade } from "@/components/investments/trade-explanation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   recommendTrade,
   type TradeRecommendationInput,
 } from "@/lib/reconciliation/posture-recommendation";
-
-import { TRADE_EXPLANATION_COPY as COPY } from "../copy";
-import { explainTrade } from "../trade-explanation";
 
 const { Aggressive, Balanced, Conservative } = Posture;
 const { outcome, rule } = COPY;

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { User } from "firebase/auth";
 
-import { AuthProviderView } from "./AuthProvider";
+import { AuthProviderView } from "@/components/auth/AuthProvider";
 
 const meta: Meta<typeof AuthProviderView> = {
   component: AuthProviderView,

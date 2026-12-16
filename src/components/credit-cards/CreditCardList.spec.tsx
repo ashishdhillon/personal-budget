@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CreditCardList, type CreditCardListProps } from "./CreditCardList";
-import { CREDIT_CARD_LIST_COPY as COPY } from "./CreditCardList.copy";
+import {
+  CreditCardList,
+  type CreditCardListProps,
+} from "@/components/credit-cards/CreditCardList";
+import { CREDIT_CARD_LIST_COPY as COPY } from "@/components/credit-cards/CreditCardList.copy";
 
 afterEach(cleanup);
 

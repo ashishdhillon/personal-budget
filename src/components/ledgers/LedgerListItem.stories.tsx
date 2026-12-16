@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { LedgerListItemView } from "./LedgerListItem";
+import { LedgerListItemView } from "@/components/ledgers/LedgerListItem";
 
 const sampleLedger = {
   id: "1",

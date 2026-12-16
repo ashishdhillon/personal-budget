@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-
-import { allocateDeposit } from "./goal-allocation";
+import { allocateDeposit } from "@/lib/goal-allocation";
 import {
   canSwitchGoalKind,
   closeGoalAmong,
   reflowToLedgerGoals,
   reopenGoalAmong,
-} from "./goal-closing";
+} from "@/lib/goal-closing";
 
 function makeGoal(
   overrides: Partial<BudgetLedgerSavingsGoal> = {},

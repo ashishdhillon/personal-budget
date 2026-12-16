@@ -2,9 +2,8 @@
 
 import { TriangleAlert } from "lucide-react";
 
+import { OVERSPENT_LABEL_COPY } from "@/components/ledgers/copy";
 import { cn } from "@/lib/utils";
-
-import { OVERSPENT_LABEL_COPY } from "./copy";
 
 export interface OverspentLabelProps {
   className?: string;

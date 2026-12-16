@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 
+import { USER_PROFILE_COPY } from "@/components/profile/copy";
+import { DisplayNameForm } from "@/components/profile/DisplayNameForm";
+import { EmailForm } from "@/components/profile/EmailForm";
+import { PasswordForm } from "@/components/profile/PasswordForm";
 import { Button } from "@/components/ui/button";
-
-import { USER_PROFILE_COPY } from "./copy";
-import { DisplayNameForm } from "./DisplayNameForm";
-import { EmailForm } from "./EmailForm";
-import { PasswordForm } from "./PasswordForm";
 
 export interface UserProfileViewProps {
   displayName: string;

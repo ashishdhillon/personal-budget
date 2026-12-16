@@ -3,6 +3,8 @@
 import { useId } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -10,9 +12,6 @@ import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import { currencyFormatter } from "@/lib/formatters";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
-
-import { RECONCILE_BALANCE_INPUTS_COPY } from "./ReconcileBalanceInputsView.copy";
-import { ReconcileFixedExpenseView } from "./ReconcileFixedExpenseView";
 
 export interface ReconcileBalanceInputsViewProps {
   accounts: ReconciliationAccount[];

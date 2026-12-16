@@ -1,5 +1,6 @@
 "use client";
 
+import { DELETE_EXPENSE_DIALOG_COPY } from "@/components/reconcile/DeleteExpenseDialog.copy";
 import { Button } from "@/components/ui/button";
 import {
   DialogBackdrop,
@@ -8,8 +9,6 @@ import {
   DialogRoot,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-import { DELETE_EXPENSE_DIALOG_COPY } from "./DeleteExpenseDialog.copy";
 
 export interface DeleteExpenseDialogViewProps {
   deleteError: string | undefined;

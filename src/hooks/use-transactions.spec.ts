@@ -1,9 +1,8 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useTransactions } from "@/hooks/use-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { useTransactions } from "./use-transactions";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();

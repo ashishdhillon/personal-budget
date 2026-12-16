@@ -7,10 +7,9 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useLedgers } from "@/hooks/use-ledgers";
 import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
-
-import { useLedgers } from "./use-ledgers";
 
 afterEach(() => {
   cleanup();

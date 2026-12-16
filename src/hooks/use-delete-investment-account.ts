@@ -3,9 +3,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { applyInvestmentsChange } from "@/hooks/apply-investments-change";
 import { deleteInvestmentAccount } from "@/services/investment-accounts";
-
-import { applyInvestmentsChange } from "./apply-investments-change";
 
 /**
  * Deletes a holding and shows the change on the Investments page.

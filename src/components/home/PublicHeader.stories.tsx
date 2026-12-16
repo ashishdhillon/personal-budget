@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { PublicHeader } from "./PublicHeader";
+import { PublicHeader } from "@/components/home/PublicHeader";
 
 const meta: Meta<typeof PublicHeader> = {
   title: "Home/PublicHeader",

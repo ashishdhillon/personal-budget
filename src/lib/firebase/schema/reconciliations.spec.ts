@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  firebaseToReconciliation,
+  reconciliationToFirebase,
+} from "@/lib/firebase/schema/reconciliations";
+import {
   makeReconciliation,
   makeReconciliationResult,
   makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
-
-import {
-  firebaseToReconciliation,
-  reconciliationToFirebase,
-} from "./reconciliations";
 
 describe("reconciliationToFirebase", () => {
   it("stores the save time as an ISO string", () => {

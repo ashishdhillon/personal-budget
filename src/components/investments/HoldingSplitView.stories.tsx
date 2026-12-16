@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
 import { makeHoldingSplitRow } from "@/lib/reconciliation/fixtures";
-
-import { HoldingSplitView } from "./HoldingSplitView";
 
 const meta: Meta<typeof HoldingSplitView> = {
   component: HoldingSplitView,

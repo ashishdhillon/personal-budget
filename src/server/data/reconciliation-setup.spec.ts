@@ -5,8 +5,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
-
-import { getReconciliationSetup } from "./reconciliation-setup";
+import { getReconciliationSetup } from "@/server/data/reconciliation-setup";
 
 let stored: Record<string, unknown> = {};
 

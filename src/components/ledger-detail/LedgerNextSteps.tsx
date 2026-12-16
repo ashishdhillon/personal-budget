@@ -1,9 +1,8 @@
 "use client";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-
-import { LEDGER_DETAIL_COPY } from "./copy";
 
 export interface LedgerNextStepsProps {
   onAddDeposit: () => void;

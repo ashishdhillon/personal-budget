@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
-
-import { balances, resultOf } from "./fixtures";
+import {
+  balances,
+  resultOf,
+} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — investment", () => {
   it("sums the ledgers' investment targets for the month", () => {

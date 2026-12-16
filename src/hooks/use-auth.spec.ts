@@ -4,8 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { AuthContextValue } from "@/components/auth";
 import { AuthContext } from "@/components/auth";
-
-import { useAuth } from "./use-auth";
+import { useAuth } from "@/hooks/use-auth";
 
 afterEach(cleanup);
 

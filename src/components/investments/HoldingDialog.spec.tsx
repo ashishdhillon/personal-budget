@@ -7,10 +7,12 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  HoldingDialog,
+  type HoldingDialogProps,
+} from "@/components/investments/HoldingDialog";
+import { HOLDING_DIALOG_COPY } from "@/components/investments/HoldingDialog.copy";
 import { makeInvestmentAccount } from "@/lib/reconciliation/fixtures";
-
-import { HoldingDialog, type HoldingDialogProps } from "./HoldingDialog";
-import { HOLDING_DIALOG_COPY } from "./HoldingDialog.copy";
 
 afterEach(cleanup);
 

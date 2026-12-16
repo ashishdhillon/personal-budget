@@ -1,10 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { HOLDING_SPLIT_COPY } from "@/components/investments/copy";
+import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
 import { makeHoldingSplitRow } from "@/lib/reconciliation/fixtures";
-
-import { HOLDING_SPLIT_COPY } from "./copy";
-import { HoldingSplitView } from "./HoldingSplitView";
 
 afterEach(cleanup);
 

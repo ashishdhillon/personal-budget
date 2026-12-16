@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_DETAIL_COPY } from "../copy";
-import { LedgerDetailView } from "../LedgerDetailView";
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   baseProps,
   makeGoal,
@@ -12,7 +12,7 @@ import {
   nextSteps,
   noGoals,
   noTransactions,
-} from "./fixtures";
+} from "@/components/ledger-detail/LedgerDetailView-tests/fixtures";
 
 afterEach(cleanup);
 

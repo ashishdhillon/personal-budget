@@ -2,6 +2,20 @@
 
 import { useId } from "react";
 
+import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
+import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
+import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
+import { ReconcileMonthPickerView } from "@/components/reconcile/ReconcileMonthPickerView";
+import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
+import {
+  ReconcileSaveBarView,
+  type ReconcileSaveBarViewProps,
+} from "@/components/reconcile/ReconcileSaveBarView";
+import {
+  ReconcileSavedElsewhereView,
+  type ReconcileSavedElsewhereViewProps,
+} from "@/components/reconcile/ReconcileSavedElsewhereView";
+import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Button } from "@/components/ui/button";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
@@ -14,21 +28,6 @@ import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { SavedResultDifference } from "@/lib/reconciliation/saved-month-status";
-
-import { ReconcileBalanceInputsView } from "./ReconcileBalanceInputsView";
-import { ReconcileCardInputsView } from "./ReconcileCardInputsView";
-import { ReconcileInvestmentInputsView } from "./ReconcileInvestmentInputsView";
-import { ReconcileMonthPickerView } from "./ReconcileMonthPickerView";
-import { ReconcileOutcomeView } from "./ReconcileOutcomeView";
-import {
-  ReconcileSaveBarView,
-  type ReconcileSaveBarViewProps,
-} from "./ReconcileSaveBarView";
-import {
-  ReconcileSavedElsewhereView,
-  type ReconcileSavedElsewhereViewProps,
-} from "./ReconcileSavedElsewhereView";
-import { RECONCILE_VIEW_COPY } from "./ReconcileView.copy";
 
 export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;

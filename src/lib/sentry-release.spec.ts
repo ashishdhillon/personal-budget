@@ -13,21 +13,21 @@ afterEach(() => {
 describe("SENTRY_RELEASE is available at runtime for Sentry.init({ release })", () => {
   it("getSentryRelease returns SENTRY_RELEASE when set", async () => {
     vi.stubEnv("SENTRY_RELEASE", "abc123");
-    const { getSentryRelease } = await import("./sentry-release");
+    const { getSentryRelease } = await import("@/lib/sentry-release");
     expect(getSentryRelease()).toBe("abc123");
   });
 
   it("getSentryRelease falls back to VERCEL_GIT_COMMIT_SHA when SENTRY_RELEASE is absent", async () => {
     vi.stubEnv("SENTRY_RELEASE", "");
     vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "vercel-sha-456");
-    const { getSentryRelease } = await import("./sentry-release");
+    const { getSentryRelease } = await import("@/lib/sentry-release");
     expect(getSentryRelease()).toBe("vercel-sha-456");
   });
 
   it("getSentryRelease returns undefined when neither env var is set", async () => {
     vi.stubEnv("SENTRY_RELEASE", "");
     vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "");
-    const { getSentryRelease } = await import("./sentry-release");
+    const { getSentryRelease } = await import("@/lib/sentry-release");
     expect(getSentryRelease()).toBeUndefined();
   });
 });

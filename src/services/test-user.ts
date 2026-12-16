@@ -2,8 +2,7 @@ import { signInWithCustomToken } from "firebase/auth";
 
 import { getClientAuth } from "@/lib/firebase/client";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
-
-import { establishServerSession } from "./auth";
+import { establishServerSession } from "@/services/auth";
 
 interface TestUserResponseBody {
   token: string;

@@ -7,10 +7,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TEST_USER_COPY } from "@/components/test-user/copy";
+import { TestUserSignIn } from "@/components/test-user/TestUserSignIn";
 import { signInAsTestUser } from "@/services/test-user";
-
-import { TEST_USER_COPY } from "./copy";
-import { TestUserSignIn } from "./TestUserSignIn";
 
 vi.mock("@/services/test-user", () => ({ signInAsTestUser: vi.fn() }));
 

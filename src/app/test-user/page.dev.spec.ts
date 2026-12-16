@@ -2,10 +2,9 @@ import { headers } from "next/headers";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import TestUserPage from "@/app/test-user/page.dev";
 import type { TestUserSignInProps } from "@/components/test-user/TestUserSignIn";
 import { checkTestUserHost } from "@/server/test-user/gate";
-
-import TestUserPage from "./page.dev";
 
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
 vi.mock("@/server/test-user/gate", () => ({ checkTestUserHost: vi.fn() }));

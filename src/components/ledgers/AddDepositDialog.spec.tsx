@@ -7,8 +7,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { AddDepositDialog, AddDepositDialogView } from "./AddDepositDialog";
-import { ADD_DEPOSIT_DIALOG_COPY } from "./AddDepositDialog.copy";
+import {
+  AddDepositDialog,
+  AddDepositDialogView,
+} from "@/components/ledgers/AddDepositDialog";
+import { ADD_DEPOSIT_DIALOG_COPY } from "@/components/ledgers/AddDepositDialog.copy";
 
 afterEach(cleanup);
 

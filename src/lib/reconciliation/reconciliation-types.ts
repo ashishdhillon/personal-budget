@@ -6,13 +6,15 @@ import type {
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
-
-import type { AllocationResult } from "./allocation-distribution";
-import type { DataCompletenessResult } from "./data-completeness";
-import type { LedgerMonthFigures } from "./ledger-month-figures";
-import type { TradeBreakdown } from "./posture-recommendation";
-import type { TierTargets } from "./tier-targets";
-import type { TierCurrentBalances, TierTransfer } from "./tier-transfers";
+import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
+import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
+import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import type { TierTargets } from "@/lib/reconciliation/tier-targets";
+import type {
+  TierCurrentBalances,
+  TierTransfer,
+} from "@/lib/reconciliation/tier-transfers";
 
 /** One ledger's figures for the month, balances as of the month's end. */
 export type ReconciliationLedgerFigures = Pick<

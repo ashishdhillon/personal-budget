@@ -1,11 +1,10 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 
+import { applyInvestmentsChange } from "@/hooks/apply-investments-change";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { makeInvestmentsSummaryData } from "@/lib/reconciliation/fixtures";
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
-
-import { applyInvestmentsChange } from "./apply-investments-change";
 
 const queryKey = ["investments-summary", "uid-1", "2026-03"];
 

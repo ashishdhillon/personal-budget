@@ -1,16 +1,19 @@
-export type { AllocationDashboardViewProps } from "./AllocationDashboardView";
-export { AllocationDashboardView } from "./AllocationDashboardView";
-export type { DeleteHoldingDialogProps } from "./DeleteHoldingDialog";
-export { DeleteHoldingDialog } from "./DeleteHoldingDialog";
-export type { HoldingDialogProps, HoldingInput } from "./HoldingDialog";
-export { HoldingDialog } from "./HoldingDialog";
-export type { HoldingSplitViewProps } from "./HoldingSplitView";
-export { HoldingSplitView } from "./HoldingSplitView";
-export type { InvestmentsViewProps } from "./InvestmentsView";
-export { InvestmentsView } from "./InvestmentsView";
-export type { MonthlyAggregationSummaryViewProps } from "./MonthlyAggregationSummaryView";
-export { MonthlyAggregationSummaryView } from "./MonthlyAggregationSummaryView";
-export type { PostureCardProps } from "./PostureCard";
-export { PostureCard } from "./PostureCard";
-export type { RecommendationCardProps } from "./RecommendationCard";
-export { RecommendationCard } from "./RecommendationCard";
+export type { AllocationDashboardViewProps } from "@/components/investments/AllocationDashboardView";
+export { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
+export type { DeleteHoldingDialogProps } from "@/components/investments/DeleteHoldingDialog";
+export { DeleteHoldingDialog } from "@/components/investments/DeleteHoldingDialog";
+export type {
+  HoldingDialogProps,
+  HoldingInput,
+} from "@/components/investments/HoldingDialog";
+export { HoldingDialog } from "@/components/investments/HoldingDialog";
+export type { HoldingSplitViewProps } from "@/components/investments/HoldingSplitView";
+export { HoldingSplitView } from "@/components/investments/HoldingSplitView";
+export type { InvestmentsViewProps } from "@/components/investments/InvestmentsView";
+export { InvestmentsView } from "@/components/investments/InvestmentsView";
+export type { MonthlyAggregationSummaryViewProps } from "@/components/investments/MonthlyAggregationSummaryView";
+export { MonthlyAggregationSummaryView } from "@/components/investments/MonthlyAggregationSummaryView";
+export type { PostureCardProps } from "@/components/investments/PostureCard";
+export { PostureCard } from "@/components/investments/PostureCard";
+export type { RecommendationCardProps } from "@/components/investments/RecommendationCard";
+export { RecommendationCard } from "@/components/investments/RecommendationCard";

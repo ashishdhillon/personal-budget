@@ -4,11 +4,10 @@ import type { ReactNode } from "react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useCreateLedger } from "@/hooks/use-create-ledger";
+import { useLedgers } from "@/hooks/use-ledgers";
 import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
-
-import { useCreateLedger } from "./use-create-ledger";
-import { useLedgers } from "./use-ledgers";
 
 afterEach(() => {
   cleanup();

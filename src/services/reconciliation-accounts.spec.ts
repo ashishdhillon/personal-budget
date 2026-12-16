@@ -25,13 +25,12 @@ import {
 } from "firebase/database";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
 import {
   createReconciliationAccount,
   deleteReconciliationAccount,
   getReconciliationAccounts,
   updateReconciliationAccount,
-} from "./reconciliation-accounts";
+} from "@/services/reconciliation-accounts";
 
 const mockDb = { type: "mock-db" };
 const mockRef = { type: "mock-ref" };

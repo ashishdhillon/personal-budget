@@ -2,11 +2,10 @@
 
 import { useId } from "react";
 
+import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
-
-import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "./ReconcileInvestmentInputsView.copy";
 
 function parseAmount(raw: string): number | undefined {
   return raw === "" ? undefined : Number(raw);

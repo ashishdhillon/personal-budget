@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { distributeInvestmentAllocation } from "./allocation-distribution";
+import { distributeInvestmentAllocation } from "@/lib/reconciliation/allocation-distribution";
 
 describe("distributeInvestmentAllocation — empty and zero inputs", () => {
   it("returns an empty array when no accounts are provided", () => {

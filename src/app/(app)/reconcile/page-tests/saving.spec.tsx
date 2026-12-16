@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  checkingInput,
+  reconciliationState,
+  renderPage,
+  result,
+} from "@/app/(app)/reconcile/page-tests/fixtures";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
@@ -17,13 +23,6 @@ import {
   getReconciliation,
   saveReconciliation,
 } from "@/services/reconciliations";
-
-import {
-  checkingInput,
-  reconciliationState,
-  renderPage,
-  result,
-} from "./fixtures";
 
 const mockUseReconciliation = vi.fn();
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hasPasswordProvider } from "./has-password-provider";
+import { hasPasswordProvider } from "@/components/profile/has-password-provider";
 
 describe("hasPasswordProvider", () => {
   it("returns true for an email/password account", () => {

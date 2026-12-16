@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-
-import { computeMonthlyDepositRate } from "../goal-funding";
-import { makeTransaction, REF_DATE } from "./fixtures";
+import { computeMonthlyDepositRate } from "@/lib/goal-funding";
+import { makeTransaction, REF_DATE } from "@/lib/goal-funding-tests/fixtures";
 
 describe("computeMonthlyDepositRate", () => {
   describe("returns 0 for empty or deposit-free transaction sets", () => {

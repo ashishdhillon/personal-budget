@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EDIT_LEDGER_DIALOG_COPY } from "./copy";
-import { EditLedgerDialog } from "./EditLedgerDialog";
+import { EDIT_LEDGER_DIALOG_COPY } from "@/components/ledgers/copy";
+import { EditLedgerDialog } from "@/components/ledgers/EditLedgerDialog";
 
 afterEach(cleanup);
 

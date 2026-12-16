@@ -1,18 +1,17 @@
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-
 import {
   fixedAmountsChanged,
   withFixedAmounts,
   withoutFixedAmounts,
-} from "./fixed-expenses";
-import type { ReconciliationResult } from "./reconciliation-types";
+} from "@/lib/reconciliation/fixed-expenses";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import {
   entriesMatchSaved,
   hasEntries,
   type ReconciliationEntryValues,
   sameResult,
-} from "./save-reconciliation";
+} from "@/lib/reconciliation/save-reconciliation";
 
 /**
  * Why a saved result shown isn't what today's setup gives, and what can be done

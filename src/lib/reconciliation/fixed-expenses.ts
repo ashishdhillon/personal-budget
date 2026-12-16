@@ -2,8 +2,7 @@ import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
 } from "@/lib/firebase/schema/reconciliation-expenses";
-
-import { toCents } from "./to-cents";
+import { toCents } from "@/lib/reconciliation/to-cents";
 
 type ExpenseAmounts = Record<string, number | undefined>;
 

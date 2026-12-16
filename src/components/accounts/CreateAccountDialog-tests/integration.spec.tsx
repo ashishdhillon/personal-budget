@@ -7,11 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CREATE_ACCOUNT_DIALOG_COPY } from "@/components/accounts/copy";
+import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
 import { TARGET_FLOAT_FIELD_COPY } from "@/components/accounts/TargetFloatField.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-
-import { CREATE_ACCOUNT_DIALOG_COPY } from "../copy";
-import { CreateAccountDialog } from "../CreateAccountDialog";
 
 afterEach(cleanup);
 

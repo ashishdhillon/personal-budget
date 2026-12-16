@@ -2,9 +2,8 @@
 
 import { useId } from "react";
 
+import { EXPENSE_FIXED_FIELD_COPY as COPY } from "@/components/expenses/ExpenseFixedField.copy";
 import { Label } from "@/components/ui/label";
-
-import { EXPENSE_FIXED_FIELD_COPY as COPY } from "./ExpenseFixedField.copy";
 
 export interface ExpenseFixedFieldProps {
   isFixed: boolean;

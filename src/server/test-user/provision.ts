@@ -6,9 +6,8 @@ import {
   getAdminDatabase,
 } from "@/lib/firebase/admin";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
-
-import { STAGING_DATABASE_URL } from "./gate";
-import { buildProfiles } from "./staging-profiles";
+import { STAGING_DATABASE_URL } from "@/server/test-user/gate";
+import { buildProfiles } from "@/server/test-user/staging-profiles";
 
 // Firebase generates uids from letters and digits only, so no real account can
 // have one containing a colon.
