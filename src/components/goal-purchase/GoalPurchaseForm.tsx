@@ -27,7 +27,10 @@ export interface PurchaseFormData {
 export interface GoalPurchaseFormProps {
   /** Whether recording the purchase closes the goal: a single-purchase goal. */
   closesGoal?: boolean;
-  /** What is left of the goal's target to spend: the pre-filled amount. */
+  /**
+   * What is left of the goal's target to spend: the pre-filled amount. The
+   * field follows it until the user types an amount of their own.
+   */
   defaultAmount: number;
   /** The ledger's cash, to warn when the purchase would take more. */
   ledgerCashBalance: number;
@@ -48,9 +51,12 @@ export function GoalPurchaseForm({
   onSubmit,
   startBlank = false,
 }: GoalPurchaseFormProps) {
-  const [amountStr, setAmountStr] = useState(
-    !startBlank && defaultAmount > 0 ? String(defaultAmount) : "",
-  );
+  // `undefined` until the user types: the field then follows `defaultAmount`,
+  // which changes as the goal's target or purchases do. A blank start counts
+  // as typed, so it stays blank.
+  const [typedAmount, setTypedAmount] = useState(startBlank ? "" : undefined);
+  const amountStr =
+    typedAmount ?? (defaultAmount > 0 ? String(defaultAmount) : "");
   const [dateStr, setDateStr] = useState(todayCalendarDay);
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
@@ -117,7 +123,7 @@ export function GoalPurchaseForm({
             availableCash={availableCash}
             error={amountError}
             onChange={(value) => {
-              setAmountStr(value);
+              setTypedAmount(value);
               setAmountError(undefined);
             }}
             value={amountStr}
