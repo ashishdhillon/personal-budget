@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, within } from "storybook/test";
 
+import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -151,5 +153,66 @@ export const Loading: Story = {
 export const Mobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
+  },
+};
+
+/** On main the two columns widened the page at tablet widths (#802). */
+async function expectPageWithinViewport(canvasElement: HTMLElement) {
+  const page = canvasElement.ownerDocument.documentElement;
+  await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+}
+
+/** Below 1024px the goals stack under the transactions, so both tables get the full width. */
+export const Tablet: Story = {
+  globals: { viewport: { value: "tablet820" } },
+  parameters: {
+    viewport: {
+      options: {
+        tablet820: {
+          name: "Tablet (820px)",
+          styles: { height: "1180px", width: "820px" },
+          type: "tablet",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
+    const transactionTable = canvasElement.querySelector("table");
+    const goalsHeading = within(canvasElement).getByRole("heading", {
+      name: LEDGER_DETAIL_COPY.goalsSectionTitle,
+    });
+    await expect(goalsHeading.getBoundingClientRect().top).toBeGreaterThan(
+      transactionTable?.getBoundingClientRect().bottom ?? Infinity,
+    );
+  },
+};
+
+/**
+ * From 1024px the transaction column is about 600px wide. Large amounts make
+ * the table wider than that, and it scrolls inside its card instead of
+ * widening the page.
+ */
+export const SmallDesktop: Story = {
+  args: {
+    transactions: mockTransactions.map((tx) => ({
+      ...tx,
+      amount: tx.amount * 1000,
+    })),
+  },
+  globals: { viewport: { value: "desktop1024" } },
+  parameters: {
+    viewport: {
+      options: {
+        desktop1024: {
+          name: "Small desktop (1024px)",
+          styles: { height: "768px", width: "1024px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectPageWithinViewport(canvasElement);
   },
 };

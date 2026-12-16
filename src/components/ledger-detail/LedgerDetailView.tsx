@@ -189,7 +189,10 @@ export function LedgerDetailView({
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_360px]">
+        // Tablets stack the columns so both tables get the full width. From lg,
+        // minmax(0, 1fr) lets the transaction column shrink below the table's
+        // width, so the table scrolls inside its card instead of widening the page.
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           {showTransactions && (
             <LedgerTransactionListView
               goalNames={
