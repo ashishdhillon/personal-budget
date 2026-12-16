@@ -11,19 +11,13 @@ export function formatCurrency(amount: number): string {
   return currencyFormatter.format(amount).replace("-", "\u2212");
 }
 
-export const monthYearFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  year: "numeric",
-});
+// Date formatters live in `@/lib/dates`. This re-export is transitional
+// (#804): it keeps an import in a file open PR #790 rewrites working, and goes
+// once that import moves to `@/lib/dates`.
+export { monthYearFormatter } from "@/lib/dates";
 
 export const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   signDisplay: "exceptZero",
-});
-
-/** A date and time, as the user's own locale writes them. */
-export const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
 });

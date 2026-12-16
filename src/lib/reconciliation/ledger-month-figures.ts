@@ -1,9 +1,8 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { isIsoMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
-
-const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
 export interface MonthBounds {
   /** The month's first calendar day, as `YYYY-MM-DD`. */
@@ -18,18 +17,8 @@ export interface MonthBounds {
  * are dated by calendar day, so they compare against these as strings.
  */
 export function monthBounds(month: string): MonthBounds | undefined {
-  const match = MONTH_PATTERN.exec(month);
-  if (!match) return undefined;
-  const year = Number(match[1]);
-  const monthNumber = Number(match[2]);
-  const next =
-    monthNumber === 12
-      ? { month: 1, year: year + 1 }
-      : { month: monthNumber + 1, year };
-  return {
-    start: `${month}-01`,
-    end: `${String(next.year).padStart(4, "0")}-${String(next.month).padStart(2, "0")}-01`,
-  };
+  if (!isIsoMonth(month)) return undefined;
+  return { start: `${month}-01`, end: `${shiftIsoMonth(month, 1)}-01` };
 }
 
 export interface LedgerMonthFiguresLedger {

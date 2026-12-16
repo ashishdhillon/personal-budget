@@ -128,10 +128,38 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/**/*.{ts,tsx}"],
     plugins: { local: localPlugin },
     rules: {
+      "local/no-ad-hoc-date-format": "error",
       "local/no-relative-imports": [
         "error",
         { aliasRoot: path.join(import.meta.dirname, "..", "src") },
       ],
+    },
+  },
+  {
+    // The dates module is where date formatting and parsing lives; tests,
+    // stories and fixtures build known instants from literal inputs. The
+    // staging seed profiles are a fixture that Node runs directly, so they
+    // stay import-free.
+    files: [
+      "src/lib/calendar-day.ts",
+      "src/lib/dates/**",
+      "src/**/*.spec.{ts,tsx}",
+      "src/**/*.stories.tsx",
+      "src/**/*-tests/**",
+      "src/**/fixtures.{ts,tsx}",
+      "src/server/test-user/staging-profiles.ts",
+    ],
+    rules: {
+      "local/no-ad-hoc-date-format": "off",
+    },
+  },
+  {
+    // Transitional (#804): open PR #790 rewrites the lines around this file's
+    // `createdAt` timestamp. Move it onto `@/lib/dates` and drop this block
+    // once #790 merges.
+    files: ["src/lib/firebase/schema/budget-ledger-transactions.ts"],
+    rules: {
+      "local/no-ad-hoc-date-format": "off",
     },
   },
   {

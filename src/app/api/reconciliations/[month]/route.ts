@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { parseIsoTimestamp } from "@/lib/dates";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { saveReconciliationRequestSchema } from "@/lib/reconciliation/save-reconciliation";
 import {
@@ -60,7 +61,9 @@ export const PUT = withIdentity<ReconciliationRouteContext>(
     const { replacesSavedAt, ...input } = parsed.data;
     const reconciliation = await saveReconciliation(uid, month, input, {
       replacesSavedAt:
-        replacesSavedAt === null ? undefined : new Date(replacesSavedAt),
+        replacesSavedAt === null
+          ? undefined
+          : parseIsoTimestamp(replacesSavedAt),
       savedAt: new Date(),
     });
     if (!reconciliation) {

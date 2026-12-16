@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ReconcileSavedElsewhereView } from "@/components/reconcile/ReconcileSavedElsewhereView";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
-import { dateTimeFormatter } from "@/lib/formatters";
+import { dateTimeFormatter } from "@/lib/dates";
 
 afterEach(cleanup);
 

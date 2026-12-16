@@ -8,6 +8,7 @@ import {
   update,
 } from "firebase/database";
 
+import { formatIsoTimestamp } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
 import {
   type Annuity,
@@ -63,7 +64,7 @@ export async function updateAnnuity(
     updates.monthlyAmount = data.monthlyAmount;
   }
   if (data.startDate !== undefined) {
-    updates.startDate = data.startDate.toISOString();
+    updates.startDate = formatIsoTimestamp(data.startDate);
   }
   if ("durationMonths" in data) {
     updates.durationMonths = data.durationMonths ?? null;

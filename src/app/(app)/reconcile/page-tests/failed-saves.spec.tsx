@@ -14,8 +14,8 @@ import {
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { RECONCILE_SAVE_BAR_VIEW_COPY } from "@/components/reconcile/ReconcileSaveBarView.copy";
 import { RECONCILE_SAVED_ELSEWHERE_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileSavedElsewhereView.copy";
+import { dateTimeFormatter } from "@/lib/dates";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import { dateTimeFormatter } from "@/lib/formatters";
 import {
   getReconciliation,
   ReconciliationConflictError,

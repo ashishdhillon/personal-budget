@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
+
 export enum AnnuityMonthlyMode {
   Flat = "flat",
   PVDerived = "pv-derived",
@@ -38,7 +40,7 @@ export function annuityToFirebase(
     monthlyMode: annuity.monthlyMode,
     name: annuity.name,
     presentValue: annuity.presentValue,
-    startDate: annuity.startDate.toISOString(),
+    startDate: formatIsoTimestamp(annuity.startDate),
   };
 }
 
@@ -52,6 +54,6 @@ export function firebaseToAnnuity(id: string, data: unknown): Annuity {
     monthlyMode: parsed.monthlyMode ?? AnnuityMonthlyMode.Flat,
     name: parsed.name,
     presentValue: parsed.presentValue,
-    startDate: new Date(parsed.startDate),
+    startDate: parseIsoTimestamp(parsed.startDate),
   };
 }

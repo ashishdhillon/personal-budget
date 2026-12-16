@@ -1,6 +1,7 @@
 import { alphabeticalMembers } from "./alphabetical-members.ts";
 import { componentPropsInterface } from "./component-props-interface.ts";
 import { copyFileExports } from "./copy-file-exports.ts";
+import { noAdHocDateFormat } from "./no-ad-hoc-date-format.ts";
 import { noCapitalizedJsxHelper } from "./no-capitalized-jsx-helper.ts";
 import { noImmediateReturn } from "./no-immediate-return.ts";
 import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
@@ -15,6 +16,7 @@ export const localPlugin = {
     "alphabetical-members": alphabeticalMembers,
     "component-props-interface": componentPropsInterface,
     "copy-file-exports": copyFileExports,
+    "no-ad-hoc-date-format": noAdHocDateFormat,
     "no-capitalized-jsx-helper": noCapitalizedJsxHelper,
     "no-immediate-return": noImmediateReturn,
     "no-nullish-string-conversion": noNullishStringConversion,

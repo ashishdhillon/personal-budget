@@ -4,6 +4,7 @@ import { ANNUITY_CARD_COPY } from "@/components/annuities/copy";
 import type { AnnuityPaymentRecord } from "@/components/annuities/types";
 import { Card } from "@/components/ui/card";
 import { calculateRemainingPrincipal } from "@/lib/annuity-math";
+import { monthYearFormatter } from "@/lib/dates";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
 
@@ -17,11 +18,6 @@ export interface AnnuityPaymentHistoryTableProps {
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-});
-
-const monthFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  year: "numeric",
 });
 
 interface PaymentRowData {
@@ -49,7 +45,7 @@ function buildRows(
   let runningBalance = annuity.presentValue;
 
   return sorted.map((payment, index) => {
-    const month = monthFormatter.format(payment.date);
+    const month = monthYearFormatter.format(payment.date);
     const paymentFormatted = currencyFormatter.format(payment.amount);
 
     if (

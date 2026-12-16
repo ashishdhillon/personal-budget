@@ -12,7 +12,7 @@ tags: [firebase, schema, persistence, security-rules]
 
 All user data is stored under `/users/{uid}/...`. This path prefix ensures every read and write is scoped to a single authenticated user. Future features — shared budgets, household accounts, delegated access — can be layered on without restructuring existing paths; a new top-level key (e.g. `/households/{householdId}/`) can be added alongside `/users/` without touching any existing data.
 
-Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). This format is human-readable in the Firebase console, sorts lexicographically, and round-trips through `new Date()` without loss of precision.
+Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). This format is human-readable in the Firebase console, sorts lexicographically, and round-trips without loss of precision through `formatIsoTimestamp` / `parseIsoTimestamp` in `@/lib/dates`.
 
 A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, with no time or timezone. Never parse it with `new Date()`, which reads it as UTC midnight; use the helpers in `src/lib/calendar-day.ts` (see Design Notes).
 
