@@ -109,16 +109,16 @@ export function LedgerDetailView({
           {LEDGER_DETAIL_COPY.breadcrumbParent}
         </Link>
         {" / "}
-        <span>{ledger?.name ?? ""}</span>
+        <span className="wrap-anywhere">{ledger?.name ?? ""}</span>
       </nav>
 
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      {/* Header: at phone width the actions wrap below the title. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-2xl font-semibold tracking-tight outline-none"
+            className="text-2xl font-semibold tracking-tight wrap-anywhere outline-none"
           >
             {ledger?.name ?? ""}
           </h1>
@@ -133,7 +133,7 @@ export function LedgerDetailView({
             )
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {ledger !== undefined && (
             <EditLedgerDialog
               ledgerId={ledger.id}
