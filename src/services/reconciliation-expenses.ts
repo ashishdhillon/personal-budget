@@ -1,18 +1,8 @@
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  remove,
-  set,
-  update,
-} from "firebase/database";
+import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
 import { getClientApp } from "@/lib/firebase/client";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type FirebaseReconciliationExpense,
-  firebaseToReconciliationExpense,
   type ReconciliationExpense,
   reconciliationExpenseToFirebase,
 } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -29,15 +19,22 @@ function reconciliationExpenseRef(uid: string, id: string) {
   return ref(db(), `users/${uid}/reconciliationExpenses/${id}`);
 }
 
-export async function getReconciliationExpenses(
-  uid: string,
-): Promise<ReconciliationExpense[]> {
-  const snapshot = await get(reconciliationExpensesRef(uid));
-  if (!snapshot.exists()) {
-    return [];
+/**
+ * Loads the caller's reconciliation expenses from the `/api/reconciliation-expenses`
+ * endpoint, which reads through the shared server data layer. The
+ * authenticated user comes from the session cookie, so this takes no `uid`.
+ */
+export async function getReconciliationExpenses(): Promise<
+  ReconciliationExpense[]
+> {
+  const response = await fetch("/api/reconciliation-expenses");
+  if (!response.ok) {
+    throw new Error(
+      `Reconciliation expenses request failed: ${String(response.status)}`,
+    );
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, firebaseToReconciliationExpense);
+  const body = (await response.json()) as { expenses: ReconciliationExpense[] };
+  return body.expenses;
 }
 
 export async function createReconciliationExpense(

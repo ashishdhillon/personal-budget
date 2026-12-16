@@ -109,9 +109,10 @@ When using Realtime Database, separate public and private data at the path level
 
 ### Real-Time Updates (Realtime Database)
 
-- Clients subscribe to Firebase RTDB paths via `onValue`, through the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`) that the per-domain hooks wrap
+- UI reads should go through the server data layer (`src/server/data/*`) behind an `/api/*` endpoint, with a client RTDB subscription only as a live layer on top of that static load. Hooks not yet moved to this pattern still subscribe directly with a bare `useRealtimeSubscription`
+- `useLiveBackedQuery` (`src/hooks/use-live-backed-query.ts`) runs both: it loads the static endpoint through TanStack Query and subscribes with the shared `useRealtimeSubscription` hook (`src/hooks/use-realtime-subscription.ts`, `onValue`), and the live value supersedes the static one once it arrives. If the subscription fails, the hook prefers the static value instead, since a failed subscription keeps its last value. The reconciliation account and expense hooks use it
 - Server pre-computes per-user state and writes it to per-user paths — clients never need to derive state
-- TanStack Query caches Firebase data; mutations invalidate the cache
+- TanStack Query caches the data; `useLiveBackedQuery` loads each key once while the live layer is healthy (when it reports an error, the hook refetches once and then as usual on focus or reconnect), and writes every live value into its cache entry, so a remount starts from the latest value. Writes still made through the client SDK need no invalidation, since the live layer reports them; mutations through API routes invalidate the cache
 
 ### Environment Variables
 
@@ -270,7 +271,7 @@ Root Layout → Providers ("use client") → QueryClientProvider → AuthProvide
 Firebase RTDB push → onValue callback → TanStack Query cache update → React re-render
 ```
 
-No polling needed for subscribed paths. Mutations go through API routes, which write to Firebase, which triggers the push.
+No polling needed for subscribed paths. Mutations write to Firebase (through API routes or, for now, the client SDK), which triggers the push.
 
 ## Authentication Pattern
 

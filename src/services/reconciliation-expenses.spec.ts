@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("firebase/database", () => ({
   getDatabase: vi.fn(),
   ref: vi.fn(),
-  get: vi.fn(),
   set: vi.fn(),
   update: vi.fn(),
   push: vi.fn(),
@@ -14,15 +13,7 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  remove,
-  set,
-  update,
-} from "firebase/database";
+import { getDatabase, push, ref, remove, set, update } from "firebase/database";
 
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
@@ -42,35 +33,41 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("getReconciliationExpenses", () => {
-  it("returns an empty array when no data exists", async () => {
-    vi.mocked(get).mockResolvedValue({ exists: () => false } as never);
-    const result = await getReconciliationExpenses("uid-1");
-    expect(result).toEqual([]);
+  it("requests the caller's expenses from the API", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ expenses: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    await getReconciliationExpenses();
+    expect(fetchMock).toHaveBeenCalledWith("/api/reconciliation-expenses");
   });
 
-  it("returns mapped expenses when data exists", async () => {
-    vi.mocked(get).mockResolvedValue({
-      exists: () => true,
-      val: () => ({
-        "expense-1": {
-          name: "Electric Bill",
-          type: ReconciliationExpenseType.StatementBalance,
-          typicalAmount: 120,
-        },
-      }),
-    } as never);
+  it("returns the expenses from the response", async () => {
+    const expenses = [
+      {
+        id: "expense-1",
+        name: "Rent",
+        type: ReconciliationExpenseType.StatementBalance,
+        typicalAmount: 1800,
+      },
+    ];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ expenses }))),
+    );
+    expect(await getReconciliationExpenses()).toEqual(expenses);
+  });
 
-    const result = await getReconciliationExpenses("uid-1");
-    expect(result).toHaveLength(1);
-    expect(result[0]).toMatchObject({
-      id: "expense-1",
-      name: "Electric Bill",
-      type: ReconciliationExpenseType.StatementBalance,
-      typicalAmount: 120,
-    });
+  it("throws when the request fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("", { status: 401 })),
+    );
+    await expect(getReconciliationExpenses()).rejects.toThrow("401");
   });
 });
 
