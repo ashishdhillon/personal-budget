@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { SIGN_UP_FORM_COPY } from "@/components/auth/SignUpForm.copy";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,12 +21,14 @@ export interface SignUpFormViewProps {
   isLoading: boolean;
   error: string | undefined;
   onSubmit: (email: string, password: string) => void | Promise<void>;
+  onGoogleSignIn: () => void | Promise<void>;
 }
 
 export function SignUpFormView({
   isLoading,
   error,
   onSubmit,
+  onGoogleSignIn,
 }: SignUpFormViewProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -97,7 +100,8 @@ export function SignUpFormView({
         <CardTitle>{SIGN_UP_FORM_COPY.title}</CardTitle>
         <CardDescription>{SIGN_UP_FORM_COPY.description}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        <GoogleSignIn disabled={isLoading} onGoogleSignIn={onGoogleSignIn} />
         <form
           onSubmit={handleSubmit}
           noValidate

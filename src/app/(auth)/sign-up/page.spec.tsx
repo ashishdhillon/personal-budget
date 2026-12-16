@@ -8,14 +8,16 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import SignUpPage from "@/app/(auth)/sign-up/page";
+import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 import { SIGN_UP_FORM_COPY } from "@/components/auth/SignUpForm.copy";
 import { AUTHENTICATED_HOME_PATH } from "@/lib/auth-constants";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const signUp = vi.hoisted(() => vi.fn());
+const signInWithGoogle = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
-vi.mock("@/services/auth", () => ({ signUp }));
+vi.mock("@/services/auth", () => ({ signInWithGoogle, signUp }));
 
 afterEach(cleanup);
 
@@ -55,5 +57,18 @@ describe("SignUpPage — redirect", () => {
     submitValidForm();
     await screen.findByText(SIGN_UP_FORM_COPY.errorEmailAlreadyInUse);
     expect(router.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("SignUpPage — Google sign-in", () => {
+  it("replaces the route with the dashboard after Google sign-in", async () => {
+    signInWithGoogle.mockResolvedValue(undefined);
+    render(<SignUpPage />);
+    fireEvent.click(
+      screen.getByRole("button", { name: GOOGLE_SIGN_IN_COPY.button }),
+    );
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith(AUTHENTICATED_HOME_PATH);
+    });
   });
 });
