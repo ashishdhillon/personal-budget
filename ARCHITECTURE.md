@@ -219,7 +219,7 @@ Flat config (`eslint.config.js`) with:
 
 ### Vercel
 
-- Automatic preview deployments on every PR
+- Opt-in preview deployments: only PRs labelled `preview` (see the Git Conventions in [AGENTS.md](AGENTS.md))
 - Production deployment on merge to main
 - Root directory: project root (no subdirectory)
 

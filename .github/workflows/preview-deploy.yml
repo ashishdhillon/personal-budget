@@ -1,12 +1,20 @@
 name: Preview Deploy
 
 # Vercel preview deploy via the shared rmartz/vercel-preview-ci reusable
-# workflow. A PR gets a preview when its title has a functional Conventional
-# Commit type (`feat`, `fix`, `perf`, `revert`) or it carries `preview`;
-# `no preview` and `do not merge` always skip, and Dependabot PRs need
-# `preview`. It is redeployed on each new push and the URL is posted as a sticky
-# PR comment. The gate, fork safety, and per-PR concurrency live in the shared
-# workflow:
+# workflow. Previews are opt-in: a PR gets one only while it carries the
+# `preview` label, whatever its title type. Add it to a PR that needs a real
+# hosted domain (e.g. Google sign-in, which only works under
+# budget.reedmartz.com); test everything else locally on a `<name>.localhost`
+# host. Routine previews of every functional PR exhausted Vercel's daily deploy
+# quota, which is why the title type alone no longer deploys.
+#
+# Adding `preview` deploys once, each new push to a labelled PR redeploys, and
+# removing the label stops further deploys (the existing preview stays up).
+# `no preview`, `do not merge` and a `[WIP]` title always skip; a labelled PR
+# that drops `[WIP]` deploys on its next push (title edits never redeploy a
+# labelled PR). The URL is
+# posted as a sticky PR comment. The rest of the gate, fork safety and per-PR
+# concurrency live in the shared workflow:
 # https://github.com/rmartz/vercel-preview-ci/blob/main/docs/gating.md
 #
 # This is the sole preview path: vercel.json's `git.deploymentEnabled` disables
@@ -34,9 +42,16 @@ permissions:
 
 jobs:
   preview:
-    # `[WIP]`-titled PRs are held as unfinished work and get no preview. The
-    # shared workflow does not gate on the title marker, so it is kept here.
-    if: ${{ !contains(github.event.pull_request.title, '[WIP]') }}
+    # Opt-in: only PRs labelled `preview` reach the shared gate, which would
+    # otherwise also deploy any PR with a functional title type. The shared
+    # workflow has no label-only input yet; once rmartz/vercel-preview-ci#73
+    # (a repo-wide pause that still honours `preview`) ships, this label check
+    # can move there. `[WIP]`-titled
+    # PRs are held as unfinished work and get no preview; the shared workflow
+    # does not gate on the title marker, so it is kept here.
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'preview')
+      && !contains(github.event.pull_request.title, '[WIP]')
     uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@42ebca3257dc76755982bcde196c0524bc4b9657 # v3.0.1
     with:
       alias-domain: pr-${{ github.event.pull_request.number }}.preview.budget.reedmartz.com
