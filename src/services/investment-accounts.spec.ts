@@ -55,7 +55,7 @@ describe("getInvestmentAccounts", () => {
       exists: () => true,
       val: () => ({
         "acct-1": {
-          name: "Vanguard Brokerage",
+          name: "Rearguard Brokerage",
           targetPercent: 60,
         },
       }),
@@ -65,7 +65,7 @@ describe("getInvestmentAccounts", () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toEqual({
       id: "acct-1",
-      name: "Vanguard Brokerage",
+      name: "Rearguard Brokerage",
       targetPercent: 60,
     });
   });

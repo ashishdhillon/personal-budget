@@ -3,7 +3,7 @@ export const CREDIT_CARD_DIALOG_COPY = {
   cancelButton: "Cancel",
   editTitle: "Edit credit card",
   nameLabel: "Name",
-  namePlaceholder: "e.g. Visa",
+  namePlaceholder: "e.g. Rewards Card",
   nameRequiredError: "Name is required.",
   submitButton: "Save",
   submitError: "Failed to save credit card. Please try again.",

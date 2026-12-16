@@ -9,8 +9,8 @@ afterEach(cleanup);
 function renderView(onCardBalancesChange = vi.fn()) {
   render(
     <ReconcileCardInputsView
-      cardBalances={{ visa: { statementBalance: 500 } }}
-      cards={[{ id: "visa", name: "Visa" }]}
+      cardBalances={{ rewards: { statementBalance: 500 } }}
+      cards={[{ id: "rewards", name: "Rewards Card" }]}
       onCardBalancesChange={onCardBalancesChange}
     />,
   );
@@ -27,7 +27,7 @@ describe("ReconcileCardInputsView", () => {
     renderView();
     expect(
       screen.getByLabelText<HTMLInputElement>(
-        COPY.statementBalanceAriaLabel("Visa"),
+        COPY.statementBalanceAriaLabel("Rewards Card"),
       ).value,
     ).toBe("500");
   });
@@ -35,10 +35,10 @@ describe("ReconcileCardInputsView", () => {
   it("keeps the other balance when one is entered", () => {
     const onCardBalancesChange = renderView();
     fireEvent.change(
-      screen.getByLabelText(COPY.totalBalanceAriaLabel("Visa")),
+      screen.getByLabelText(COPY.totalBalanceAriaLabel("Rewards Card")),
       { target: { value: "720.5" } },
     );
-    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("visa", {
+    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("rewards", {
       statementBalance: 500,
       totalBalance: 720.5,
     });
@@ -47,10 +47,10 @@ describe("ReconcileCardInputsView", () => {
   it("reports a cleared balance as undefined", () => {
     const onCardBalancesChange = renderView();
     fireEvent.change(
-      screen.getByLabelText(COPY.statementBalanceAriaLabel("Visa")),
+      screen.getByLabelText(COPY.statementBalanceAriaLabel("Rewards Card")),
       { target: { value: "" } },
     );
-    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("visa", {
+    expect(onCardBalancesChange).toHaveBeenCalledExactlyOnceWith("rewards", {
       statementBalance: undefined,
     });
   });
@@ -59,7 +59,7 @@ describe("ReconcileCardInputsView", () => {
     renderView();
     expect(
       screen.getByLabelText<HTMLInputElement>(
-        COPY.statementBalanceAriaLabel("Visa"),
+        COPY.statementBalanceAriaLabel("Rewards Card"),
       ).step,
     ).toBe("0.01");
   });

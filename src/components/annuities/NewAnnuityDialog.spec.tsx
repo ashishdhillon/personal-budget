@@ -108,9 +108,9 @@ describe("NewAnnuityDialogView", () => {
       renderView({ onNameChange });
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Spotify" } },
+        { target: { value: "Tunify" } },
       );
-      expect(onNameChange).toHaveBeenCalledWith("Spotify");
+      expect(onNameChange).toHaveBeenCalledWith("Tunify");
     });
 
     it("calls onMonthlyAmountChange when the monthly amount input changes", () => {
@@ -209,7 +209,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Spotify" } },
+        { target: { value: "Tunify" } },
       );
       fireEvent.submit(document.querySelector("form")!);
       await waitFor(() => {
@@ -231,7 +231,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Spotify" } },
+        { target: { value: "Tunify" } },
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
@@ -259,7 +259,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Netflix" } },
+        { target: { value: "Webflix" } },
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
@@ -267,7 +267,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.submit(document.querySelector("form")!);
       await waitFor(() => {
-        expect(onSubmit).toHaveBeenCalledWith("Netflix", 15.99, undefined);
+        expect(onSubmit).toHaveBeenCalledWith("Webflix", 15.99, undefined);
       });
     });
 
@@ -312,7 +312,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Netflix" } },
+        { target: { value: "Webflix" } },
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
@@ -335,7 +335,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Netflix" } },
+        { target: { value: "Webflix" } },
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
@@ -361,7 +361,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Netflix" } },
+        { target: { value: "Webflix" } },
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.monthlyAmountLabel),
@@ -386,11 +386,11 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Netflix" } },
+        { target: { value: "Webflix" } },
       );
-      expect(screen.queryByDisplayValue("Netflix")).not.toBeNull();
+      expect(screen.queryByDisplayValue("Webflix")).not.toBeNull();
       fireEvent.click(screen.getByText(NEW_ANNUITY_DIALOG_COPY.cancelButton));
-      expect(screen.queryByDisplayValue("Netflix")).toBeNull();
+      expect(screen.queryByDisplayValue("Webflix")).toBeNull();
     });
 
     it("clears the submit error when re-submitting with a validation failure", async () => {
@@ -404,7 +404,7 @@ describe("NewAnnuityDialog", () => {
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.nameLabel),
-        { target: { value: "Netflix" } },
+        { target: { value: "Webflix" } },
       );
       fireEvent.change(
         screen.getByLabelText(NEW_ANNUITY_DIALOG_COPY.monthlyAmountLabel),

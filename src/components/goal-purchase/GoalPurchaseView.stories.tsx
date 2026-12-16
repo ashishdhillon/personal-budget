@@ -15,7 +15,7 @@ type Story = StoryObj<typeof GoalPurchaseView>;
 const baseGoal = {
   id: "goal-1",
   ledgerId: "ledger-1",
-  name: "Studio Display",
+  name: "Monitor",
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
@@ -27,7 +27,7 @@ const siblingGoals = [
   {
     id: "goal-2",
     ledgerId: "ledger-1",
-    name: "MacBook Pro",
+    name: "Laptop",
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,

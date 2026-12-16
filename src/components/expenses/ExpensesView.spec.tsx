@@ -67,11 +67,11 @@ describe("ExpensesView — list", () => {
 
 describe("ExpensesView — credit cards", () => {
   it.each([
-    ["names the card", "visa", EXPENSES_VIEW_COPY.chargedTo("Visa")],
+    ["names the card", "rewards", EXPENSES_VIEW_COPY.chargedTo("Rewards Card")],
     ["covers a missing card", "gone", EXPENSES_VIEW_COPY.chargedToUnknownCard],
   ])("%s an expense is charged to", (_name, cardId, label) => {
     renderView({
-      cards: [{ id: "visa", name: "Visa" }],
+      cards: [{ id: "rewards", name: "Rewards Card" }],
       expenses: [
         makeExpense({
           cardId,
@@ -88,7 +88,7 @@ describe("ExpensesView — credit cards", () => {
   it.each([
     ["shows", ReconciliationExpenseType.RunningBalance, undefined, 1],
     ["shows", ReconciliationExpenseType.NotSetAside, undefined, 1],
-    ["hides", ReconciliationExpenseType.NotSetAside, "visa", 0],
+    ["hides", ReconciliationExpenseType.NotSetAside, "rewards", 0],
     ["hides", ReconciliationExpenseType.StatementBalance, undefined, 0],
   ])(
     "%s the older-setting note for a %s expense with card %s",

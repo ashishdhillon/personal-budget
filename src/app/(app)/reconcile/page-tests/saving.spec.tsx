@@ -87,19 +87,21 @@ describe("ReconcilePage — saving a month", () => {
   it("saves the entered card balances", async () => {
     mockUseReconciliation.mockReturnValue({
       ...reconciliationState(true),
-      cards: [{ id: "visa", name: "Visa" }],
+      cards: [{ id: "rewards", name: "Rewards Card" }],
     });
     renderPage();
     await waitFor(checkingInput);
     fireEvent.change(
       screen.getByLabelText(
-        RECONCILE_CARD_INPUTS_VIEW_COPY.statementBalanceAriaLabel("Visa"),
+        RECONCILE_CARD_INPUTS_VIEW_COPY.statementBalanceAriaLabel(
+          "Rewards Card",
+        ),
       ),
       { target: { value: "310" } },
     );
     fireEvent.change(
       screen.getByLabelText(
-        RECONCILE_CARD_INPUTS_VIEW_COPY.totalBalanceAriaLabel("Visa"),
+        RECONCILE_CARD_INPUTS_VIEW_COPY.totalBalanceAriaLabel("Rewards Card"),
       ),
       { target: { value: "450" } },
     );
@@ -109,7 +111,7 @@ describe("ReconcilePage — saving a month", () => {
     await waitFor(() => {
       expect(
         vi.mocked(saveReconciliation).mock.lastCall?.[1].cardBalances,
-      ).toEqual({ visa: { statementBalance: 310, totalBalance: 450 } });
+      ).toEqual({ rewards: { statementBalance: 310, totalBalance: 450 } });
     });
   });
 

@@ -83,7 +83,7 @@ export const LoanModeValidationErrors: Story = {
 export const Submitting: Story = {
   args: {
     mode: AnnuityMode.Flat,
-    name: "Netflix",
+    name: "Webflix",
     monthlyAmount: "15.99",
     isSubmitting: true,
   },
@@ -92,7 +92,7 @@ export const Submitting: Story = {
 export const SubmitError: Story = {
   args: {
     mode: AnnuityMode.Flat,
-    name: "Netflix",
+    name: "Webflix",
     monthlyAmount: "15.99",
     submitError: "Failed to create annuity. Please try again.",
   },

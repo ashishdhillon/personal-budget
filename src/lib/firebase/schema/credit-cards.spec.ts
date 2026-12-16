@@ -7,13 +7,15 @@ import {
 
 describe("credit card schema", () => {
   it("stores only the name", () => {
-    expect(creditCardToFirebase({ name: "Visa" })).toEqual({ name: "Visa" });
+    expect(creditCardToFirebase({ name: "Rewards Card" })).toEqual({
+      name: "Rewards Card",
+    });
   });
 
   it("takes the id from the record's key", () => {
-    expect(firebaseToCreditCard("card-7", { name: "Visa" })).toEqual({
+    expect(firebaseToCreditCard("card-7", { name: "Rewards Card" })).toEqual({
       id: "card-7",
-      name: "Visa",
+      name: "Rewards Card",
     });
   });
 

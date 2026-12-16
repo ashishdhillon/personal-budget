@@ -32,10 +32,10 @@ vi.mock("@/hooks/use-credit-cards", () => ({
   useCreditCards: (...args: unknown[]) => {
     mocks.cardsArgs(...args);
     return {
-      creditCards: [{ id: "visa", name: "Visa" }],
+      creditCards: [{ id: "rewards", name: "Rewards Card" }],
       error: undefined,
       isLoading: false,
-      loadedCards: [{ id: "visa", name: "Visa" }],
+      loadedCards: [{ id: "rewards", name: "Rewards Card" }],
     };
   },
 }));
@@ -139,12 +139,12 @@ describe("ExpensesPage", () => {
       { target: { value: "70" } },
     );
     fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "visa" },
+      target: { value: "rewards" },
     });
     clickButton(CREATE_EXPENSE_DIALOG_COPY.submitButton);
     await waitFor(() => {
       expect(mocks.create).toHaveBeenCalledExactlyOnceWith("uid-1", {
-        cardId: "visa",
+        cardId: "rewards",
         isFixed: true,
         name: "Internet",
         type: ReconciliationExpenseType.NotSetAside,

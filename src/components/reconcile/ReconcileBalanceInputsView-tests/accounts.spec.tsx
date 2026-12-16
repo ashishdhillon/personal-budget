@@ -16,22 +16,24 @@ describe("ReconcileBalanceInputsView — each account renders with name and bala
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
-        accounts={[makeAccount({ name: "Chase Checking" })]}
+        accounts={[makeAccount({ name: "Pursue Checking" })]}
       />,
     );
-    expect(screen.getByText("Chase Checking")).toBeDefined();
+    expect(screen.getByText("Pursue Checking")).toBeDefined();
   });
 
   it("renders a balance input for each account", () => {
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
-        accounts={[makeAccount({ id: "acc-1", name: "Chase Checking" })]}
+        accounts={[makeAccount({ id: "acc-1", name: "Pursue Checking" })]}
       />,
     );
     expect(
       screen.getByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Chase Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
+          "Pursue Checking",
+        ),
       ),
     ).toBeDefined();
   });
@@ -114,7 +116,7 @@ describe("ReconcileBalanceInputsView — stepping an amount", () => {
   it.each([
     [
       "account balance",
-      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Chase Checking"),
+      RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Pursue Checking"),
     ],
     [
       "expense amount",

@@ -210,7 +210,7 @@ describe("GoalPurchaseForm — actions", () => {
       );
       fireEvent.change(
         screen.getByLabelText(GOAL_PURCHASE_FORM_COPY.summaryLabel),
-        { target: { value: "Studio Display refurb" } },
+        { target: { value: "Monitor refurb" } },
       );
       fireEvent.click(
         screen.getByRole("button", {
@@ -221,7 +221,7 @@ describe("GoalPurchaseForm — actions", () => {
         expect(onSubmit).toHaveBeenCalledOnce();
       });
       expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ description: "Studio Display refurb" }),
+        expect.objectContaining({ description: "Monitor refurb" }),
       );
     });
 

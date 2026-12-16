@@ -15,7 +15,7 @@ export const Blank: Story = {
   args: {
     cardBalances: {},
     cards: [
-      { id: "visa", name: "Visa" },
+      { id: "rewards", name: "Rewards Card" },
       { id: "store", name: "Store card" },
     ],
     onCardBalancesChange: () => undefined,
@@ -27,7 +27,7 @@ export const Entered: Story = {
     ...Blank.args,
     cardBalances: {
       store: { statementBalance: 80, totalBalance: 80 },
-      visa: { statementBalance: 500, totalBalance: 700 },
+      rewards: { statementBalance: 500, totalBalance: 700 },
     },
   },
 };
@@ -37,7 +37,7 @@ export const PartlyPaid: Story = {
     ...Blank.args,
     cardBalances: {
       store: { statementBalance: 80, totalBalance: 0 },
-      visa: { statementBalance: 500, totalBalance: 120 },
+      rewards: { statementBalance: 500, totalBalance: 120 },
     },
   },
 };

@@ -7,7 +7,7 @@ import { EditExpenseDialogView } from "@/components/reconcile/EditExpenseDialogV
 
 afterEach(cleanup);
 
-const cards = [{ id: "visa", name: "Visa" }];
+const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 const baseProps = {
   cardId: undefined,
@@ -88,9 +88,9 @@ describe("EditExpenseDialogView — card field", () => {
       <EditExpenseDialogView {...baseProps} onCardIdChange={onCardIdChange} />,
     );
     fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "visa" },
+      target: { value: "rewards" },
     });
-    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("visa");
+    expect(onCardIdChange).toHaveBeenCalledExactlyOnceWith("rewards");
   });
 });
 

@@ -123,7 +123,7 @@ describe("updateReconciliationExpense — fixed amount", () => {
 
 describe("updateReconciliationExpense — card", () => {
   it.each([
-    ["sets", "visa", "visa"],
+    ["sets", "rewards", "rewards"],
     ["clears", undefined, null],
   ])("%s the card", async (_name, cardId, stored) => {
     vi.mocked(update).mockResolvedValue(undefined);

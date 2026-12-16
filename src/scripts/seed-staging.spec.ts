@@ -194,7 +194,7 @@ describe("seed-staging — data matches the Firebase schema", () => {
       (expense) => expense.cardId ?? [],
     );
     expect(cardIds.map((id) => creditCards?.[id]?.name)).toEqual([
-      "Chase Visa",
+      "Pursue Rewards Card",
     ]);
   });
 

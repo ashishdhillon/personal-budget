@@ -13,7 +13,7 @@ const baseProps = {
   open: true,
   onOpenChange: vi.fn(),
   tier: ReconciliationAccountTier.ShortTerm,
-  name: "Chase Checking",
+  name: "Pursue Checking",
   onNameChange: vi.fn(),
   targetFloat: "2000",
   onTargetFloatChange: vi.fn(),
@@ -33,8 +33,8 @@ describe("EditAccountDialogView — rendering", () => {
   });
 
   it("renders the name field with current value", () => {
-    render(<EditAccountDialogView {...baseProps} name="Chase Checking" />);
-    expect(screen.getByDisplayValue("Chase Checking")).toBeDefined();
+    render(<EditAccountDialogView {...baseProps} name="Pursue Checking" />);
+    expect(screen.getByDisplayValue("Pursue Checking")).toBeDefined();
   });
 
   it("renders the target float field for cash accounts", () => {
@@ -74,10 +74,10 @@ describe("EditAccountDialogView — name field", () => {
     fireEvent.change(
       screen.getByLabelText(EDIT_ACCOUNT_DIALOG_COPY.nameLabel),
       {
-        target: { value: "BOFA Checking" },
+        target: { value: "Bank Account" },
       },
     );
-    expect(onNameChange).toHaveBeenCalledWith("BOFA Checking");
+    expect(onNameChange).toHaveBeenCalledWith("Bank Account");
   });
 
   it("shows nameError when provided", () => {

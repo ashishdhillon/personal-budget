@@ -202,11 +202,11 @@ describe("useReconciliation", () => {
 
   it("reports a card with a balance missing", () => {
     mockCards.mockReturnValue({
-      creditCards: [{ id: "visa", name: "Visa" }],
+      creditCards: [{ id: "rewards", name: "Rewards Card" }],
       error: undefined,
       isLoading: false,
       isFetching: false,
-      loadedCards: [{ id: "visa", name: "Visa" }],
+      loadedCards: [{ id: "rewards", name: "Rewards Card" }],
       refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue([]);
@@ -214,7 +214,7 @@ describe("useReconciliation", () => {
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
     );
-    expect(result.current.outcome.missingCardIds).toEqual(["visa"]);
+    expect(result.current.outcome.missingCardIds).toEqual(["rewards"]);
   });
 
   it("estimates an expense charged to a deleted card", () => {
@@ -238,7 +238,7 @@ describe("useReconciliation", () => {
   it("checks the cards against the expenses", () => {
     const expenses = [
       {
-        cardId: "visa",
+        cardId: "rewards",
         id: "gym",
         name: "Gym",
         type: ReconciliationExpenseType.NotSetAside,

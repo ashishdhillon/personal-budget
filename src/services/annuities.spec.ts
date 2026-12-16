@@ -56,7 +56,7 @@ describe("getAnnuities", () => {
       exists: () => true,
       val: () => ({
         "annuity-1": {
-          name: "Netflix",
+          name: "Webflix",
           monthlyAmount: 15,
           startDate: "2024-01-01T00:00:00.000Z",
           durationMonths: null,
@@ -68,7 +68,7 @@ describe("getAnnuities", () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       id: "annuity-1",
-      name: "Netflix",
+      name: "Webflix",
       monthlyAmount: 15,
       durationMonths: undefined,
     });
@@ -83,7 +83,7 @@ describe("createAnnuity", () => {
     vi.mocked(set).mockResolvedValue(undefined);
 
     const result = await createAnnuity("uid-1", {
-      name: "Spotify",
+      name: "Tunify",
       monthlyAmount: 10,
       startDate: new Date("2024-01-01T00:00:00.000Z"),
       durationMonths: undefined,
@@ -92,7 +92,7 @@ describe("createAnnuity", () => {
 
     expect(push).toHaveBeenCalledWith(mockRef);
     expect(result.id).toBe("annuity-new");
-    expect(result.name).toBe("Spotify");
+    expect(result.name).toBe("Tunify");
   });
 
   it("throws when the new ref has no key", async () => {

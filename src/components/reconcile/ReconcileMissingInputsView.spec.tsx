@@ -81,7 +81,7 @@ describe("ReconcileMissingInputsView", () => {
       <ReconcileMissingInputsView
         accounts={accounts}
         cards={[
-          { id: "visa", name: "Visa" },
+          { id: "rewards", name: "Rewards Card" },
           { id: "store", name: "Store card" },
         ]}
         completeness={{

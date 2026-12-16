@@ -42,16 +42,18 @@ function submit() {
 describe("CreditCardDialog", () => {
   it("submits the trimmed name", async () => {
     const { onSubmit } = renderDialog();
-    enterName("  Visa ");
+    enterName("  Rewards Card ");
     submit();
     await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ name: "Visa" });
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+        name: "Rewards Card",
+      });
     });
   });
 
   it("closes after saving", async () => {
     const { onOpenChange } = renderDialog();
-    enterName("Visa");
+    enterName("Rewards Card");
     submit();
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
@@ -59,9 +61,9 @@ describe("CreditCardDialog", () => {
   });
 
   it("starts from the name of the card being edited", () => {
-    renderDialog({ card: { id: "visa", name: "Visa" } });
+    renderDialog({ card: { id: "rewards", name: "Rewards Card" } });
     expect(screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).value).toBe(
-      "Visa",
+      "Rewards Card",
     );
   });
 
@@ -80,7 +82,7 @@ describe("CreditCardDialog", () => {
 
   it("shows an error when saving fails", async () => {
     renderDialog({ onSubmit: vi.fn().mockRejectedValue(new Error("network")) });
-    enterName("Visa");
+    enterName("Rewards Card");
     submit();
     expect((await screen.findByRole("alert")).textContent).toBe(
       COPY.submitError,
@@ -90,7 +92,7 @@ describe("CreditCardDialog", () => {
   it("ignores submitting and closing while it saves", () => {
     const onSubmit = vi.fn().mockReturnValue(new Promise(() => undefined));
     const { onOpenChange } = renderDialog({ onSubmit });
-    enterName("Visa");
+    enterName("Rewards Card");
     submit();
     fireEvent.submit(document.querySelector("form")!);
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
@@ -99,11 +101,11 @@ describe("CreditCardDialog", () => {
   });
 
   it("drops the typed name when cancelled", () => {
-    renderDialog({ card: { id: "visa", name: "Visa" } });
-    enterName("Amex");
+    renderDialog({ card: { id: "rewards", name: "Rewards Card" } });
+    enterName("Travel Card");
     fireEvent.click(screen.getByRole("button", { name: COPY.cancelButton }));
     expect(screen.getByLabelText<HTMLInputElement>(COPY.nameLabel).value).toBe(
-      "Visa",
+      "Rewards Card",
     );
   });
 });

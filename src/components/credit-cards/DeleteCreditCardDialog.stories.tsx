@@ -7,7 +7,7 @@ const meta: Meta<typeof DeleteCreditCardDialog> = {
   title: "CreditCards/DeleteCreditCardDialog",
   component: DeleteCreditCardDialog,
   args: {
-    cardName: "Visa",
+    cardName: "Rewards Card",
     chargedExpenseNames: [],
     deleteError: undefined,
     isDeleting: false,

@@ -205,9 +205,9 @@ describe("CreateAccountDialogView", () => {
       renderView({ onNameChange });
       fireEvent.change(
         screen.getByLabelText(CREATE_ACCOUNT_DIALOG_COPY.nameLabel),
-        { target: { value: "Chase Checking" } },
+        { target: { value: "Pursue Checking" } },
       );
-      expect(onNameChange).toHaveBeenCalledWith("Chase Checking");
+      expect(onNameChange).toHaveBeenCalledWith("Pursue Checking");
     });
 
     it("calls onAccountTypeChange when the type selector changes", () => {

@@ -83,10 +83,10 @@ export function buildProfiles() {
       },
       investmentAccounts: {
         "us-stocks": {
-          name: "US Stocks (VTI)",
+          name: "US Stocks",
           targetPercent: 60,
         },
-        bonds: { name: "Bonds (BND)", targetPercent: 40 },
+        bonds: { name: "Bonds", targetPercent: 40 },
       },
       settings: { reconciliationPosture: "balanced" },
       budgetLedgerSavingsGoals: {
@@ -133,8 +133,8 @@ export function buildProfiles() {
         },
       },
       annuities: {
-        netflix: {
-          name: "Netflix",
+        webflix: {
+          name: "Webflix",
           monthlyAmount: 15.49,
           startDate: "2025-06-01T00:00:00.000Z",
           durationMonths: null,
@@ -147,19 +147,19 @@ export function buildProfiles() {
         },
       },
       reconciliationAccounts: {
-        "chase-checking": {
-          name: "Chase Checking",
+        "pursue-checking": {
+          name: "Pursue Checking",
           tier: "short-term",
           targetFloat: 2500,
         },
-        "ally-savings": {
-          name: "Ally Savings",
+        "alley-savings": {
+          name: "Alley Savings",
           tier: "reserve",
           targetFloat: 10000,
         },
       },
       creditCards: {
-        "chase-visa": { name: "Chase Visa" },
+        "pursue-rewards": { name: "Pursue Rewards Card" },
         "store-card": { name: "Store Card" },
       },
       reconciliationExpenses: {
@@ -175,7 +175,7 @@ export function buildProfiles() {
           typicalAmount: 120,
         },
         gym: {
-          cardId: "chase-visa",
+          cardId: "pursue-rewards",
           name: "Gym Membership",
           type: "not-set-aside",
           typicalAmount: 40,

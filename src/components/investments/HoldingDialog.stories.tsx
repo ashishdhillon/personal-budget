@@ -7,7 +7,7 @@ const meta: Meta<typeof HoldingDialogView> = {
   component: HoldingDialogView,
   title: "Investments/HoldingDialog",
   args: {
-    name: "US Stocks (VTI)",
+    name: "US Stocks",
     onClose: () => undefined,
     onNameChange: () => undefined,
     onSubmit: () => undefined,

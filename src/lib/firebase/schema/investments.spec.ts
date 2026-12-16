@@ -8,11 +8,11 @@ import {
 describe("investmentAccountToFirebase", () => {
   it("serializes all fields without the id", () => {
     const result = investmentAccountToFirebase({
-      name: "Vanguard Brokerage",
+      name: "Rearguard Brokerage",
       targetPercent: 60,
     });
     expect(result).toEqual({
-      name: "Vanguard Brokerage",
+      name: "Rearguard Brokerage",
       targetPercent: 60,
     });
   });
@@ -21,7 +21,7 @@ describe("investmentAccountToFirebase", () => {
 describe("firebaseToInvestmentAccount", () => {
   it("sets id from the parameter", () => {
     const result = firebaseToInvestmentAccount("acct-1", {
-      name: "Fidelity 401k",
+      name: "Employer 401k",
       targetPercent: 40,
     });
     expect(result.id).toBe("acct-1");
@@ -29,7 +29,7 @@ describe("firebaseToInvestmentAccount", () => {
 
   it("maps the stored target percent", () => {
     const result = firebaseToInvestmentAccount("acct-1", {
-      name: "Fidelity 401k",
+      name: "Employer 401k",
       targetPercent: 40,
     });
     expect(result.targetPercent).toBe(40);
@@ -38,12 +38,12 @@ describe("firebaseToInvestmentAccount", () => {
   it("drops a current percent stored before it was derived", () => {
     const result = firebaseToInvestmentAccount("acct-1", {
       currentPercent: 25,
-      name: "Fidelity 401k",
+      name: "Employer 401k",
       targetPercent: 40,
     });
     expect(result).toEqual({
       id: "acct-1",
-      name: "Fidelity 401k",
+      name: "Employer 401k",
       targetPercent: 40,
     });
   });

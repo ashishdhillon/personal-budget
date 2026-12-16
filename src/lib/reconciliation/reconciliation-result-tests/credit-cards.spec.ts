@@ -8,12 +8,12 @@ import {
 } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — credit cards", () => {
-  const cards = [{ id: "visa", name: "Visa" }];
+  const cards = [{ id: "rewards", name: "Rewards Card" }];
 
   it("adds the statement to Short-term and pending charges to Reserve", () => {
     const outcome = calculateReconciliation(
       makeInputs({
-        cardBalances: { visa: { statementBalance: 500, totalBalance: 700 } },
+        cardBalances: { rewards: { statementBalance: 500, totalBalance: 700 } },
         cards,
       }),
     );
@@ -29,12 +29,12 @@ describe("calculateReconciliation — credit cards", () => {
   it("counts an expense charged to the card only in the card's balances", () => {
     const outcome = calculateReconciliation(
       makeInputs({
-        cardBalances: { visa: { statementBalance: 500, totalBalance: 700 } },
+        cardBalances: { rewards: { statementBalance: 500, totalBalance: 700 } },
         cards,
         expenses: [
           rent,
           {
-            cardId: "visa",
+            cardId: "rewards",
             id: "gym",
             name: "Gym",
             type: ReconciliationExpenseType.NotSetAside,
@@ -52,7 +52,7 @@ describe("calculateReconciliation — credit cards", () => {
     const outcome = calculateReconciliation(
       makeInputs({
         accountBalances: { checking: 3000, mm: 1000, savings: 1000 },
-        cardBalances: { visa: { statementBalance: 500, totalBalance: 700 } },
+        cardBalances: { rewards: { statementBalance: 500, totalBalance: 700 } },
         cards,
       }),
     );
@@ -62,7 +62,7 @@ describe("calculateReconciliation — credit cards", () => {
   it("never counts a card balance as cash", () => {
     const outcome = calculateReconciliation(
       makeInputs({
-        cardBalances: { visa: { statementBalance: 500, totalBalance: 700 } },
+        cardBalances: { rewards: { statementBalance: 500, totalBalance: 700 } },
         cards,
       }),
     );
@@ -75,15 +75,21 @@ describe("calculateReconciliation — credit cards", () => {
 
   it("gives no result while a card balance is missing", () => {
     const outcome = calculateReconciliation(
-      makeInputs({ cardBalances: { visa: { statementBalance: 500 } }, cards }),
+      makeInputs({
+        cardBalances: { rewards: { statementBalance: 500 } },
+        cards,
+      }),
     );
     expect(outcome.result).toBeUndefined();
   });
 
   it("reports the card with a balance missing", () => {
     const outcome = calculateReconciliation(
-      makeInputs({ cardBalances: { visa: { statementBalance: 500 } }, cards }),
+      makeInputs({
+        cardBalances: { rewards: { statementBalance: 500 } },
+        cards,
+      }),
     );
-    expect(outcome.missingCardIds).toEqual(["visa"]);
+    expect(outcome.missingCardIds).toEqual(["rewards"]);
   });
 });

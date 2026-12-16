@@ -14,7 +14,7 @@ function renderField(props: Partial<ExpenseCardFieldProps> = {}) {
   render(
     <ExpenseCardField
       cardId={undefined}
-      cards={[{ id: "visa", name: "Visa" }]}
+      cards={[{ id: "rewards", name: "Rewards Card" }]}
       onCardIdChange={vi.fn()}
       {...props}
     />,
@@ -33,7 +33,7 @@ describe("ExpenseCardField", () => {
 
   it("reports no card as undefined", () => {
     const onCardIdChange = vi.fn();
-    renderField({ cardId: "visa", onCardIdChange });
+    renderField({ cardId: "rewards", onCardIdChange });
     fireEvent.change(screen.getByLabelText(COPY.label), {
       target: { value: "" },
     });
@@ -63,8 +63,8 @@ describe("ExpenseCardField", () => {
 
   it("does not warn about an expense already charged to a card", () => {
     renderField({
-      cardId: "visa",
-      expense: makeExpense(ReconciliationExpenseType.NotSetAside, "visa"),
+      cardId: "rewards",
+      expense: makeExpense(ReconciliationExpenseType.NotSetAside, "rewards"),
     });
     expect(
       screen.queryByText(

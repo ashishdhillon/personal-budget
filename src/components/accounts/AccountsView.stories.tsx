@@ -24,24 +24,24 @@ export const Populated: Story = {
     accounts: [
       {
         id: "1",
-        name: "Chase Checking",
+        name: "Pursue Checking",
         targetFloat: 2000,
         tier: ReconciliationAccountTier.ShortTerm,
       },
       {
         id: "2",
-        name: "Ally Savings",
+        name: "Alley Savings",
         targetFloat: 5000,
         tier: ReconciliationAccountTier.Reserve,
       },
       {
         id: "3",
-        name: "Vanguard Money Market",
+        name: "Rearguard Money Market",
         tier: ReconciliationAccountTier.LongTerm,
       },
       {
         id: "4",
-        name: "Fidelity 401k",
+        name: "Employer 401k",
         tier: ReconciliationAccountTier.Investment,
       },
     ],

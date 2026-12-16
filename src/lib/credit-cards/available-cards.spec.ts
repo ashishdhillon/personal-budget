@@ -6,11 +6,11 @@ import {
 } from "@/lib/credit-cards/available-cards";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
-const cards = [{ id: "visa", name: "Visa" }];
+const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 describe("availableCardId", () => {
   it.each([
-    ["keeps a card that exists", "visa", cards, "visa"],
+    ["keeps a card that exists", "rewards", cards, "rewards"],
     ["drops a card that doesn't exist", "gone", cards, undefined],
     ["keeps any card until the cards load", "gone", undefined, "gone"],
     ["leaves no card as no card", undefined, cards, undefined],

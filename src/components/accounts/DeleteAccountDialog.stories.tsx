@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj<typeof DeleteAccountDialogView>;
 
 const baseProps = {
-  accountName: "Chase Checking",
+  accountName: "Pursue Checking",
   deleteError: undefined,
   isDeleting: false,
   onConfirm: () => undefined,

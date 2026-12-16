@@ -56,7 +56,7 @@ describe("getReconciliationAccounts", () => {
       exists: () => true,
       val: () => ({
         "account-1": {
-          name: "Chase Checking",
+          name: "Pursue Checking",
           tier: ReconciliationAccountTier.ShortTerm,
           targetFloat: 2000,
         },
@@ -67,7 +67,7 @@ describe("getReconciliationAccounts", () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       id: "account-1",
-      name: "Chase Checking",
+      name: "Pursue Checking",
       tier: ReconciliationAccountTier.ShortTerm,
       targetFloat: 2000,
     });

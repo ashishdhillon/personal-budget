@@ -26,7 +26,7 @@ export const LoadError: Story = { args: { hasError: true } };
 export const Populated: Story = {
   args: {
     cards: [
-      { id: "visa", name: "Visa" },
+      { id: "rewards", name: "Rewards Card" },
       { id: "store", name: "Store card" },
     ],
   },

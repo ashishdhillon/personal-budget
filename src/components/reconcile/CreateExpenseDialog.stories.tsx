@@ -13,7 +13,7 @@ type Story = StoryObj<typeof CreateExpenseDialogView>;
 
 const baseProps = {
   cardId: undefined,
-  cards: [{ id: "visa", name: "Visa" }],
+  cards: [{ id: "rewards", name: "Rewards Card" }],
   onCardIdChange: () => undefined,
   open: true,
   onOpenChange: () => undefined,
@@ -37,7 +37,7 @@ export const NoCards: Story = { args: { ...baseProps, cards: [] } };
 export const Varies: Story = { args: { ...baseProps, isFixed: false } };
 
 export const ChargedToCard: Story = {
-  args: { ...baseProps, cardId: "visa" },
+  args: { ...baseProps, cardId: "rewards" },
 };
 
 export const WithValidationErrors: Story = {

@@ -12,7 +12,7 @@ afterEach(cleanup);
 function renderView(props: Partial<CreditCardDialogViewProps> = {}) {
   render(
     <CreditCardDialogView
-      name="Visa"
+      name="Rewards Card"
       nameError={undefined}
       onNameChange={() => undefined}
       onOpenChange={() => undefined}

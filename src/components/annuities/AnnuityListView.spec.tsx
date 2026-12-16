@@ -24,7 +24,7 @@ describe("AnnuityListView", () => {
   describe("populated state", () => {
     it("renders each annuity name", () => {
       const annuities = [
-        makeAnnuity({ id: "1", name: "Netflix" }),
+        makeAnnuity({ id: "1", name: "Webflix" }),
         makeAnnuity({ id: "2", name: "Car Loan" }),
       ];
       render(
@@ -34,7 +34,7 @@ describe("AnnuityListView", () => {
           onNewAnnuity={vi.fn()}
         />,
       );
-      expect(screen.getByText("Netflix")).toBeDefined();
+      expect(screen.getByText("Webflix")).toBeDefined();
       expect(screen.getByText("Car Loan")).toBeDefined();
     });
 

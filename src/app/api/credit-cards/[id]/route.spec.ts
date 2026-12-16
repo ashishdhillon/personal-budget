@@ -18,7 +18,7 @@ function context(id: string) {
 }
 
 function makeRequest(method: string, body?: string): NextRequest {
-  return new NextRequest("http://localhost/api/credit-cards/visa", {
+  return new NextRequest("http://localhost/api/credit-cards/rewards", {
     body,
     method,
   });
@@ -29,7 +29,7 @@ const rename = JSON.stringify({ name: "Travel card" });
 beforeEach(() => {
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
   vi.mocked(updateCreditCard).mockResolvedValue({
-    id: "visa",
+    id: "rewards",
     name: "Travel card",
   });
 });
@@ -41,14 +41,17 @@ afterEach(() => {
 describe("PATCH /api/credit-cards/[id]", () => {
   it("returns 401 without an identity", async () => {
     vi.mocked(resolveIdentity).mockResolvedValue(undefined);
-    const response = await PATCH(makeRequest("PATCH", rename), context("visa"));
+    const response = await PATCH(
+      makeRequest("PATCH", rename),
+      context("rewards"),
+    );
     expect(response.status).toBe(401);
   });
 
   it.each([
     ["an id that is not a legal key", "a/b", rename],
-    ["malformed JSON", "visa", "{"],
-    ["a blank name", "visa", JSON.stringify({ name: "" })],
+    ["malformed JSON", "rewards", "{"],
+    ["a blank name", "rewards", JSON.stringify({ name: "" })],
   ])("rejects %s", async (_name, id, body) => {
     const response = await PATCH(makeRequest("PATCH", body), context(id));
     expect(response.status).toBe(400);
@@ -61,17 +64,21 @@ describe("PATCH /api/credit-cards/[id]", () => {
   });
 
   it("renames the caller's card", async () => {
-    await PATCH(makeRequest("PATCH", rename), context("visa"));
-    expect(updateCreditCard).toHaveBeenCalledExactlyOnceWith("uid-1", "visa", {
-      name: "Travel card",
-    });
+    await PATCH(makeRequest("PATCH", rename), context("rewards"));
+    expect(updateCreditCard).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "rewards",
+      {
+        name: "Travel card",
+      },
+    );
   });
 });
 
 describe("DELETE /api/credit-cards/[id]", () => {
   it("returns 401 without an identity", async () => {
     vi.mocked(resolveIdentity).mockResolvedValue(undefined);
-    const response = await DELETE(makeRequest("DELETE"), context("visa"));
+    const response = await DELETE(makeRequest("DELETE"), context("rewards"));
     expect(response.status).toBe(401);
   });
 
@@ -81,7 +88,10 @@ describe("DELETE /api/credit-cards/[id]", () => {
   });
 
   it("deletes the caller's card", async () => {
-    await DELETE(makeRequest("DELETE"), context("visa"));
-    expect(deleteCreditCard).toHaveBeenCalledExactlyOnceWith("uid-1", "visa");
+    await DELETE(makeRequest("DELETE"), context("rewards"));
+    expect(deleteCreditCard).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      "rewards",
+    );
   });
 });

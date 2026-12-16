@@ -109,7 +109,7 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
         expenses={[
           {
             ...rent,
-            cardId: "visa",
+            cardId: "rewards",
             type: ReconciliationExpenseType.NotSetAside,
           },
         ]}

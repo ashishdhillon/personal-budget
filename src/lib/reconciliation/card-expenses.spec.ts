@@ -27,22 +27,22 @@ describe("splitCardBalances", () => {
 });
 
 describe("missingCardIds", () => {
-  const cards = [{ id: "visa", name: "Visa" }];
+  const cards = [{ id: "rewards", name: "Rewards Card" }];
 
   it.each([
-    ["neither balance", undefined, ["visa"]],
-    ["only the statement", { statementBalance: 5 }, ["visa"]],
-    ["only the total", { totalBalance: 5 }, ["visa"]],
+    ["neither balance", undefined, ["rewards"]],
+    ["only the statement", { statementBalance: 5 }, ["rewards"]],
+    ["only the total", { totalBalance: 5 }, ["rewards"]],
     ["both balances, even zero", { statementBalance: 0, totalBalance: 0 }, []],
   ])("with %s entered", (_name, balances, expected) => {
-    expect(missingCardIds(cards, { visa: balances })).toEqual(expected);
+    expect(missingCardIds(cards, { rewards: balances })).toEqual(expected);
   });
 });
 
 describe("cardExpenses", () => {
   it("counts the statement as Short-term and the rest as Reserve", () => {
-    const expenses = cardExpenses([{ id: "visa", name: "Visa" }], {
-      visa: { statementBalance: 500, totalBalance: 700 },
+    const expenses = cardExpenses([{ id: "rewards", name: "Rewards Card" }], {
+      rewards: { statementBalance: 500, totalBalance: 700 },
     });
     expect(
       expenses.map(({ type, typicalAmount }) => [type, typicalAmount]),

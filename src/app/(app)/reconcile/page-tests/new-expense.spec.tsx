@@ -55,7 +55,7 @@ describe("ReconcilePage — new expense", () => {
       { target: { value: "40" } },
     );
     fireEvent.change(screen.getByLabelText(EXPENSE_CARD_FIELD_COPY.label), {
-      target: { value: "visa" },
+      target: { value: "rewards" },
     });
     fireEvent.click(
       screen.getByRole("button", {
@@ -65,7 +65,7 @@ describe("ReconcilePage — new expense", () => {
     await waitFor(() => {
       expect(createReconciliationExpense).toHaveBeenCalledExactlyOnceWith(
         "uid-1",
-        expect.objectContaining({ cardId: "visa", name: "Gym" }),
+        expect.objectContaining({ cardId: "rewards", name: "Gym" }),
       );
     });
   });

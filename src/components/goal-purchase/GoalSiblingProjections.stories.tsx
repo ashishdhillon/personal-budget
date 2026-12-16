@@ -15,7 +15,7 @@ const referenceDate = new Date(2025, 5, 1);
 const purchasedGoal = {
   id: "goal-1",
   ledgerId: "ledger-1",
-  name: "Studio Display",
+  name: "Monitor",
   targetAmount: 1599,
   fundedAmount: 1599,
   priority: 1,
@@ -27,7 +27,7 @@ const siblingGoals = [
   {
     id: "goal-2",
     ledgerId: "ledger-1",
-    name: "MacBook Pro",
+    name: "Laptop",
     targetAmount: 2499,
     fundedAmount: 1200,
     priority: 2,
@@ -74,7 +74,7 @@ export const WithFundedSibling: Story = {
       {
         id: "goal-4",
         ledgerId: "ledger-1",
-        name: "AirPods (Funded)",
+        name: "Headphones (Funded)",
         targetAmount: 200,
         fundedAmount: 200,
         priority: 4,

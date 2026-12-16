@@ -18,7 +18,7 @@ const headers = { "Content-Type": "application/json" };
 
 describe("credit card service", () => {
   it("returns the cards", async () => {
-    const creditCards = [{ id: "visa", name: "Visa" }];
+    const creditCards = [{ id: "rewards", name: "Rewards Card" }];
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ creditCards })));
     expect(await getCreditCards()).toEqual(creditCards);
   });
@@ -30,9 +30,9 @@ describe("credit card service", () => {
 
   it("posts a new card", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
-    await createCreditCard({ name: "Visa" });
+    await createCreditCard({ name: "Rewards Card" });
     expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards", {
-      body: JSON.stringify({ name: "Visa" }),
+      body: JSON.stringify({ name: "Rewards Card" }),
       headers,
       method: "POST",
     });
@@ -40,8 +40,8 @@ describe("credit card service", () => {
 
   it("patches a renamed card", async () => {
     fetchMock.mockResolvedValue(new Response("{}"));
-    await updateCreditCard("visa", { name: "Travel card" });
-    expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards/visa", {
+    await updateCreditCard("rewards", { name: "Travel card" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards/rewards", {
       body: JSON.stringify({ name: "Travel card" }),
       headers,
       method: "PATCH",
@@ -50,8 +50,8 @@ describe("credit card service", () => {
 
   it("deletes a card", async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    await deleteCreditCard("visa");
-    expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards/visa", {
+    await deleteCreditCard("rewards");
+    expect(fetchMock).toHaveBeenCalledWith("/api/credit-cards/rewards", {
       method: "DELETE",
     });
   });

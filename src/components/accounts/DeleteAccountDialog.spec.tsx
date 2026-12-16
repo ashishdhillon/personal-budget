@@ -9,7 +9,7 @@ afterEach(cleanup);
 const baseProps = {
   open: true,
   onOpenChange: vi.fn(),
-  accountName: "Chase Checking",
+  accountName: "Pursue Checking",
   onConfirm: vi.fn(),
   isDeleting: false,
   deleteError: undefined,
@@ -23,9 +23,9 @@ describe("DeleteAccountDialogView — rendering", () => {
 
   it("shows the account name in the confirmation message", () => {
     render(
-      <DeleteAccountDialogView {...baseProps} accountName="Chase Checking" />,
+      <DeleteAccountDialogView {...baseProps} accountName="Pursue Checking" />,
     );
-    expect(screen.getByText(/Chase Checking/)).toBeDefined();
+    expect(screen.getByText(/Pursue Checking/)).toBeDefined();
   });
 
   it("renders the confirm delete button", () => {

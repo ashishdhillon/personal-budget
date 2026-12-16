@@ -14,7 +14,7 @@ export function makeAccount(
 ): ReconciliationAccount {
   return {
     id: "account-1",
-    name: "Chase Checking",
+    name: "Pursue Checking",
     tier: ReconciliationAccountTier.ShortTerm,
     ...overrides,
   };

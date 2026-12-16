@@ -41,9 +41,9 @@ describe("listCreditCards", () => {
   });
 
   it("returns the stored cards with their ids", async () => {
-    stored({ visa: { name: "Visa" } });
+    stored({ rewards: { name: "Rewards Card" } });
     expect(await listCreditCards("uid-1")).toEqual([
-      { id: "visa", name: "Visa" },
+      { id: "rewards", name: "Rewards Card" },
     ]);
   });
 
@@ -56,22 +56,22 @@ describe("listCreditCards", () => {
 
 describe("createCreditCard", () => {
   it("stores the card", async () => {
-    await createCreditCard("uid-1", { name: "Visa" });
-    expect(set).toHaveBeenCalledExactlyOnceWith({ name: "Visa" });
+    await createCreditCard("uid-1", { name: "Rewards Card" });
+    expect(set).toHaveBeenCalledExactlyOnceWith({ name: "Rewards Card" });
   });
 
   it("returns the card with its new id", async () => {
-    expect(await createCreditCard("uid-1", { name: "Visa" })).toEqual({
+    expect(await createCreditCard("uid-1", { name: "Rewards Card" })).toEqual({
       id: "new-card",
-      name: "Visa",
+      name: "Rewards Card",
     });
   });
 });
 
 describe("updateCreditCard", () => {
   it("renames the card", async () => {
-    stored({ name: "Visa" });
-    await updateCreditCard("uid-1", "visa", { name: "Travel card" });
+    stored({ name: "Rewards Card" });
+    await updateCreditCard("uid-1", "rewards", { name: "Travel card" });
     expect(update).toHaveBeenCalledExactlyOnceWith({ name: "Travel card" });
   });
 
@@ -94,11 +94,11 @@ describe("deleteCreditCard", () => {
     stored({
       gym: { cardId: "store", type: "not-set-aside" },
       rent: { type: "statement-balance" },
-      streaming: { cardId: "visa", type: "not-set-aside" },
+      streaming: { cardId: "rewards", type: "not-set-aside" },
     });
-    await deleteCreditCard("uid-1", "visa");
+    await deleteCreditCard("uid-1", "rewards");
     expect(update).toHaveBeenCalledExactlyOnceWith({
-      "creditCards/visa": null,
+      "creditCards/rewards": null,
       "reconciliationExpenses/streaming/cardId": null,
       "reconciliationExpenses/streaming/type": "statement-balance",
     });
@@ -106,9 +106,9 @@ describe("deleteCreditCard", () => {
 
   it("removes the card when there are no expenses", async () => {
     stored(null);
-    await deleteCreditCard("uid-1", "visa");
+    await deleteCreditCard("uid-1", "rewards");
     expect(update).toHaveBeenCalledExactlyOnceWith({
-      "creditCards/visa": null,
+      "creditCards/rewards": null,
     });
   });
 });

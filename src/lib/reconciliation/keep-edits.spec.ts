@@ -44,7 +44,7 @@ describe("keepAmountEdits", () => {
 const opened = makeReconciliation({
   accountBalances: { edited: 10, other: 11 },
   alreadyInvestedThisMonth: 12,
-  cardBalances: { visa: { statementBalance: 13, totalBalance: 14 } },
+  cardBalances: { rewards: { statementBalance: 13, totalBalance: 14 } },
   expenseAmounts: { edited: 15, other: 16 },
   holdingBalances: { edited: 17, other: 18 },
 });
@@ -52,8 +52,8 @@ const newer = makeReconciliation({
   accountBalances: { edited: 20, other: 21 },
   alreadyInvestedThisMonth: 22,
   cardBalances: {
-    amex: { totalBalance: 29 },
-    visa: { statementBalance: 23, totalBalance: 24 },
+    travel: { totalBalance: 29 },
+    rewards: { statementBalance: 23, totalBalance: 24 },
   },
   expenseAmounts: { edited: 25, other: 26 },
   holdingBalances: { edited: 27, other: 28 },
@@ -77,7 +77,7 @@ describe("keepEdits", () => {
     expect(
       keep({
         accountBalances: { edited: 30, other: 11 },
-        cardBalances: { visa: { statementBalance: 33, totalBalance: 14 } },
+        cardBalances: { rewards: { statementBalance: 33, totalBalance: 14 } },
         expenseAmounts: { edited: 35, other: 16 },
         holdingBalances: { edited: 37, other: 18 },
       }),
@@ -85,8 +85,8 @@ describe("keepEdits", () => {
       accountBalances: { edited: 30, other: 21 },
       alreadyInvested: { amount: 22 },
       cardBalances: {
-        amex: { totalBalance: 29 },
-        visa: { statementBalance: 33, totalBalance: 24 },
+        travel: { totalBalance: 29 },
+        rewards: { statementBalance: 33, totalBalance: 24 },
       },
       expenseAmounts: { edited: 35, other: 26 },
       holdingBalances: { edited: 37, other: 28 },
@@ -122,7 +122,7 @@ describe("keepEdits — after an unconfirmed save", () => {
       ...savedValues(opened),
       cardBalances: {
         ...opened.cardBalances,
-        amex: { totalBalance: 29 },
+        travel: { totalBalance: 29 },
       },
     });
   });

@@ -18,13 +18,13 @@ export const AccountsCardsAndHoldings: Story = {
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
       { id: "a2", name: "Savings", tier: ReconciliationAccountTier.Reserve },
     ],
-    cards: [{ id: "visa", name: "Visa" }],
+    cards: [{ id: "rewards", name: "Rewards Card" }],
     completeness: {
       isComplete: false,
       missingAccountIds: ["a1", "a2"],
     },
     holdings: [{ id: "h1", name: "Bonds", targetPercent: 40 }],
-    missingCardIds: ["visa"],
+    missingCardIds: ["rewards"],
     missingHoldingIds: ["h1"],
   },
 };
@@ -36,7 +36,7 @@ export const UpdatingSavedMonth: Story = {
 export const NoAccounts: Story = {
   args: {
     accounts: [],
-    cards: [{ id: "visa", name: "Visa" }],
+    cards: [{ id: "rewards", name: "Rewards Card" }],
     completeness: {
       isComplete: true,
       missingAccountIds: [],
@@ -52,7 +52,7 @@ export const HoldingsNeeded: Story = {
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    cards: [{ id: "visa", name: "Visa" }],
+    cards: [{ id: "rewards", name: "Rewards Card" }],
     completeness: {
       isComplete: true,
       missingAccountIds: [],

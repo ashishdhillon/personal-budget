@@ -61,7 +61,7 @@ describe("useInvestmentAccounts", () => {
             exists: () => true,
             val: () => ({
               "acct-1": {
-                name: "Vanguard Brokerage",
+                name: "Rearguard Brokerage",
                 targetPercent: 60,
               },
             }),
@@ -78,7 +78,7 @@ describe("useInvestmentAccounts", () => {
 
       expect(result.current.accounts[0]).toEqual({
         id: "acct-1",
-        name: "Vanguard Brokerage",
+        name: "Rearguard Brokerage",
         targetPercent: 60,
       });
     });

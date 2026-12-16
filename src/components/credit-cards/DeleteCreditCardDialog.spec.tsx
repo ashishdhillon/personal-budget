@@ -12,7 +12,7 @@ afterEach(cleanup);
 function renderDialog(props: Partial<DeleteCreditCardDialogProps> = {}) {
   render(
     <DeleteCreditCardDialog
-      cardName="Visa"
+      cardName="Rewards Card"
       chargedExpenseNames={[]}
       deleteError={undefined}
       isDeleting={false}
@@ -27,7 +27,7 @@ function renderDialog(props: Partial<DeleteCreditCardDialogProps> = {}) {
 describe("DeleteCreditCardDialog", () => {
   it("names the card", () => {
     renderDialog();
-    expect(screen.getByText(COPY.message("Visa"))).toBeDefined();
+    expect(screen.getByText(COPY.message("Rewards Card"))).toBeDefined();
   });
 
   it("lists the expenses charged to the card", () => {

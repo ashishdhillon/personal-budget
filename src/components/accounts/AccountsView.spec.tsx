@@ -19,7 +19,7 @@ function makeAccount(
 ): ReconciliationAccount {
   return {
     id: "account-1",
-    name: "Chase Checking",
+    name: "Pursue Checking",
     tier: ReconciliationAccountTier.ShortTerm,
     ...overrides,
   };
@@ -97,7 +97,7 @@ describe("AccountsView", () => {
       accounts: [
         makeAccount({
           id: "1",
-          name: "Fidelity 401k",
+          name: "Employer 401k",
           tier: ReconciliationAccountTier.Investment,
         }),
       ],
@@ -105,7 +105,7 @@ describe("AccountsView", () => {
     const list = screen.getByRole("list", {
       name: ACCOUNTS_PAGE_COPY.accountsLabel,
     });
-    expect(list.textContent).toContain("Fidelity 401k");
+    expect(list.textContent).toContain("Employer 401k");
     expect(list.textContent).toContain(
       ACCOUNTS_PAGE_COPY.tierLabels[ReconciliationAccountTier.Investment],
     );
@@ -140,11 +140,11 @@ describe("AccountsView", () => {
 
   it("calls onEditAccount with the account of the clicked row", () => {
     const onEditAccount = vi.fn();
-    const savings = makeAccount({ id: "2", name: "Ally Savings" });
+    const savings = makeAccount({ id: "2", name: "Alley Savings" });
     renderView({ accounts: [makeAccount(), savings], onEditAccount });
     fireEvent.click(
       screen.getByRole("button", {
-        name: ACCOUNTS_PAGE_COPY.editAriaLabel("Ally Savings"),
+        name: ACCOUNTS_PAGE_COPY.editAriaLabel("Alley Savings"),
       }),
     );
     expect(onEditAccount).toHaveBeenCalledExactlyOnceWith(savings);
@@ -152,11 +152,11 @@ describe("AccountsView", () => {
 
   it("calls onDeleteAccount with the account of the clicked row", () => {
     const onDeleteAccount = vi.fn();
-    const savings = makeAccount({ id: "2", name: "Ally Savings" });
+    const savings = makeAccount({ id: "2", name: "Alley Savings" });
     renderView({ accounts: [makeAccount(), savings], onDeleteAccount });
     fireEvent.click(
       screen.getByRole("button", {
-        name: ACCOUNTS_PAGE_COPY.deleteAriaLabel("Ally Savings"),
+        name: ACCOUNTS_PAGE_COPY.deleteAriaLabel("Alley Savings"),
       }),
     );
     expect(onDeleteAccount).toHaveBeenCalledExactlyOnceWith(savings);

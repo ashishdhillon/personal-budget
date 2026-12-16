@@ -40,7 +40,7 @@ describe("reconciliationExpenseToFirebase", () => {
 describe("expenseTypeFor", () => {
   it.each([
     [undefined, ReconciliationExpenseType.StatementBalance],
-    ["visa", ReconciliationExpenseType.NotSetAside],
+    ["rewards", ReconciliationExpenseType.NotSetAside],
   ])("for card %s is %s", (cardId, type) => {
     expect(expenseTypeFor(cardId)).toBe(type);
   });
@@ -50,7 +50,7 @@ describe("hasReplacedType", () => {
   it.each([
     [ReconciliationExpenseType.RunningBalance, undefined, true],
     [ReconciliationExpenseType.NotSetAside, undefined, true],
-    [ReconciliationExpenseType.NotSetAside, "visa", false],
+    [ReconciliationExpenseType.NotSetAside, "rewards", false],
     [ReconciliationExpenseType.StatementBalance, undefined, false],
   ])("for a %s expense with card %s is %s", (type, cardId, expected) => {
     expect(hasReplacedType({ cardId, type })).toBe(expected);
@@ -61,7 +61,7 @@ describe("an expense charged to a card", () => {
   it("reads as not set aside whatever type is stored", () => {
     expect(
       firebaseToReconciliationExpense("exp-1", {
-        cardId: "visa",
+        cardId: "rewards",
         name: "Streaming",
         type: "statement-balance",
         typicalAmount: 15,
@@ -71,7 +71,7 @@ describe("an expense charged to a card", () => {
 
   it("round-trips its card", () => {
     const expense = {
-      cardId: "visa",
+      cardId: "rewards",
       name: "Streaming",
       type: ReconciliationExpenseType.NotSetAside,
       typicalAmount: 15,

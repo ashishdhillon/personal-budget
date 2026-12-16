@@ -9,12 +9,12 @@ import {
 describe("reconciliationAccountToFirebase", () => {
   it("serializes all fields", () => {
     const result = reconciliationAccountToFirebase({
-      name: "Chase Checking",
+      name: "Pursue Checking",
       tier: ReconciliationAccountTier.ShortTerm,
       targetFloat: 2000,
     });
     expect(result).toEqual({
-      name: "Chase Checking",
+      name: "Pursue Checking",
       tier: "short-term",
       targetFloat: 2000,
     });
@@ -42,7 +42,7 @@ describe("reconciliationAccountToFirebase", () => {
 describe("firebaseToReconciliationAccount", () => {
   it("sets id from parameter", () => {
     const result = firebaseToReconciliationAccount("acct-1", {
-      name: "Chase Checking",
+      name: "Pursue Checking",
       tier: ReconciliationAccountTier.ShortTerm,
       targetFloat: 1500,
     });
@@ -60,7 +60,7 @@ describe("firebaseToReconciliationAccount", () => {
 
   it("round-trips through serialization", () => {
     const original = {
-      name: "Vanguard",
+      name: "Rearguard",
       tier: ReconciliationAccountTier.LongTerm,
       targetFloat: 50000,
     };

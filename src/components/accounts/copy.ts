@@ -37,7 +37,7 @@ export const ACCOUNTS_PAGE_COPY = {
 export const CREATE_ACCOUNT_DIALOG_COPY = {
   cancelButton: "Cancel",
   nameLabel: "Name",
-  namePlaceholder: "e.g. Chase Checking",
+  namePlaceholder: "e.g. Pursue Checking",
   nameRequiredError: "Name is required.",
   submitButton: "Add Account",
   submitError: "Failed to add account. Please try again.",

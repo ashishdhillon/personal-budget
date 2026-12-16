@@ -16,7 +16,7 @@ import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-
 
 afterEach(cleanup);
 
-const cards = [{ id: "visa", name: "Visa" }];
+const cards = [{ id: "rewards", name: "Rewards Card" }];
 
 function makeExpense(
   overrides: Partial<ReconciliationExpense> = {},
@@ -105,8 +105,8 @@ describe("EditExpenseDialog — submit", () => {
   });
 
   it.each([
-    ["charges it to a card", undefined, "visa", "visa", "not-set-aside"],
-    ["takes it off its card", "visa", "", undefined, "statement-balance"],
+    ["charges it to a card", undefined, "rewards", "rewards", "not-set-aside"],
+    ["takes it off its card", "rewards", "", undefined, "statement-balance"],
   ])("%s", async (_name, savedCardId, choice, cardId, type) => {
     const { onSave } = renderExpenseContainer({
       expense: makeExpense({
@@ -131,12 +131,12 @@ describe("EditExpenseDialog — submit", () => {
 
   it.each([
     ["drops a card deleted while the dialog was open", [], undefined],
-    ["keeps the card while the cards haven't loaded", undefined, "visa"],
+    ["keeps the card while the cards haven't loaded", undefined, "rewards"],
   ])("%s", async (_name, loadedCards, cardId) => {
     const { onSave } = renderExpenseContainer({
       cards: loadedCards,
       expense: makeExpense({
-        cardId: "visa",
+        cardId: "rewards",
         type: ReconciliationExpenseType.NotSetAside,
       }),
     });

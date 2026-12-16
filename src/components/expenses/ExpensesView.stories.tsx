@@ -7,7 +7,7 @@ const meta: Meta<typeof ExpensesView> = {
   component: ExpensesView,
   title: "Expenses/ExpensesView",
   args: {
-    cards: [{ id: "visa", name: "Visa" }],
+    cards: [{ id: "rewards", name: "Rewards Card" }],
     expenses: [],
     onAddExpense: () => undefined,
     onDeleteExpense: () => undefined,
@@ -34,7 +34,7 @@ export const Populated: Story = {
         typicalAmount: 120,
       },
       {
-        cardId: "visa",
+        cardId: "rewards",
         id: "2",
         name: "Streaming",
         type: ReconciliationExpenseType.NotSetAside,

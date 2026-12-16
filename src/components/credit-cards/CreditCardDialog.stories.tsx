@@ -23,14 +23,19 @@ type Story = StoryObj<typeof CreditCardDialogView>;
 
 export const Add: Story = {};
 
-export const Edit: Story = { args: { isEditing: true, name: "Visa" } };
+export const Edit: Story = { args: { isEditing: true, name: "Rewards Card" } };
 
 export const NameRequired: Story = {
   args: { nameError: CREDIT_CARD_DIALOG_COPY.nameRequiredError },
 };
 
-export const Submitting: Story = { args: { isSubmitting: true, name: "Visa" } };
+export const Submitting: Story = {
+  args: { isSubmitting: true, name: "Rewards Card" },
+};
 
 export const SubmitFailed: Story = {
-  args: { name: "Visa", submitError: CREDIT_CARD_DIALOG_COPY.submitError },
+  args: {
+    name: "Rewards Card",
+    submitError: CREDIT_CARD_DIALOG_COPY.submitError,
+  },
 };

@@ -44,16 +44,16 @@ describe("getReconciliationSetup", () => {
   });
 
   it("returns the stored cards", async () => {
-    stored["users/uid-1/creditCards"] = { visa: { name: "Visa" } };
+    stored["users/uid-1/creditCards"] = { rewards: { name: "Rewards Card" } };
     const { cards } = await getReconciliationSetup("uid-1");
-    expect(cards).toMatchObject([{ id: "visa", name: "Visa" }]);
+    expect(cards).toMatchObject([{ id: "rewards", name: "Rewards Card" }]);
   });
 
   it("returns a stored expense with the card it is charged to", async () => {
-    stored["users/uid-1/creditCards"] = { visa: { name: "Visa" } };
+    stored["users/uid-1/creditCards"] = { rewards: { name: "Rewards Card" } };
     stored["users/uid-1/reconciliationExpenses"] = {
       rent: {
-        cardId: "visa",
+        cardId: "rewards",
         name: "Rent",
         type: "statement-balance",
         typicalAmount: 1500,
@@ -61,7 +61,7 @@ describe("getReconciliationSetup", () => {
     };
     const { expenses } = await getReconciliationSetup("uid-1");
     expect(expenses).toMatchObject([
-      { cardId: "visa", id: "rent", typicalAmount: 1500 },
+      { cardId: "rewards", id: "rent", typicalAmount: 1500 },
     ]);
   });
 

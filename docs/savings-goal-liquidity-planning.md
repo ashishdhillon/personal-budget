@@ -135,7 +135,7 @@ The "stay invested and sell on my own clock" case needs no special handling: it 
 
 ## Return model (prerequisite dependency)
 
-Projections need a **blended projected investment return**, derived from **per-holding expected return × target allocation** (e.g. 80% S&P at 10% + 20% bonds at 3%). Keep it simple and transparent for rough planning — blended mean, optionally a modest "safe" haircut, all user-tunable; no Monte Carlo. It drives two things: funding-pace projections, and the glide's de-risk window.
+Projections need a **blended projected investment return**, derived from **per-holding expected return × target allocation** (e.g. 80% stocks at 10% + 20% bonds at 3%). Keep it simple and transparent for rough planning — blended mean, optionally a modest "safe" haircut, all user-tunable; no Monte Carlo. It drives two things: funding-pace projections, and the glide's de-risk window.
 
 **Status of the dependency:** target allocation is live: `src/lib/firebase/schema/investments.ts` models `targetPercent` / `Posture`, and the Investments page gets its ledger totals from `computeInvestmentsSummary` (`src/lib/reconciliation/investments-summary.ts`) and its recommendation from the month saved on `/reconcile`. **Per-holding expected return does not exist yet** and must be added. This is the first sub-issue and sequences before the planning layer.
 

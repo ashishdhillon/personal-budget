@@ -25,7 +25,7 @@ function makeGoal(
 
 const purchasedGoal = makeGoal({
   id: "purchased",
-  name: "Studio Display",
+  name: "Monitor",
   priority: 1,
 });
 
@@ -74,12 +74,12 @@ describe("GoalSiblingProjections — table", () => {
           purchasedGoal={purchasedGoal}
           referenceDate={referenceDate}
           siblingGoals={[
-            makeGoal({ id: "g2", name: "MacBook Pro", priority: 2 }),
+            makeGoal({ id: "g2", name: "Laptop", priority: 2 }),
             makeGoal({ id: "g3", name: "Keyboard", priority: 3 }),
           ]}
         />,
       );
-      expect(screen.getByText("MacBook Pro")).toBeDefined();
+      expect(screen.getByText("Laptop")).toBeDefined();
       expect(screen.getByText("Keyboard")).toBeDefined();
     });
 
@@ -162,7 +162,7 @@ describe("GoalSiblingProjections — table", () => {
       //                    New monthly = $1200 → ceil(600/1200) = 1 month (Jul 2025)
       const fullyFundedPurchasedGoal = makeGoal({
         id: "purchased",
-        name: "Studio Display",
+        name: "Monitor",
         priority: 1,
         targetAmount: 1000,
         fundedAmount: 1000,

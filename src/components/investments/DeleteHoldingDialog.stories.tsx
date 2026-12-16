@@ -7,7 +7,7 @@ const meta: Meta<typeof DeleteHoldingDialogView> = {
   component: DeleteHoldingDialogView,
   title: "Investments/DeleteHoldingDialog",
   args: {
-    holdingName: "US Stocks (VTI)",
+    holdingName: "US Stocks",
     onClose: () => undefined,
     onConfirm: () => undefined,
   },

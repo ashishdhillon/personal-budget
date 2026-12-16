@@ -14,7 +14,7 @@ import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { createCreditCard, listCreditCards } from "@/server/data/credit-cards";
 
 const URL = "http://localhost/api/credit-cards";
-const visa = { id: "visa", name: "Visa" };
+const rewards = { id: "rewards", name: "Rewards Card" };
 
 function postRequest(body: string): NextRequest {
   return new NextRequest(URL, { body, method: "POST" });
@@ -22,8 +22,8 @@ function postRequest(body: string): NextRequest {
 
 beforeEach(() => {
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
-  vi.mocked(createCreditCard).mockResolvedValue(visa);
-  vi.mocked(listCreditCards).mockResolvedValue([visa]);
+  vi.mocked(createCreditCard).mockResolvedValue(rewards);
+  vi.mocked(listCreditCards).mockResolvedValue([rewards]);
 });
 
 afterEach(() => {
@@ -39,7 +39,7 @@ describe("GET /api/credit-cards", () => {
 
   it("returns the caller's cards", async () => {
     const response = await GET(new NextRequest(URL), undefined);
-    expect(await response.json()).toEqual({ creditCards: [visa] });
+    expect(await response.json()).toEqual({ creditCards: [rewards] });
   });
 });
 
@@ -53,20 +53,23 @@ describe("POST /api/credit-cards", () => {
   });
 
   it("adds the card for the caller", async () => {
-    await POST(postRequest(JSON.stringify({ name: " Visa " })), undefined);
+    await POST(
+      postRequest(JSON.stringify({ name: " Rewards Card " })),
+      undefined,
+    );
     expect(createCreditCard).toHaveBeenCalledExactlyOnceWith("uid-1", {
-      name: "Visa",
+      name: "Rewards Card",
     });
   });
 
   it("returns 201 with the new card", async () => {
     const response = await POST(
-      postRequest(JSON.stringify({ name: "Visa" })),
+      postRequest(JSON.stringify({ name: "Rewards Card" })),
       undefined,
     );
     expect([response.status, await response.json()]).toEqual([
       201,
-      { creditCard: visa },
+      { creditCard: rewards },
     ]);
   });
 });

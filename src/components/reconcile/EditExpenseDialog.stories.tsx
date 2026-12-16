@@ -13,7 +13,7 @@ type Story = StoryObj<typeof EditExpenseDialogView>;
 
 const baseProps = {
   cardId: undefined,
-  cards: [{ id: "visa", name: "Visa" }],
+  cards: [{ id: "rewards", name: "Rewards Card" }],
   expense: undefined,
   onCardIdChange: () => undefined,
   isFixed: false,
@@ -38,7 +38,7 @@ export const SameEveryMonth: Story = {
 };
 
 export const ChargedToCard: Story = {
-  args: { ...baseProps, cardId: "visa" },
+  args: { ...baseProps, cardId: "rewards" },
 };
 
 export const ReplacesOlderSetting: Story = {

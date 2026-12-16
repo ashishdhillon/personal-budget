@@ -20,7 +20,7 @@ export function makeInvestmentAccount(
 ): InvestmentAccount {
   return {
     id: "acct-stocks",
-    name: "US Stocks (VTI)",
+    name: "US Stocks",
     targetPercent: 60,
     ...overrides,
   };
@@ -45,7 +45,7 @@ export function makeHoldingSplitRow(
 ): HoldingSplitRow {
   return {
     accountId: "acct-stocks",
-    accountName: "US Stocks (VTI)",
+    accountName: "US Stocks",
     amount: 330,
     ...overrides,
   };

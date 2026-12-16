@@ -50,25 +50,25 @@ Timestamps are stored as ISO 8601 strings (e.g. `"2024-01-15T00:00:00.000Z"`). T
 
   annuities/
     {annuityId}/
-      name              string        Display name (e.g. "Netflix")
+      name              string        Display name (e.g. "Webflix")
       monthlyAmount     number        Monthly payment or liability amount
       startDate         string        ISO 8601 timestamp; first payment date
       durationMonths    number|null   Optional. Total number of months; null = indefinite
 
   investmentAccounts/
     {accountId}/
-      name              string        Display name (e.g. "Vanguard Brokerage")
+      name              string        Display name (e.g. "Rearguard Brokerage")
       targetPercent     number        Target share of the portfolio, as a percentage
 
   reconciliationAccounts/
     {accountId}/
-      name              string        Display name (e.g. "Chase Checking")
+      name              string        Display name (e.g. "Pursue Checking")
       tier              string        "short-term" | "reserve" | "long-term" | "investment"
       targetFloat       number|absent Balance to always keep in this account, 0 or more; optional for long-term accounts, absent for investment accounts
 
   creditCards/
     {cardId}/
-      name              string        Display name (e.g. "Visa")
+      name              string        Display name (e.g. "Rewards Card")
 
   reconciliationExpenses/
     {expenseId}/

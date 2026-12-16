@@ -65,7 +65,7 @@ describe("purchaseGoal expense", () => {
       await purchaseGoal("uid-1", goal, {
         amount: 1499.99,
         date: purchaseDate,
-        description: "Studio Display",
+        description: "Monitor",
       });
 
       const setCall = vi.mocked(set).mock.calls[0] ?? [];
@@ -78,7 +78,7 @@ describe("purchaseGoal expense", () => {
       expect(payload.type).toBe(BudgetLedgerTransactionType.Expense);
       expect(payload.amount).toBe(1499.99);
       expect(payload.date).toBe(purchaseDate.toISOString());
-      expect(payload.description).toBe("Studio Display");
+      expect(payload.description).toBe("Monitor");
     });
 
     it("falls back to the goal name when description is empty", async () => {

@@ -14,7 +14,7 @@ type Story = StoryObj<typeof EditAccountDialogView>;
 
 const baseProps = {
   isSubmitting: false,
-  name: "Chase Checking",
+  name: "Pursue Checking",
   nameError: undefined,
   onNameChange: () => undefined,
   onOpenChange: () => undefined,

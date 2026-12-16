@@ -112,7 +112,7 @@ describe("ReconcileView", () => {
   });
 
   it("shows the card section when there are cards", () => {
-    renderView({ cards: [{ id: "visa", name: "Visa" }] });
+    renderView({ cards: [{ id: "rewards", name: "Rewards Card" }] });
     expect(
       screen.getByText(RECONCILE_CARD_INPUTS_VIEW_COPY.heading),
     ).toBeDefined();

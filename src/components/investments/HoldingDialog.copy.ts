@@ -3,7 +3,7 @@ export const HOLDING_DIALOG_COPY = {
   cancelButton: "Cancel",
   editTitle: "Edit holding",
   nameLabel: "Name",
-  namePlaceholder: "e.g. US Stocks (VTI)",
+  namePlaceholder: "e.g. US Stocks",
   nameRequiredError: "Name is required.",
   saveButton: "Save",
   savingButton: "Saving…",

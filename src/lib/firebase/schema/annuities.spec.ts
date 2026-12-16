@@ -23,7 +23,7 @@ describe("annuityToFirebase", () => {
 
   it("omits presentValue and annualRatePercent for Flat annuity", () => {
     const result = annuityToFirebase({
-      name: "Netflix",
+      name: "Webflix",
       monthlyAmount: 15,
       startDate: new Date(),
       durationMonths: undefined,
@@ -36,7 +36,7 @@ describe("annuityToFirebase", () => {
   it("serializes date to ISO string", () => {
     const startDate = new Date("2024-01-01T00:00:00.000Z");
     const result = annuityToFirebase({
-      name: "Netflix",
+      name: "Webflix",
       monthlyAmount: 15,
       startDate,
       durationMonths: 12,
@@ -82,7 +82,7 @@ describe("annuityToFirebase", () => {
 describe("firebaseToAnnuity", () => {
   it("sets id from parameter", () => {
     const result = firebaseToAnnuity("annuity-1", {
-      name: "Netflix",
+      name: "Webflix",
       monthlyAmount: 15,
       startDate: "2024-01-01T00:00:00.000Z",
       durationMonths: 12,
@@ -102,7 +102,7 @@ describe("firebaseToAnnuity", () => {
 
   it("parses ISO date string to Date object", () => {
     const result = firebaseToAnnuity("annuity-1", {
-      name: "Spotify",
+      name: "Tunify",
       monthlyAmount: 10,
       startDate: "2024-06-15T00:00:00.000Z",
       durationMonths: null,
