@@ -7,6 +7,7 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
+import { ReconcilePastMonthHintView } from "@/components/reconcile/ReconcilePastMonthHintView";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
@@ -36,6 +37,8 @@ export interface ReconcileBalanceInputsViewProps {
     expenseId: string,
     amount: number | undefined,
   ) => void;
+  /** Last month's entered bill amounts, by expense id, shown as hints. */
+  pastExpenseAmounts?: Record<string, number>;
 }
 
 export function ReconcileBalanceInputsView({
@@ -48,6 +51,7 @@ export function ReconcileBalanceInputsView({
   onAccountBalanceChange,
   onEditExpense,
   onExpenseAmountChange,
+  pastExpenseAmounts = {},
 }: ReconcileBalanceInputsViewProps) {
   const instanceId = useId();
   // Expenses that aren't set aside don't affect the targets, so need no amount.
@@ -129,12 +133,15 @@ export function ReconcileBalanceInputsView({
                 />
               ) : (
                 <li key={expense.id} className="flex items-center gap-3">
-                  <Label
-                    htmlFor={inputId}
-                    className="min-w-0 flex-1 truncate text-sm"
-                  >
-                    {expense.name}
-                  </Label>
+                  <div className="min-w-0 flex-1">
+                    <Label htmlFor={inputId} className="block truncate text-sm">
+                      {expense.name}
+                    </Label>
+                    <ReconcilePastMonthHintView
+                      amount={pastExpenseAmounts[expense.id]}
+                      id={`${inputId}-past`}
+                    />
+                  </div>
                   {currentValue === undefined && (
                     <InfoTooltip
                       className="text-xs text-muted-foreground"
@@ -149,7 +156,11 @@ export function ReconcileBalanceInputsView({
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,
                     )}
-                    aria-describedby={`${inputId}-save`}
+                    aria-describedby={
+                      pastExpenseAmounts[expense.id] === undefined
+                        ? `${inputId}-save`
+                        : `${inputId}-past ${inputId}-save`
+                    }
                     className="w-36 text-right"
                     placeholderAmount={expense.typicalAmount}
                     value={currentValue ?? ""}

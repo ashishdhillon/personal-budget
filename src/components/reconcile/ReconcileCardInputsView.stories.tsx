@@ -51,3 +51,10 @@ export const StatementOnly: Story = {
     },
   },
 };
+
+export const WithPastMonth: Story = {
+  args: {
+    ...Entered.args,
+    pastStatementBalances: { rewards: 462.35, store: 75 },
+  },
+};

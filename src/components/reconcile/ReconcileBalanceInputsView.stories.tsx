@@ -150,3 +150,10 @@ export const OnlyExpensesNotSetAside: Story = {
     ],
   },
 };
+
+export const WithPastMonth: Story = {
+  args: {
+    ...FullyPopulated.args,
+    pastExpenseAmounts: { "1": 1712.4, "2": 96.25 },
+  },
+};
