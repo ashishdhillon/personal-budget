@@ -5,6 +5,7 @@ import {
   firebaseToReconciliation,
   type Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
+import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
 import { getReconciliation } from "@/services/reconciliations";
 
 // A malformed record reads as blank, as it does on the server, rather than
@@ -13,7 +14,8 @@ function parseStored(month: string, data: unknown): Reconciliation | null {
   if (data === null) return null;
   try {
     return firebaseToReconciliation(month, data);
-  } catch {
+  } catch (error) {
+    reportUnreadableRecord(`reconciliations/${month}`, error);
     return null;
   }
 }

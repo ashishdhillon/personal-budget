@@ -2,6 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 
+const { reportUnreadableRecord } = vi.hoisted(() => ({
+  reportUnreadableRecord: vi.fn(),
+}));
+
+vi.mock("@/lib/firebase/schema/unreadable-records", () => ({
+  reportUnreadableRecord,
+}));
+
 interface Widget {
   id: string;
   size: number;
@@ -17,7 +25,7 @@ function makeWidget(id: string, entry: unknown): Widget {
 
 describe("parseCollection", () => {
   afterEach(() => {
-    vi.restoreAllMocks();
+    reportUnreadableRecord.mockReset();
   });
 
   it("converts every valid record to a domain object", () => {
@@ -32,7 +40,6 @@ describe("parseCollection", () => {
   });
 
   it("skips a record whose converter throws and keeps the valid ones", () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const result = parseCollection(
       { good: { size: 5 }, bad: { size: "oops" } },
       makeWidget,
@@ -40,10 +47,16 @@ describe("parseCollection", () => {
     expect(result).toEqual([{ id: "good", size: 5 }]);
   });
 
-  it("logs the offending record id when a converter throws", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  it("reports the skipped record by its key", () => {
     parseCollection({ bad: { size: "oops" } }, makeWidget);
-    expect(warn).toHaveBeenCalledOnce();
-    expect(String(warn.mock.calls[0]?.[0])).toContain("bad");
+    expect(reportUnreadableRecord).toHaveBeenCalledWith(
+      "bad",
+      expect.any(Error),
+    );
+  });
+
+  it("reports nothing when every record reads", () => {
+    parseCollection({ good: { size: 5 } }, makeWidget);
+    expect(reportUnreadableRecord).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,7 @@ import {
   firebaseToReconciliation,
   type Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
+import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import {
   patchPaths,
@@ -105,9 +106,7 @@ function storedReconciliation(
   try {
     return firebaseToReconciliation(month, data);
   } catch (error) {
-    console.warn(
-      `Ignoring malformed reconciliation "${month}": ${String(error)}`,
-    );
+    reportUnreadableRecord(`reconciliations/${month}`, error);
     return undefined;
   }
 }

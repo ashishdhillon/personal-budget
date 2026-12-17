@@ -5,6 +5,7 @@ import {
   type ClosedMonth,
   firebaseToClosedMonth,
 } from "@/lib/firebase/schema/closed-months";
+import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
 
 /**
  * A month's reconciliation inputs: the values entered on /reconcile, each saved
@@ -82,9 +83,7 @@ function closedFields(
   try {
     return { closed: firebaseToClosedMonth(data) };
   } catch (error) {
-    console.warn(
-      `Can't read the closed snapshot of "${month}": ${String(error)}`,
-    );
+    reportUnreadableRecord(`reconciliations/${month}/closed`, error);
     return { closedUnreadable: true };
   }
 }
