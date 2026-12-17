@@ -3,11 +3,16 @@
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
+import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import {
+  cardTotalBalance,
+  isCardTotalAssumed,
+} from "@/lib/reconciliation/card-expenses";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
   cardBalanceKey,
@@ -62,12 +67,26 @@ export function ReconcileCardInputsView({
                 >
                   {field.label}
                 </Label>
+                {field.key === "totalBalance" &&
+                  isCardTotalAssumed(cardBalances[card.id]) && (
+                    <InfoTooltip
+                      className="text-xs text-muted-foreground"
+                      label={COPY.assumedTotalHint}
+                    >
+                      {COPY.assumedTotalMarker}
+                    </InfoTooltip>
+                  )}
                 <CurrencyInput
                   id={`${instanceId}-${card.id}-${field.key}`}
                   step="0.01"
                   aria-label={field.ariaLabel(card.name)}
                   aria-describedby={`${instanceId}-${card.id}-${field.key}-save`}
                   className="w-36 text-right"
+                  placeholderAmount={
+                    field.key === "totalBalance"
+                      ? cardTotalBalance(cardBalances[card.id])
+                      : undefined
+                  }
                   value={cardBalances[card.id]?.[field.key] ?? ""}
                   onChange={(e) => {
                     const raw = e.target.value;

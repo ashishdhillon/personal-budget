@@ -176,10 +176,18 @@ describe("getInvestmentsSummary — recommendation", () => {
     },
   );
 
-  it("asks for balances while a card balance is missing", async () => {
+  it("recommends with only a card's statement balance entered", async () => {
     stored["users/uid-1/creditCards"] = { visa: { name: "Card" } };
     storeEntries("2026-12", {
       cardBalances: { visa: { statementBalance: 100 } },
+    });
+    expect(await recommendation()).not.toHaveProperty("missing");
+  });
+
+  it("asks for balances while a card balance is missing", async () => {
+    stored["users/uid-1/creditCards"] = { visa: { name: "Card" } };
+    storeEntries("2026-12", {
+      cardBalances: { visa: { totalBalance: 100 } },
     });
     expect(await recommendation()).toEqual({ missing: "balances" });
   });

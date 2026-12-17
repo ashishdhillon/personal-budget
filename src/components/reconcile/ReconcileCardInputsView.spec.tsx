@@ -64,6 +64,46 @@ describe("ReconcileCardInputsView", () => {
     });
   });
 
+  it("shows a blank total as the statement balance", () => {
+    renderView();
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        COPY.totalBalanceAriaLabel("Rewards Card"),
+      ).placeholder,
+    ).toBe("500.00");
+  });
+
+  it("marks a blank total as assumed", () => {
+    renderView();
+    expect(screen.getByText(COPY.assumedTotalMarker)).toBeDefined();
+  });
+
+  it("leaves a total blank while the statement is blank too", () => {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{}}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(
+        COPY.totalBalanceAriaLabel("Rewards Card"),
+      ).placeholder,
+    ).toBe("");
+  });
+
+  it("does not mark an entered total", () => {
+    render(
+      <ReconcileCardInputsView
+        cardBalances={{ rewards: { statementBalance: 500, totalBalance: 700 } }}
+        cards={[{ id: "rewards", name: "Rewards Card" }]}
+        onCardBalancesChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(COPY.assumedTotalMarker)).toBeNull();
+  });
+
   it("steps a balance by a cent", () => {
     renderView();
     expect(
