@@ -163,6 +163,16 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
+    // runUserDataTransaction is the one place a transaction over a user's
+    // whole data is made.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/services/user-data-transaction.ts"],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/require-user-data-transaction": "error",
+    },
+  },
+  {
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },
     rules: {

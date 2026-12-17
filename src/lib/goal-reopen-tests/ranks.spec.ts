@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
   fundingOf,
   makeDeposit,
@@ -8,6 +7,7 @@ import {
   recordConcert,
   reopenConcert,
 } from "@/lib/goal-reopen-tests/fixtures";
+import type { StoredUserData } from "@/lib/user-data";
 
 /**
  * The concert is under target throughout. Its purchase is recorded on Feb 25

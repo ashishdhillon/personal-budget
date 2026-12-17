@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
   purchaseCancelledOnReopen,
   reopenGoalCancellingPurchase,
 } from "@/lib/goal-reopen";
+import type { StoredUserData } from "@/lib/user-data";
 
 const REOPEN = {
   ledgerId: "fun",

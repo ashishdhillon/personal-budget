@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
   fundingOf,
   makeDeposit,
@@ -8,6 +7,7 @@ import {
   recordConcert,
   reopenConcert,
 } from "@/lib/goal-reopen-tests/fixtures";
+import type { StoredUserData } from "@/lib/user-data";
 
 /** Two deposits; a single-purchase goal ahead of a multi-purchase one. */
 const NEVER_BOUGHT: StoredUserData = {

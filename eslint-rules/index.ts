@@ -8,6 +8,7 @@ import { noNullishStringConversion } from "./no-nullish-string-conversion.ts";
 import { noRelativeImports } from "./no-relative-imports.ts";
 import { noScreamingCaseJsx } from "./no-screaming-case-jsx.ts";
 import { requireRtlCleanup } from "./require-rtl-cleanup.ts";
+import { requireUserDataTransaction } from "./require-user-data-transaction.ts";
 
 /** This repository's own ESLint rules, registered as the `local` plugin. */
 export const localPlugin = {
@@ -23,5 +24,6 @@ export const localPlugin = {
     "no-relative-imports": noRelativeImports,
     "no-screaming-case-jsx": noScreamingCaseJsx,
     "require-rtl-cleanup": requireRtlCleanup,
+    "require-user-data-transaction": requireUserDataTransaction,
   },
 };

@@ -20,7 +20,7 @@ import type {
   BudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
+import type { StoredUserData } from "@/lib/user-data";
 import { closeGoal, reopenGoal, setGoalKind } from "@/services/goal-lifecycle";
 
 type StoredGoals = Record<string, FirebaseBudgetLedgerSavingsGoal>;
@@ -121,6 +121,17 @@ describe("reopenGoal", () => {
     return call[1] as UserUpdater;
   }
 
+  /** Runs the update on each of `stored` in turn; the last pass commits. */
+  function passes(...stored: (StoredUserData | null)[]) {
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      const written = stored.map((current) => apply(current)).at(-1);
+      return Promise.resolve({
+        committed: written !== undefined,
+        snapshot: { exists: () => written !== undefined && written !== null },
+      } as never);
+    });
+  }
+
   const singleGoal: BudgetLedgerSavingsGoal = {
     ...goal,
     kind: "single",
@@ -156,10 +167,7 @@ describe("reopenGoal", () => {
   };
 
   it("runs one transaction over the user's data", async () => {
-    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
-      apply(closedSingle);
-      return Promise.resolve({ committed: true } as never);
-    });
+    passes(closedSingle);
     await reopenGoal("uid-1", singleGoal);
     expect(vi.mocked(runTransaction).mock.calls[0]?.[0]).toEqual({
       path: "users/uid-1",
@@ -167,10 +175,7 @@ describe("reopenGoal", () => {
   });
 
   it("waits for the server before showing the change", async () => {
-    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
-      apply(closedSingle);
-      return Promise.resolve({ committed: true } as never);
-    });
+    passes(closedSingle);
     await reopenGoal("uid-1", singleGoal);
     expect(vi.mocked(runTransaction).mock.calls[0]?.[2]).toEqual({
       applyLocally: false,
@@ -178,10 +183,7 @@ describe("reopenGoal", () => {
   });
 
   it("returns the cancelled purchase", async () => {
-    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
-      apply(closedSingle);
-      return Promise.resolve({ committed: true } as never);
-    });
+    passes(closedSingle);
     expect(await reopenGoal("uid-1", singleGoal)).toMatchObject({
       amount: 400,
       description: "Airfare",
@@ -189,10 +191,7 @@ describe("reopenGoal", () => {
   });
 
   it("opens the goal", async () => {
-    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
-      apply(closedSingle);
-      return Promise.resolve({ committed: true } as never);
-    });
+    passes(closedSingle);
     await reopenGoal("uid-1", singleGoal);
     const data = userUpdater()(closedSingle);
     expect(
@@ -201,21 +200,14 @@ describe("reopenGoal", () => {
   });
 
   it("fails when the goal is no longer closed", async () => {
-    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
-      apply({ budgetLedgerSavingsGoals: { "ledger-1": stored() } });
-      return Promise.resolve({ committed: false } as never);
-    });
+    passes({ budgetLedgerSavingsGoals: { "ledger-1": stored() } });
     await expect(reopenGoal("uid-1", singleGoal)).rejects.toThrow(
       "Savings goal goal-1 can't be reopened",
     );
   });
 
   it("fails when a later pass finds nothing stored", async () => {
-    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
-      apply(closedSingle);
-      apply(null);
-      return Promise.resolve({ committed: true } as never);
-    });
+    passes(closedSingle, null);
     await expect(reopenGoal("uid-1", singleGoal)).rejects.toThrow(
       "Savings goal goal-1 can't be reopened",
     );

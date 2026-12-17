@@ -4,11 +4,11 @@ import { closeGoalAmong } from "@/lib/goal-closing";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
 import type { StoredGoalsByLedger } from "@/lib/goal-move";
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
   type CancelledPurchase,
   reopenGoalCancellingPurchase,
 } from "@/lib/goal-reopen";
+import type { StoredUserData } from "@/lib/user-data";
 
 /** A stored deposit into the "fun" ledger. */
 export function makeDeposit(date: string, amount: number) {

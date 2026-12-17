@@ -9,7 +9,7 @@ import {
 import { reopenGoalAmong } from "@/lib/goal-closing";
 import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
 import type { StoredGoalsByLedger } from "@/lib/goal-move";
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
+import type { StoredUserData } from "@/lib/user-data";
 
 /** A purchase cancelled by reopening its goal: what is needed to record it again. */
 export interface CancelledPurchase {

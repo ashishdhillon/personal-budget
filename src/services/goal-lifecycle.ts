@@ -1,7 +1,4 @@
-import { getDatabase, ref, runTransaction } from "firebase/database";
-
 import { todayCalendarDay } from "@/lib/calendar-day";
-import { getClientApp } from "@/lib/firebase/client";
 import type {
   BudgetLedgerSavingsGoal,
   SavingsGoalKind,
@@ -11,7 +8,6 @@ import {
   closeGoalAmong,
   reopenGoalAmong,
 } from "@/lib/goal-closing";
-import type { StoredUserData } from "@/lib/goal-move-with-funding";
 import {
   type CancelledPurchase,
   type GoalReopenResult,
@@ -19,6 +15,7 @@ import {
   reopenGoalCancellingPurchase,
 } from "@/lib/goal-reopen";
 import { changeLedgerGoals } from "@/services/savings-goals";
+import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 /**
  * Closes a goal without recording another purchase. Its unspent funding flows
@@ -66,27 +63,17 @@ export async function reopenGoal(
     return undefined;
   }
   let outcome: GoalReopenResult | undefined;
-  const result = await runTransaction(
-    ref(getDatabase(getClientApp()), `users/${uid}`),
-    (current: StoredUserData | null) => {
-      // Each pass decides afresh: an earlier pass's outcome is stale.
-      outcome = undefined;
-      // A null may only mean nothing is cached yet: write it back so
-      // Firebase retries with what is stored.
-      if (current === null) return current;
-      outcome = reopenGoalCancellingPurchase(current, {
-        ledgerId: goal.ledgerId,
-        goalId: goal.id,
-        reopenedAt,
-      });
-      return outcome.ok ? outcome.data : undefined;
-    },
-    // Not applied locally: a first pass on an empty cache would briefly show
-    // the user's data as gone, unmounting the page and the purchase it hands
-    // back to refill the form.
-    { applyLocally: false },
-  );
-  if (!result.committed || outcome?.ok !== true) {
+  const result = await runUserDataTransaction(uid, (current) => {
+    outcome = reopenGoalCancellingPurchase(current, {
+      ledgerId: goal.ledgerId,
+      goalId: goal.id,
+      reopenedAt,
+    });
+    return outcome.ok ? outcome.data : undefined;
+  });
+  // A pass that found nothing stored never sets `outcome`: the snapshot
+  // says whether the user's data was there when it committed.
+  if (!result.committed || !result.snapshot.exists() || outcome?.ok !== true) {
     throw new Error(`Savings goal ${goal.id} can't be reopened`);
   }
   return outcome.cancelled;

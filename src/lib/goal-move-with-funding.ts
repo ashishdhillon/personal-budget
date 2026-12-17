@@ -9,26 +9,11 @@ import {
 import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
-import {
-  type GoalMove,
-  moveGoal,
-  type StoredGoalsByLedger,
-} from "@/lib/goal-move";
+import { type GoalMove, moveGoal } from "@/lib/goal-move";
 import { GOAL_MOVE_COPY } from "@/lib/goal-move-with-funding.copy";
 import { computeGoalProgress } from "@/lib/goal-progress";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
-
-/** Every ledger's transactions, as stored: ledger id → transaction id → transaction. */
-type StoredTransactionsByLedger = Record<
-  string,
-  Record<string, unknown> | undefined
->;
-
-/** The part of a user's stored data a goal move rewrites. */
-export interface StoredUserData {
-  budgetLedgerSavingsGoals?: StoredGoalsByLedger;
-  budgetLedgerTransactions?: StoredTransactionsByLedger;
-}
+import type { StoredUserData } from "@/lib/user-data";
 
 export interface GoalMoveWithFunding extends GoalMove {
   /** Pre-generated keys for the transfer out and in. */
