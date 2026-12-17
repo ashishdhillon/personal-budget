@@ -1,5 +1,5 @@
 /** A text selection, as `[selectionStart, selectionEnd]`. */
-export type Selection = readonly [number, number];
+export type SelectionRange = readonly [number, number];
 
 function plainOffset(formatted: string, plain: string, offset: number) {
   // Every character but a thousands separator carries over to the plain text;
@@ -17,8 +17,8 @@ function plainOffset(formatted: string, plain: string, offset: number) {
 export function plainSelection(
   formatted: string,
   plain: string,
-  [start, end]: Selection,
-): Selection {
+  [start, end]: SelectionRange,
+): SelectionRange {
   return [
     plainOffset(formatted, plain, start),
     plainOffset(formatted, plain, end),

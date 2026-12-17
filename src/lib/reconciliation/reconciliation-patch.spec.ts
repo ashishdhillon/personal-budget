@@ -40,6 +40,20 @@ describe("reconciliationPatchSchema", () => {
         .success,
     ).toBe(false);
   });
+
+  it("refuses a negative bill amount", () => {
+    expect(
+      reconciliationPatchSchema.safeParse({ expenseAmounts: { rent: -5 } })
+        .success,
+    ).toBe(false);
+  });
+
+  it("accepts a negative account balance", () => {
+    expect(
+      reconciliationPatchSchema.safeParse({ accountBalances: { a1: -5 } })
+        .success,
+    ).toBe(true);
+  });
 });
 
 describe("patchPaths", () => {

@@ -60,6 +60,12 @@ describe("CurrencyInput", () => {
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
   });
 
+  it("shows a stored amount with extra decimals in cents while focused", () => {
+    const input = renderInput({ amount: 12.346 });
+    fireEvent.focus(input);
+    expect(input.value).toBe("12.35");
+  });
+
   it("shows the separators again once focus leaves", () => {
     const input = renderInput({ amount: 1250.75 });
     fireEvent.focus(input);
@@ -186,6 +192,34 @@ describe("CurrencyInput", () => {
     fireEvent.change(input, { target: { value: "12." } });
     fireEvent.blur(input);
     expect(input.value).toBe("12.00");
+  });
+
+  it("keeps the caret where a refused keystroke was typed", async () => {
+    const input = renderInput({ amount: 1234.51 });
+    fireEvent.focus(input);
+    // "x" typed after "1234": the browser's caret is then just past it.
+    fireEvent.change(input, {
+      target: { selectionStart: 5, value: "1234x.51" },
+    });
+    await Promise.resolve();
+    expect([input.value, input.selectionStart]).toEqual(["1234.51", 4]);
+  });
+
+  it("leaves a paste without extra decimals to be read like typing", () => {
+    const input = renderInput({ amount: 12.3 });
+    fireEvent.focus(input);
+    const notPrevented = fireEvent.paste(input, {
+      clipboardData: { getData: () => "45" },
+    });
+    expect(notPrevented).toBe(true);
+  });
+
+  it("leaves an empty amount that can't be negative empty on the down arrow", () => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ nonNegative: true, onAmountChange });
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(onAmountChange).not.toHaveBeenCalled();
   });
 
   it("refuses a minus sign when the amount can't be negative", () => {

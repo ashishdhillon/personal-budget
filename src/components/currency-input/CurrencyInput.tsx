@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type ClipboardEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import {
@@ -15,11 +9,11 @@ import {
 } from "@/components/currency-input/parse-amount-text";
 import {
   plainSelection,
-  type Selection,
+  type SelectionRange,
 } from "@/components/currency-input/plain-selection";
 import { Input, type InputProps } from "@/components/ui/input";
 import { currencyAmountFormatter } from "@/lib/formatters";
-import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
 export interface CurrencyInputProps extends Omit<
@@ -44,14 +38,22 @@ export interface CurrencyInputProps extends Omit<
   placeholderAmount?: number;
 }
 
-/** Away from focus: thousands separators and always two decimal places. */
+/**
+ * Away from focus: thousands separators and always two decimal places, rounded
+ * with `toCents` like the reconciliation figures, so a stored amount with more
+ * decimals reads the same here as in the results.
+ */
 function formatAmount(amount: number | undefined): string {
-  return amount === undefined ? "" : currencyAmountFormatter.format(amount);
+  return amount === undefined
+    ? ""
+    : currencyAmountFormatter.format(toCents(amount));
 }
 
 /** While focused: the plain number, for editing. */
 function plainAmount(amount: number | undefined): string {
-  return amount === undefined ? "" : amount.toString();
+  // In cents, so a stored amount with more decimals (from the API, or float
+  // dust) is still editable rather than refused as a third decimal digit.
+  return amount === undefined ? "" : toCents(amount).toString();
 }
 
 function amountOf(parsed: AmountText): number | undefined {
@@ -68,16 +70,6 @@ const STEP_DIRECTIONS: Partial<Record<string, 1 | -1>> = {
 function stepAmount(amount: number | undefined, direction: 1 | -1): number {
   // In whole cents, so repeated steps don't pick up float error.
   return (dollarsToWholeCents(amount ?? 0) + direction) / 100;
-}
-
-/** The input's text as it would read with the clipboard pasted in. */
-function textAfterPaste(e: ClipboardEvent<HTMLInputElement>): string {
-  const { selectionEnd, selectionStart, value } = e.currentTarget;
-  return (
-    value.slice(0, selectionStart ?? value.length) +
-    e.clipboardData.getData("text") +
-    value.slice(selectionEnd ?? value.length)
-  );
 }
 
 /**
@@ -108,16 +100,18 @@ export function CurrencyInput({
   // The text being edited, while the input has focus; undefined otherwise.
   const [draft, setDraft] = useState<string>();
   const [shownAmount, setShownAmount] = useState(amount);
-  const inputRef = useRef<HTMLInputElement>(null);
   // Swapping in the plain text on focus would drop the browser's selection,
   // so it is carried over once that text is on screen.
-  const focusSelection = useRef<Selection>(undefined);
+  const focusSelection = useRef<{
+    input: HTMLInputElement;
+    range: SelectionRange;
+  }>(undefined);
 
   useLayoutEffect(() => {
-    const selection = focusSelection.current;
-    if (selection === undefined) return;
+    const pending = focusSelection.current;
+    if (pending === undefined) return;
     focusSelection.current = undefined;
-    inputRef.current?.setSelectionRange(...selection);
+    pending.input.setSelectionRange(...pending.range);
   });
 
   // An amount that arrives from elsewhere while the input has focus, such as
@@ -146,7 +140,6 @@ export function CurrencyInput({
         {CURRENCY_INPUT_COPY.currencyDescription}
       </span>
       <Input
-        ref={inputRef}
         type="text"
         // iOS's decimal keypad has no minus key, so an amount that can be
         // negative gets the full keyboard instead.
@@ -162,12 +155,16 @@ export function CurrencyInput({
         placeholder={formatAmount(placeholderAmount) || undefined}
         value={draft ?? formatAmount(amount)}
         onFocus={(e) => {
-          const { selectionEnd, selectionStart, value } = e.currentTarget;
+          const input = e.currentTarget;
+          const { selectionEnd, selectionStart, value } = input;
           const plain = plainAmount(amount);
-          focusSelection.current = plainSelection(value, plain, [
-            selectionStart ?? value.length,
-            selectionEnd ?? value.length,
-          ]);
+          focusSelection.current = {
+            input,
+            range: plainSelection(value, plain, [
+              selectionStart ?? value.length,
+              selectionEnd ?? value.length,
+            ]),
+          };
           setDraft(plain);
           onFocus?.(e);
         }}
@@ -176,18 +173,31 @@ export function CurrencyInput({
           onBlur?.(e);
         }}
         onChange={(e) => {
-          const parsed = parseAmountText(e.target.value, { nonNegative });
-          if (parsed.kind !== "invalid")
-            enter(e.target.value, amountOf(parsed));
+          const input = e.target;
+          const parsed = parseAmountText(input.value, { nonNegative });
+          if (parsed.kind !== "invalid") {
+            enter(input.value, amountOf(parsed));
+            return;
+          }
+          // React puts the refused text back once this returns, which moves
+          // the caret to the end; put it back where the keystroke was.
+          const added = input.value.length - (draft ?? "").length;
+          const caret = Math.max(0, (input.selectionStart ?? 0) - added);
+          queueMicrotask(() => {
+            input.setSelectionRange(caret, caret);
+          });
         }}
         onPaste={(e) => {
           onPaste?.(e);
           if (e.defaultPrevented) return;
-          // A pasted amount with more than two decimal places is rounded to
-          // cents as it enters, rather than refused like a typed third digit.
-          const text = textAfterPaste(e);
-          if (parseAmountText(text, { nonNegative }).kind !== "invalid") return;
-          const parsed = parseAmountText(text, {
+          // A pasted amount with more than two decimal places replaces the
+          // field, rounded to cents, rather than being refused like a typed
+          // third digit. Any other paste is read like typing.
+          const pasted = e.clipboardData.getData("text");
+          if (parseAmountText(pasted, { nonNegative }).kind !== "invalid") {
+            return;
+          }
+          const parsed = parseAmountText(pasted, {
             nonNegative,
             roundToCents: true,
           });
@@ -204,6 +214,9 @@ export function CurrencyInput({
           if (direction === undefined || modified || e.defaultPrevented) return;
           e.preventDefault();
           const stepped = stepAmount(amount, direction);
+          // Stepping an empty amount that can't be negative down leaves it
+          // empty, rather than entering 0.
+          if (nonNegative && stepped < 0 && amount === undefined) return;
           const next = nonNegative ? Math.max(0, stepped) : stepped;
           enter(next.toString(), next);
         }}
