@@ -71,6 +71,14 @@ export interface BudgetLedgerSavingsGoal {
    * belong to this record (`ledgerEventDays`).
    */
   movedGoalId?: string;
+  /**
+   * On a goal moved to this ledger: the `transferId` of the transfer in that
+   * brought its funding. The record it leaves behind if it moves on keeps
+   * it, so each transfer in naming the goal belongs to the record that
+   * arrived with it, even when the goal comes back the same day
+   * (`ledgerEventDays`).
+   */
+  arrivalTransferId?: string;
 }
 
 /**

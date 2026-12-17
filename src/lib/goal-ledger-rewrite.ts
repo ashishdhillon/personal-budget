@@ -35,6 +35,7 @@ function overStoredGoal(
   const written = budgetLedgerSavingsGoalToFirebase(goal);
   const base: Record<string, unknown> = isRecord(stored) ? { ...stored } : {};
   const priorPurchases = isRecord(base["purchases"]) ? base["purchases"] : {};
+  delete base["arrivalTransferId"];
   delete base["closedAt"];
   delete base["closedPeriods"];
   delete base["deletedAt"];

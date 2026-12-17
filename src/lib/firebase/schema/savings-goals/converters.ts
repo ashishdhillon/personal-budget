@@ -34,6 +34,9 @@ export function budgetLedgerSavingsGoalToFirebase(
     ...(goal.movedGoalId !== undefined
       ? { movedGoalId: goal.movedGoalId }
       : {}),
+    ...(goal.arrivalTransferId !== undefined
+      ? { arrivalTransferId: goal.arrivalTransferId }
+      : {}),
     ...(goal.closedPeriods.length > 0
       ? {
           closedPeriods: Object.fromEntries(
@@ -80,6 +83,9 @@ export function firebaseToBudgetLedgerSavingsGoal(
     ...(parsed.deletedAt !== undefined ? { deletedAt: parsed.deletedAt } : {}),
     ...(parsed.movedGoalId !== undefined
       ? { movedGoalId: parsed.movedGoalId }
+      : {}),
+    ...(parsed.arrivalTransferId !== undefined
+      ? { arrivalTransferId: parsed.arrivalTransferId }
       : {}),
     closedPeriods: Object.values(parsed.closedPeriods ?? {}).sort((a, b) =>
       a.closedAt.localeCompare(b.closedAt),

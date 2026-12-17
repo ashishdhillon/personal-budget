@@ -49,6 +49,8 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z.object({
   // A deleted goal is kept, hidden, so its past funding still replays.
   deletedAt: calendarDaySchema.optional(),
   movedGoalId: z.string().optional(),
+  // The `transferId` of the transfer that brought the goal to this ledger.
+  arrivalTransferId: z.string().optional(),
   // Keyed by the calendar day each change took effect; see `goalSettingsOn`.
   priorSettings: z
     .record(calendarDaySchema, FirebaseSavingsGoalSettingsSchema)

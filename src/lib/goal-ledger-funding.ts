@@ -84,6 +84,30 @@ export function computeLedgerGoalFunding(
   const inflows: GoalInflow[] = [];
   let unassigned = 0;
 
+  // A goal that moves away and back on one day shares that day once, through
+  // whichever of its records here arrived first: the funding a later one
+  // brings already holds that share (`moveGoalWithFunding` replays through
+  // the move day). Move ids are push keys, so they sort in the order the
+  // moves were made, and a record that claims no arrival was here first.
+  const identity = (goal: BudgetLedgerSavingsGoal) =>
+    goal.movedGoalId ?? goal.id;
+  const isBackOn = (goal: BudgetLedgerSavingsGoal, date: CalendarDay) => {
+    const arrival = goal.arrivalTransferId;
+    return (
+      arrival !== undefined &&
+      goal.createdAt === date &&
+      goals.some(
+        (other) =>
+          other.id !== goal.id &&
+          identity(other) === identity(goal) &&
+          // It took part that day: open, or closing as it left.
+          (isGoalOpenOn(other, date) || other.closedAt === date) &&
+          (other.arrivalTransferId === undefined ||
+            other.arrivalTransferId < arrival),
+      )
+    );
+  };
+
   const reflow = (
     date: CalendarDay,
     cents: number,
@@ -92,9 +116,10 @@ export function computeLedgerGoalFunding(
     const recipients = goals
       .filter(
         (goal) =>
-          isGoalOpenOn(goal, date) ||
-          (closingToday.includes(goal.id) &&
-            (goal.createdAt === undefined || goal.createdAt <= date)),
+          !isBackOn(goal, date) &&
+          (isGoalOpenOn(goal, date) ||
+            (closingToday.includes(goal.id) &&
+              (goal.createdAt === undefined || goal.createdAt <= date))),
       )
       .map((goal) => {
         const settings = goalSettingsOn(goal, date);
