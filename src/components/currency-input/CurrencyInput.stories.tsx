@@ -7,7 +7,9 @@ import {
   type CurrencyInputProps,
 } from "@/components/currency-input/CurrencyInput";
 
-/** Keeps the typed amount, so a story behaves like a real form field. */
+// Keeps the typed amount, so a story behaves like a real form field. Storybook's
+// `useArgs` would do this, but its updates don't re-render under the Vitest
+// story runner, so the play function couldn't check the result.
 function StatefulCurrencyInput({
   amount: initialAmount,
   onAmountChange,

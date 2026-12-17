@@ -1,11 +1,15 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type ClipboardEvent, useId, useState } from "react";
 
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
-import { parseAmountText } from "@/components/currency-input/parse-amount-text";
+import {
+  type AmountText,
+  parseAmountText,
+} from "@/components/currency-input/parse-amount-text";
 import { Input, type InputProps } from "@/components/ui/input";
 import { currencyAmountFormatter } from "@/lib/formatters";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
 export interface CurrencyInputProps extends Omit<
@@ -30,8 +34,18 @@ export interface CurrencyInputProps extends Omit<
   placeholderAmount?: number;
 }
 
+/** Away from focus: thousands separators and always two decimal places. */
 function formatAmount(amount: number | undefined): string {
   return amount === undefined ? "" : currencyAmountFormatter.format(amount);
+}
+
+/** While focused: the plain number, for editing. */
+function plainAmount(amount: number | undefined): string {
+  return amount === undefined ? "" : amount.toString();
+}
+
+function amountOf(parsed: AmountText): number | undefined {
+  return parsed.kind === "amount" ? parsed.amount : undefined;
 }
 
 // The arrow keys step an amount by a cent, as a numeric input's `step="0.01"`
@@ -43,17 +57,29 @@ const STEP_DIRECTIONS: Partial<Record<string, 1 | -1>> = {
 
 function stepAmount(amount: number | undefined, direction: 1 | -1): number {
   // In whole cents, so repeated steps don't pick up float error.
-  return Math.round((amount ?? 0) * 100 + direction) / 100;
+  return (dollarsToWholeCents(amount ?? 0) + direction) / 100;
+}
+
+/** The input's text as it would read with the clipboard pasted in. */
+function textAfterPaste(e: ClipboardEvent<HTMLInputElement>): string {
+  const { selectionEnd, selectionStart, value } = e.currentTarget;
+  return (
+    value.slice(0, selectionStart ?? value.length) +
+    e.clipboardData.getData("text") +
+    value.slice(selectionEnd ?? value.length)
+  );
 }
 
 /**
  * A dollar-amount input with a fixed `$` at its left edge, so a typed amount
  * reads as money just like a formatted one. Away from focus it shows the
- * amount with thousands separators ("1,250.75"); while focused it shows the
- * plain number, so typing and the caret behave normally. Typed or pasted
- * commas are accepted, and the arrow keys step the amount by a cent. The `$`
- * is decoration only, never part of the value.
- * Screen readers hear the currency through a hidden description instead.
+ * amount with thousands separators and cents ("1,250.00"); while focused it
+ * shows the plain number, so typing and the caret behave normally. Typed or
+ * pasted commas are accepted. A third decimal digit can't be typed, and a
+ * pasted amount with more is rounded to cents, so the input always shows
+ * exactly what is saved. The arrow keys step the amount by a cent. The `$` is
+ * decoration only, never part of the value. Screen readers hear the currency
+ * through a hidden description instead.
  */
 export function CurrencyInput({
   amount,
@@ -64,12 +90,28 @@ export function CurrencyInput({
   onBlur,
   onFocus,
   onKeyDown,
+  onPaste,
   placeholderAmount,
   ...props
 }: CurrencyInputProps) {
   const currencyId = useId();
   // The text being edited, while the input has focus; undefined otherwise.
   const [draft, setDraft] = useState<string>();
+  const [shownAmount, setShownAmount] = useState(amount);
+
+  // An amount that arrives from elsewhere while the input has focus, such as
+  // one entered on another device, replaces the text being edited.
+  if (amount !== shownAmount) {
+    setShownAmount(amount);
+    if (draft !== undefined && amountOf(parseAmountText(draft)) !== amount) {
+      setDraft(plainAmount(amount));
+    }
+  }
+
+  function enter(text: string, next: number | undefined) {
+    setDraft(text);
+    if (next !== amount) onAmountChange(next);
+  }
 
   return (
     <div className="relative">
@@ -96,7 +138,7 @@ export function CurrencyInput({
         placeholder={formatAmount(placeholderAmount) || undefined}
         value={draft ?? formatAmount(amount)}
         onFocus={(e) => {
-          setDraft(amount === undefined ? "" : amount.toString());
+          setDraft(plainAmount(amount));
           onFocus?.(e);
         }}
         onBlur={(e) => {
@@ -104,22 +146,36 @@ export function CurrencyInput({
           onBlur?.(e);
         }}
         onChange={(e) => {
-          const text = e.target.value;
-          const parsed = parseAmountText(text, { nonNegative });
-          if (parsed.kind === "invalid") return;
-          setDraft(text);
-          const next = parsed.kind === "amount" ? parsed.amount : undefined;
-          if (next !== amount) onAmountChange(next);
+          const parsed = parseAmountText(e.target.value, { nonNegative });
+          if (parsed.kind !== "invalid")
+            enter(e.target.value, amountOf(parsed));
+        }}
+        onPaste={(e) => {
+          onPaste?.(e);
+          if (e.defaultPrevented) return;
+          // A pasted amount with more than two decimal places is rounded to
+          // cents as it enters, rather than refused like a typed third digit.
+          const text = textAfterPaste(e);
+          if (parseAmountText(text, { nonNegative }).kind !== "invalid") return;
+          const parsed = parseAmountText(text, {
+            nonNegative,
+            roundToCents: true,
+          });
+          if (parsed.kind !== "amount") return;
+          e.preventDefault();
+          enter(parsed.amount.toString(), parsed.amount);
         }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
           const direction = STEP_DIRECTIONS[e.key];
-          if (direction === undefined || e.defaultPrevented) return;
+          // With a modifier held the arrows keep their text-editing meaning,
+          // such as Shift+Up to select to the start.
+          const modified = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
+          if (direction === undefined || modified || e.defaultPrevented) return;
           e.preventDefault();
           const stepped = stepAmount(amount, direction);
           const next = nonNegative ? Math.max(0, stepped) : stepped;
-          setDraft(next.toString());
-          if (next !== amount) onAmountChange(next);
+          enter(next.toString(), next);
         }}
         {...props}
       />

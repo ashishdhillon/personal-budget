@@ -49,4 +49,15 @@ describe("parseAmountText", () => {
   it.each(["abc", "12a", "1.2.3", "5-", "--5", "1e3"])("rejects %j", (text) => {
     expect(parseAmountText(text)).toEqual({ kind: "invalid" });
   });
+
+  it("rejects a third decimal place", () => {
+    expect(parseAmountText("12.345")).toEqual({ kind: "invalid" });
+  });
+
+  it("rounds a third decimal place to cents when asked", () => {
+    expect(parseAmountText("1,250.755", { roundToCents: true })).toEqual({
+      amount: 1250.76,
+      kind: "amount",
+    });
+  });
 });

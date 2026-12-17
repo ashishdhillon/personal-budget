@@ -92,6 +92,49 @@ describe("CurrencyInput", () => {
     expect(onAmountChange).not.toHaveBeenCalled();
   });
 
+  it("shows cents on a whole amount when not focused", () => {
+    expect(renderInput({ amount: 1250 }).value).toBe("1,250.00");
+  });
+
+  it("refuses a third decimal digit", () => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ amount: 12.34, onAmountChange });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "12.345" } });
+    expect(onAmountChange).not.toHaveBeenCalled();
+  });
+
+  it("rounds a pasted amount with more than two decimals to cents", () => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ onAmountChange });
+    fireEvent.focus(input);
+    fireEvent.paste(input, {
+      clipboardData: { getData: () => "1,250.755" },
+    });
+    expect(onAmountChange).toHaveBeenCalledWith(1250.76);
+  });
+
+  it("shows the rounded amount after pasting extra decimals", () => {
+    const input = renderInput();
+    fireEvent.focus(input);
+    fireEvent.paste(input, {
+      clipboardData: { getData: () => "1,250.755" },
+    });
+    expect(input.value).toBe("1250.76");
+  });
+
+  it("shows an amount that changes elsewhere while focused", () => {
+    const props = {
+      "aria-label": "Amount",
+      onAmountChange: vi.fn(),
+    };
+    const { rerender } = render(<CurrencyInput {...props} amount={50} />);
+    const input = screen.getByLabelText<HTMLInputElement>("Amount");
+    fireEvent.focus(input);
+    rerender(<CurrencyInput {...props} amount={6200} />);
+    expect(input.value).toBe("6200");
+  });
+
   it("keeps a half-typed decimal point while focused", () => {
     const input = renderInput({ amount: 12 });
     fireEvent.focus(input);
@@ -105,6 +148,7 @@ describe("CurrencyInput", () => {
   ])("steps the amount by a cent with %s", (key, expected) => {
     const onAmountChange = vi.fn();
     const input = renderInput({ amount: 100, onAmountChange });
+    fireEvent.focus(input);
     fireEvent.keyDown(input, { key });
     expect(onAmountChange).toHaveBeenCalledWith(expected);
   });
@@ -112,8 +156,25 @@ describe("CurrencyInput", () => {
   it("steps an empty input up from zero", () => {
     const onAmountChange = vi.fn();
     const input = renderInput({ onAmountChange });
+    fireEvent.focus(input);
     fireEvent.keyDown(input, { key: "ArrowUp" });
     expect(onAmountChange).toHaveBeenCalledWith(0.01);
+  });
+
+  it("leaves a modified arrow key to text editing", () => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ amount: 100, onAmountChange });
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowUp", shiftKey: true });
+    expect(onAmountChange).not.toHaveBeenCalled();
+  });
+
+  it("shows a half-typed decimal point with cents once focus leaves", () => {
+    const input = renderInput({ amount: 12 });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "12." } });
+    fireEvent.blur(input);
+    expect(input.value).toBe("12.00");
   });
 
   it("refuses a minus sign when the amount can't be negative", () => {
@@ -127,6 +188,7 @@ describe("CurrencyInput", () => {
   it("stops the down arrow at zero when the amount can't be negative", () => {
     const onAmountChange = vi.fn();
     const input = renderInput({ amount: 0, nonNegative: true, onAmountChange });
+    fireEvent.focus(input);
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(onAmountChange).not.toHaveBeenCalled();
   });
