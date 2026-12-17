@@ -2,9 +2,9 @@
 
 import { useId } from "react";
 
+import { CurrencyInput } from "@/components/currency-input";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
@@ -60,9 +60,8 @@ export function ReconcileInvestmentInputsView({
               >
                 {holding.name}
               </Label>
-              <Input
+              <CurrencyInput
                 id={`${instanceId}-holding-${holding.id}`}
-                type="number"
                 step="0.01"
                 aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
                 aria-describedby={`${instanceId}-holding-${holding.id}-save`}
@@ -89,9 +88,8 @@ export function ReconcileInvestmentInputsView({
         <Label htmlFor={alreadyInvestedId} className="min-w-0 flex-1 text-sm">
           {COPY.alreadyInvestedLabel}
         </Label>
-        <Input
+        <CurrencyInput
           id={alreadyInvestedId}
-          type="number"
           min={0}
           step="0.01"
           aria-describedby={`${alreadyInvestedId}-save`}

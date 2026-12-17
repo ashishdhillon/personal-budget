@@ -2,16 +2,15 @@
 
 import { useId } from "react";
 
+import { CurrencyInput } from "@/components/currency-input";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { ReconcileFixedExpenseView } from "@/components/reconcile/ReconcileFixedExpenseView";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
-import { currencyFormatter } from "@/lib/formatters";
 import { hasFixedAmount } from "@/lib/reconciliation/fixed-expenses";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
@@ -80,9 +79,8 @@ export function ReconcileBalanceInputsView({
                   >
                     {account.name}
                   </Label>
-                  <Input
+                  <CurrencyInput
                     id={inputId}
-                    type="number"
                     step="0.01"
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                       account.name,
@@ -145,18 +143,15 @@ export function ReconcileBalanceInputsView({
                       {RECONCILE_BALANCE_INPUTS_COPY.estimatedMarker}
                     </InfoTooltip>
                   )}
-                  <Input
+                  <CurrencyInput
                     id={inputId}
-                    type="number"
                     step="0.01"
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,
                     )}
                     aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
-                    placeholder={currencyFormatter.format(
-                      expense.typicalAmount,
-                    )}
+                    placeholderAmount={expense.typicalAmount}
                     value={currentValue ?? ""}
                     onChange={(e) => {
                       const raw = e.target.value;

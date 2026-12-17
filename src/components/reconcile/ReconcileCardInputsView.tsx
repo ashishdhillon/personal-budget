@@ -2,9 +2,9 @@
 
 import { useId } from "react";
 
+import { CurrencyInput } from "@/components/currency-input";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
@@ -62,9 +62,8 @@ export function ReconcileCardInputsView({
                 >
                   {field.label}
                 </Label>
-                <Input
+                <CurrencyInput
                   id={`${instanceId}-${card.id}-${field.key}`}
-                  type="number"
                   step="0.01"
                   aria-label={field.ariaLabel(card.name)}
                   aria-describedby={`${instanceId}-${card.id}-${field.key}-save`}

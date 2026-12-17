@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { currencyFormatter, formatCurrency } from "@/lib/formatters";
+import {
+  currencyAmountFormatter,
+  currencyFormatter,
+  formatCurrency,
+} from "@/lib/formatters";
+
+describe("currencyAmountFormatter", () => {
+  it("formats an amount with cents and no currency symbol", () => {
+    expect(currencyAmountFormatter.format(1200.5)).toBe("1,200.50");
+  });
+});
 
 describe("currencyFormatter — shared USD formatter", () => {
   it("formats a whole dollar amount in en-US USD style", () => {

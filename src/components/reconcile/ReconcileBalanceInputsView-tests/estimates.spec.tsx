@@ -7,7 +7,6 @@ import {
   baseProps,
   makeExpense,
 } from "@/components/reconcile/ReconcileBalanceInputsView-tests/fixtures";
-import { currencyFormatter } from "@/lib/formatters";
 
 afterEach(cleanup);
 
@@ -23,7 +22,7 @@ describe("ReconcileBalanceInputsView — estimated bills", () => {
       screen.getByLabelText<HTMLInputElement>(
         RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
       ).placeholder,
-    ).toBe(currencyFormatter.format(85));
+    ).toBe("85.00");
   });
 
   it("marks a bill with no amount entered as estimated", () => {

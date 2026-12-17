@@ -56,10 +56,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The mark beside Checking: the input's last description, after its currency. */
+function checkingMarkElement(): HTMLElement | null {
+  const ids = (checkingInput().getAttribute("aria-describedby") ?? "").split(
+    " ",
+  );
+  return document.getElementById(ids[ids.length - 1] ?? "");
+}
+
 /** What the mark beside Checking says, read as the input's description. */
 function checkingMark(): string {
-  const id = checkingInput().getAttribute("aria-describedby") ?? "";
-  const mark = document.getElementById(id);
+  const mark = checkingMarkElement();
   return (
     mark?.querySelector("[aria-label]")?.getAttribute("aria-label") ??
     mark?.textContent ??
@@ -157,7 +164,6 @@ describe("ReconcilePage — the mark beside each input", () => {
     renderPage();
     await enterAndSave();
     // Its only text: the retry button beside it is named by aria-label.
-    const id = checkingInput().getAttribute("aria-describedby") ?? "";
-    expect(document.getElementById(id)?.textContent).toBe(COPY.failed);
+    expect(checkingMarkElement()?.textContent).toBe(COPY.failed);
   });
 });

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 
@@ -9,6 +10,23 @@ afterEach(cleanup);
 const holdings = [{ id: "h1", name: "Total market", targetPercent: 60 }];
 
 describe("ReconcileInvestmentInputsView", () => {
+  it("shows a $ beside the already-invested input", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        alreadyInvested={undefined}
+        holdingBalances={{}}
+        holdings={holdings}
+        onAlreadyInvestedChange={() => undefined}
+        onHoldingBalanceChange={() => undefined}
+      />,
+    );
+    expect(
+      screen.getByLabelText(
+        RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
+      ).parentElement?.textContent,
+    ).toContain(CURRENCY_INPUT_COPY.prefix);
+  });
+
   it("shows each holding's entered balance", () => {
     render(
       <ReconcileInvestmentInputsView

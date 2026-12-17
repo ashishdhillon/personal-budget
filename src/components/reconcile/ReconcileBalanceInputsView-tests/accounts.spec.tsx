@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import {
@@ -12,6 +13,22 @@ import {
 afterEach(cleanup);
 
 describe("ReconcileBalanceInputsView — each account renders with name and balance input", () => {
+  it("shows a $ beside the balance input", () => {
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        accounts={[makeAccount({ name: "Pursue Checking" })]}
+      />,
+    );
+    expect(
+      screen.getByLabelText(
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
+          "Pursue Checking",
+        ),
+      ).parentElement?.textContent,
+    ).toContain(CURRENCY_INPUT_COPY.prefix);
+  });
+
   it("renders the account name", () => {
     render(
       <ReconcileBalanceInputsView

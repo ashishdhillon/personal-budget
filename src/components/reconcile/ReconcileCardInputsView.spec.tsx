@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 
@@ -18,6 +19,14 @@ function renderView(onCardBalancesChange = vi.fn()) {
 }
 
 describe("ReconcileCardInputsView", () => {
+  it("shows a $ beside the balance input", () => {
+    renderView();
+    expect(
+      screen.getByLabelText(COPY.totalBalanceAriaLabel("Rewards Card"))
+        .parentElement?.textContent,
+    ).toContain(CURRENCY_INPUT_COPY.prefix);
+  });
+
   it("explains how the balances count", () => {
     renderView();
     expect(screen.getByText(COPY.hint)).toBeDefined();
