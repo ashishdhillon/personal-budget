@@ -1,11 +1,4 @@
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  runTransaction,
-  set,
-} from "firebase/database";
+import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 
 import { todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
@@ -13,6 +6,7 @@ import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
+  type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
   isGoalDeleted,
   isGoalOpen,
@@ -22,6 +16,7 @@ import {
   rewriteLedgerGoals,
   type StoredLedgerGoals,
 } from "@/lib/goal-ledger-rewrite";
+import { nextOpenPriority } from "@/lib/goal-move";
 
 function db() {
   return getDatabase(getClientApp());
@@ -45,22 +40,44 @@ export async function getSavingsGoals(
   );
 }
 
-/** Creates a goal that takes funding from today on (see `isGoalOpenOn`). */
+/**
+ * Creates a goal that takes funding from today on (see `isGoalOpenOn`), last
+ * among its ledger's open goals. Its priority is worked out from the goals
+ * stored, in the same transaction that adds it, never from a copy that may
+ * not have loaded yet.
+ */
 export async function createSavingsGoal(
   uid: string,
   ledgerId: string,
   data: Omit<
     BudgetLedgerSavingsGoal,
-    "closedPeriods" | "createdAt" | "id" | "ledgerId"
+    "closedPeriods" | "createdAt" | "id" | "ledgerId" | "priority"
   >,
 ): Promise<BudgetLedgerSavingsGoal> {
-  const newRef = push(savingsGoalsRef(uid, ledgerId));
-  if (!newRef.key) {
+  const goalsRef = savingsGoalsRef(uid, ledgerId);
+  const id = push(goalsRef).key;
+  if (!id) {
     throw new Error("Failed to generate savings goal key");
   }
-  const goal = { ...data, closedPeriods: [], createdAt: todayCalendarDay() };
-  await set(newRef, budgetLedgerSavingsGoalToFirebase(goal));
-  return { id: newRef.key, ledgerId, ...goal };
+  const created = { ...data, closedPeriods: [], createdAt: todayCalendarDay() };
+  let goal: BudgetLedgerSavingsGoal | undefined;
+  const result = await runTransaction(
+    goalsRef,
+    (current: Record<string, FirebaseBudgetLedgerSavingsGoal> | null) => {
+      // A null is an empty ledger, or nothing cached yet; if goals are
+      // stored, Firebase retries with them.
+      const stored = current ?? {};
+      goal = { ...created, id, ledgerId, priority: nextOpenPriority(stored) };
+      return { ...stored, [id]: budgetLedgerSavingsGoalToFirebase(goal) };
+    },
+    // Not applied locally: a first pass on an empty cache would briefly show
+    // the ledger with only the new goal.
+    { applyLocally: false },
+  );
+  if (!result.committed || goal === undefined) {
+    throw new Error("Failed to save savings goal");
+  }
+  return goal;
 }
 
 /**

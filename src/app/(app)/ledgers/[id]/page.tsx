@@ -27,10 +27,7 @@ import type {
   BudgetLedgerTransaction,
   NewBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import {
-  isGoalOpen,
-  type SavingsGoalKind,
-} from "@/lib/firebase/schema/savings-goals";
+import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 import { updateLedger } from "@/services/ledgers";
@@ -107,7 +104,6 @@ export default function LedgerDetailPage() {
     await createSavingsGoal(uid, id, {
       name,
       targetAmount,
-      priority: savingsGoals.filter(isGoalOpen).length + 1,
       kind,
       purchases: [],
     });

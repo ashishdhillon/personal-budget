@@ -64,6 +64,17 @@ function openGoals(
 }
 
 /**
+ * The priority that puts a new open goal after a ledger's open goals, as
+ * stored: one past the largest open priority number, even if earlier deletes
+ * left gaps, so it never shares a priority with one of them.
+ */
+export function nextOpenPriority(
+  goals: Record<string, FirebaseBudgetLedgerSavingsGoal>,
+): number {
+  return Math.max(0, ...openGoals(goals).map(([, g]) => g.priority)) + 1;
+}
+
+/**
  * Moves a goal to another ledger, with its new name and target. An open goal
  * goes after the new ledger's open goals, and the open goals it leaves behind
  * close up their priorities. A closed goal stays closed and keeps its
@@ -110,11 +121,6 @@ export function moveGoal(
         ] as const,
     );
   const toGoals = goals[move.toLedgerId] ?? {};
-  // After the lowest open priority, even if earlier deletes left gaps.
-  const lastPriority = Math.max(
-    0,
-    ...openGoals(toGoals).map(([, g]) => g.priority),
-  );
 
   return {
     ok: true,
@@ -137,7 +143,7 @@ export function moveGoal(
           createdAt: move.movedAt,
           name: move.name,
           targetAmount: move.targetAmount,
-          priority: isOpen ? lastPriority + 1 : goal.priority,
+          priority: isOpen ? nextOpenPriority(toGoals) : goal.priority,
         },
       },
     },

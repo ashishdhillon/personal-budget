@@ -15,14 +15,7 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  runTransaction,
-  set,
-} from "firebase/database";
+import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 
 import { todayCalendarDay } from "@/lib/calendar-day";
 import {
@@ -79,52 +72,105 @@ describe("getSavingsGoals", () => {
 });
 
 describe("createSavingsGoal", () => {
-  const newRef = { key: "goal-new", type: "new-ref" };
+  const input: Parameters<typeof createSavingsGoal>[2] = {
+    name: "Vacation",
+    targetAmount: 2000,
+    kind: "single",
+    purchases: [],
+  };
 
-  it("pushes to firebase and returns the new goal", async () => {
-    vi.mocked(push).mockReturnValue(newRef as never);
-    vi.mocked(set).mockResolvedValue(undefined);
-
-    const result = await createSavingsGoal("uid-1", "ledger-1", {
-      name: "Vacation",
-      targetAmount: 2000,
-      priority: 2,
-      kind: "single",
-      purchases: [],
+  /**
+   * Runs the transaction's update on each pass in turn, as Firebase does
+   * when the server turns a pass down, and commits the last one.
+   */
+  function storing(...passes: (Record<string, unknown> | null)[]) {
+    const written: unknown[] = [];
+    vi.mocked(push).mockReturnValue({ key: "goal-new" } as never);
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      for (const pass of passes) written.push(apply(pass));
+      return Promise.resolve({ committed: true } as never);
     });
+    return written;
+  }
 
-    expect(push).toHaveBeenCalledWith(mockRef);
-    expect(set).toHaveBeenCalled();
-    expect(result.id).toBe("goal-new");
-    expect(result.name).toBe("Vacation");
+  const stored = {
+    a: { name: "A", targetAmount: 100, priority: 1 },
+    b: { name: "B", targetAmount: 100, priority: 2 },
+    closed: {
+      name: "Closed",
+      targetAmount: 100,
+      priority: 3,
+      closedAt: "2026-01-05",
+    },
+    unreadable: { bogus: true },
+  };
+
+  it("returns the new goal", async () => {
+    storing(null);
+    const result = await createSavingsGoal("uid-1", "ledger-1", input);
+    expect([result.id, result.name]).toEqual(["goal-new", "Vacation"]);
   });
 
   it("starts the goal's funding today", async () => {
-    vi.mocked(push).mockReturnValue(newRef as never);
-    vi.mocked(set).mockResolvedValue(undefined);
-
-    const result = await createSavingsGoal("uid-1", "ledger-1", {
-      name: "Vacation",
-      targetAmount: 2000,
-      priority: 2,
-      kind: "single",
-      purchases: [],
-    });
-
+    storing(null);
+    const result = await createSavingsGoal("uid-1", "ledger-1", input);
     expect(result.createdAt).toBe(todayCalendarDay());
+  });
+
+  it("puts the goal after the open goals stored", async () => {
+    storing(stored);
+    const result = await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(result.priority).toBe(3);
+  });
+
+  it("puts the goal after goals that arrive only on a retry", async () => {
+    storing(null, stored);
+    const result = await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(result.priority).toBe(3);
+  });
+
+  it("stores the goal at that priority", async () => {
+    const written = storing(stored);
+    await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(written[0]).toMatchObject({ "goal-new": { priority: 3 } });
+  });
+
+  it("keeps the goals stored, even ones it can't read", async () => {
+    const written = storing(stored);
+    await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(written[0]).toMatchObject(stored);
+  });
+
+  it("makes the first goal of an empty ledger first", async () => {
+    storing(null);
+    const result = await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(result.priority).toBe(1);
+  });
+
+  it("waits for the server before showing the goal", async () => {
+    storing(null);
+    await createSavingsGoal("uid-1", "ledger-1", input);
+    expect(vi.mocked(runTransaction).mock.calls[0]?.[2]).toEqual({
+      applyLocally: false,
+    });
+  });
+
+  it("throws when the save is not committed", async () => {
+    vi.mocked(push).mockReturnValue({ key: "goal-new" } as never);
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      apply(stored);
+      return Promise.resolve({ committed: false } as never);
+    });
+    await expect(createSavingsGoal("uid-1", "ledger-1", input)).rejects.toThrow(
+      "Failed to save savings goal",
+    );
   });
 
   it("throws when the new ref has no key", async () => {
     vi.mocked(push).mockReturnValue({ key: null } as never);
-    await expect(
-      createSavingsGoal("uid-1", "ledger-1", {
-        name: "Vacation",
-        targetAmount: 2000,
-        priority: 2,
-        kind: "single",
-        purchases: [],
-      }),
-    ).rejects.toThrow("Failed to generate savings goal key");
+    await expect(createSavingsGoal("uid-1", "ledger-1", input)).rejects.toThrow(
+      "Failed to generate savings goal key",
+    );
   });
 });
 

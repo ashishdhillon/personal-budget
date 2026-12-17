@@ -4,6 +4,7 @@ import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savi
 import {
   type GoalMove,
   moveGoal,
+  nextOpenPriority,
   type StoredGoalsByLedger,
 } from "@/lib/goal-move";
 
@@ -55,6 +56,36 @@ function moved(goals = makeGoals(), move = MOVE): StoredGoalsByLedger {
   if (!result.ok) throw new Error(result.reason);
   return result.goals;
 }
+
+describe("nextOpenPriority", () => {
+  it("goes one past the open goals", () => {
+    const goals = {
+      a: makeStoredGoal({ priority: 1 }),
+      b: makeStoredGoal({ priority: 2 }),
+    };
+    expect(nextOpenPriority(goals)).toBe(3);
+  });
+
+  it("goes past the largest open priority when earlier deletes left gaps", () => {
+    const goals = {
+      a: makeStoredGoal({ priority: 1 }),
+      b: makeStoredGoal({ priority: 3 }),
+    };
+    expect(nextOpenPriority(goals)).toBe(4);
+  });
+
+  it("leaves closed goals out", () => {
+    const goals = {
+      a: makeStoredGoal({ priority: 1 }),
+      done: makeStoredGoal({ priority: 5, closedAt: "2026-02-01" }),
+    };
+    expect(nextOpenPriority(goals)).toBe(2);
+  });
+
+  it("makes the first goal of an empty ledger first", () => {
+    expect(nextOpenPriority({})).toBe(1);
+  });
+});
 
 describe("moveGoal", () => {
   it("removes the goal from its old ledger", () => {
