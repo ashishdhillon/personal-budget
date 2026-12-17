@@ -30,19 +30,34 @@ export function splitCardBalances({
   return { pending: owed - statement, statement };
 }
 
-/** Ids of the cards with either balance still to enter. */
+/**
+ * The card's total balance: as entered, or the statement balance when the total
+ * is blank. Mid-cycle there is only one balance to enter, so a blank total
+ * means nothing is pending beyond it.
+ */
+export function cardTotalBalance(
+  balances: CardBalances | undefined,
+): number | undefined {
+  return balances?.totalBalance ?? balances?.statementBalance;
+}
+
+/** The card's total is blank, so it counts as the entered statement balance. */
+export function isCardTotalAssumed(
+  balances: CardBalances | undefined,
+): boolean {
+  return (
+    balances?.totalBalance === undefined &&
+    balances?.statementBalance !== undefined
+  );
+}
+
+/** Ids of the cards whose statement balance is still to enter. */
 export function missingCardIds(
   cards: CreditCard[],
   cardBalances: Record<string, CardBalances | undefined>,
 ): string[] {
   return cards
-    .filter(({ id }) => {
-      const balances = cardBalances[id];
-      return (
-        balances?.statementBalance === undefined ||
-        balances.totalBalance === undefined
-      );
-    })
+    .filter(({ id }) => cardBalances[id]?.statementBalance === undefined)
     .map(({ id }) => id);
 }
 
@@ -58,7 +73,7 @@ export function cardExpenses(
   return cards.flatMap(({ id, name }) => {
     const { pending, statement } = splitCardBalances({
       statementBalance: cardBalances[id]?.statementBalance ?? 0,
-      totalBalance: cardBalances[id]?.totalBalance ?? 0,
+      totalBalance: cardTotalBalance(cardBalances[id]) ?? 0,
     });
     // ":" never appears in a stored expense's id, so these can't clash.
     return [

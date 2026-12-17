@@ -41,3 +41,20 @@ export const PartlyPaid: Story = {
     },
   },
 };
+
+export const StatementOnly: Story = {
+  args: {
+    ...Blank.args,
+    cardBalances: {
+      store: { statementBalance: 80 },
+      rewards: { statementBalance: 500 },
+    },
+  },
+};
+
+export const WithPastMonth: Story = {
+  args: {
+    ...Entered.args,
+    pastStatementBalances: { rewards: 462.35, store: 75 },
+  },
+};

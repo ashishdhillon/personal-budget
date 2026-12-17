@@ -42,6 +42,44 @@ describe("ReconcileClosedInputsView", () => {
     );
   });
 
+  it("marks a blank total the month counted as the statement", () => {
+    expect(
+      listText(
+        makeClosedMonth({
+          cards: [{ id: "c1", name: "Rewards Card", statementBalance: 480 }],
+        }),
+        COPY.cardsHeading,
+      ),
+    ).toContain(COPY.estimatedMarker);
+  });
+
+  it("does not mark an entered total", () => {
+    expect(listText(makeClosedMonth(), COPY.cardsHeading)).not.toContain(
+      COPY.estimatedMarker,
+    );
+  });
+
+  it("shows the counted total of a blank one", () => {
+    expect(
+      listText(
+        makeClosedMonth({
+          cards: [{ id: "c1", name: "Rewards Card", statementBalance: 480 }],
+        }),
+        COPY.cardsHeading,
+      ),
+    ).toContain(`${COPY.totalBalanceLabel} $480.00`);
+  });
+
+  it("leaves a blank total unentered when the month listed it missing", () => {
+    const closed = makeClosedMonth({
+      cards: [{ id: "c1", name: "Rewards Card", statementBalance: 480 }],
+    });
+    closed.outcome.missingCardIds = ["c1"];
+    expect(listText(closed, COPY.cardsHeading)).toContain(
+      `${COPY.totalBalanceLabel} ${COPY.notEntered}`,
+    );
+  });
+
   it("shows what was already invested", () => {
     expect(listText(makeClosedMonth(), COPY.holdingsHeading)).toContain(
       `${COPY.alreadyInvestedLabel}$130.00`,

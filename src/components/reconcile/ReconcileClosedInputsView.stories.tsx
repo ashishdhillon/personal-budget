@@ -34,3 +34,11 @@ export const NotAllEntered: Story = {
     }),
   },
 };
+
+export const StatementOnly: Story = {
+  args: {
+    closed: makeClosedMonth({
+      cards: [{ id: "card-a", name: "Rewards Card", statementBalance: 480 }],
+    }),
+  },
+};

@@ -2,8 +2,15 @@
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
-import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
+import type {
+  ClosedMonth,
+  ClosedMonthCardRow,
+} from "@/lib/firebase/schema/closed-months";
 import { currencyFormatter } from "@/lib/formatters";
+import {
+  cardTotalBalance,
+  isCardTotalAssumed,
+} from "@/lib/reconciliation/card-expenses";
 
 export interface ReconcileClosedInputsViewProps {
   closed: ClosedMonth;
@@ -15,6 +22,17 @@ function amountText(amount: number | undefined): string {
     : currencyFormatter.format(amount);
 }
 
+/**
+ * The month counted the card's blank total as its statement balance. A month
+ * that listed the card as missing counted nothing for it, as did any month
+ * closed before a blank total counted.
+ */
+function isAssumedAtClose(card: ClosedMonthCardRow, closed: ClosedMonth) {
+  return (
+    isCardTotalAssumed(card) && !closed.outcome.missingCardIds.includes(card.id)
+  );
+}
+
 const ROW = "flex items-center gap-3 text-sm";
 const NAME = "min-w-0 flex-1 break-words";
 const AMOUNT = "tabular-nums";
@@ -23,7 +41,8 @@ const HEADING = "mb-3 text-sm font-semibold";
 /**
  * A closed month's inputs, as text: each row with the name and value it had
  * when the month closed. A bill never entered shows the expected amount the
- * month counted, marked "est.".
+ * month counted, marked "est.", as does a card total left blank, which counted
+ * as the statement balance.
  */
 export function ReconcileClosedInputsView({
   closed,
@@ -77,8 +96,21 @@ export function ReconcileClosedInputsView({
                   {COPY.statementBalanceLabel}{" "}
                   {amountText(card.statementBalance)}
                 </span>
+                {isAssumedAtClose(card, closed) && (
+                  <InfoTooltip
+                    className="text-xs text-muted-foreground"
+                    label={COPY.assumedTotalHint}
+                  >
+                    {COPY.estimatedMarker}
+                  </InfoTooltip>
+                )}
                 <span className={AMOUNT}>
-                  {COPY.totalBalanceLabel} {amountText(card.totalBalance)}
+                  {COPY.totalBalanceLabel}{" "}
+                  {amountText(
+                    isAssumedAtClose(card, closed)
+                      ? cardTotalBalance(card)
+                      : card.totalBalance,
+                  )}
                 </span>
               </li>
             ))}

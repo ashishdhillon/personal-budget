@@ -31,6 +31,15 @@ vi.mock("@/hooks/use-reconciliation", () => ({
     mockUseReconciliation(...args),
 }));
 
+// Last month's hints read the store too; kept out so each call here is the
+// shown month's.
+vi.mock("@/hooks/use-past-month-values", () => ({
+  usePastMonthValues: () => ({
+    isLoading: false,
+    values: { expenseAmounts: {}, statementBalances: {} },
+  }),
+}));
+
 vi.mock("@/hooks/use-stored-reconciliation", () => ({
   useStoredReconciliation: (...args: unknown[]): unknown =>
     mockUseStoredReconciliation(...args),

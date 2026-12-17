@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   cardExpenses,
+  cardTotalBalance,
+  isCardTotalAssumed,
   missingCardIds,
   splitCardBalances,
 } from "@/lib/reconciliation/card-expenses";
@@ -31,7 +33,7 @@ describe("missingCardIds", () => {
 
   it.each([
     ["neither balance", undefined, ["rewards"]],
-    ["only the statement", { statementBalance: 5 }, ["rewards"]],
+    ["only the statement", { statementBalance: 5 }, []],
     ["only the total", { totalBalance: 5 }, ["rewards"]],
     ["both balances, even zero", { statementBalance: 0, totalBalance: 0 }, []],
   ])("with %s entered", (_name, balances, expected) => {
@@ -39,7 +41,39 @@ describe("missingCardIds", () => {
   });
 });
 
+describe("cardTotalBalance", () => {
+  it.each([
+    ["an entered total", { statementBalance: 500, totalBalance: 120 }, 120],
+    ["a blank total, as the statement", { statementBalance: 500 }, 500],
+    ["neither balance, as blank", {}, undefined],
+  ])("reads %s", (_name, balances, expected) => {
+    expect(cardTotalBalance(balances)).toBe(expected);
+  });
+});
+
+describe("isCardTotalAssumed", () => {
+  it.each([
+    ["a blank total after a statement", { statementBalance: 500 }, true],
+    ["an entered total", { statementBalance: 500, totalBalance: 0 }, false],
+    ["neither balance", {}, false],
+  ])("is %s", (_name, balances, expected) => {
+    expect(isCardTotalAssumed(balances)).toBe(expected);
+  });
+});
+
 describe("cardExpenses", () => {
+  it("counts a blank total as the statement, so nothing is pending", () => {
+    const expenses = cardExpenses([{ id: "rewards", name: "Rewards Card" }], {
+      rewards: { statementBalance: 500 },
+    });
+    expect(
+      expenses.map(({ type, typicalAmount }) => [type, typicalAmount]),
+    ).toEqual([
+      [ReconciliationExpenseType.StatementBalance, 500],
+      [ReconciliationExpenseType.RunningBalance, 0],
+    ]);
+  });
+
   it("counts the statement as Short-term and the rest as Reserve", () => {
     const expenses = cardExpenses([{ id: "rewards", name: "Rewards Card" }], {
       rewards: { statementBalance: 500, totalBalance: 700 },

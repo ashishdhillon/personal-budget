@@ -73,10 +73,20 @@ describe("calculateReconciliation — credit cards", () => {
     });
   });
 
-  it("gives no result while a card balance is missing", () => {
+  it("needs only the statement balance, counting a blank total as it", () => {
     const outcome = calculateReconciliation(
       makeInputs({
         cardBalances: { rewards: { statementBalance: 500 } },
+        cards,
+      }),
+    );
+    expect(outcome.missingCardIds).toEqual([]);
+  });
+
+  it("gives no result while a card balance is missing", () => {
+    const outcome = calculateReconciliation(
+      makeInputs({
+        cardBalances: { rewards: { totalBalance: 500 } },
         cards,
       }),
     );
@@ -86,7 +96,7 @@ describe("calculateReconciliation — credit cards", () => {
   it("reports the card with a balance missing", () => {
     const outcome = calculateReconciliation(
       makeInputs({
-        cardBalances: { rewards: { statementBalance: 500 } },
+        cardBalances: { rewards: { totalBalance: 500 } },
         cards,
       }),
     );

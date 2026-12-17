@@ -7,6 +7,7 @@ import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
+import { usePastMonthValues } from "@/hooks/use-past-month-values";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
@@ -40,6 +41,7 @@ export default function ReconcilePage() {
     [shown],
   );
   const reconciliation = useReconciliation(uid, month, entries);
+  const pastMonth = usePastMonthValues(uid, month);
   const { expenses } = reconciliation;
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
   const hasClosed = inputs.closed !== undefined || inputs.closedUnreadable;
@@ -81,7 +83,12 @@ export default function ReconcilePage() {
         hasNoLedgers={reconciliation.hasNoLedgers}
         holdingBalances={shown.holdingBalances}
         holdings={reconciliation.holdings}
-        isLoading={reconciliation.isLoading || !inputs.isLoaded || isClosing}
+        isLoading={
+          reconciliation.isLoading ||
+          !inputs.isLoaded ||
+          isClosing ||
+          pastMonth.isLoading
+        }
         isMonthOver={isMonthOver}
         latestMonth={latestReconciliationMonth()}
         month={month}
@@ -106,6 +113,7 @@ export default function ReconcilePage() {
           setExpenseDialogOpen(true);
         }}
         outcome={reconciliation.outcome}
+        pastMonth={pastMonth.values}
         posture={reconciliation.posture}
         refreshFailed={reconciliation.cardsRefreshFailed}
         saveStatus={{
