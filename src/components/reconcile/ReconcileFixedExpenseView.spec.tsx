@@ -32,7 +32,7 @@ describe("ReconcileFixedExpenseView", () => {
 
   it("has no input", () => {
     renderExpense();
-    expect(screen.queryByRole("spinbutton")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("opens the expense", () => {

@@ -273,7 +273,7 @@ describe("ReconcileView", () => {
 
     it("offers no inputs", () => {
       renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
-      expect(screen.queryByRole("spinbutton")).toBeNull();
+      expect(screen.queryByRole("textbox")).toBeNull();
     });
 
     it("offers no new expense, which would change only today's setup", () => {

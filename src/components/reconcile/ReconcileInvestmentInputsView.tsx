@@ -14,10 +14,6 @@ import {
   type InputFieldKey,
 } from "@/lib/reconciliation/input-fields";
 
-function parseAmount(raw: string): number | undefined {
-  return raw === "" ? undefined : Number(raw);
-}
-
 export interface ReconcileInvestmentInputsViewProps {
   alreadyInvested: number | undefined;
   /** How each field's latest edit is saving, by field key. */
@@ -62,16 +58,12 @@ export function ReconcileInvestmentInputsView({
               </Label>
               <CurrencyInput
                 id={`${instanceId}-holding-${holding.id}`}
-                step="0.01"
                 aria-label={COPY.holdingBalanceAriaLabel(holding.name)}
                 aria-describedby={`${instanceId}-holding-${holding.id}-save`}
                 className="w-36 text-right"
-                value={holdingBalances[holding.id] ?? ""}
-                onChange={(e) => {
-                  onHoldingBalanceChange(
-                    holding.id,
-                    parseAmount(e.target.value),
-                  );
+                amount={holdingBalances[holding.id]}
+                onAmountChange={(amount) => {
+                  onHoldingBalanceChange(holding.id, amount);
                 }}
               />
               <ReconcileFieldSaveView
@@ -90,17 +82,11 @@ export function ReconcileInvestmentInputsView({
         </Label>
         <CurrencyInput
           id={alreadyInvestedId}
-          min={0}
-          step="0.01"
           aria-describedby={`${alreadyInvestedId}-save`}
           className="w-36 text-right"
-          value={alreadyInvested ?? ""}
-          onChange={(e) => {
-            const amount = parseAmount(e.target.value);
-            if (amount === undefined || amount >= 0) {
-              onAlreadyInvestedChange(amount);
-            }
-          }}
+          nonNegative
+          amount={alreadyInvested}
+          onAmountChange={onAlreadyInvestedChange}
         />
         <ReconcileFieldSaveView
           id={`${alreadyInvestedId}-save`}

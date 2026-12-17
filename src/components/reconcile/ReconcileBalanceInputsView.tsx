@@ -81,19 +81,14 @@ export function ReconcileBalanceInputsView({
                   </Label>
                   <CurrencyInput
                     id={inputId}
-                    step="0.01"
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                       account.name,
                     )}
                     aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
-                    value={currentValue ?? ""}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      onAccountBalanceChange(
-                        account.id,
-                        raw === "" ? undefined : Number(raw),
-                      );
+                    amount={currentValue}
+                    onAmountChange={(amount) => {
+                      onAccountBalanceChange(account.id, amount);
                     }}
                   />
                   <ReconcileFieldSaveView
@@ -145,20 +140,15 @@ export function ReconcileBalanceInputsView({
                   )}
                   <CurrencyInput
                     id={inputId}
-                    step="0.01"
                     aria-label={RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel(
                       expense.name,
                     )}
                     aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
                     placeholderAmount={expense.typicalAmount}
-                    value={currentValue ?? ""}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      onExpenseAmountChange(
-                        expense.id,
-                        raw === "" ? undefined : Number(raw),
-                      );
+                    amount={currentValue}
+                    onAmountChange={(amount) => {
+                      onExpenseAmountChange(expense.id, amount);
                     }}
                   />
                   <ReconcileFieldSaveView

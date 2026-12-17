@@ -46,7 +46,7 @@ describe("ReconcileBalanceInputsView — each expense renders with name and amou
         expenseAmounts={{ "exp-1": 350 }}
       />,
     );
-    expect(screen.getByDisplayValue("350")).toBeDefined();
+    expect(screen.getByDisplayValue("350.00")).toBeDefined();
   });
 });
 
@@ -67,7 +67,7 @@ describe("ReconcileBalanceInputsView — fixed expenses", () => {
     );
     expect(
       screen
-        .getAllByRole("spinbutton")
+        .getAllByRole("textbox")
         .map((input) => input.getAttribute("aria-label")),
     ).toEqual([
       RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
@@ -135,7 +135,7 @@ describe("ReconcileBalanceInputsView — expenses that aren't set aside", () => 
     );
     expect(
       screen
-        .getAllByRole("spinbutton")
+        .getAllByRole("textbox")
         .map((input) => input.getAttribute("aria-label")),
     ).toEqual([
       RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),

@@ -88,7 +88,7 @@ describe("ReconcilePage — a save that fails", () => {
     renderPage();
     enterAndSave();
     await screen.findByText(failedText);
-    expect(checkingInput().value).toBe("5200");
+    expect(checkingInput().value).toBe("5,200.00");
   });
 
   it("sends the month's failed value again on retry", async () => {

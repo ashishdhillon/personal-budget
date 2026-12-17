@@ -64,16 +64,14 @@ export function ReconcileCardInputsView({
                 </Label>
                 <CurrencyInput
                   id={`${instanceId}-${card.id}-${field.key}`}
-                  step="0.01"
                   aria-label={field.ariaLabel(card.name)}
                   aria-describedby={`${instanceId}-${card.id}-${field.key}-save`}
                   className="w-36 text-right"
-                  value={cardBalances[card.id]?.[field.key] ?? ""}
-                  onChange={(e) => {
-                    const raw = e.target.value;
+                  amount={cardBalances[card.id]?.[field.key]}
+                  onAmountChange={(amount) => {
                     onCardBalancesChange(card.id, {
                       ...cardBalances[card.id],
-                      [field.key]: raw === "" ? undefined : Number(raw),
+                      [field.key]: amount,
                     });
                   }}
                 />

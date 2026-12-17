@@ -149,7 +149,7 @@ describe("ReconcilePage — saving as values are entered", () => {
     renderPage();
     enterChecking("5200");
     fireEvent.blur(checkingInput());
-    expect(checkingInput().value).toBe("5200");
+    expect(checkingInput().value).toBe("5,200.00");
   });
 
   it("says it is saving", () => {

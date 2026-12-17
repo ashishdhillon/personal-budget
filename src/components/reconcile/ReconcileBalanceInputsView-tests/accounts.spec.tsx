@@ -63,7 +63,7 @@ describe("ReconcileBalanceInputsView — each account renders with name and bala
         accountBalances={{ "acc-1": 4200 }}
       />,
     );
-    expect(screen.getByDisplayValue("4200")).toBeDefined();
+    expect(screen.getByDisplayValue("4,200.00")).toBeDefined();
   });
 });
 
@@ -140,6 +140,7 @@ describe("ReconcileBalanceInputsView — stepping an amount", () => {
       RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
     ],
   ])("changes the %s by a cent", (_name, label) => {
+    const onChange = vi.fn();
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
@@ -147,8 +148,11 @@ describe("ReconcileBalanceInputsView — stepping an amount", () => {
         accounts={[makeAccount()]}
         expenseAmounts={{ "expense-1": 120 }}
         expenses={[makeExpense()]}
+        onAccountBalanceChange={onChange}
+        onExpenseAmountChange={onChange}
       />,
     );
-    expect(screen.getByLabelText<HTMLInputElement>(label).step).toBe("0.01");
+    fireEvent.keyDown(screen.getByLabelText(label), { key: "ArrowUp" });
+    expect(onChange.mock.lastCall?.at(-1)).toBe(120.01);
   });
 });

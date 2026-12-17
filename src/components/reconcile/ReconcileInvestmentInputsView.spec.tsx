@@ -42,7 +42,7 @@ describe("ReconcileInvestmentInputsView", () => {
         "Total market",
       ),
     );
-    expect(input.value).toBe("1234");
+    expect(input.value).toBe("1,234.00");
   });
 
   it("reports a changed holding balance", () => {
@@ -134,15 +134,17 @@ describe("ReconcileInvestmentInputsView", () => {
       RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.alreadyInvestedLabel,
     ],
   ])("steps %s by a cent", (_name, label) => {
+    const onChange = vi.fn();
     render(
       <ReconcileInvestmentInputsView
         alreadyInvested={50}
         holdingBalances={{ h1: 50 }}
         holdings={holdings}
-        onAlreadyInvestedChange={() => undefined}
-        onHoldingBalanceChange={() => undefined}
+        onAlreadyInvestedChange={onChange}
+        onHoldingBalanceChange={onChange}
       />,
     );
-    expect(screen.getByLabelText<HTMLInputElement>(label).step).toBe("0.01");
+    fireEvent.keyDown(screen.getByLabelText(label), { key: "ArrowUp" });
+    expect(onChange.mock.lastCall?.at(-1)).toBe(50.01);
   });
 });
