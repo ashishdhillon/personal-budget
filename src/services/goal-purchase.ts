@@ -1,13 +1,6 @@
-import {
-  get,
-  getDatabase,
-  push,
-  ref,
-  runTransaction,
-  update,
-} from "firebase/database";
+import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 
-import type { CalendarDay } from "@/lib/calendar-day";
+import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
@@ -16,12 +9,17 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { closeGoalAmong, purchaseClosingDay } from "@/lib/goal-closing";
+import {
+  type ClosedGoalPurchaseDelete,
+  deleteTransactionCancellingPurchase,
+} from "@/lib/transaction-delete";
 import { changeLedgerGoals } from "@/services/savings-goals";
 import {
   createTransaction,
   deleteTransaction,
   updateTransaction,
 } from "@/services/transactions";
+import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 export interface PurchaseGoalInput {
   amount: number;
@@ -190,22 +188,31 @@ export async function updateTransactionAndGoalPurchase(
 
 /**
  * Deletes a ledger transaction together with any goal purchase linked to it,
- * in one atomic write.
+ * in one atomic write. A closed goal whose purchase it is is reopened, kept
+ * closed or deleted with it, as `closedGoal` says
+ * (`deleteTransactionCancellingPurchase`).
  */
 export async function deleteTransactionAndGoalPurchase(
   uid: string,
   ledgerId: string,
   transactionId: string,
+  closedGoal?: ClosedGoalPurchaseDelete,
 ): Promise<void> {
   const linked = await linkedPurchases(uid, ledgerId, transactionId);
-  // The transaction path mirrors `transactionRef` in ./transactions.
-  await update(ref(db(), `users/${uid}`), {
-    [`budgetLedgerTransactions/${ledgerId}/${transactionId}`]: null,
-    ...Object.fromEntries(
-      linked.map(({ goalId, purchaseId }) => [
-        `budgetLedgerSavingsGoals/${ledgerId}/${goalId}/purchases/${purchaseId}`,
-        null,
-      ]),
-    ),
-  });
+  if (linked.length === 0) {
+    await deleteTransaction(uid, ledgerId, transactionId);
+    return;
+  }
+  const deletedOn = todayCalendarDay();
+  const result = await runUserDataTransaction(uid, (current) =>
+    deleteTransactionCancellingPurchase(current, {
+      ledgerId,
+      transactionId,
+      deletedOn,
+      closedGoal,
+    }),
+  );
+  if (!result.committed) {
+    throw new Error("Failed to delete transaction");
+  }
 }

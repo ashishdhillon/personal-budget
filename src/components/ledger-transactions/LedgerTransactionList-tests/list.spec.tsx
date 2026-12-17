@@ -341,7 +341,7 @@ describe("LedgerTransactionListView", () => {
         screen.getByText(LEDGER_TRANSACTION_LIST_COPY.deleteConfirmButton),
       );
 
-      expect(onDeleteTransaction).toHaveBeenCalledWith("tx-abc");
+      expect(onDeleteTransaction).toHaveBeenCalledWith("tx-abc", undefined);
     });
 
     it("does not call onDeleteTransaction when the dialog is cancelled", () => {

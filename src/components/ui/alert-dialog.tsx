@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const AlertDialogRoot = AlertDialogPrimitive.Root;
@@ -64,10 +65,8 @@ function AlertDialogClose({
 }: AlertDialogPrimitive.Close.Props) {
   return (
     <AlertDialogPrimitive.Close
-      className={cn(
-        "inline-flex items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted",
-        className,
-      )}
+      // Styled as an outline button so it matches the dialog's action buttons.
+      className={cn(buttonVariants({ variant: "outline" }), className)}
       {...props}
     />
   );

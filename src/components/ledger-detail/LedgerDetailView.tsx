@@ -20,6 +20,7 @@ import {
 import { currencyFormatter } from "@/lib/formatters";
 import { cashCapChanges } from "@/lib/ledgers/cash-cap";
 import { hasInvestmentSplit } from "@/lib/ledgers/investment-split";
+import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 import type { Ledger, UpdateLedgerInput } from "@/lib/types";
 
 export interface LedgerDetailViewProps {
@@ -34,7 +35,10 @@ export interface LedgerDetailViewProps {
   onAddExpense: () => void;
   onAddDeposit: () => void;
   onAddGoal: () => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (
+    id: string,
+    closedGoal?: ClosedGoalPurchaseDelete,
+  ) => void;
   onEditTransaction: (tx: BudgetLedgerTransaction) => void;
   onDeleteGoal: (id: string) => void;
   onEditGoal: (
@@ -203,6 +207,11 @@ export function LedgerDetailView({
                     )
                   : undefined
               }
+              closedGoalKinds={Object.fromEntries(
+                savingsGoals
+                  .filter((goal) => !isGoalOpen(goal))
+                  .map((goal) => [goal.id, goal.kind]),
+              )}
               cashCapChanges={
                 ledger === undefined ? undefined : cashCapChanges(ledger)
               }

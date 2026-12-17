@@ -58,6 +58,6 @@ describe("DeleteTransactionDialog", () => {
     fireEvent.click(
       screen.getByRole("button", { name: COPY.deleteConfirmButton }),
     );
-    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith();
   });
 });

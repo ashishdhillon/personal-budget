@@ -156,3 +156,42 @@ describe("LedgerTransactionListView — a moved goal's funding transfer", () => 
     ).toEqual([]);
   });
 });
+
+describe("LedgerTransactionListView — a completed goal's purchase", () => {
+  function renderCompleted(onDeleteTransaction = vi.fn()) {
+    render(
+      <LedgerTransactionListView
+        ledgerName="Travel"
+        transactions={[makeExpense("tx-air", "Airfare", "vacation")]}
+        goalNames={{ vacation: "Vacation" }}
+        closedGoalKinds={{ vacation: "multi" }}
+        isLoading={false}
+        onAddExpense={vi.fn()}
+        onDeleteTransaction={onDeleteTransaction}
+      />,
+    );
+    return onDeleteTransaction;
+  }
+
+  it("asks what becomes of the goal", () => {
+    renderCompleted();
+    openDelete("Airfare");
+    expect(
+      screen.getByText(
+        COPY.deleteClosedMultiGoalPurchaseDescription("Vacation"),
+      ),
+    ).toBeDefined();
+  });
+
+  it("deletes the expense with the choice made", () => {
+    const onDeleteTransaction = renderCompleted();
+    openDelete("Airfare");
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteReopenGoalButton }),
+    );
+    expect(onDeleteTransaction).toHaveBeenCalledExactlyOnceWith(
+      "tx-air",
+      "reopen",
+    );
+  });
+});

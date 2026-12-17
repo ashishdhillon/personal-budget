@@ -148,7 +148,9 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         referenceDate={referenceDate}
         siblingGoals={siblings}
         onClose={() => closeGoal(uid, goal)}
-        onDeletePurchase={deleteTransaction}
+        onDeletePurchase={async (transactionId) => {
+          await deleteTransaction({ transactionId });
+        }}
         onEditGoal={(_id, data) => handleEditGoal(data)}
         onEditPurchase={(id, data) => updateTransaction({ id, data })}
         onKindChange={(kind) => setGoalKind(uid, goal, kind)}

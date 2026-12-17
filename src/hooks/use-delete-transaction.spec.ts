@@ -35,10 +35,40 @@ describe("useDeleteTransaction", () => {
       { wrapper: makeWrapper() },
     );
 
-    result.current.mutate("tx-xyz");
+    result.current.mutate({ transactionId: "tx-xyz" });
 
     await waitFor(() => {
-      expect(spy).toHaveBeenCalledWith("uid-123", "ledger-abc", "tx-xyz");
+      expect(spy).toHaveBeenCalledWith(
+        "uid-123",
+        "ledger-abc",
+        "tx-xyz",
+        undefined,
+      );
+    });
+  });
+
+  it("passes on what becomes of a closed goal", async () => {
+    const spy = vi
+      .spyOn(goalPurchaseService, "deleteTransactionAndGoalPurchase")
+      .mockResolvedValue(undefined);
+
+    const { result } = renderHook(
+      () => useDeleteTransaction("uid-123", "ledger-abc"),
+      { wrapper: makeWrapper() },
+    );
+
+    result.current.mutate({
+      transactionId: "tx-xyz",
+      closedGoal: "delete-goal",
+    });
+
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith(
+        "uid-123",
+        "ledger-abc",
+        "tx-xyz",
+        "delete-goal",
+      );
     });
   });
 
@@ -53,7 +83,7 @@ describe("useDeleteTransaction", () => {
       { wrapper: makeWrapper() },
     );
 
-    result.current.mutate("tx-xyz");
+    result.current.mutate({ transactionId: "tx-xyz" });
 
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
@@ -72,7 +102,7 @@ describe("useDeleteTransaction", () => {
       () => useDeleteTransaction("uid-123", "ledger-abc"),
       { wrapper: makeWrapper(queryClient) },
     );
-    await result.current.mutateAsync("tx-xyz");
+    await result.current.mutateAsync({ transactionId: "tx-xyz" });
 
     expect(
       queryClient.getQueryState(ledgersQueryKey("uid-123"))?.isInvalidated,
@@ -90,7 +120,7 @@ describe("useDeleteTransaction", () => {
       { wrapper: makeWrapper() },
     );
 
-    result.current.mutate("tx-xyz");
+    result.current.mutate({ transactionId: "tx-xyz" });
 
     await waitFor(() => {
       expect(result.current.isError).toBe(true);
@@ -108,7 +138,7 @@ describe("useDeleteTransaction", () => {
       wrapper: makeWrapper(),
     });
 
-    result.current.mutate("tx-xyz");
+    result.current.mutate({ transactionId: "tx-xyz" });
 
     await waitFor(() => {
       expect(result.current.isError).toBe(true);

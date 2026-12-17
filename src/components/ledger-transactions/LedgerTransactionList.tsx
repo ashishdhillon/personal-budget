@@ -15,8 +15,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
+import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
 
 export interface LedgerTransactionListViewProps {
   /**
@@ -24,6 +26,11 @@ export interface LedgerTransactionListViewProps {
    * until the goals have loaded: a goal missing from it is taken as deleted.
    */
   goalNames?: Partial<Record<string, string>>;
+  /**
+   * The kind of each closed goal, keyed by goal id: deleting one's purchase
+   * asks what becomes of the goal.
+   */
+  closedGoalKinds?: Partial<Record<string, SavingsGoalKind>>;
   /** The ledger's cash cap changes in day order, each shown as a row on its day. */
   cashCapChanges?: CashCapChange[];
   ledgerName: string;
@@ -31,7 +38,10 @@ export interface LedgerTransactionListViewProps {
   isLoading: boolean;
   onAddExpense: () => void;
   onAddDeposit?: () => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (
+    id: string,
+    closedGoal?: ClosedGoalPurchaseDelete,
+  ) => void;
   onEditTransaction?: (transaction: BudgetLedgerTransaction) => void;
 }
 
@@ -40,6 +50,7 @@ const COLUMN_COUNT = 6;
 
 export function LedgerTransactionListView({
   goalNames,
+  closedGoalKinds,
   cashCapChanges = [],
   ledgerName,
   transactions,
@@ -76,9 +87,9 @@ export function LedgerTransactionListView({
     setIsDeleteOpen(true);
   }
 
-  function handleDeleteConfirm() {
+  function handleDeleteConfirm(closedGoal?: ClosedGoalPurchaseDelete) {
     if (deleteTarget !== undefined) {
-      onDeleteTransaction(deleteTarget.id);
+      onDeleteTransaction(deleteTarget.id, closedGoal);
     }
     setIsDeleteOpen(false);
   }
@@ -173,6 +184,11 @@ export function LedgerTransactionListView({
 
       <DeleteTransactionDialog
         goalName={deleteTarget?.goalLink?.goalName}
+        closedGoalKind={
+          deleteTarget?.goalLink === undefined
+            ? undefined
+            : closedGoalKinds?.[deleteTarget.goalLink.goalId]
+        }
         isGoalDeleted={deleteTarget?.goalLink?.isGoalDeleted ?? false}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}

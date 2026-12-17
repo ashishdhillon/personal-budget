@@ -15,13 +15,19 @@ vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
 }));
 
-import { get, ref, runTransaction, update } from "firebase/database";
+vi.mock("@/services/user-data-transaction", () => ({
+  runUserDataTransaction: vi.fn(),
+}));
+
+import { get, ref, remove, runTransaction, update } from "firebase/database";
 
 import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { StoredUserData } from "@/lib/user-data";
 import {
   deleteTransactionAndGoalPurchase,
   updateTransactionAndGoalPurchase,
 } from "@/services/goal-purchase";
+import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 type StoredGoal = Partial<FirebaseBudgetLedgerSavingsGoal>;
 type GoalUpdater = (
@@ -82,6 +88,9 @@ beforeEach(() => {
   });
   vi.mocked(update).mockResolvedValue(undefined);
   vi.mocked(runTransaction).mockResolvedValue({ committed: true } as never);
+  vi.mocked(runUserDataTransaction).mockResolvedValue({
+    committed: true,
+  } as never);
 });
 
 afterEach(() => {
@@ -201,25 +210,91 @@ describe("updateTransactionAndGoalPurchase", () => {
 });
 
 describe("deleteTransactionAndGoalPurchase", () => {
-  it("removes the transaction and its linked purchase in one write", async () => {
+  type UserDataUpdate = (current: StoredUserData) => StoredUserData | undefined;
+
+  function userDataUpdate(): UserDataUpdate {
+    const call = vi.mocked(runUserDataTransaction).mock.calls[0];
+    if (call === undefined) {
+      throw new Error("runUserDataTransaction was not called");
+    }
+    return call[1];
+  }
+
+  const stored = {
+    budgetLedgerSavingsGoals: { "ledger-1": storedGoals },
+    budgetLedgerTransactions: { "ledger-1": storedTransactions },
+  } as StoredUserData;
+
+  it("rewrites the user's data in one transaction", async () => {
     await deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air");
 
-    expect(update).toHaveBeenCalledExactlyOnceWith(
-      { path: "users/uid-1" },
-      {
-        "budgetLedgerTransactions/ledger-1/txn-air": null,
-        "budgetLedgerSavingsGoals/ledger-1/trip/purchases/airfare": null,
-      },
+    expect(runUserDataTransaction).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      expect.any(Function),
     );
+  });
+
+  it("removes the transaction", async () => {
+    await deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air");
+
+    expect(
+      userDataUpdate()(stored)?.budgetLedgerTransactions?.["ledger-1"]?.[
+        "txn-air"
+      ],
+    ).toBeUndefined();
+  });
+
+  it("removes its linked purchase", async () => {
+    await deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air");
+
+    expect(
+      Object.keys(
+        userDataUpdate()(stored)?.budgetLedgerSavingsGoals?.["ledger-1"]?.[
+          "trip"
+        ]?.purchases ?? {},
+      ),
+    ).toEqual(["hotel"]);
+  });
+
+  it("deletes a closed goal when asked to", async () => {
+    await deleteTransactionAndGoalPurchase(
+      "uid-1",
+      "ledger-1",
+      "txn-air",
+      "delete-goal",
+    );
+    const closed = {
+      ...stored,
+      budgetLedgerSavingsGoals: {
+        "ledger-1": {
+          ...storedGoals,
+          trip: { ...storedGoals.trip, closedAt: "2026-03-10" },
+        },
+      },
+    } as StoredUserData;
+
+    expect(
+      userDataUpdate()(closed)?.budgetLedgerSavingsGoals?.["ledger-1"]?.["trip"]
+        ?.deletedAt,
+    ).toBeDefined();
+  });
+
+  it("throws when the delete is not committed", async () => {
+    vi.mocked(runUserDataTransaction).mockResolvedValue({
+      committed: false,
+    } as never);
+
+    await expect(
+      deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air"),
+    ).rejects.toThrow("Failed to delete transaction");
   });
 
   it("removes only the transaction when no purchase links to it", async () => {
     await deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-rent");
 
-    expect(update).toHaveBeenCalledWith(
-      { path: "users/uid-1" },
-      { "budgetLedgerTransactions/ledger-1/txn-rent": null },
-    );
+    expect(remove).toHaveBeenCalledExactlyOnceWith({
+      path: "users/uid-1/budgetLedgerTransactions/ledger-1/txn-rent",
+    });
   });
 
   it("removes only the transaction when the ledger has no goals", async () => {
@@ -227,9 +302,8 @@ describe("deleteTransactionAndGoalPurchase", () => {
 
     await deleteTransactionAndGoalPurchase("uid-1", "ledger-1", "txn-air");
 
-    expect(update).toHaveBeenCalledWith(
-      { path: "users/uid-1" },
-      { "budgetLedgerTransactions/ledger-1/txn-air": null },
-    );
+    expect(remove).toHaveBeenCalledExactlyOnceWith({
+      path: "users/uid-1/budgetLedgerTransactions/ledger-1/txn-air",
+    });
   });
 });
