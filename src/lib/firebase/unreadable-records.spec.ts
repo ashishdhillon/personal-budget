@@ -139,6 +139,12 @@ describe("noteUnreadableRecords", () => {
     expect(captureException).not.toHaveBeenCalled();
   });
 
+  it("keeps the browser from reporting a record the server named", () => {
+    noteUnreadableRecords(headerFor("ledger-3"), unreadableRecordsGeneration());
+    reportUnreadableRecord("ledger-3", new Error("bad"));
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
   it("ignores a response to a request sent before the count was reset", () => {
     const sentAt = unreadableRecordsGeneration();
     resetUnreadableRecords();

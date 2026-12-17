@@ -9,7 +9,9 @@ import {
 // The scope follows the request's own async chain. A record reported from an
 // SDK callback (a firebase-admin transaction's update function, an event
 // listener) may run in another request's context, so server code parses
-// records only in the request's own code, never inside such a callback.
+// records only in the request's own code, never inside such a callback, and
+// awaits that code before it returns: a record reported after the request ends
+// is collected too late to be reported or named in the header.
 const requests = new AsyncLocalStorage<UnreadableRecordsRequest>();
 
 setUnreadableRecordsRequest(() => requests.getStore());

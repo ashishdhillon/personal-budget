@@ -49,7 +49,7 @@ const counted = new Set<string>();
 // The most unreadable records one server response counted. Its header names at
 // most `MAX_NAMED_KEYS` of them, and the browser may count the same records by
 // key, so this is a lower bound for the total rather than an addition to it.
-let serverCount = 0;
+let serverReportedCount = 0;
 let signedInUid: string | undefined;
 let generation = 0;
 const listeners = new Set<() => void>();
@@ -153,14 +153,18 @@ export function noteUnreadableRecords(
   }
   if (!parsed.success) return;
   const before = getUnreadableRecordCount();
-  for (const key of parsed.data.keys) counted.add(key);
-  serverCount = Math.max(serverCount, parsed.data.count);
+  for (const key of parsed.data.keys) {
+    counted.add(key);
+    // The server has reported it; the browser needn't report it again.
+    reported.add(key);
+  }
+  serverReportedCount = Math.max(serverReportedCount, parsed.data.count);
   if (getUnreadableRecordCount() !== before) notify();
 }
 
 /** How many distinct unreadable records this browser has met; 0 on the server. */
 export function getUnreadableRecordCount(): number {
-  return Math.max(counted.size, serverCount);
+  return Math.max(counted.size, serverReportedCount);
 }
 
 /** Subscribe to changes in the count, for `useSyncExternalStore`. */
@@ -175,7 +179,7 @@ export function subscribeUnreadableRecords(listener: () => void): () => void {
 export function resetUnreadableRecords(): void {
   reported.clear();
   counted.clear();
-  serverCount = 0;
+  serverReportedCount = 0;
   generation += 1;
   notify();
 }

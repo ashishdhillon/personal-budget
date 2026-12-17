@@ -43,7 +43,7 @@ export function UnreadableRecordsNoticeView({
 }
 
 // Nothing is unreadable until the browser has read the user's data.
-function serverCount(): number {
+function countDuringSsr(): number {
   return 0;
 }
 
@@ -52,7 +52,7 @@ export function UnreadableRecordsNotice() {
   const count = useSyncExternalStore(
     subscribeUnreadableRecords,
     getUnreadableRecordCount,
-    serverCount,
+    countDuringSsr,
   );
   return <UnreadableRecordsNoticeView count={count} />;
 }
