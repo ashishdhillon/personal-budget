@@ -5,7 +5,7 @@ import {
   firebaseToReconciliation,
   type Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
-import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 import { getReconciliation } from "@/services/reconciliations";
 
 // A malformed record reads as blank, as it does on the server, rather than

@@ -36,6 +36,7 @@ export function UserProfile({ user }: UserProfileProps) {
 
   async function handleSignOut() {
     try {
+      // eslint-disable-next-line no-restricted-globals -- the session cookie endpoint reads no data
       await fetch("/api/auth/session", { method: "DELETE" });
     } finally {
       await signOut();

@@ -9,9 +9,12 @@ import {
 import {
   reportUnreadableRecord,
   resetUnreadableRecords,
-} from "@/lib/firebase/schema/unreadable-records";
+} from "@/lib/firebase/unreadable-records";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({
+  captureException: vi.fn(),
+  setUser: vi.fn(),
+}));
 
 afterEach(() => {
   cleanup();
@@ -25,7 +28,7 @@ describe("UnreadableRecordsNoticeView", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("says how many records are hidden", () => {
+  it("says how many records couldn't be read", () => {
     render(<UnreadableRecordsNoticeView count={2} />);
     expect(screen.getByRole("alert").textContent).toContain(
       UNREADABLE_RECORDS_COPY.heading(2),

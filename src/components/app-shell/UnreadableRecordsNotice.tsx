@@ -7,13 +7,13 @@ import { UNREADABLE_RECORDS_COPY } from "@/components/app-shell/copy";
 import {
   getUnreadableRecordCount,
   subscribeUnreadableRecords,
-} from "@/lib/firebase/schema/unreadable-records";
+} from "@/lib/firebase/unreadable-records";
 
 export interface UnreadableRecordsNoticeViewProps {
   count: number;
 }
 
-/** Tells the user that some stored records are hidden because they can't be read. */
+/** Tells the user that some stored records couldn't be read. */
 export function UnreadableRecordsNoticeView({
   count,
 }: UnreadableRecordsNoticeViewProps) {

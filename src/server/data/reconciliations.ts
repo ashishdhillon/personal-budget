@@ -8,7 +8,7 @@ import {
   firebaseToReconciliation,
   type Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
-import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import {
   patchPaths,

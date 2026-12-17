@@ -23,6 +23,7 @@ import { getClientAuth } from "@/lib/firebase/client";
 export async function establishServerSession(user: User): Promise<void> {
   try {
     const idToken = await user.getIdToken();
+    // eslint-disable-next-line no-restricted-globals -- the session cookie endpoint reads no data
     const response = await fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

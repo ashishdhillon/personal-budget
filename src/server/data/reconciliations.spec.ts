@@ -8,7 +8,7 @@ const { reportUnreadableRecord } = vi.hoisted(() => ({
   reportUnreadableRecord: vi.fn(),
 }));
 
-vi.mock("@/lib/firebase/schema/unreadable-records", () => ({
+vi.mock("@/lib/firebase/unreadable-records", () => ({
   reportUnreadableRecord,
 }));
 

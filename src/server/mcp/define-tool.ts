@@ -1,6 +1,7 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
+import { collectUnreadableRecords } from "@/server/http/unreadable-records-scope";
 import type { McpScope } from "@/server/mcp/scopes";
 
 /**
@@ -52,7 +53,11 @@ export function defineTool<Shape extends z.ZodRawShape>(
             true,
           );
         }
-        const data = await def.handler({ uid }, args);
+        // Records the tool couldn't read are reported once, naming the user.
+        // Telling the client about them is #890.
+        const { result: data } = await collectUnreadableRecords(uid, () =>
+          def.handler({ uid }, args),
+        );
         return textResult(JSON.stringify(data ?? null, null, 2));
       },
     );

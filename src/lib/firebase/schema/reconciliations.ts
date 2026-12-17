@@ -5,7 +5,7 @@ import {
   type ClosedMonth,
   firebaseToClosedMonth,
 } from "@/lib/firebase/schema/closed-months";
-import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 
 /**
  * A month's reconciliation inputs: the values entered on /reconcile, each saved

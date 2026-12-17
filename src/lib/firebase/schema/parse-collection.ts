@@ -1,4 +1,4 @@
-import { reportUnreadableRecord } from "@/lib/firebase/schema/unreadable-records";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 
 /**
  * Map a Firebase collection snapshot (a record of `id -> raw entry`) into

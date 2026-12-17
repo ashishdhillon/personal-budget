@@ -10,6 +10,9 @@ import {
   testNoRestrictedSyntax,
 } from "./restrictions.ts";
 
+const fetchApiMessage =
+  "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.";
+
 /**
  * The config blocks that enforce this repo's code conventions (AGENTS.md), in
  * the order `eslint.config.js` spreads them: core-rule restrictions, then the
@@ -103,6 +106,31 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "no-restricted-syntax": ["error", ...storyNoRestrictedSyntax],
     },
   },
+  {
+    // An `/api` response can name records the server couldn't read; fetchApi
+    // counts them for the app shell's notice, so client code never calls fetch
+    // itself. The server, and fetchApi itself, are exempt.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/app/api/**",
+      "src/lib/auth/**",
+      "src/server/**",
+      "src/services/api-fetch.ts",
+      "src/**/*.spec.{ts,tsx}",
+      "src/**/*-tests/**",
+    ],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { message: fetchApiMessage, name: "fetch" },
+      ],
+      "no-restricted-properties": [
+        "error",
+        { message: fetchApiMessage, object: "window", property: "fetch" },
+        { message: fetchApiMessage, object: "globalThis", property: "fetch" },
+      ],
+    },
+  },
   // This repository's own rules (eslint-rules/, registered as `local/*`). Each
   // one turns a piece of recurring review feedback into a lint error: see
   // "Preventing Recurrence" in AGENTS.md before adding prose for a pattern a
@@ -160,27 +188,6 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/lib/firebase/schema/budget-ledger-transactions.ts"],
     rules: {
       "local/no-ad-hoc-date-format": "off",
-    },
-  },
-  {
-    // An `/api` response can name records the server couldn't read; fetchApi
-    // counts them for the app shell's notice, so services never call fetch.
-    // The session exchange in auth.ts reads no data.
-    files: ["src/services/**/*.ts"],
-    ignores: [
-      "src/services/api-fetch.ts",
-      "src/services/auth.ts",
-      "src/services/**/*.spec.ts",
-    ],
-    rules: {
-      "no-restricted-globals": [
-        "error",
-        {
-          message:
-            "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.",
-          name: "fetch",
-        },
-      ],
     },
   },
   {
