@@ -13,21 +13,18 @@ import {
   unreadableRecordsHeader,
 } from "@/lib/firebase/unreadable-records";
 
-const { captureException, setUser } = vi.hoisted(() => ({
-  captureException: vi.fn(),
-  setUser: vi.fn(),
-}));
+const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }));
 
-vi.mock("@sentry/nextjs", () => ({ captureException, setUser }));
+vi.mock("@sentry/nextjs", () => ({ captureException }));
 
 beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
+  setUnreadableRecordsUser(undefined);
   resetUnreadableRecords();
   captureException.mockReset();
-  setUser.mockReset();
   vi.restoreAllMocks();
 });
 
@@ -127,6 +124,16 @@ describe("noteUnreadableRecords", () => {
     expect(getUnreadableRecordCount()).toBe(1);
   });
 
+  it("counts a record the browser also read only once, past the named keys", () => {
+    const keys = Array.from(
+      { length: 80 },
+      (_, index) => `key-${String(index)}`,
+    );
+    noteUnreadableRecords(headerFor(...keys), unreadableRecordsGeneration());
+    for (const key of keys) reportUnreadableRecord(key, new Error("bad"));
+    expect(getUnreadableRecordCount()).toBe(80);
+  });
+
   it("does not report them to Sentry again", () => {
     noteUnreadableRecords(headerFor("ledger-2"), unreadableRecordsGeneration());
     expect(captureException).not.toHaveBeenCalled();
@@ -160,8 +167,12 @@ describe("setUnreadableRecordsUser", () => {
     expect(getUnreadableRecordCount()).toBe(1);
   });
 
-  it("names the user in Sentry", () => {
+  it("names the user in the records' Sentry events", () => {
     setUnreadableRecordsUser("user-d");
-    expect(setUser).toHaveBeenCalledWith({ id: "user-d" });
+    reportUnreadableRecord("expense-1", new Error("bad shape"));
+    expect(captureException).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ user: { id: "user-d" } }),
+    );
   });
 });

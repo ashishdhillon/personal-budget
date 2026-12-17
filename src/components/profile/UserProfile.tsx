@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { hasPasswordProvider } from "@/components/profile/has-password-provider";
 import { UserProfileView } from "@/components/profile/UserProfileView";
+import { fetchApi } from "@/services/api-fetch";
 import {
   signOut,
   updateDisplayName,
@@ -36,8 +37,7 @@ export function UserProfile({ user }: UserProfileProps) {
 
   async function handleSignOut() {
     try {
-      // eslint-disable-next-line no-restricted-globals -- the session cookie endpoint reads no data
-      await fetch("/api/auth/session", { method: "DELETE" });
+      await fetchApi("/api/auth/session", { method: "DELETE" });
     } finally {
       await signOut();
       router.push("/sign-in");

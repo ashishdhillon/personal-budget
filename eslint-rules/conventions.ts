@@ -113,7 +113,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/app/api/**",
-      "src/lib/auth/**",
+      "src/lib/auth/verify-session-cookie.ts",
       "src/server/**",
       "src/services/api-fetch.ts",
       "src/**/*.spec.{ts,tsx}",

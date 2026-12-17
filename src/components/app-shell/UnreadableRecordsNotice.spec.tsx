@@ -11,10 +11,7 @@ import {
   resetUnreadableRecords,
 } from "@/lib/firebase/unreadable-records";
 
-vi.mock("@sentry/nextjs", () => ({
-  captureException: vi.fn(),
-  setUser: vi.fn(),
-}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 afterEach(() => {
   cleanup();

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { ProfileSettingsView } from "@/components/profile";
 import { useAuth } from "@/hooks/use-auth";
+import { fetchApi } from "@/services/api-fetch";
 import { signOut } from "@/services/auth";
 
 function deriveInitials(displayName: string, email: string): string {
@@ -31,8 +32,7 @@ export default function ProfilePage() {
 
   async function handleSignOut() {
     try {
-      // eslint-disable-next-line no-restricted-globals -- the session cookie endpoint reads no data
-      await fetch("/api/auth/session", { method: "DELETE" });
+      await fetchApi("/api/auth/session", { method: "DELETE" });
     } finally {
       await signOut();
       router.push("/sign-in");

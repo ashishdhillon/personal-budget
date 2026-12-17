@@ -1,8 +1,8 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
-import { collectUnreadableRecords } from "@/server/http/unreadable-records-scope";
 import type { McpScope } from "@/server/mcp/scopes";
+import { collectUnreadableRecords } from "@/server/unreadable-records-scope";
 
 /**
  * The context every tool receives — a `uid` derived once from the verified

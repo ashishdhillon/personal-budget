@@ -35,7 +35,7 @@ export interface UnreadableRecordsRequest {
   uid: string;
 }
 
-// See `src/server/http/unreadable-records-scope.ts`.
+// See `src/server/unreadable-records-scope.ts`.
 let currentRequest: () => UnreadableRecordsRequest | undefined = () =>
   undefined;
 
@@ -48,8 +48,11 @@ export function setUnreadableRecordsRequest(
 
 const reported = new Set<string>();
 const counted = new Set<string>();
-// Records the server counted beyond the keys its header named.
-let unnamedCount = 0;
+// The most unreadable records one server response counted. Its header names at
+// most `MAX_NAMED_KEYS` of them, and the browser may count the same records by
+// key, so this is a lower bound for the total rather than an addition to it.
+let serverCount = 0;
+let signedInUid: string | undefined;
 let generation = 0;
 const listeners = new Set<() => void>();
 
@@ -108,7 +111,7 @@ export function reportUnreadableRecord(key: string, error: unknown): void {
   // A live subscription re-parses on every change; report each record once.
   if (reported.has(key) || reported.size >= MAX_BROWSER_REPORTS) return;
   reported.add(key);
-  captureUnreadableRecords(error, [key]);
+  captureUnreadableRecords(error, [key], signedInUid);
 }
 
 const HeaderSchema = z.object({
@@ -154,16 +157,13 @@ export function noteUnreadableRecords(
   if (!parsed.success) return;
   const before = getUnreadableRecordCount();
   for (const key of parsed.data.keys) counted.add(key);
-  unnamedCount = Math.max(
-    unnamedCount,
-    parsed.data.count - parsed.data.keys.length,
-  );
+  serverCount = Math.max(serverCount, parsed.data.count);
   if (getUnreadableRecordCount() !== before) notify();
 }
 
 /** How many distinct unreadable records this browser has met; 0 on the server. */
 export function getUnreadableRecordCount(): number {
-  return counted.size + unnamedCount;
+  return Math.max(counted.size, serverCount);
 }
 
 /** Subscribe to changes in the count, for `useSyncExternalStore`. */
@@ -178,21 +178,18 @@ export function subscribeUnreadableRecords(listener: () => void): () => void {
 export function resetUnreadableRecords(): void {
   reported.clear();
   counted.clear();
-  unnamedCount = 0;
+  serverCount = 0;
   generation += 1;
   notify();
 }
 
-let signedInUid: string | undefined;
-
 /**
  * Tells the browser's store who is signed in. A different user starts from an
- * empty count, and Sentry events name the user, so a report can be traced to
- * the user's data. The uid is an opaque id, not financial data.
+ * empty count, and the store's Sentry events name the user, so a report can be
+ * traced to the user's data. The uid is an opaque id, not financial data.
  */
 export function setUnreadableRecordsUser(uid: string | undefined): void {
   if (uid === signedInUid) return;
   signedInUid = uid;
-  Sentry.setUser(uid === undefined ? null : { id: uid });
   resetUnreadableRecords();
 }
