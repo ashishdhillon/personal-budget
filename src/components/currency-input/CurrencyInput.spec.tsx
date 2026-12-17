@@ -66,6 +66,20 @@ describe("CurrencyInput", () => {
     expect(input.value).toBe("12.35");
   });
 
+  it("shows a tiny negative amount as 0.00, not -0.00", () => {
+    expect(renderInput({ amount: -0.004 }).value).toBe("0.00");
+  });
+
+  it("keeps half-typed cents when the parent passes the amount back", () => {
+    const props = { "aria-label": "Amount", onAmountChange: vi.fn() };
+    const { rerender } = render(<CurrencyInput {...props} amount={12} />);
+    const input = screen.getByLabelText<HTMLInputElement>("Amount");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "12.50" } });
+    rerender(<CurrencyInput {...props} amount={12.5} />);
+    expect(input.value).toBe("12.50");
+  });
+
   it("shows the separators again once focus leaves", () => {
     const input = renderInput({ amount: 1250.75 });
     fireEvent.focus(input);

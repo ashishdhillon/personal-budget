@@ -46,7 +46,7 @@ export interface CurrencyInputProps extends Omit<
 function formatAmount(amount: number | undefined): string {
   return amount === undefined
     ? ""
-    : currencyAmountFormatter.format(toCents(amount));
+    : currencyAmountFormatter.format(toCents(amount) + 0);
 }
 
 /** While focused: the plain number, for editing. */
