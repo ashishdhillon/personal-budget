@@ -27,10 +27,8 @@ const MAX_BROWSER_REPORTS = 20;
 
 /** What the server collects while it handles one request or tool call. */
 export interface UnreadableRecordsRequest {
-  /** The first error met, which the request's one Sentry event carries. */
-  firstError?: unknown;
-  /** The keys of the records it couldn't read. */
-  keys: Set<string>;
+  /** Each record it couldn't read, by key, with the first error it met. */
+  errors: Map<string, unknown>;
   /** The signed-in user the request is for. */
   uid: string;
 }
@@ -96,8 +94,7 @@ export function reportUnreadableRecord(key: string, error: unknown): void {
   const request = currentRequest();
   if (request !== undefined) {
     // Reported once, for every record, when the request ends.
-    request.keys.add(key);
-    request.firstError ??= error;
+    if (!request.errors.has(key)) request.errors.set(key, error);
     return;
   }
   if (!isBrowser()) {

@@ -90,6 +90,21 @@ describe("collectUnreadableRecords", () => {
     expect(captureException).toHaveBeenCalledTimes(2);
   });
 
+  it("sends the error of a record it names, not of one already reported", async () => {
+    await readBadRecords("uid-error", "ledger-1");
+    const second = new Error("second");
+    await collectUnreadableRecords("uid-error", () => {
+      reportUnreadableRecord("ledger-1", new Error("first"));
+      reportUnreadableRecord("ledger-2", second);
+    });
+    expect(captureException).toHaveBeenLastCalledWith(
+      second,
+      expect.objectContaining({
+        extra: { recordCount: 1, recordKeys: ["ledger-2"] },
+      }),
+    );
+  });
+
   it("still collects a record it doesn't report again", async () => {
     await readBadRecords("uid-still", "ledger-1");
     const { keys } = await collectUnreadableRecords("uid-still", () => {

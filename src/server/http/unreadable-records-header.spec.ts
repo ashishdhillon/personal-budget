@@ -5,7 +5,7 @@ import {
   UNREADABLE_RECORDS_HEADER,
   unreadableRecordsHeader,
 } from "@/lib/firebase/unreadable-records";
-import { withUnreadableRecordsHeader } from "@/server/http/unreadable-records-scope";
+import { withUnreadableRecordsHeader } from "@/server/http/unreadable-records-header";
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 

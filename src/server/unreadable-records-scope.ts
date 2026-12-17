@@ -23,7 +23,7 @@ const MAX_REMEMBERED = 10_000;
 // Sentry on every request.
 const lastReported = new Map<string, number>();
 
-function keysDueForReport(uid: string, keys: ReadonlySet<string>): string[] {
+function keysDueForReport(uid: string, keys: Iterable<string>): string[] {
   const now = Date.now();
   if (lastReported.size > MAX_REMEMBERED) lastReported.clear();
   const due: string[] = [];
@@ -53,11 +53,16 @@ export async function collectUnreadableRecords<T>(
   uid: string,
   work: () => Promise<T> | T,
 ): Promise<CollectedResult<T>> {
-  const request: UnreadableRecordsRequest = { keys: new Set(), uid };
+  const request: UnreadableRecordsRequest = { errors: new Map(), uid };
   try {
-    return { keys: request.keys, result: await requests.run(request, work) };
+    const result = await requests.run(request, work);
+    return { keys: new Set(request.errors.keys()), result };
   } finally {
-    const due = keysDueForReport(uid, request.keys);
-    if (due.length > 0) captureUnreadableRecords(request.firstError, due, uid);
+    const due = keysDueForReport(uid, request.errors.keys());
+    // The event carries the error of the first record it names.
+    const [firstDue] = due;
+    if (firstDue !== undefined) {
+      captureUnreadableRecords(request.errors.get(firstDue), due, uid);
+    }
   }
 }

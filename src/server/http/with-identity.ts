@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { resolveIdentity } from "@/server/auth/resolve-identity";
-import { withUnreadableRecordsHeader } from "@/server/http/unreadable-records-scope";
+import { withUnreadableRecordsHeader } from "@/server/http/unreadable-records-header";
 
 /**
  * Wraps an App Router route handler so it runs only for an authenticated caller,
