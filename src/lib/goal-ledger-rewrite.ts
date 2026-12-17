@@ -3,13 +3,17 @@ import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
   firebaseToBudgetLedgerSavingsGoal,
+  isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
 import { withSettingsRecorded } from "@/lib/goal-settings";
 
 /** Every goal of one ledger, as stored: goal id → goal. */
 export type StoredLedgerGoals = Record<string, unknown>;
 
-/** Given every goal of a ledger, returns them all as they should be, or `undefined` to leave them. */
+/**
+ * Given every goal of a ledger that is not deleted, returns them all as they
+ * should be, or `undefined` to leave them.
+ */
 export type LedgerGoalsChange = (
   goals: BudgetLedgerSavingsGoal[],
 ) => BudgetLedgerSavingsGoal[] | undefined;
@@ -60,13 +64,18 @@ function overStoredGoal(
 
 /**
  * A ledger's stored goals rewritten by `change`, which gets every goal the
- * app can read and returns them all as they should be, or `undefined` to
- * leave them untouched. A changed target or priority applies from `today`
- * on: the settings it replaces are kept for the days before
- * (`withSettingsRecorded`). A stored goal the app cannot read is left as it
- * is, and never given to `change`, unless it is `removedId`.
+ * app can read that is not deleted, and returns them all as they should be,
+ * or `undefined` to leave them untouched. A changed target or priority
+ * applies from `today` on: the settings it replaces are kept for the days
+ * before (`withSettingsRecorded`). A deleted goal is kept, hidden, for its
+ * ledger's history (`isGoalDeleted`), so no change can touch it: it is never
+ * given to `change` and is written back as stored, as is a stored goal the
+ * app cannot read. `removedId` names a goal being removed: one the app
+ * cannot read is removed outright, and one already deleted declines the
+ * rewrite.
  *
- * @returns The ledger's goals to store, or `undefined` when `change` declined.
+ * @returns The ledger's goals to store, or `undefined` when `change` declined
+ *   or `removedId` was already deleted.
  */
 export function rewriteLedgerGoals(
   stored: StoredLedgerGoals,
@@ -76,19 +85,28 @@ export function rewriteLedgerGoals(
   removedId?: string,
 ): StoredLedgerGoals | undefined {
   const goals: BudgetLedgerSavingsGoal[] = [];
-  const unreadable: StoredLedgerGoals = {};
+  const untouched: StoredLedgerGoals = {};
   for (const [goalId, entry] of Object.entries(stored)) {
+    let goal: BudgetLedgerSavingsGoal;
     try {
-      goals.push(firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry));
+      goal = firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry);
     } catch {
-      if (goalId !== removedId) unreadable[goalId] = entry;
+      if (goalId !== removedId) untouched[goalId] = entry;
+      continue;
+    }
+    if (!isGoalDeleted(goal)) {
+      goals.push(goal);
+    } else if (goalId === removedId) {
+      return undefined;
+    } else {
+      untouched[goalId] = entry;
     }
   }
   const next = change(goals);
   if (next === undefined) return undefined;
   const before = new Map(goals.map((goal) => [goal.id, goal]));
   return {
-    ...unreadable,
+    ...untouched,
     ...Object.fromEntries(
       next.map((goal) => [
         goal.id,
