@@ -98,50 +98,54 @@ export function LedgerList({
       ) : (
         <>
           {/* Desktop table — hidden on mobile */}
+          {/* Below the page's full width the table scrolls inside its card,
+              so no column is cut off. */}
           <Card className="hidden overflow-hidden md:block">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <th className="w-[30%] px-4 py-3">
-                    {LEDGERS_PAGE_COPY.columnLedger}
-                  </th>
-                  <th className="px-4 py-3 text-right">
-                    {LEDGERS_PAGE_COPY.columnCash}
-                  </th>
-                  {showSplit && (
-                    <>
-                      <th className="px-4 py-3 text-right">
-                        {LEDGERS_PAGE_COPY.columnInvestment}
-                      </th>
-                      <th className="w-[25%] px-4 py-3">
-                        {LEDGERS_PAGE_COPY.columnCapUsage}
-                      </th>
-                    </>
-                  )}
-                  <th className="px-4 py-3 text-right">
-                    {LEDGERS_PAGE_COPY.columnTotal}
-                  </th>
-                  <th className="px-4 py-3 text-right">
-                    {LEDGERS_PAGE_COPY.columnGoals}
-                  </th>
-                  <th className="px-4 py-3 text-right">
-                    {LEDGERS_PAGE_COPY.columnActivity}
-                  </th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody>
-                {ledgers.map((ledger) => (
-                  <LedgerListItem
-                    key={ledger.id}
-                    ledger={ledger}
-                    showSplit={showSplit}
-                    onEdit={onEditLedger}
-                    onDelete={onDeleteLedger}
-                  />
-                ))}
-              </tbody>
-            </table>
+            <div className="relative overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <th className="w-[30%] px-4 py-3">
+                      {LEDGERS_PAGE_COPY.columnLedger}
+                    </th>
+                    <th className="px-4 py-3 text-right">
+                      {LEDGERS_PAGE_COPY.columnCash}
+                    </th>
+                    {showSplit && (
+                      <>
+                        <th className="px-4 py-3 text-right">
+                          {LEDGERS_PAGE_COPY.columnInvestment}
+                        </th>
+                        <th className="w-[25%] px-4 py-3">
+                          {LEDGERS_PAGE_COPY.columnCapUsage}
+                        </th>
+                      </>
+                    )}
+                    <th className="px-4 py-3 text-right">
+                      {LEDGERS_PAGE_COPY.columnTotal}
+                    </th>
+                    <th className="px-4 py-3 text-right">
+                      {LEDGERS_PAGE_COPY.columnGoals}
+                    </th>
+                    <th className="px-4 py-3 text-right">
+                      {LEDGERS_PAGE_COPY.columnActivity}
+                    </th>
+                    <th className="px-4 py-3" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {ledgers.map((ledger) => (
+                    <LedgerListItem
+                      key={ledger.id}
+                      ledger={ledger}
+                      showSplit={showSplit}
+                      onEdit={onEditLedger}
+                      onDelete={onDeleteLedger}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
 
           {/* Mobile layout — hidden on desktop */}

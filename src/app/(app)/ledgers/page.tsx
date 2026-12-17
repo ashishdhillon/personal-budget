@@ -38,7 +38,7 @@ export default function LedgersPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <LedgerList
         ledgers={ledgers}
         hasError={error !== null && ledgers.length === 0}
