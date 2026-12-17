@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import {
@@ -53,7 +54,7 @@ export interface SavingsGoalListItemViewProps {
     id: string,
     data: { name: string; targetAmount: number },
   ) => Promise<void>;
-  onReorder: (goalId: string, swapWithId: string) => Promise<void>;
+  onReorder: (goalId: string, swapWithId: string) => void;
 }
 
 export function SavingsGoalListItemView({
@@ -114,7 +115,7 @@ export function SavingsGoalListItemView({
               size="icon-sm"
               aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
               onClick={() => {
-                void onReorder(goal.id, prevGoalId);
+                onReorder(goal.id, prevGoalId);
               }}
             >
               <ChevronUp aria-hidden="true" />
@@ -126,7 +127,7 @@ export function SavingsGoalListItemView({
               size="icon-sm"
               aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
               onClick={() => {
-                void onReorder(goal.id, nextGoalId);
+                onReorder(goal.id, nextGoalId);
               }}
             >
               <ChevronDown aria-hidden="true" />
@@ -220,6 +221,14 @@ export function SavingsGoalListItem({
     onDelete(goal.id);
   }
 
+  async function handleReorder(goalId: string, swapWithId: string) {
+    try {
+      await onReorder(goalId, swapWithId);
+    } catch {
+      toast.error(SAVINGS_GOAL_LIST_ITEM_COPY.reorderFailedToast);
+    }
+  }
+
   return (
     <SavingsGoalListItemView
       cashCap={cashCap}
@@ -233,7 +242,9 @@ export function SavingsGoalListItem({
       onDeleteMenuClick={handleDeleteMenuClick}
       onDeleteConfirm={handleDeleteConfirm}
       onEdit={onEdit}
-      onReorder={onReorder}
+      onReorder={(goalId, swapWithId) => {
+        void handleReorder(goalId, swapWithId);
+      }}
     />
   );
 }

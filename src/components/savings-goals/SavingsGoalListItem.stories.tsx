@@ -26,7 +26,8 @@ const meta: Meta<typeof SavingsGoalListItemView> = {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onDeleteConfirm: () => {},
     onEdit: () => Promise.resolve(),
-    onReorder: () => Promise.resolve(),
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onReorder: () => {},
   },
 };
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { editSavingsGoal } from "@/services/goal-edit";
-import { getSavingsGoals, updateSavingsGoal } from "@/services/savings-goals";
+import { swapSavingsGoalPriorities } from "@/services/savings-goals";
 
 export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,6 +27,10 @@ export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
     }
   };
 
+  /**
+   * Swaps two goals' priorities in one write (`swapSavingsGoalPriorities`):
+   * refused if either was closed, deleted or moved meanwhile.
+   */
   const reorderGoal = async (
     goalId: string,
     swapWithId: string,
@@ -36,20 +40,7 @@ export function useUpdateSavingsGoal(uid: string, ledgerId: string) {
     }
     setIsSubmitting(true);
     try {
-      const goals = await getSavingsGoals(uid, ledgerId);
-      const goal = goals.find((g) => g.id === goalId);
-      const swapWith = goals.find((g) => g.id === swapWithId);
-      if (!goal || !swapWith) {
-        throw new Error("Cannot reorder goal: one or both goals not found");
-      }
-      await Promise.all([
-        updateSavingsGoal(uid, ledgerId, goalId, {
-          priority: swapWith.priority,
-        }),
-        updateSavingsGoal(uid, ledgerId, swapWithId, {
-          priority: goal.priority,
-        }),
-      ]);
+      await swapSavingsGoalPriorities(uid, ledgerId, goalId, swapWithId);
     } finally {
       setIsSubmitting(false);
     }

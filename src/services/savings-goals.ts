@@ -102,6 +102,36 @@ export async function updateSavingsGoal(
 }
 
 /**
+ * Swaps two goals' priorities in one transaction, from today on (see
+ * `changeLedgerGoals`), so a reorder never half-saves. Refused, writing
+ * nothing, when either goal is missing, closed or deleted.
+ */
+export async function swapSavingsGoalPriorities(
+  uid: string,
+  ledgerId: string,
+  goalId: string,
+  otherId: string,
+): Promise<void> {
+  const saved = await changeLedgerGoals(uid, ledgerId, (goals) => {
+    // A goal closed meanwhile no longer holds a priority among the open ones.
+    const open = goals.filter(isGoalOpen);
+    const goal = open.find((g) => g.id === goalId);
+    const other = open.find((g) => g.id === otherId);
+    if (goal === undefined || other === undefined) return undefined;
+    return goals.map((g) =>
+      g.id === goalId
+        ? { ...g, priority: other.priority }
+        : g.id === otherId
+          ? { ...g, priority: goal.priority }
+          : g,
+    );
+  });
+  if (!saved) {
+    throw new Error(`Savings goals ${goalId} and ${otherId} can't be swapped`);
+  }
+}
+
+/**
  * Rewrites a ledger's goals in one transaction (`rewriteLedgerGoals`):
  * `change` gets every goal of the ledger that is not deleted, as stored, and
  * returns them all as they should be, or `undefined` to leave them

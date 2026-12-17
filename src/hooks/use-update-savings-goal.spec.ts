@@ -3,8 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 
-const mockUpdateSavingsGoal = vi.fn();
-const mockGetSavingsGoals = vi.fn();
+const mockSwapSavingsGoalPriorities = vi.fn();
 const mockEditSavingsGoal = vi.fn();
 
 vi.mock("@/services/goal-edit", () => ({
@@ -13,10 +12,8 @@ vi.mock("@/services/goal-edit", () => ({
 }));
 
 vi.mock("@/services/savings-goals", () => ({
-  updateSavingsGoal: (...args: unknown[]): Promise<void> =>
-    mockUpdateSavingsGoal(...args) as Promise<void>,
-  getSavingsGoals: (...args: unknown[]): Promise<unknown> =>
-    mockGetSavingsGoals(...args) as Promise<unknown>,
+  swapSavingsGoalPriorities: (...args: unknown[]): Promise<void> =>
+    mockSwapSavingsGoalPriorities(...args) as Promise<void>,
 }));
 
 afterEach(() => {
@@ -111,25 +108,8 @@ describe("useUpdateSavingsGoal", () => {
   });
 
   describe("reorderGoal", () => {
-    it("fetches goals then swaps priorities for both goals", async () => {
-      mockGetSavingsGoals.mockResolvedValue([
-        {
-          id: "goal-a",
-          ledgerId: "ledger-1",
-          name: "A",
-          targetAmount: 1000,
-          priority: 1,
-        },
-        {
-          id: "goal-b",
-          ledgerId: "ledger-1",
-          name: "B",
-          targetAmount: 2000,
-          priority: 2,
-        },
-      ]);
-      mockUpdateSavingsGoal.mockResolvedValue(undefined);
-
+    it("swaps the two goals' priorities in one write", async () => {
+      mockSwapSavingsGoalPriorities.mockResolvedValue(undefined);
       const { result } = renderHook(() =>
         useUpdateSavingsGoal("uid-1", "ledger-1"),
       );
@@ -138,41 +118,25 @@ describe("useUpdateSavingsGoal", () => {
         await result.current.reorderGoal("goal-b", "goal-a");
       });
 
-      expect(mockGetSavingsGoals).toHaveBeenCalledWith("uid-1", "ledger-1");
-      expect(mockUpdateSavingsGoal).toHaveBeenCalledWith(
+      expect(mockSwapSavingsGoalPriorities).toHaveBeenCalledExactlyOnceWith(
         "uid-1",
         "ledger-1",
         "goal-b",
-        { priority: 1 },
-      );
-      expect(mockUpdateSavingsGoal).toHaveBeenCalledWith(
-        "uid-1",
-        "ledger-1",
         "goal-a",
-        { priority: 2 },
       );
     });
 
-    it("throws when a goal is not found", async () => {
-      mockGetSavingsGoals.mockResolvedValue([
-        {
-          id: "goal-a",
-          ledgerId: "ledger-1",
-          name: "A",
-          targetAmount: 1000,
-          priority: 1,
-        },
-      ]);
-
+    it("rejects when the swap is refused", async () => {
+      mockSwapSavingsGoalPriorities.mockRejectedValue(new Error("refused"));
       const { result } = renderHook(() =>
         useUpdateSavingsGoal("uid-1", "ledger-1"),
       );
 
       await expect(
         act(async () => {
-          await result.current.reorderGoal("goal-a", "goal-missing");
+          await result.current.reorderGoal("goal-a", "goal-gone");
         }),
-      ).rejects.toThrow("Cannot reorder goal: one or both goals not found");
+      ).rejects.toThrow("refused");
     });
 
     it("throws and resets isSubmitting when ledgerId is empty", async () => {
