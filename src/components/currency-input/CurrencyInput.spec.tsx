@@ -35,8 +35,12 @@ describe("CurrencyInput", () => {
     ).toBe("true");
   });
 
-  it("asks for a decimal keypad", () => {
-    expect(renderInput().inputMode).toBe("decimal");
+  it("asks for a decimal keypad when the amount can't be negative", () => {
+    expect(renderInput({ nonNegative: true }).inputMode).toBe("decimal");
+  });
+
+  it("asks for the full keyboard, which has a minus key, when the amount can be negative", () => {
+    expect(renderInput().inputMode).toBe("text");
   });
 
   it("shows the amount with thousands separators when not focused", () => {
@@ -47,6 +51,13 @@ describe("CurrencyInput", () => {
     const input = renderInput({ amount: 1250.75 });
     fireEvent.focus(input);
     expect(input.value).toBe("1250.75");
+  });
+
+  it("keeps the amount selected when focus arrives with it selected", () => {
+    const input = renderInput({ amount: 1250 });
+    input.setSelectionRange(0, input.value.length);
+    fireEvent.focus(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
   });
 
   it("shows the separators again once focus leaves", () => {

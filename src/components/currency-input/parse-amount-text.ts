@@ -36,10 +36,11 @@ export function parseAmountText(
   if (match === null) return { kind: "invalid" };
   if (nonNegative && stripped.startsWith("-")) return { kind: "invalid" };
   if (!/\d/.test(stripped)) return { kind: "empty" };
-  const amount = Number(stripped);
+  // `+ 0` turns "-0" into 0, so it never shows as "-0.00".
+  const amount = Number(stripped) + 0;
   const decimals = (match[1]?.length ?? 1) - 1;
   if (decimals <= CENT_DIGITS) return { amount, kind: "amount" };
   return roundToCents
-    ? { amount: toCents(amount), kind: "amount" }
+    ? { amount: toCents(amount) + 0, kind: "amount" }
     : { kind: "invalid" };
 }

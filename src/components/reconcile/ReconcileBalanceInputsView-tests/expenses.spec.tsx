@@ -198,4 +198,20 @@ describe("ReconcileBalanceInputsView — changing an expense amount input fires 
     fireEvent.change(input, { target: { value: "" } });
     expect(onExpenseAmountChange).toHaveBeenCalledWith("exp-7", undefined);
   });
+
+  it("refuses a negative expense amount", () => {
+    const onExpenseAmountChange = vi.fn();
+    render(
+      <ReconcileBalanceInputsView
+        {...baseProps}
+        expenses={[makeExpense({ id: "exp-7", name: "Electric bill" })]}
+        onExpenseAmountChange={onExpenseAmountChange}
+      />,
+    );
+    const input = screen.getByLabelText(
+      RECONCILE_BALANCE_INPUTS_COPY.expenseAmountAriaLabel("Electric bill"),
+    );
+    fireEvent.change(input, { target: { value: "-5" } });
+    expect(onExpenseAmountChange).not.toHaveBeenCalled();
+  });
 });

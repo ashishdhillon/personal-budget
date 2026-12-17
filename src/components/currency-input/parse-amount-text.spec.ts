@@ -50,6 +50,14 @@ describe("parseAmountText", () => {
     expect(parseAmountText(text)).toEqual({ kind: "invalid" });
   });
 
+  it.each([
+    ["-0", {}],
+    ["-0.001", { roundToCents: true }],
+  ])("reads %j as a positive zero", (text, options) => {
+    const parsed = parseAmountText(text, options);
+    expect(parsed.kind === "amount" && Object.is(parsed.amount, 0)).toBe(true);
+  });
+
   it("rejects a third decimal place", () => {
     expect(parseAmountText("12.345")).toEqual({ kind: "invalid" });
   });

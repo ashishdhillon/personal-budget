@@ -145,6 +145,7 @@ export function ReconcileBalanceInputsView({
                     )}
                     aria-describedby={`${inputId}-save`}
                     className="w-36 text-right"
+                    nonNegative
                     placeholderAmount={expense.typicalAmount}
                     amount={currentValue}
                     onAmountChange={(amount) => {

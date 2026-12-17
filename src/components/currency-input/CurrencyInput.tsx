@@ -1,12 +1,22 @@
 "use client";
 
-import { type ClipboardEvent, useId, useState } from "react";
+import {
+  type ClipboardEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import {
   type AmountText,
   parseAmountText,
 } from "@/components/currency-input/parse-amount-text";
+import {
+  plainSelection,
+  type Selection,
+} from "@/components/currency-input/plain-selection";
 import { Input, type InputProps } from "@/components/ui/input";
 import { currencyAmountFormatter } from "@/lib/formatters";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -98,10 +108,21 @@ export function CurrencyInput({
   // The text being edited, while the input has focus; undefined otherwise.
   const [draft, setDraft] = useState<string>();
   const [shownAmount, setShownAmount] = useState(amount);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Swapping in the plain text on focus would drop the browser's selection,
+  // so it is carried over once that text is on screen.
+  const focusSelection = useRef<Selection>(undefined);
+
+  useLayoutEffect(() => {
+    const selection = focusSelection.current;
+    if (selection === undefined) return;
+    focusSelection.current = undefined;
+    inputRef.current?.setSelectionRange(...selection);
+  });
 
   // An amount that arrives from elsewhere while the input has focus, such as
   // one entered on another device, replaces the text being edited.
-  if (amount !== shownAmount) {
+  if (!Object.is(amount, shownAmount)) {
     setShownAmount(amount);
     if (draft !== undefined && amountOf(parseAmountText(draft)) !== amount) {
       setDraft(plainAmount(amount));
@@ -125,8 +146,11 @@ export function CurrencyInput({
         {CURRENCY_INPUT_COPY.currencyDescription}
       </span>
       <Input
+        ref={inputRef}
         type="text"
-        inputMode="decimal"
+        // iOS's decimal keypad has no minus key, so an amount that can be
+        // negative gets the full keyboard instead.
+        inputMode={nonNegative ? "decimal" : "text"}
         autoComplete="off"
         // `pl-6` comes last so a caller's padding can't slide text under the `$`.
         className={cn(className, "pl-6")}
@@ -138,7 +162,13 @@ export function CurrencyInput({
         placeholder={formatAmount(placeholderAmount) || undefined}
         value={draft ?? formatAmount(amount)}
         onFocus={(e) => {
-          setDraft(plainAmount(amount));
+          const { selectionEnd, selectionStart, value } = e.currentTarget;
+          const plain = plainAmount(amount);
+          focusSelection.current = plainSelection(value, plain, [
+            selectionStart ?? value.length,
+            selectionEnd ?? value.length,
+          ]);
+          setDraft(plain);
           onFocus?.(e);
         }}
         onBlur={(e) => {
