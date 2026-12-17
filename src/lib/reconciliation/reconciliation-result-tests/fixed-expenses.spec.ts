@@ -26,14 +26,4 @@ describe("calculateReconciliation — fixed expenses", () => {
       resultOf({ expenseAmounts, expenses: [fixedRent] }).tierTargets.shortTerm,
     ).toBe(2700);
   });
-
-  it("counts the amount kept by a past month", () => {
-    expect(
-      resultOf({
-        expenseAmounts: {},
-        expenses: [fixedRent],
-        keptExpenseAmounts: { rent: 1600 },
-      }).tierTargets.shortTerm,
-    ).toBe(2600);
-  });
 });

@@ -14,10 +14,12 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileOutcomeViewProps {
-  accounts: ReconciliationAccount[];
-  cards: CreditCard[];
+  accounts: Pick<ReconciliationAccount, "id" | "name">[];
+  cards: Pick<CreditCard, "id" | "name">[];
   hasNoLedgers?: boolean;
-  holdings: InvestmentAccount[];
+  holdings: Pick<InvestmentAccount, "id" | "name">[];
+  /** The month has closed, so a missing input can no longer be entered. */
+  isClosed?: boolean;
   outcome: ReconciliationOutcome;
   posture: Posture;
   /** The month's inputs or the cards may be out of date. */
@@ -30,6 +32,7 @@ export function ReconcileOutcomeView({
   cards,
   hasNoLedgers = false,
   holdings,
+  isClosed = false,
   outcome,
   posture,
   refreshFailed = false,
@@ -50,6 +53,7 @@ export function ReconcileOutcomeView({
           completeness={outcome.completeness}
           holdings={holdings}
           holdingsNeeded={outcome.holdingsNeeded}
+          isClosed={isClosed}
           missingCardIds={outcome.missingCardIds}
           missingHoldingIds={outcome.missingHoldingIds}
         />

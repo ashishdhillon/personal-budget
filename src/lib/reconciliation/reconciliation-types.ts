@@ -44,12 +44,6 @@ export interface ReconciliationInputs {
   /** Entered actual balances of the holdings, keyed by holding id. */
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
-  /**
-   * The amounts a past month's fixed expenses are kept at, once past months
-   * are kept as fixed history (#775); without one, a fixed expense counts at
-   * its current amount.
-   */
-  keptExpenseAmounts?: Record<string, number>;
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
 }

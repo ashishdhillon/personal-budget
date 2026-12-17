@@ -1,4 +1,8 @@
 import {
+  type ClosedMonth,
+  closedMonthToFirebase,
+} from "@/lib/firebase/schema/closed-months";
+import {
   type InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
@@ -146,14 +150,50 @@ export function makeReconciliation(
   };
 }
 
+/** A closed month: Checking and the Rewards Card entered, Electric estimated. */
+export function makeClosedMonth(
+  overrides: Partial<ClosedMonth> = {},
+): ClosedMonth {
+  return {
+    accounts: [{ balance: 5000, id: "account-a", name: "Checking" }],
+    alreadyInvested: 130,
+    cards: [
+      {
+        id: "card-a",
+        name: "Rewards Card",
+        statementBalance: 480,
+        totalBalance: 730,
+      },
+    ],
+    closedAt: new Date("2026-11-01T12:00:00.000Z"),
+    expenses: [
+      { amount: 1900, estimated: false, id: "rent", name: "Rent" },
+      { amount: 95, estimated: true, id: "electric", name: "Electric" },
+    ],
+    holdings: [{ balance: 6650, id: "holding-a", name: "Index Fund" }],
+    outcome: {
+      completeness: { isComplete: true, missingAccountIds: [] },
+      estimatedExpenseIds: ["electric"],
+      holdingsNeeded: false,
+      missingCardIds: [],
+      missingHoldingIds: [],
+      result: makeReconciliationResult(),
+    },
+    posture: Posture.Balanced,
+    ...overrides,
+  };
+}
+
 /** The reconciliation as RTDB stores it, for faking a stored month. */
 export function toStoredReconciliation({
+  closed,
   month: _month,
   updatedAt,
   ...inputs
 }: Reconciliation): FirebaseReconciliation {
   return {
     ...inputs,
+    ...(closed !== undefined ? { closed: closedMonthToFirebase(closed) } : {}),
     ...(updatedAt !== undefined ? { updatedAt: updatedAt.toISOString() } : {}),
   };
 }

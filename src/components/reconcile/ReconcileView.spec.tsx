@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
+import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
@@ -15,6 +16,7 @@ import {
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 afterEach(cleanup);
@@ -74,6 +76,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       onRetrySave={vi.fn()}
       holdingBalances={{}}
       holdings={[]}
+      latestMonth="2026-12"
       month="2026-05"
       onAccountBalanceChange={() => undefined}
       onAlreadyInvestedChange={() => undefined}
@@ -256,5 +259,47 @@ describe("ReconcileView", () => {
       ],
     });
     expect(screen.queryByText("Old brokerage")).toBeNull();
+  });
+
+  describe("a month that is over", () => {
+    it("shows the month as it closed", () => {
+      renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
+      expect(
+        screen.getByRole("list", {
+          name: RECONCILE_CLOSED_INPUTS_VIEW_COPY.expensesHeading,
+        }),
+      ).toBeDefined();
+    });
+
+    it("offers no inputs", () => {
+      renderView({ closedMonth: makeClosedMonth(), isMonthOver: true });
+      expect(screen.queryByRole("spinbutton")).toBeNull();
+    });
+
+    it("offers no new expense, which would change only today's setup", () => {
+      renderView({
+        closedMonth: makeClosedMonth(),
+        isMonthOver: true,
+        onNewExpense: vi.fn(),
+      });
+      expect(
+        screen.queryByRole("button", {
+          name: RECONCILE_VIEW_COPY.actionNewExpense,
+        }),
+      ).toBeNull();
+    });
+
+    it("keeps the hidden New expense's space, so the month arrows stay put", () => {
+      renderView({
+        closedMonth: makeClosedMonth(),
+        isMonthOver: true,
+        onNewExpense: vi.fn(),
+      });
+      expect(
+        screen
+          .getByText(RECONCILE_VIEW_COPY.actionNewExpense)
+          .classList.contains("invisible"),
+      ).toBe(true);
+    });
   });
 });

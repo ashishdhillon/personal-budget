@@ -98,11 +98,19 @@ export function useReconciliationInputs(uid: string, month: string) {
   );
 
   return {
+    /** The month as it closed; absent while it is open. */
+    closed: storedInputs?.closed,
+    /** The month has closed, but its snapshot can't be read. */
+    closedUnreadable: storedInputs?.closedUnreadable === true,
     error: stored.error,
     /** How each field's latest edit is saving, by field key. */
     fieldSaves: fieldSaves(snapshot, month),
     /** The month's inputs have loaded, or it has none. */
     isLoaded: stored.data !== undefined,
+    /** The month has a stored record: something was entered for it. */
+    hasRecord: storedInputs !== undefined,
+    /** The server refused an edit to this month because it has ended. */
+    isRefused: snapshot.refusedMonths.has(month),
     /** Sends this month's waiting edits now. */
     flush: () => {
       store.flush(month);

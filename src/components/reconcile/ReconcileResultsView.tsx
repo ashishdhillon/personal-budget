@@ -6,18 +6,19 @@ import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-import { currencyFormatter } from "@/lib/formatters";
+import { currencyFormatter, formatSignedCurrency } from "@/lib/formatters";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import {
   buyFunding,
   transfersNeedSale,
 } from "@/lib/reconciliation/trade-funding";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileResultsViewProps {
   /** Bills counted at their expected amount because none was entered. */
   estimatedBillCount?: number;
-  holdings: InvestmentAccount[];
+  holdings: Pick<InvestmentAccount, "id" | "name">[];
   posture: Posture;
   result: ReconciliationResult;
 }
@@ -39,15 +40,35 @@ export function ReconcileResultsView({
     : COPY.sellHint[
         transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
       ];
+  // Signed and coloured: ahead of the investment target, or short of it.
+  const margin = toCents(result.investmentMargin);
   const figures = [
     {
       label: isSell ? COPY.toSell : COPY.toInvest,
-      value: tradeAmount,
+      value: currencyFormatter.format(tradeAmount),
     },
-    { label: COPY.grossInvestmentTarget, value: result.grossInvestmentTarget },
-    { label: COPY.investmentMargin, value: result.investmentMargin },
-    { label: COPY.ledgerCash, value: result.ledgerCash },
-    { label: COPY.unallocatedCash, value: result.unallocatedCash },
+    {
+      label: COPY.grossInvestmentTarget,
+      value: currencyFormatter.format(result.grossInvestmentTarget),
+    },
+    {
+      className:
+        margin > 0
+          ? "text-green-600 dark:text-green-400"
+          : margin < 0
+            ? "text-amber-700 dark:text-amber-400"
+            : undefined,
+      label: COPY.investmentMargin,
+      value: formatSignedCurrency(margin),
+    },
+    {
+      label: COPY.ledgerCash,
+      value: currencyFormatter.format(result.ledgerCash),
+    },
+    {
+      label: COPY.unallocatedCash,
+      value: currencyFormatter.format(result.unallocatedCash),
+    },
   ];
   const tiers = [
     {
@@ -93,8 +114,8 @@ export function ReconcileResultsView({
         {figures.map((figure) => (
           <div key={figure.label} className="flex justify-between px-4 py-2">
             <dt className="text-muted-foreground">{figure.label}</dt>
-            <dd className="font-medium tabular-nums">
-              {currencyFormatter.format(figure.value)}
+            <dd className={cn("font-medium tabular-nums", figure.className)}>
+              {figure.value}
             </dd>
           </div>
         ))}

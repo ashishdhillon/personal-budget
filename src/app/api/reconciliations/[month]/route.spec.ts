@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/auth/resolve-identity", () => ({
   resolveIdentity: vi.fn(),
 }));
+vi.mock("@/server/data/close-months", () => ({
+  closeEndedMonths: vi.fn(),
+}));
 vi.mock("@/server/data/derive-month", () => ({
   deriveMonth: vi.fn(),
 }));
@@ -20,10 +23,14 @@ import {
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
+import { closeEndedMonths } from "@/server/data/close-months";
 import { deriveMonth } from "@/server/data/derive-month";
 import { patchReconciliation } from "@/server/data/reconciliations";
 
 const URL = "http://localhost/api/reconciliations";
+
+// November 2026 is still open until 12:00 UTC on December 1st.
+const NOW = new Date("2026-11-20T09:00:00.000Z");
 
 const outcome: ReconciliationOutcome = {
   completeness: { isComplete: true, missingAccountIds: [] },
@@ -57,12 +64,16 @@ function deriveWith(inputs: ReturnType<typeof makeReconciliation> | undefined) {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  vi.mocked(closeEndedMonths).mockResolvedValue();
   vi.mocked(resolveIdentity).mockResolvedValue({ uid: "uid-1" });
   deriveWith(undefined);
   vi.mocked(patchReconciliation).mockResolvedValue();
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -90,6 +101,7 @@ describe("GET /api/reconciliations/[month]", () => {
       "uid-1",
       "2026-10",
       monthBounds("2026-10"),
+      NOW,
     );
   });
 
@@ -123,6 +135,24 @@ describe("GET /api/reconciliations/[month]", () => {
       outcome: { result: { recommendedInvestment: number } };
     };
     expect(body.outcome.result.recommendedInvestment).toBe(75);
+  });
+
+  it("says a month that has ended everywhere has ended", async () => {
+    const response = await GET(
+      new NextRequest(`${URL}/2026-10`),
+      context("2026-10"),
+    );
+    const body = (await response.json()) as { hasEnded: boolean };
+    expect(body.hasEnded).toBe(true);
+  });
+
+  it("says the current month hasn't ended", async () => {
+    const response = await GET(
+      new NextRequest(`${URL}/2026-11`),
+      context("2026-11"),
+    );
+    const body = (await response.json()) as { hasEnded: boolean };
+    expect(body.hasEnded).toBe(false);
   });
 });
 
@@ -181,5 +211,29 @@ describe("PATCH /api/reconciliations/[month]", () => {
     const { updatedAt } = (await response.json()) as { updatedAt: string };
     const stamped = vi.mocked(patchReconciliation).mock.calls[0]?.[3];
     expect(updatedAt).toBe(stamped?.toISOString());
+  });
+
+  it("refuses a month that has ended everywhere", async () => {
+    const response = await PATCH(
+      patchRequest("2026-10", { accountBalances: { a1: 1500 } }),
+      context("2026-10"),
+    );
+    expect(response.status).toBe(409);
+  });
+
+  it("doesn't write to a month that has ended", async () => {
+    await PATCH(
+      patchRequest("2026-10", { accountBalances: { a1: 1500 } }),
+      context("2026-10"),
+    );
+    expect(patchReconciliation).not.toHaveBeenCalled();
+  });
+
+  it("closes the ended months before refusing", async () => {
+    await PATCH(
+      patchRequest("2026-10", { accountBalances: { a1: 1500 } }),
+      context("2026-10"),
+    );
+    expect(closeEndedMonths).toHaveBeenCalledExactlyOnceWith("uid-1", NOW);
   });
 });

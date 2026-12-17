@@ -13,7 +13,11 @@ describe("ReconcileMonthPickerView", () => {
   ])("steps %s", (_name, month, button, expected) => {
     const onMonthChange = vi.fn();
     render(
-      <ReconcileMonthPickerView month={month} onMonthChange={onMonthChange} />,
+      <ReconcileMonthPickerView
+        latestMonth="2027-06"
+        month={month}
+        onMonthChange={onMonthChange}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: button }));
     expect(onMonthChange).toHaveBeenCalledWith(expected);
@@ -23,6 +27,7 @@ describe("ReconcileMonthPickerView", () => {
     render(
       <ReconcileMonthPickerView
         disabled
+        latestMonth="2026-12"
         month="2026-05"
         onMonthChange={vi.fn()}
       />,
@@ -32,5 +37,38 @@ describe("ReconcileMonthPickerView", () => {
         .getAllByRole("button")
         .every((button) => button.hasAttribute("disabled")),
     ).toBe(true);
+  });
+
+  it.each([
+    ["at", "2027-01"],
+    ["past", "2027-03"],
+  ])("can't step forward %s the latest month", (_name, month) => {
+    render(
+      <ReconcileMonthPickerView
+        latestMonth="2027-01"
+        month={month}
+        onMonthChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen
+        .getByRole("button", { name: COPY.nextMonth })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  it("can still step back from the latest month", () => {
+    render(
+      <ReconcileMonthPickerView
+        latestMonth="2027-01"
+        month="2027-01"
+        onMonthChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen
+        .getByRole("button", { name: COPY.previousMonth })
+        .hasAttribute("disabled"),
+    ).toBe(false);
   });
 });

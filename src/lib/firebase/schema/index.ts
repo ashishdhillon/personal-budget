@@ -2,6 +2,7 @@ export * from "@/lib/firebase/schema/annuities";
 export * from "@/lib/firebase/schema/annuity-payments";
 export * from "@/lib/firebase/schema/budget-ledger-transactions";
 export * from "@/lib/firebase/schema/budget-ledgers";
+export * from "@/lib/firebase/schema/closed-months";
 export * from "@/lib/firebase/schema/credit-cards";
 export * from "@/lib/firebase/schema/investments";
 export * from "@/lib/firebase/schema/parse-collection";

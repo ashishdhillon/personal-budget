@@ -6,11 +6,16 @@ import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog"
 import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
+import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
+import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
-import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
+import {
+  currentReconciliationMonth,
+  latestReconciliationMonth,
+} from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
@@ -36,6 +41,21 @@ export default function ReconcilePage() {
   );
   const reconciliation = useReconciliation(uid, month, entries);
   const { expenses } = reconciliation;
+  const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
+  const hasClosed = inputs.closed !== undefined || inputs.closedUnreadable;
+  // An ended month with inputs waits for its `closed` snapshot, unless the
+  // server says it is still open.
+  const awaitsClose = hasEnded && inputs.hasRecord && !hasClosed;
+  const closing = useCloseEndedMonths(uid, awaitsClose ? month : undefined);
+  const isClosing = awaitsClose && !closing.stillOpen && !closing.failed;
+  // The server refused an edit: the month has ended, whatever this clock says.
+  const isMonthOver =
+    hasClosed || inputs.isRefused || (hasEnded && !closing.stillOpen);
+  // It ended with inputs, but the server couldn't close it, so there is no
+  // snapshot to show.
+  const isUnshowable =
+    inputs.closedUnreadable ||
+    (!hasClosed && inputs.hasRecord && (closing.failed || inputs.isRefused));
 
   if (authLoading || !user) return null;
 
@@ -47,17 +67,23 @@ export default function ReconcilePage() {
         alreadyInvested={shown.alreadyInvested}
         cardBalances={shown.cardBalances}
         cards={reconciliation.cards}
+        closedMonth={inputs.closed}
+        isUnshowable={isUnshowable}
         expenseAmounts={withFixedAmounts(shown.expenseAmounts, expenses)}
         expenses={expenses}
         fieldSaves={inputs.fieldSaves}
         onRetrySave={inputs.retry}
         hasError={
-          reconciliation.error !== undefined || inputs.error !== undefined
+          reconciliation.error !== undefined ||
+          inputs.error !== undefined ||
+          (isClosing && closing.error !== undefined)
         }
         hasNoLedgers={reconciliation.hasNoLedgers}
         holdingBalances={shown.holdingBalances}
         holdings={reconciliation.holdings}
-        isLoading={reconciliation.isLoading || !inputs.isLoaded}
+        isLoading={reconciliation.isLoading || !inputs.isLoaded || isClosing}
+        isMonthOver={isMonthOver}
+        latestMonth={latestReconciliationMonth()}
         month={month}
         onAccountBalanceChange={(accountId, balance) => {
           inputs.setAmount("accountBalances", accountId, balance);

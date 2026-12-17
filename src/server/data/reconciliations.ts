@@ -1,6 +1,10 @@
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
+  type ClosedMonth,
+  closedMonthToFirebase,
+} from "@/lib/firebase/schema/closed-months";
+import {
   firebaseToReconciliation,
   type Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
@@ -29,6 +33,42 @@ export async function getReconciliation(
   return snapshot.exists()
     ? storedReconciliation(month, snapshot.val())
     : undefined;
+}
+
+/**
+ * The months with a record that have no `closed` snapshot yet, in order. A
+ * malformed record is skipped, so it is never closed over.
+ */
+export async function listOpenMonths(uid: string): Promise<Reconciliation[]> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/reconciliations`)
+    .get();
+  if (!snapshot.exists()) return [];
+  const records = snapshot.val() as Record<string, unknown>;
+  return Object.entries(records).flatMap(([key, value]) => {
+    const stored = storedReconciliation(key, value);
+    return stored === undefined ||
+      stored.closed !== undefined ||
+      stored.closedUnreadable === true
+      ? []
+      : [stored];
+  });
+}
+
+/**
+ * Writes the month's `closed` snapshot if it has none, in a transaction, so
+ * two readers closing the month at once keep only the first. Never replaces
+ * one: a closed month is not recomputed.
+ */
+export async function writeClosedMonth(
+  uid: string,
+  month: string,
+  closed: ClosedMonth,
+): Promise<void> {
+  const value = closedMonthToFirebase(closed);
+  await reconciliationRef(uid, month)
+    .child("closed")
+    .transaction((current: unknown) => (current === null ? value : undefined));
 }
 
 /**

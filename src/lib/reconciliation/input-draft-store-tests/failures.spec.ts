@@ -11,6 +11,7 @@ import {
   storedAt,
 } from "@/lib/reconciliation/input-draft-store-tests/fixtures";
 import type { SendPatch } from "@/lib/reconciliation/input-drafts";
+import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 
 fakeStoreTimers();
 
@@ -103,5 +104,33 @@ describe("InputDraftStore — failures", () => {
     store.edit(MONTH, CHECKING, 1500);
     store.flush(undefined, { keepalive: true });
     expect(send.mock.lastCall?.[2]).toEqual({ keepalive: true });
+  });
+});
+
+describe("InputDraftStore — a closed month", () => {
+  async function editClosedMonth() {
+    const send = vi
+      .fn<SendPatch>()
+      .mockRejectedValue(new MonthClosedError(MONTH));
+    const store = new InputDraftStore(send);
+    store.edit(MONTH, CHECKING, 1500);
+    store.flush(MONTH);
+    await flushPromises();
+    return store;
+  }
+
+  it("doesn't count a refused edit as a failure", async () => {
+    const store = await editClosedMonth();
+    expect(saveFailures(store.getSnapshot())).toEqual({});
+  });
+
+  it("drops the month's edits", async () => {
+    const store = await editClosedMonth();
+    expect(store.getSnapshot().drafts[MONTH]).toEqual({});
+  });
+
+  it("marks the month refused", async () => {
+    const store = await editClosedMonth();
+    expect(store.getSnapshot().refusedMonths.has(MONTH)).toBe(true);
   });
 });

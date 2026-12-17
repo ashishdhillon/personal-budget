@@ -9,6 +9,8 @@ import { shiftReconciliationMonth } from "@/lib/reconciliation/reconciliation-mo
 
 export interface ReconcileMonthPickerViewProps {
   disabled?: boolean;
+  /** `YYYY-MM`: the furthest month ahead the picker can reach. */
+  latestMonth: string;
   /** `YYYY-MM` */
   month: string;
   onMonthChange: (month: string) => void;
@@ -16,10 +18,13 @@ export interface ReconcileMonthPickerViewProps {
 
 export function ReconcileMonthPickerView({
   disabled = false,
+  latestMonth,
   month,
   onMonthChange,
 }: ReconcileMonthPickerViewProps) {
   const labelId = useId();
+  // `YYYY-MM` months sort as strings.
+  const isAtLatest = month >= latestMonth;
 
   return (
     <div className="space-y-1">
@@ -50,7 +55,7 @@ export function ReconcileMonthPickerView({
           variant="outline"
           size="icon"
           aria-label={COPY.nextMonth}
-          disabled={disabled}
+          disabled={disabled || isAtLatest}
           onClick={() => {
             onMonthChange(shiftReconciliationMonth(month, 1));
           }}

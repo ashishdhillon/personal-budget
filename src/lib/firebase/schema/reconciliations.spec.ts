@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { closedMonthToFirebase } from "@/lib/firebase/schema/closed-months";
 import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
+import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 const stored = {
   accountBalances: { "account-a": 1500 },
@@ -59,5 +61,35 @@ describe("firebaseToReconciliation", () => {
         accountBalances: { "account-a": "1500" },
       }),
     ).toThrow();
+  });
+});
+
+describe("firebaseToReconciliation with a closed snapshot", () => {
+  it("reads the month as it closed", () => {
+    const closed = makeClosedMonth();
+    expect(
+      firebaseToReconciliation("2026-11", {
+        ...stored,
+        closed: JSON.parse(JSON.stringify(closedMonthToFirebase(closed))),
+      }).closed,
+    ).toEqual(closed);
+  });
+
+  describe("that can't be read", () => {
+    function readUnreadable() {
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      return firebaseToReconciliation("2026-11", {
+        ...stored,
+        closed: { closedAt: "2026-12-01T12:00:00.000Z" },
+      });
+    }
+
+    it("still reads the month as closed", () => {
+      expect(readUnreadable().closedUnreadable).toBe(true);
+    });
+
+    it("keeps the month's inputs", () => {
+      expect(readUnreadable().holdingBalances).toEqual({ "holding-a": 6650 });
+    });
   });
 });

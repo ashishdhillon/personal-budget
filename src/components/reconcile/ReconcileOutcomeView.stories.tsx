@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
 import { Posture } from "@/lib/firebase/schema/investments";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
   makeInvestmentAccount,
   makeReconciliationResult,
@@ -23,7 +22,6 @@ export const Current: Story = {
       {
         id: "savings",
         name: "Savings",
-        tier: ReconciliationAccountTier.Reserve,
       },
     ],
     cards: [],
@@ -86,4 +84,22 @@ export const EstimatedBills: Story = {
 
 export const RefreshFailed: Story = {
   args: { ...Current.args, refreshFailed: true },
+};
+
+export const ClosedWithoutResult: Story = {
+  args: {
+    ...Current.args,
+    isClosed: true,
+    outcome: {
+      completeness: {
+        isComplete: false,
+        missingAccountIds: ["savings"],
+      },
+      estimatedExpenseIds: [],
+      holdingsNeeded: false,
+      missingCardIds: [],
+      missingHoldingIds: [],
+      result: undefined,
+    },
+  },
 };

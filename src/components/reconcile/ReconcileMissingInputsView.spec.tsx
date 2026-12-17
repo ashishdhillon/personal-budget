@@ -14,6 +14,57 @@ const accounts = [
 const holdings = [{ id: "h1", name: "Bonds", targetPercent: 40 }];
 
 describe("ReconcileMissingInputsView", () => {
+  it("says a closed month ended without the missing values", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{ isComplete: false, missingAccountIds: ["a2"] }}
+        holdings={holdings}
+        isClosed
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.closed.body),
+    ).toBeDefined();
+  });
+
+  it("doesn't ask a closed month for the missing values", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{ isComplete: false, missingAccountIds: ["a2"] }}
+        holdings={holdings}
+        isClosed
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.body),
+    ).toBeNull();
+  });
+
+  it("says a closed month had no cash account", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={[]}
+        cards={[]}
+        completeness={{ isComplete: true, missingAccountIds: [] }}
+        holdings={holdings}
+        isClosed
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.closed.noAccounts),
+    ).toBeDefined();
+  });
+
   it("lists only the accounts whose balance is missing", () => {
     render(
       <ReconcileMissingInputsView

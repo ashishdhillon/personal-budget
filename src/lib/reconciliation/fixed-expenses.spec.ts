@@ -59,18 +59,6 @@ describe("withFixedAmounts", () => {
     });
   });
 
-  it("keeps the amount a past month was saved with", () => {
-    expect(withFixedAmounts({}, [makeExpense()], { rent: 1700 })).toEqual({
-      rent: 1700,
-    });
-  });
-
-  it("uses the current amount when none was saved", () => {
-    expect(withFixedAmounts({}, [makeExpense()], { electric: 95 })).toEqual({
-      rent: 1800,
-    });
-  });
-
   it("leaves a varying expense as entered", () => {
     expect(withFixedAmounts({ electric: 95 }, [electric])).toEqual({
       electric: 95,

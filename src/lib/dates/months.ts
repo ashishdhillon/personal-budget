@@ -48,3 +48,23 @@ export function formatIsoMonthLong(month: string): string {
     Date.UTC(year ?? 0, (monthNumber ?? 1) - 1, 1),
   );
 }
+
+// The last zone to see a month end is UTC−12, whose midnight falls at 12:00
+// UTC on the next month's 1st.
+const LAST_MIDNIGHT_UTC_HOUR = 12;
+
+/**
+ * Whether `month` (`YYYY-MM`) is over in every timezone at `now`: from 12:00
+ * UTC on the next month's 1st, when it ends at UTC−12. Read in UTC, so every
+ * reader agrees.
+ */
+export function hasIsoMonthEndedEverywhere(month: string, now: Date): boolean {
+  const [year, monthNumber] = shiftIsoMonth(month, 1).split("-").map(Number);
+  const endsAt = Date.UTC(
+    year ?? 0,
+    (monthNumber ?? 1) - 1,
+    1,
+    LAST_MIDNIGHT_UTC_HOUR,
+  );
+  return now.getTime() >= endsAt;
+}

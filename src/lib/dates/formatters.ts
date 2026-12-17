@@ -15,3 +15,8 @@ export const monthYearFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
 });
+
+/** An instant's date, in the user's own locale and timezone. */
+export const localDateFormatter = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+});

@@ -30,7 +30,12 @@ function makeSnapshot(
   savedMonths: string[] = [],
   justSaved: InputDraftSnapshot["justSaved"] = {},
 ): InputDraftSnapshot {
-  return { drafts, justSaved, savedMonths: new Set(savedMonths) };
+  return {
+    drafts,
+    justSaved,
+    refusedMonths: new Set(),
+    savedMonths: new Set(savedMonths),
+  };
 }
 
 describe("fieldSaves", () => {

@@ -37,6 +37,8 @@ export interface InputDraftSnapshot {
    * `SAVED_MARK_MS`, so the field can show it was saved.
    */
   justSaved: Record<string, Record<InputFieldKey, number>>;
+  /** Months whose edits the server refused because the month has ended. */
+  refusedMonths: ReadonlySet<string>;
   /** Months with an edit stored since the page opened. */
   savedMonths: ReadonlySet<string>;
 }

@@ -30,3 +30,11 @@ export const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
   signDisplay: "exceptZero",
 });
+
+/**
+ * A USD amount that always shows its sign, "+" or a true minus sign (U+2212),
+ * except for zero, which shows none.
+ */
+export function formatSignedCurrency(amount: number): string {
+  return signedCurrencyFormatter.format(amount).replace("-", "−");
+}

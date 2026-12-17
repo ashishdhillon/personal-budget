@@ -3,12 +3,19 @@ import { describe, expect, it } from "vitest";
 import {
   currentReconciliationMonth,
   formatReconciliationMonth,
+  latestReconciliationMonth,
   shiftReconciliationMonth,
 } from "@/lib/reconciliation/reconciliation-month";
 
 describe("currentReconciliationMonth", () => {
   it("formats the given date's local month with a leading zero", () => {
     expect(currentReconciliationMonth(new Date(2026, 2, 15))).toBe("2026-03");
+  });
+});
+
+describe("latestReconciliationMonth", () => {
+  it("is the month after the given date's local month, over a year end", () => {
+    expect(latestReconciliationMonth(new Date(2026, 11, 16))).toBe("2027-01");
   });
 });
 

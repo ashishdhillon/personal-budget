@@ -17,20 +17,19 @@ export function hasFixedAmount(expense: ReconciliationExpense): boolean {
 }
 
 /**
- * The amounts, with each fixed expense at the amount in `keptAmounts` (a past
- * month's kept ones, #775) or, without one, at its current amount.
+ * The amounts, with each fixed expense at its current amount. A closed month
+ * keeps the amounts it counted in its `closed` snapshot instead.
  */
 export function withFixedAmounts(
   amounts: ExpenseAmounts,
   expenses: ReconciliationExpense[],
-  keptAmounts: ExpenseAmounts = {},
 ): ExpenseAmounts {
   return {
     ...amounts,
     ...Object.fromEntries(
       expenses
         .filter(hasFixedAmount)
-        .map(({ id, typicalAmount }) => [id, keptAmounts[id] ?? typicalAmount]),
+        .map(({ id, typicalAmount }) => [id, typicalAmount]),
     ),
   };
 }

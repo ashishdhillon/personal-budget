@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
+import { useCloseEndedMonthsOnLoad } from "@/hooks/use-close-ended-months";
 import { cn } from "@/lib/utils";
 
 interface NavLink {
@@ -225,6 +226,7 @@ export function deriveInitials(
 export function AppShellNav({ children }: AppShellNavProps) {
   const pathname = usePathname();
   const { user } = useAuth();
+  useCloseEndedMonthsOnLoad(user?.uid ?? "");
   const avatarInitials = user
     ? deriveInitials(user.displayName, user.email)
     : undefined;

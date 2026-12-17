@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
+import { ReconcileClosedMonthView } from "@/components/reconcile/ReconcileClosedMonthView";
 import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
 import { ReconcileMonthPickerView } from "@/components/reconcile/ReconcileMonthPickerView";
 import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
@@ -13,6 +14,7 @@ import {
 } from "@/components/reconcile/ReconcileSaveStatusView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Button } from "@/components/ui/button";
+import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
@@ -32,6 +34,8 @@ export interface ReconcileViewProps {
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   cards: CreditCard[];
+  /** The month as it closed, shown read-only in place of the inputs. */
+  closedMonth?: ClosedMonth;
   expenseAmounts: Record<string, number | undefined>;
   expenses: ReconciliationExpense[];
   /** How each input's latest edit is saving, by field key. */
@@ -43,6 +47,15 @@ export interface ReconcileViewProps {
   holdings: InvestmentAccount[];
   /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
   isLoading?: boolean;
+  /**
+   * The month has ended or closed, so it is read-only: as it closed, or with
+   * nothing entered if `closedMonth` is absent.
+   */
+  isMonthOver?: boolean;
+  /** The month is over, but its snapshot can't be shown: unreadable, or the server didn't close it. */
+  isUnshowable?: boolean;
+  /** `YYYY-MM`: the furthest month ahead the month picker can reach. */
+  latestMonth: string;
   /** `YYYY-MM` */
   month: string;
   onAccountBalanceChange: (
@@ -79,6 +92,7 @@ export function ReconcileView({
   alreadyInvested,
   cardBalances,
   cards,
+  closedMonth,
   expenseAmounts,
   expenses,
   fieldSaves,
@@ -87,6 +101,9 @@ export function ReconcileView({
   holdingBalances,
   holdings,
   isLoading = false,
+  isMonthOver = false,
+  isUnshowable = false,
+  latestMonth,
   month,
   onAccountBalanceChange,
   onAlreadyInvestedChange,
@@ -121,11 +138,22 @@ export function ReconcileView({
         </div>
         <div className="flex items-end gap-2">
           <ReconcileMonthPickerView
+            latestMonth={latestMonth}
             month={month}
             onMonthChange={onMonthChange}
           />
+          {/* Hidden, not removed, on a month that is over, so the month
+              arrows stay in place while stepping through months. */}
           {onNewExpense !== undefined && (
-            <Button type="button" variant="outline" onClick={onNewExpense}>
+            <Button
+              type="button"
+              variant="outline"
+              aria-hidden={isMonthOver}
+              className={isMonthOver ? "invisible" : undefined}
+              disabled={isMonthOver}
+              tabIndex={isMonthOver ? -1 : undefined}
+              onClick={onNewExpense}
+            >
               {RECONCILE_VIEW_COPY.actionNewExpense}
             </Button>
           )}
@@ -144,7 +172,15 @@ export function ReconcileView({
         </p>
       )}
 
-      {!isLoading && !hasError && (
+      {!isLoading && !hasError && isMonthOver && (
+        <ReconcileClosedMonthView
+          closed={closedMonth}
+          isUnshowable={isUnshowable}
+          month={month}
+        />
+      )}
+
+      {!isLoading && !hasError && !isMonthOver && (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <section className="space-y-6">
             <div>
