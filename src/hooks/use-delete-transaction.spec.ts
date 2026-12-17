@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
+import { ledgersQueryKey } from "@/hooks/use-ledgers";
 import * as goalPurchaseService from "@/services/goal-purchase";
 
 afterEach(() => {
@@ -12,10 +13,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function makeWrapper() {
-  const queryClient = new QueryClient({
+function makeQueryClient() {
+  return new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+}
+
+function makeWrapper(queryClient = makeQueryClient()) {
   return ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
 }
@@ -54,6 +58,25 @@ describe("useDeleteTransaction", () => {
     await waitFor(() => {
       expect(result.current.isSuccess).toBe(true);
     });
+  });
+
+  it("marks the user's ledgers list stale once the delete lands", async () => {
+    vi.spyOn(
+      goalPurchaseService,
+      "deleteTransactionAndGoalPurchase",
+    ).mockResolvedValue(undefined);
+    const queryClient = makeQueryClient();
+    queryClient.setQueryData(ledgersQueryKey("uid-123"), []);
+
+    const { result } = renderHook(
+      () => useDeleteTransaction("uid-123", "ledger-abc"),
+      { wrapper: makeWrapper(queryClient) },
+    );
+    await result.current.mutateAsync("tx-xyz");
+
+    expect(
+      queryClient.getQueryState(ledgersQueryKey("uid-123"))?.isInvalidated,
+    ).toBe(true);
   });
 
   it("rejects with an error when uid is empty", async () => {

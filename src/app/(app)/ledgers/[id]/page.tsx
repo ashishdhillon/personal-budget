@@ -19,7 +19,7 @@ import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
-import { useLedgers } from "@/hooks/use-ledgers";
+import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
@@ -96,7 +96,7 @@ export default function LedgerDetailPage() {
     data: UpdateLedgerInput,
   ): Promise<void> => {
     await updateLedger(ledgerId, data);
-    void queryClient.invalidateQueries({ queryKey: ["ledgers", uid] });
+    void invalidateLedgers(queryClient, uid);
   };
 
   const handleAddGoal = async (

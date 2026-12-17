@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useCreateLedger } from "@/hooks/use-create-ledger";
-import { useLedgers } from "@/hooks/use-ledgers";
+import { ledgersQueryKey, useLedgers } from "@/hooks/use-ledgers";
 import type { Ledger } from "@/lib/types";
 import * as ledgersService from "@/services/ledgers";
 
@@ -62,14 +62,14 @@ describe("useCreateLedger", () => {
     const created = makeLedger({ id: "new" });
     vi.spyOn(ledgersService, "createLedger").mockResolvedValue(created);
     const queryClient = makeQueryClient();
-    queryClient.setQueryData(["ledgers", "uid-123"], [existing]);
+    queryClient.setQueryData(ledgersQueryKey("uid-123"), [existing]);
 
     const { result } = renderHook(() => useCreateLedger("uid-123"), {
       wrapper: makeWrapper(queryClient),
     });
     await result.current.mutateAsync({ name: "Groceries" });
 
-    expect(queryClient.getQueryData(["ledgers", "uid-123"])).toEqual([
+    expect(queryClient.getQueryData(ledgersQueryKey("uid-123"))).toEqual([
       existing,
       created,
     ]);
@@ -79,14 +79,16 @@ describe("useCreateLedger", () => {
     const created = makeLedger({ id: "new" });
     vi.spyOn(ledgersService, "createLedger").mockResolvedValue(created);
     const queryClient = makeQueryClient();
-    queryClient.setQueryData(["ledgers", "uid-123"], [created]);
+    queryClient.setQueryData(ledgersQueryKey("uid-123"), [created]);
 
     const { result } = renderHook(() => useCreateLedger("uid-123"), {
       wrapper: makeWrapper(queryClient),
     });
     await result.current.mutateAsync({ name: "Groceries" });
 
-    expect(queryClient.getQueryData(["ledgers", "uid-123"])).toEqual([created]);
+    expect(queryClient.getQueryData(ledgersQueryKey("uid-123"))).toEqual([
+      created,
+    ]);
   });
 
   it("does not keep a first load that predates the new ledger", async () => {
@@ -121,7 +123,9 @@ describe("useCreateLedger", () => {
     });
     await result.current.mutateAsync({ name: "Groceries" });
 
-    expect(queryClient.getQueryData(["ledgers", "uid-123"])).toBeUndefined();
+    expect(
+      queryClient.getQueryData(ledgersQueryKey("uid-123")),
+    ).toBeUndefined();
   });
 
   it("rejects with an error when uid is empty", async () => {

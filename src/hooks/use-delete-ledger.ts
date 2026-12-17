@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { invalidateLedgers } from "@/hooks/use-ledgers";
 import { deleteLedger } from "@/services/ledgers";
 
 export function useDeleteLedger(uid: string) {
@@ -17,7 +18,7 @@ export function useDeleteLedger(uid: string) {
       return deleteLedger(id);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["ledgers", uid] });
+      void invalidateLedgers(queryClient, uid);
     },
   });
 }
