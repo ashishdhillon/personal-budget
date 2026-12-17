@@ -103,7 +103,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
       alreadyInvestedThisMonth    number|absent Contributions already made to holdings that month (>= 0); absent counts as 0
       accountBalances             map|absent    {reconciliationAccountId: number} entered cash-account balances
       cardBalances                map|absent    {creditCardId: {statementBalance, totalBalance}} entered card balances, money owed positive; either is absent while blank
-      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered amounts of varying expenses; a fixed expense's amount is never stored here
+      expenseAmounts              map|absent    {reconciliationExpenseId: number} entered amounts of varying expenses (>= 0); a fixed expense's amount is never stored here
       holdingBalances             map|absent    {investmentAccountId: number} entered holding balances
       closed                      object|absent The month kept as fixed history, written once by the server when it has ended in every timezone; absent while open
         closedAt                  string        UTC ISO 8601 timestamp of the close

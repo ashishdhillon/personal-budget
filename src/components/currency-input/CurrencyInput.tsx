@@ -190,14 +190,15 @@ export function CurrencyInput({
         onPaste={(e) => {
           onPaste?.(e);
           if (e.defaultPrevented) return;
-          // A pasted amount with more than two decimal places replaces the
-          // field, rounded to cents, rather than being refused like a typed
-          // third digit. Any other paste is read like typing.
-          const pasted = e.clipboardData.getData("text");
-          if (parseAmountText(pasted, { nonNegative }).kind !== "invalid") {
-            return;
-          }
-          const parsed = parseAmountText(pasted, {
+          // A paste that leaves more than two decimal places is rounded to
+          // cents as it enters, rather than refused like a typed third digit.
+          const { selectionEnd, selectionStart, value } = e.currentTarget;
+          const text =
+            value.slice(0, selectionStart ?? value.length) +
+            e.clipboardData.getData("text") +
+            value.slice(selectionEnd ?? value.length);
+          if (parseAmountText(text, { nonNegative }).kind !== "invalid") return;
+          const parsed = parseAmountText(text, {
             nonNegative,
             roundToCents: true,
           });

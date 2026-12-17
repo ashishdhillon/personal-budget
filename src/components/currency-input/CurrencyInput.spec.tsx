@@ -205,13 +205,16 @@ describe("CurrencyInput", () => {
     expect([input.value, input.selectionStart]).toEqual(["1234.51", 4]);
   });
 
-  it("leaves a paste without extra decimals to be read like typing", () => {
-    const input = renderInput({ amount: 12.3 });
+  it.each([
+    ["after a whole amount", 12, ".345"],
+    ["that makes a third decimal digit", 12.3, "45"],
+  ])("rounds a paste %s to cents", (_name, amount, pasted) => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ amount, onAmountChange });
     fireEvent.focus(input);
-    const notPrevented = fireEvent.paste(input, {
-      clipboardData: { getData: () => "45" },
-    });
-    expect(notPrevented).toBe(true);
+    input.setSelectionRange(input.value.length, input.value.length);
+    fireEvent.paste(input, { clipboardData: { getData: () => pasted } });
+    expect(onAmountChange).toHaveBeenCalledWith(12.35);
   });
 
   it("leaves an empty amount that can't be negative empty on the down arrow", () => {
