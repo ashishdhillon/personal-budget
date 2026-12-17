@@ -50,6 +50,24 @@ export const FullyFunded: Story = {
   },
 };
 
+/** Purchases well past the target: it reads as overspent, not funded. */
+export const Overspent: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Silverthorne Ski Trip",
+      kind: "multi" as const,
+      targetAmount: 3000,
+      fundedAmount: 7228.96,
+      purchases: [
+        { id: "p1", amount: 5025.31, date: "2026-11-24" },
+        { id: "p2", amount: 2203.65, date: "2026-12-16" },
+      ],
+    },
+    ledgerName: "Spending",
+  },
+};
+
 export const FullyFundedSinglePurchase: Story = {
   args: {
     goal: {

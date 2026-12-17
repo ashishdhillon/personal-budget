@@ -42,3 +42,34 @@ describe("Bar marker", () => {
     expect(screen.queryByTestId("bar-marker")).toBeNull();
   });
 });
+
+describe("Bar overspent segment", () => {
+  it("draws the overspent segment right after the value", () => {
+    render(<Bar value={40} overspent={60} />);
+    expect(screen.getByTestId("bar-overspent").style.width).toBe("60%");
+  });
+
+  it("fills the overspent segment in the destructive colour", () => {
+    render(<Bar value={40} overspent={60} />);
+    expect(
+      screen.getByTestId("bar-overspent").classList.contains("bg-destructive"),
+    ).toBe(true);
+  });
+
+  it("trims the overspent segment to the room left after the value", () => {
+    render(<Bar value={70} overspent={60} />);
+    expect(screen.getByTestId("bar-overspent").style.width).toBe("30%");
+  });
+
+  it("draws no overspent segment by default", () => {
+    render(<Bar value={100} />);
+    expect(screen.queryByTestId("bar-overspent")).toBeNull();
+  });
+
+  it("forwards aria-valuetext to the progressbar", () => {
+    render(<Bar value={40} overspent={60} aria-valuetext="Over by $5" />);
+    expect(
+      screen.getByRole("progressbar").getAttribute("aria-valuetext"),
+    ).toBe("Over by $5");
+  });
+});

@@ -13,8 +13,10 @@ const getSchema = z.object({ ledgerId: ledgerIdSchema, id: ledgerIdSchema });
 
 // `fundedAmount` is derived by replaying the ledger, as the app does, and
 // counts money already spent on the goal, so each goal also carries the
-// figures the app shows: spent, currently funded, left to fund and the
-// remaining target (target less spent, negative once spending passes it).
+// figures the app shows: spent, currently funded, left to fund, the
+// remaining target (target less spent, negative once spending passes it), how
+// far it is over target, its funded percentage, whether it is fully spent, and
+// its standing (funding, funded or overspent).
 function withProgress(goal: FundedSavingsGoal) {
   return { ...goal, progress: computeGoalProgress(goal) };
 }
@@ -23,7 +25,7 @@ const listSavingsGoalsTool = defineTool({
   name: "list_savings_goals",
   title: "List savings goals",
   description:
-    "List all savings goals for a budget ledger, open and closed, with each goal's kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
+    "List all savings goals for a budget ledger, open and closed, with each goal's kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund, remaining-target and over-target figures, its funded percentage, whether it is fully spent, and its standing: funding, funded, or overspent once its purchases pass its target.",
   inputSchema: listSchema,
   scopes: [GOALS_READ],
   handler: async (ctx, { ledgerId }) =>
@@ -36,7 +38,7 @@ const getSavingsGoalTool = defineTool({
   name: "get_savings_goal",
   title: "Get savings goal",
   description:
-    "Get a single savings goal from a budget ledger by its id, with its kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund and remaining-target figures.",
+    "Get a single savings goal from a budget ledger by its id, with its kind (single- or multi-purchase), its closing day if closed, its purchases and its spent, currently funded, left-to-fund, remaining-target and over-target figures, its funded percentage, whether it is fully spent, and its standing: funding, funded, or overspent once its purchases pass its target.",
   inputSchema: getSchema,
   scopes: [GOALS_READ],
   handler: async (ctx, { ledgerId, id }) => {

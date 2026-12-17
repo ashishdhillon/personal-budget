@@ -106,6 +106,18 @@ export const Overfunded: Story = {
   },
 };
 
+/** Purchases past the target: "Overspent", and a red segment past the funded target. */
+export const Overspent: Story = {
+  args: {
+    goal: {
+      ...goal,
+      fundedAmount: 12000,
+      purchases: [{ id: "p1", amount: 12000, date: "2026-03-09" }],
+    },
+    deleteDialogOpen: false,
+  },
+};
+
 export const TargetAboveCashCap: Story = {
   args: {
     cashCap: 5000,

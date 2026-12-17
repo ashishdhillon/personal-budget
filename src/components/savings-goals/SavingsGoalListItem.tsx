@@ -4,7 +4,9 @@ import { ChevronDown, ChevronUp, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
+import { InfoTooltip } from "@/components/info-tooltip";
 import {
   SAVINGS_GOAL_LIST_COPY,
   SAVINGS_GOAL_LIST_ITEM_COPY,
@@ -30,12 +32,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
+import {
+  computeGoalProgress,
+  goalBarSegments,
+  isTargetAboveCashCap,
+} from "@/lib/goal-progress";
+import { cn } from "@/lib/utils";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
+
+const PROGRESS_LABEL = "whitespace-nowrap font-mono text-xs";
+const OVERSPENT_TEXT = "font-medium text-amber-700 dark:text-amber-400";
 
 export interface SavingsGoalListItemViewProps {
   /** The ledger's cash cap: a target above it shows a warning. */
@@ -72,15 +82,14 @@ export function SavingsGoalListItemView({
   onEdit,
   onReorder,
 }: SavingsGoalListItemViewProps) {
-  const { coveredAmount, isFullyFunded: isFunded } = computeGoalProgress(goal);
-  const progressPercent = isFunded
-    ? 100
-    : goal.targetAmount > 0
-      ? Math.min(99, Math.floor((coveredAmount / goal.targetAmount) * 100))
-      : 0;
-  const progressLabel = isFunded
-    ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
-    : `${progressPercent.toString()}%`;
+  const progress = computeGoalProgress(goal);
+  const { coveredAmount, fundedPercent, standing } = progress;
+  const isOverspent = standing === "overspent";
+  const segments = goalBarSegments(progress, goal.targetAmount);
+  const progressLabel =
+    standing === "funded"
+      ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
+      : `${fundedPercent.toString()}%`;
 
   return (
     <tr className="border-b last:border-b-0">
@@ -101,10 +110,31 @@ export function SavingsGoalListItemView({
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bar value={Math.min(progressPercent, 100)} className="max-w-24" />
-          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-            {progressLabel}
-          </span>
+          <Bar
+            value={segments.funded}
+            overspent={segments.overspent}
+            aria-valuetext={
+              isOverspent
+                ? GOAL_OVERSPENT_BAR_COPY.valueText(
+                    currencyFormatter.format(progress.overTargetAmount),
+                  )
+                : undefined
+            }
+            className="min-w-12 max-w-24"
+          />
+          {isOverspent ? (
+            <InfoTooltip
+              label={GOAL_OVERSPENT_BAR_COPY.hint}
+              variant="warning"
+              className={cn(PROGRESS_LABEL, OVERSPENT_TEXT)}
+            >
+              <span>{SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel}</span>
+            </InfoTooltip>
+          ) : (
+            <span className={cn(PROGRESS_LABEL, "text-muted-foreground")}>
+              {progressLabel}
+            </span>
+          )}
         </div>
       </td>
       <td className="px-4 py-3">

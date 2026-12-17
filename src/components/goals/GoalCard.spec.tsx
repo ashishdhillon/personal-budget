@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   GOAL_CARD_COPY,
   GOAL_CASH_CAP_WARNING_COPY,
+  GOALS_LIST_COPY,
 } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -142,6 +143,44 @@ describe("GoalCard — content", () => {
         />,
       );
       expect(screen.queryByText(GOAL_CARD_COPY.fullyFunded)).toBeNull();
+    });
+  });
+
+  describe("when spent past its target", () => {
+    const overspent = makeGoal({
+      fundedAmount: 7228.96,
+      kind: "multi",
+      purchases: [
+        { id: "p1", amount: 5025.31, date: "2026-11-24" },
+        { id: "p2", amount: 2203.65, date: "2026-12-16" },
+      ],
+      targetAmount: 3000,
+    });
+
+    it("shows its status as overspent", () => {
+      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      expect(screen.getByText(GOALS_LIST_COPY.etaOverspent)).toBeDefined();
+    });
+
+    it("shows its overspent status in the warning colour", () => {
+      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      expect(
+        screen
+          .getByText(GOALS_LIST_COPY.etaOverspent)
+          .classList.contains("text-amber-700"),
+      ).toBe(true);
+    });
+
+    it("does not show its status as funded", () => {
+      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      expect(screen.queryByText(GOALS_LIST_COPY.etaFunded)).toBeNull();
+    });
+
+    it("says how far it is over target", () => {
+      render(<GoalCard goal={overspent} ledgerName="Spending" />);
+      expect(
+        screen.getByText(GOAL_CARD_COPY.overTargetLabel("$4,228.96")),
+      ).toBeDefined();
     });
   });
 

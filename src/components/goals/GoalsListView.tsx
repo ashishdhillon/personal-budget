@@ -62,8 +62,9 @@ export function GoalsListView({
   const closedGoals = goals
     .filter((g) => !isGoalOpen(g))
     .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
+  // An overspent goal is covered in full too, but it isn't counted as funded.
   const fullyFunded = openGoals.filter(
-    (g) => computeGoalProgress(g).isFullyFunded,
+    (g) => computeGoalProgress(g).standing === "funded",
   ).length;
 
   return (

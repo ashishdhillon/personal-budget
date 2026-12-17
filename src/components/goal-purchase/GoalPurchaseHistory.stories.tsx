@@ -12,11 +12,14 @@ const meta: Meta<typeof GoalPurchaseHistory> = {
     progress: {
       coveredAmount: 500,
       fundedAvailable: 100,
-      isFullyFunded: false,
+      fundedPercent: 16,
+      isFullySpent: false,
       leftToFund: 2500,
       leftToSpend: 2600,
+      overTargetAmount: 0,
       remainingTarget: 2600,
       spentAmount: 400,
+      standing: "funding",
     },
     purchaseEntries: {
       "tx-1": {

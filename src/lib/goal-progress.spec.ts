@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import {
   computeGoalProgress,
+  goalBarSegments,
   isTargetAboveCashCap,
   targetChangeOutcome,
 } from "@/lib/goal-progress";
@@ -61,25 +62,173 @@ describe("computeGoalProgress", () => {
 
     expect(progress.fundedAvailable).toBe(0);
   });
+});
 
-  it("is fully funded once purchases alone reach the target", () => {
+describe("computeGoalProgress standing", () => {
+  it("is still funding below the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 1000,
+      fundedAmount: 400,
+      purchases: [],
+    });
+
+    expect(progress.standing).toBe("funding");
+  });
+
+  it("is funded once its funding reaches the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 1000,
+      fundedAmount: 1000,
+      purchases: [],
+    });
+
+    expect(progress.standing).toBe("funded");
+  });
+
+  it("is funded once purchases alone reach the target", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 0,
       purchases: [makePurchase(1000)],
     });
 
-    expect(progress.isFullyFunded).toBe(true);
+    expect(progress.standing).toBe("funded");
   });
 
-  it("is not fully funded with no target", () => {
+  it("is funded, not overspent, when funding alone passes the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 1000,
+      fundedAmount: 1500,
+      purchases: [makePurchase(200)],
+    });
+
+    expect(progress.standing).toBe("funded");
+  });
+
+  it("is overspent once purchases pass the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 7228.96,
+      purchases: [makePurchase(5025.31, "a"), makePurchase(2203.65, "b")],
+    });
+
+    expect(progress.standing).toBe("overspent");
+  });
+
+  it("is still funding with no target and nothing spent", () => {
     const progress = computeGoalProgress({
       targetAmount: 0,
       fundedAmount: 0,
       purchases: [],
     });
 
-    expect(progress.isFullyFunded).toBe(false);
+    expect(progress.standing).toBe("funding");
+  });
+});
+
+describe("computeGoalProgress over target", () => {
+  it("is how far purchases have passed the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 7228.96,
+      purchases: [makePurchase(5025.31, "a"), makePurchase(2203.65, "b")],
+    });
+
+    expect(progress.overTargetAmount).toBe(4228.96);
+  });
+
+  it("is nothing while purchases are within the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 2500,
+      purchases: [makePurchase(2500)],
+    });
+
+    expect(progress.overTargetAmount).toBe(0);
+  });
+});
+
+describe("computeGoalProgress fully spent", () => {
+  it("is fully spent once purchases reach the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 3000,
+      purchases: [makePurchase(3000)],
+    });
+
+    expect(progress.isFullySpent).toBe(true);
+  });
+
+  it("is fully spent once purchases pass the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 7228.96,
+      purchases: [makePurchase(7228.96)],
+    });
+
+    expect(progress.isFullySpent).toBe(true);
+  });
+
+  it("is not fully spent below the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 3000,
+      purchases: [makePurchase(2999.99)],
+    });
+
+    expect(progress.isFullySpent).toBe(false);
+  });
+
+  it("is not fully spent with nothing spent", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 0,
+      fundedAmount: 0,
+      purchases: [],
+    });
+
+    expect(progress.isFullySpent).toBe(false);
+  });
+});
+
+describe("computeGoalProgress funded percent", () => {
+  it("is the share of the target covered, rounded down", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 1000,
+      purchases: [],
+    });
+
+    expect(progress.fundedPercent).toBe(33);
+  });
+
+  it("holds at 99 until the target is reached", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 10000,
+      fundedAmount: 9999.99,
+      purchases: [],
+    });
+
+    expect(progress.fundedPercent).toBe(99);
+  });
+
+  it("is 100 for an overspent goal, not its share of the target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 7228.96,
+      purchases: [makePurchase(7228.96)],
+    });
+
+    expect(progress.fundedPercent).toBe(100);
+  });
+
+  it("is 0 with no target", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 0,
+      fundedAmount: 0,
+      purchases: [],
+    });
+
+    expect(progress.fundedPercent).toBe(0);
   });
 });
 
@@ -102,6 +251,44 @@ describe("computeGoalProgress remaining target", () => {
     });
 
     expect(progress.remainingTarget).toBe(-150.4);
+  });
+});
+
+describe("goalBarSegments", () => {
+  it("shows a goal within its target as its funded percent alone", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 1200,
+      purchases: [],
+    });
+
+    expect(goalBarSegments(progress, 3000)).toEqual({
+      funded: 40,
+      overspent: 0,
+    });
+  });
+
+  it("spans an overspent goal's bar to what was spent", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 3000,
+      fundedAmount: 6000,
+      purchases: [makePurchase(6000)],
+    });
+
+    expect(goalBarSegments(progress, 3000)).toEqual({
+      funded: 50,
+      overspent: 50,
+    });
+  });
+
+  it("fills a goal with no target and purchases with the overspent segment", () => {
+    const progress = computeGoalProgress({
+      targetAmount: 0,
+      fundedAmount: 40,
+      purchases: [makePurchase(40)],
+    });
+
+    expect(goalBarSegments(progress, 0)).toEqual({ funded: 0, overspent: 100 });
   });
 });
 

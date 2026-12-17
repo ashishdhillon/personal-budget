@@ -6,6 +6,7 @@ export const GOALS_LIST_COPY = {
     "No savings goals yet. Add a goal inside any ledger to get started.",
   errorMessage: "Failed to load goals. Please try again later.",
   etaFunded: "Funded",
+  etaOverspent: "Overspent",
   etaPlaceholder: "—",
   fullyFundedCount: (count: number) => `${String(count)} fully funded`,
   goalCount: (count: number) =>
@@ -28,10 +29,16 @@ export const GOAL_CARD_COPY = {
   fullySpent: "All spent · close it",
   fundedLabel: (percent: number) => `${String(percent)}% funded`,
   ofTarget: (target: string) => `of ${target}`,
+  overTargetLabel: (amount: string) => `Over target by ${amount}`,
   priorityLabel: (n: number) => `P${String(n)}`,
   spentLabel: (spent: string, stillFunded: string) =>
     `${spent} spent · ${stillFunded} currently funded`,
   toGoLabel: (amount: string) => `${amount} to go`,
+} as const;
+
+export const GOAL_OVERSPENT_BAR_COPY = {
+  hint: "The bar runs to what was spent. Its first part is the target, funded; the red part after it is spending past the target.",
+  valueText: (amount: string) => `Target funded, over target by ${amount}`,
 } as const;
 
 export const GOAL_CASH_CAP_WARNING_COPY = {

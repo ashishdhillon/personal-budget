@@ -185,6 +185,25 @@ describe("GoalsListView — fullyFundedCount with purchases", () => {
       container.querySelector("p.text-muted-foreground")?.textContent,
     ).toContain(GOALS_LIST_COPY.fullyFundedCount(1));
   });
+
+  it("leaves out a goal whose purchases passed its target", () => {
+    const { container } = render(
+      <GoalsListView
+        goals={[
+          makeGoal({
+            targetAmount: 3000,
+            fundedAmount: 7228.96,
+            purchases: [{ id: "p1", amount: 7228.96, date: "2026-03-09" }],
+          }),
+        ]}
+        ledgerNames={ledgerNames}
+        isLoading={false}
+      />,
+    );
+    expect(
+      container.querySelector("p.text-muted-foreground")?.textContent,
+    ).toContain(GOALS_LIST_COPY.fullyFundedCount(0));
+  });
 });
 
 describe("GoalsListView — populated state", () => {

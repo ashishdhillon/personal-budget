@@ -16,6 +16,7 @@ export const GOAL_PURCHASE_SUMMARY_COPY = {
   fundedBeyondCash: (cash: string) =>
     `More than the ledger's ${cash} in cash. Spending all of it now would draw on the ledger's investments, if it has any, and leave it overspent for whatever they can't cover.`,
   fundedLabel: "Currently funded",
+  overTargetLabel: "Over target",
   purchasesTitle: "Purchases so far",
   remainingTargetLabel: "Remaining target",
   spentLabel: "Spent so far",

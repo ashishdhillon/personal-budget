@@ -1,19 +1,58 @@
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
+/**
+ * Where a goal stands against its target: still being funded, funded in full,
+ * or with purchases past its target. An overspent goal is also covered in full
+ * (its funding rises to what was spent), but it reads as overspent, never as
+ * funded.
+ */
+export type GoalStanding = "funded" | "funding" | "overspent";
+
 export interface GoalProgress {
   /** What the goal has used of its target: funded so far, or spent if more. */
   coveredAmount: number;
   /** Set aside for the goal and not yet spent. */
   fundedAvailable: number;
-  isFullyFunded: boolean;
+  /**
+   * The share of the target covered, as a whole percentage: held at 99 until
+   * the target is reached, so it reads 100 only once it is.
+   */
+  fundedPercent: number;
+  /** Purchases have used up the target, or gone past it: ready to close. */
+  isFullySpent: boolean;
   /** What still has to be set aside before the target is reached. */
   leftToFund: number;
   /** What is left of the target to spend. */
   leftToSpend: number;
+  /** How far purchases have gone past the target; 0 until they do. */
+  overTargetAmount: number;
   /** The target less what was spent; negative once spending passes it. */
   remainingTarget: number;
   /** Total of the goal's purchases. */
   spentAmount: number;
+  standing: GoalStanding;
+}
+
+function goalStanding(
+  targetAmount: number,
+  coveredAmount: number,
+  overTargetAmount: number,
+): GoalStanding {
+  if (overTargetAmount > 0) return "overspent";
+  return targetAmount > 0 && coveredAmount >= targetAmount
+    ? "funded"
+    : "funding";
+}
+
+function fundedPercent(
+  standing: GoalStanding,
+  targetAmount: number,
+  coveredAmount: number,
+): number {
+  if (standing !== "funding") return 100;
+  return targetAmount > 0
+    ? Math.min(99, Math.floor((coveredAmount / targetAmount) * 100))
+    : 0;
 }
 
 function roundCents(value: number): number {
@@ -38,15 +77,49 @@ export function computeGoalProgress(
     goal.purchases.reduce((sum, purchase) => sum + purchase.amount, 0),
   );
   const coveredAmount = Math.max(goal.fundedAmount, spentAmount);
+  const remainingTarget = roundCents(goal.targetAmount - spentAmount);
+  const overTargetAmount = Math.max(0, -remainingTarget);
+  const standing = goalStanding(
+    goal.targetAmount,
+    coveredAmount,
+    overTargetAmount,
+  );
   return {
     coveredAmount,
     fundedAvailable: roundCents(coveredAmount - spentAmount),
-    isFullyFunded: goal.targetAmount > 0 && coveredAmount >= goal.targetAmount,
+    fundedPercent: fundedPercent(standing, goal.targetAmount, coveredAmount),
+    isFullySpent: spentAmount > 0 && remainingTarget <= 0,
     leftToFund: Math.max(0, roundCents(goal.targetAmount - coveredAmount)),
-    leftToSpend: Math.max(0, roundCents(goal.targetAmount - spentAmount)),
-    remainingTarget: roundCents(goal.targetAmount - spentAmount),
+    leftToSpend: Math.max(0, remainingTarget),
+    overTargetAmount,
+    remainingTarget,
     spentAmount,
+    standing,
   };
+}
+
+/** A goal's progress bar, as percentages of the bar's full length. */
+export interface GoalBarSegments {
+  /** The funded segment, never below zero. */
+  funded: number;
+  /** The segment past the target, shown only once spending passes it. */
+  overspent: number;
+}
+
+/**
+ * Splits a goal's bar into its funded and overspent segments. The bar spans
+ * the larger of the target and what was spent, so an overspent goal's bar
+ * shows its target funded and, after it, how far purchases went past it.
+ */
+export function goalBarSegments(
+  progress: Pick<GoalProgress, "fundedPercent" | "spentAmount" | "standing">,
+  targetAmount: number,
+): GoalBarSegments {
+  if (progress.standing !== "overspent") {
+    return { funded: progress.fundedPercent, overspent: 0 };
+  }
+  const funded = Math.max(0, (targetAmount / progress.spentAmount) * 100);
+  return { funded, overspent: 100 - funded };
 }
 
 /**
@@ -60,7 +133,7 @@ export function targetChangeOutcome(
   targetAmount: number,
 ): "excess-funding" | "ready-to-close" | undefined {
   const progress = computeGoalProgress({ ...goal, targetAmount });
-  if (progress.spentAmount > 0 && progress.remainingTarget <= 0) {
+  if (progress.isFullySpent) {
     return "ready-to-close";
   }
   return targetAmount < progress.coveredAmount ? "excess-funding" : undefined;

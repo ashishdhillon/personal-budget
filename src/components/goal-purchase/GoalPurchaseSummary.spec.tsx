@@ -15,11 +15,14 @@ function makeProgress(overrides: Partial<GoalProgress> = {}): GoalProgress {
   return {
     coveredAmount: 1200,
     fundedAvailable: 474.5,
-    isFullyFunded: false,
+    fundedPercent: 40,
+    isFullySpent: false,
     leftToFund: 1800,
     leftToSpend: 2274.5,
+    overTargetAmount: 0,
     remainingTarget: 2274.5,
     spentAmount: 725.5,
+    standing: "funding",
     ...overrides,
   };
 }
@@ -65,30 +68,54 @@ describe("GoalPurchaseSummary", () => {
     expect(figure(COPY.remainingTargetLabel)).toBe("$2,274.50");
   });
 
-  it("shows a negative remaining target once spending passes it", () => {
+  it("shows how far spending is over the target once it passes it", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
         purchaseEntries={{}}
-        progress={makeProgress({ remainingTarget: -150 })}
+        progress={makeProgress({
+          overTargetAmount: 4228.96,
+          remainingTarget: -4228.96,
+          standing: "overspent",
+        })}
         purchases={[]}
       />,
     );
-    expect(figure(COPY.remainingTargetLabel)).toBe("-$150.00");
+    expect(figure(COPY.overTargetLabel)).toBe("$4,228.96");
   });
 
-  it("marks a negative remaining target in red", () => {
+  it("drops the remaining target once spending passes it", () => {
     render(
       <GoalPurchaseSummary
         ledgerCashBalance={10000}
         purchaseEntries={{}}
-        progress={makeProgress({ remainingTarget: -150 })}
+        progress={makeProgress({
+          overTargetAmount: 150,
+          remainingTarget: -150,
+          standing: "overspent",
+        })}
+        purchases={[]}
+      />,
+    );
+    expect(screen.queryByText(COPY.remainingTargetLabel)).toBeNull();
+  });
+
+  it("marks the over-target amount in the warning colour", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={makeProgress({
+          overTargetAmount: 150,
+          remainingTarget: -150,
+          standing: "overspent",
+        })}
         purchases={[]}
       />,
     );
     expect(
-      screen.getByText(COPY.remainingTargetLabel).nextElementSibling?.className,
-    ).toContain("text-destructive");
+      screen.getByText(COPY.overTargetLabel).nextElementSibling?.className,
+    ).toContain("text-amber-700");
   });
 
   it("says when nothing has been spent", () => {
