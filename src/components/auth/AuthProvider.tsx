@@ -4,6 +4,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { createContext, useEffect, useState } from "react";
 
 import { getClientAuth } from "@/lib/firebase/client";
+import { setUnreadableRecordsUser } from "@/lib/firebase/schema/unreadable-records";
 
 export interface AuthContextValue {
   user: User | null;
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     return onAuthStateChanged(getClientAuth(), (nextUser) => {
+      setUnreadableRecordsUser(nextUser?.uid);
       setUser(nextUser);
       setLoading(false);
     });

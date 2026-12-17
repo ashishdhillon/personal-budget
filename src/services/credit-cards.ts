@@ -1,5 +1,6 @@
 import type { CreditCardInput } from "@/lib/credit-cards/schema";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import { fetchApi } from "@/services/api-fetch";
 
 /**
  * Client access to credit cards through `/api/credit-cards`. The user is
@@ -7,7 +8,7 @@ import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
  */
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(`/api/credit-cards${path}`, init);
+  const response = await fetchApi(`/api/credit-cards${path}`, init);
   if (!response.ok) {
     throw new Error(`Credit card request failed: ${String(response.status)}`);
   }

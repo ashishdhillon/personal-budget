@@ -1,6 +1,7 @@
 import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetLedger } from "@/lib/firebase/schema/budget-ledgers";
 import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
+import { fetchApi } from "@/services/api-fetch";
 
 /**
  * Client access to budget ledgers. The UI talks to the `/api/ledgers` BE
@@ -12,7 +13,7 @@ import type { CreateLedgerInput, Ledger, UpdateLedgerInput } from "@/lib/types";
 async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("Content-Type", "application/json");
-  const response = await fetch(input, { ...init, headers });
+  const response = await fetchApi(input, { ...init, headers });
   if (!response.ok) {
     throw new Error(`Ledger request failed: ${String(response.status)}`);
   }
@@ -51,7 +52,7 @@ export async function updateLedger(
 }
 
 export async function deleteLedger(id: string): Promise<void> {
-  const response = await fetch(`/api/ledgers/${encodeURIComponent(id)}`, {
+  const response = await fetchApi(`/api/ledgers/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
   if (!response.ok) {

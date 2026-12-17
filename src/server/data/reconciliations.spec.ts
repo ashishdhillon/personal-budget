@@ -4,6 +4,14 @@ vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
 
+const { reportUnreadableRecord } = vi.hoisted(() => ({
+  reportUnreadableRecord: vi.fn(),
+}));
+
+vi.mock("@/lib/firebase/schema/unreadable-records", () => ({
+  reportUnreadableRecord,
+}));
+
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { closedMonthToFirebase } from "@/lib/firebase/schema/closed-months";
 import {
@@ -58,13 +66,23 @@ describe("getReconciliation", () => {
 });
 
 describe("getReconciliation with a malformed record", () => {
-  it("reads it as blank", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  beforeEach(() => {
     get.mockResolvedValue({
       exists: () => true,
       val: () => ({ alreadyInvestedThisMonth: "not a number" }),
     });
+  });
+
+  it("reads it as blank", async () => {
     expect(await getReconciliation("uid-1", "2026-11")).toBeUndefined();
+  });
+
+  it("reports it by its path", async () => {
+    await getReconciliation("uid-1", "2026-11");
+    expect(reportUnreadableRecord).toHaveBeenCalledWith(
+      "reconciliations/2026-11",
+      expect.any(Error),
+    );
   });
 });
 
@@ -174,7 +192,6 @@ describe("listOpenMonths", () => {
   });
 
   it("skips a month whose snapshot can't be read", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     storeMonths({
       "2026-10": {
         ...toStoredReconciliation(makeReconciliation({ month: "2026-10" })),
@@ -185,7 +202,6 @@ describe("listOpenMonths", () => {
   });
 
   it("skips a malformed month, so it is never closed over", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     storeMonths({ "2026-10": { accountBalances: "oops" } });
     expect(await listOpenMonths("uid-1")).toEqual([]);
   });

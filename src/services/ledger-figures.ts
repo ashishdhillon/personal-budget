@@ -1,4 +1,5 @@
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import { fetchApi } from "@/services/api-fetch";
 
 /**
  * Client access to per-ledger monthly figures through `/api/ledger-figures`.
@@ -8,7 +9,7 @@ import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figur
 export async function getLedgerMonthFigures(
   month: string,
 ): Promise<LedgerMonthFigures[]> {
-  const response = await fetch(
+  const response = await fetchApi(
     `/api/ledger-figures?month=${encodeURIComponent(month)}`,
   );
   if (!response.ok) {

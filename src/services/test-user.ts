@@ -2,6 +2,7 @@ import { signInWithCustomToken } from "firebase/auth";
 
 import { getClientAuth } from "@/lib/firebase/client";
 import type { TestUserStart } from "@/lib/test-user/test-user-start";
+import { fetchApi } from "@/services/api-fetch";
 import { establishServerSession } from "@/services/auth";
 
 interface TestUserResponseBody {
@@ -10,7 +11,7 @@ interface TestUserResponseBody {
 
 /** Signs in as this host's test user. Works only under `next dev`. */
 export async function signInAsTestUser(start: TestUserStart): Promise<void> {
-  const response = await fetch("/api/test-user", {
+  const response = await fetchApi("/api/test-user", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ start }),

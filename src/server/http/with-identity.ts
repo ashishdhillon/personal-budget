@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { resolveIdentity } from "@/server/auth/resolve-identity";
+import { withUnreadableRecordsHeader } from "@/server/http/unreadable-records-scope";
 
 /**
  * Wraps an App Router route handler so it runs only for an authenticated caller,
@@ -21,6 +22,8 @@ export function withIdentity<TContext>(handler: IdentifiedHandler<TContext>) {
     if (!identity) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return handler(identity.uid, request, context);
+    return withUnreadableRecordsHeader(identity.uid, () =>
+      handler(identity.uid, request, context),
+    );
   };
 }

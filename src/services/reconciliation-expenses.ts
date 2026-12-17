@@ -6,6 +6,7 @@ import {
   type ReconciliationExpense,
   reconciliationExpenseToFirebase,
 } from "@/lib/firebase/schema/reconciliation-expenses";
+import { fetchApi } from "@/services/api-fetch";
 
 function db() {
   return getDatabase(getClientApp());
@@ -27,7 +28,7 @@ function reconciliationExpenseRef(uid: string, id: string) {
 export async function getReconciliationExpenses(): Promise<
   ReconciliationExpense[]
 > {
-  const response = await fetch("/api/reconciliation-expenses");
+  const response = await fetchApi("/api/reconciliation-expenses");
   if (!response.ok) {
     throw new Error(
       `Reconciliation expenses request failed: ${String(response.status)}`,

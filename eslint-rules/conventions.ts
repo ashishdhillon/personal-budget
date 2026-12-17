@@ -163,6 +163,27 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     },
   },
   {
+    // An `/api` response can name records the server couldn't read; fetchApi
+    // counts them for the app shell's notice, so services never call fetch.
+    // The session exchange in auth.ts reads no data.
+    files: ["src/services/**/*.ts"],
+    ignores: [
+      "src/services/api-fetch.ts",
+      "src/services/auth.ts",
+      "src/services/**/*.spec.ts",
+    ],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          message:
+            "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.",
+          name: "fetch",
+        },
+      ],
+    },
+  },
+  {
     // runUserDataTransaction is the one place a transaction over a user's
     // whole data is made.
     files: ["src/**/*.{ts,tsx}"],

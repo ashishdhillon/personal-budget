@@ -3,6 +3,7 @@ import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
+import { fetchApi } from "@/services/api-fetch";
 
 /**
  * Client access to a month's reconciliation inputs through
@@ -64,7 +65,7 @@ export interface ReconciliationStatus {
 export async function getReconciliationStatus(
   month: string,
 ): Promise<ReconciliationStatus> {
-  const response = await fetch(reconciliationUrl(month));
+  const response = await fetchApi(reconciliationUrl(month));
   if (!response.ok) {
     throw new Error(
       `Reconciliation request failed: ${String(response.status)}`,
@@ -91,7 +92,7 @@ export async function patchReconciliation(
   patch: ReconciliationPatch,
   { keepalive = false }: { keepalive?: boolean } = {},
 ): Promise<Date> {
-  const response = await fetch(reconciliationUrl(month), {
+  const response = await fetchApi(reconciliationUrl(month), {
     body: JSON.stringify(patch),
     headers: { "Content-Type": "application/json" },
     keepalive,

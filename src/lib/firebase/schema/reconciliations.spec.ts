@@ -4,6 +4,14 @@ import { closedMonthToFirebase } from "@/lib/firebase/schema/closed-months";
 import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
+const { reportUnreadableRecord } = vi.hoisted(() => ({
+  reportUnreadableRecord: vi.fn(),
+}));
+
+vi.mock("@/lib/firebase/schema/unreadable-records", () => ({
+  reportUnreadableRecord,
+}));
+
 const stored = {
   accountBalances: { "account-a": 1500 },
   alreadyInvestedThisMonth: 130,
@@ -77,7 +85,6 @@ describe("firebaseToReconciliation with a closed snapshot", () => {
 
   describe("that can't be read", () => {
     function readUnreadable() {
-      vi.spyOn(console, "warn").mockImplementation(() => undefined);
       return firebaseToReconciliation("2026-11", {
         ...stored,
         closed: { closedAt: "2026-12-01T12:00:00.000Z" },
@@ -90,6 +97,14 @@ describe("firebaseToReconciliation with a closed snapshot", () => {
 
     it("keeps the month's inputs", () => {
       expect(readUnreadable().holdingBalances).toEqual({ "holding-a": 6650 });
+    });
+
+    it("reports the snapshot by its path", () => {
+      readUnreadable();
+      expect(reportUnreadableRecord).toHaveBeenCalledWith(
+        "reconciliations/2026-11/closed",
+        expect.any(Error),
+      );
     });
   });
 });

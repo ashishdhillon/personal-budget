@@ -6,6 +6,7 @@ import {
   type ReconciliationAccount,
   reconciliationAccountToFirebase,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { fetchApi } from "@/services/api-fetch";
 
 function db() {
   return getDatabase(getClientApp());
@@ -27,7 +28,7 @@ function reconciliationAccountRef(uid: string, id: string) {
 export async function getReconciliationAccounts(): Promise<
   ReconciliationAccount[]
 > {
-  const response = await fetch("/api/reconciliation-accounts");
+  const response = await fetchApi("/api/reconciliation-accounts");
   if (!response.ok) {
     throw new Error(
       `Reconciliation accounts request failed: ${String(response.status)}`,

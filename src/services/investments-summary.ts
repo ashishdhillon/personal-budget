@@ -1,4 +1,5 @@
 import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-summary";
+import { fetchApi } from "@/services/api-fetch";
 
 /**
  * Client access to the Investments page's figures through `/api/investments`.
@@ -8,7 +9,7 @@ import type { InvestmentsSummaryData } from "@/lib/reconciliation/investments-su
 export async function getInvestmentsSummary(
   month: string,
 ): Promise<InvestmentsSummaryData> {
-  const response = await fetch(
+  const response = await fetchApi(
     `/api/investments?month=${encodeURIComponent(month)}`,
   );
   if (!response.ok) {
