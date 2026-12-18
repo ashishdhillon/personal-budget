@@ -2,6 +2,7 @@ import path from "node:path";
 
 import type { TSESLint } from "@typescript-eslint/utils";
 
+import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
   noRestrictedSyntax,
@@ -172,6 +173,35 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "local/require-user-data-transaction": "error",
     },
   },
+  {
+    // Each component lives in a folder of its own name (AGENTS.md, "File
+    // Organization"). ShadCN's generated ui/ keeps its flat layout; stories,
+    // specs and their split folders belong to a component, not components of
+    // their own. Unmoved components wait on the shrinking allowlist.
+    files: ["src/components/**/*.tsx"],
+    ignores: [
+      "src/components/ui/**",
+      "src/**/*.spec.tsx",
+      "src/**/*.stories.tsx",
+      "src/**/*-stories/**",
+      "src/**/*-tests/**",
+    ],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/component-companions": "error",
+      "local/component-folder": [
+        "error",
+        {
+          allowlist: componentFolderAllowlist,
+          root: path.join(import.meta.dirname, ".."),
+        },
+      ],
+    },
+  },
+  // A component that can't have one of its companions (a context provider
+  // with nothing to render, say) turns local/component-companions off for its
+  // file in a block of its own here, with the reason. Never disable it inline,
+  // which would tempt disabling local/component-folder with it.
   {
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },

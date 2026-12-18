@@ -124,12 +124,30 @@ When you add a rule or check:
 - **Source files**: Keep under ~200 lines (split at ~240). Large files should be split by logical concern.
 - **Test files**: Keep under ~300 lines (split at ~360). Use `.spec.ts` / `.spec.tsx` extension (not `.test.ts`; ESLint-enforced). When splitting, organize into a `{module}-tests/` directory with domain-specific files.
 - **Hard caps are enforced by ESLint** (`max-lines` in `eslint.config.js`, run by the `Lint` CI job and `lint-staged`): 400 lines for source `*.{ts,tsx}`, 600 for `*.spec`/`*.test`/`*-tests/` files. These are 2× the recommended maxima above — a backstop, not the target. A file over its cap fails lint, so split it before committing.
+- **Component folders**: Under `src/components/` (except ShadCN's `ui/`), each component lives in a folder of its own name inside its domain, and its files keep the component's name:
+
+  ```
+  savings-goals/SavingsGoalListItem/
+    index.ts                          # barrel: import from @/components/savings-goals/SavingsGoalListItem
+    SavingsGoalListItem.tsx
+    SavingsGoalListItem.copy.ts       # when it has user-facing strings
+    SavingsGoalListItem.stories.tsx
+    SavingsGoalListItem.spec.tsx      # or SavingsGoalListItem-tests/ when split
+  ```
+
+  Every `.tsx` under `src/components/` other than a story or spec counts as a component or part of one: a module with no JSX is a `.ts`. A `.tsx` is a component's primary file when its name matches its folder's (`Foo/Foo.tsx`). Any other `.tsx` inside that folder (`FooView.tsx`, `FooContainer.tsx`, a sub-component only `Foo` uses) is one of `Foo`'s parts and needs no folder of its own; its tests and stories go in `Foo`'s spec and stories. A sub-component that other components use gets its own folder. By convention a component folder sits inside its domain folder, even when the domain holds one component (`info-tooltip/InfoTooltip/InfoTooltip.tsx`); the rules don't check this. Non-component modules (`.ts` helpers, a domain's shared `copy.ts`) stay where they are.
+
+  Two rules enforce this. `local/component-folder` (`eslint-rules/component-folder.ts`) requires a component `.tsx` to sit in a component folder. `local/component-companions` (`eslint-rules/component-companions.ts`) requires a primary file to have `index.ts`, `Foo.stories.tsx`, and `Foo.spec.tsx` or `Foo-tests/` beside it. A component that genuinely can't have one of these (a context provider with nothing to render, say) turns `local/component-companions` off for its file in `eslint-rules/conventions.ts`, with the reason. Never disable either rule inline: the allowlist spec fails on an inline `eslint-disable` that names either rule.
+
+- **Moving components into folders (move on touch)**: Components from before the folder layout are listed in `eslint-rules/component-folder-allowlist.ts`, which lets them stay where they are. The list only shrinks, and the move is done when it is empty:
+  - A PR that **substantially changes a listed component** moves it into its folder (with its View and other parts, copy, stories and specs), adds its `index.ts`, updates its imports, and deletes its entries (one per moved `.tsx`) from the allowlist. A one-line incidental edit doesn't have to move it.
+  - A **new component** goes straight into its own folder; never add it to the allowlist. The `Lint` CI job fails a PR that adds an entry, and the allowlist spec fails when a listed file has moved or been deleted.
 - **Components**: A component file contains its primary component and props interface. A sub-component may be co-located in the same file if it owns no hooks, state, effects, or context, and is used only by the parent component in that file — e.g., a context wrapper, structural template, or props alias. A sub-component must be in its own file when any of these are true: it owns hooks, state, effects, or context; it is referenced from multiple parents; or it is substantial enough to warrant its own stories or tests (e.g., list items, row components, panels, form sections). All component props must be defined as an explicitly named interface (e.g., `interface UserListProps`), never inline in the function signature (inline types are blocked by `local/component-props-interface`).
 - **In-scope splitting of substantially-modified oversized files**: When a PR substantially modifies a file and that change pushes it past the recommended split threshold (more than 20% over the line limit — i.e. ~240 lines for source, ~360 for tests), splitting that file by logical concern is **in scope for the same PR**, not a separate change to defer. If the `/review` skill observes such a file that was _not_ split, it decides — based on how substantial the modification was — whether to require the split within that PR or to defer it to a follow-on `Tech Debt` ticket. Require the split in-PR when the file was substantially reworked; defer to a ticket when the change to the oversized file was incidental or small relative to its size. Either way the unsplit oversized file should not pass silently — it is flagged for a decision.
 - **Improve-on-write (Boy Scout Rule)**: Leave code cleaner than you found it. When you make a substantial change inside a domain/feature, take the opportunity to improve its structure — not just land the change. `src/` is currently **type-siloed**: `hooks/`, `services/`, and `lib/` are split away from the `components/<domain>/` they belong to. When you substantially touch a domain, opportunistically move its scattered hook/service/domain-logic files toward that domain's **vertical** and colocate them (spec/stories/copy alongside the component), per the target structure in issue #383. This is the same in-scope, along-a-clean-seam improvement as the split rule above — **not** license for a sprawling reorg of untouched code, and **not** terseness/code-golf; keep the migration scoped to what you touched. Issue #383 is the north star for the target vertical structure; `eslint-plugin-boundaries` will enforce the domain boundaries once configured (tracked in #383). See the cross-project vertical-structuring guidance ("Vertical structuring (colocation)" in `~/.claude/knowledge/guidance/code-style.md`, in the agent knowledge base).
 - **Type files**: Convert large type files into barrel-exported directories with one file per logical domain.
 - Add a barrel `index.ts` when a component or module directory exposes a public API or already
-  follows a barrel pattern; do not require one for every directory (e.g. ShadCN-generated
+  follows a barrel pattern (every component folder has one); do not require one for every directory (e.g. ShadCN-generated
   `src/components/ui/` has no barrel by convention).
 - Use named exports, not default exports (except for Next.js special route files such as
   pages and layouts, Redux slices, and Storybook story files, where the only allowed default export is the required
@@ -224,14 +242,14 @@ When you add a rule or check:
 
 ## Storybook
 
-- Story files are co-located with their component: `ComponentName.stories.tsx`.
+- Story files are co-located with their component, in its folder: `ComponentName/ComponentName.stories.tsx` (see "Component folders" under [File Organization](#file-organization)). `local/component-companions` requires one for every component in the folder layout.
 - When adding or modifying a UI component, add or update its Storybook story to cover key visual states.
 - Stories should use mock data fixtures — never import from Firebase or depend on runtime providers (QueryClient, Redux store, Next.js router). In story files ESLint blocks value imports of the `firebase` and `firebase-admin` SDKs, those providers, `@/services`, `@/hooks` and `@/store`; the schema types and enums in `@/lib/firebase` stay importable.
 - Components that are too hook-dependent to render in isolation should use a presentational split: extract rendering into a `ComponentNameView` that accepts callbacks, and keep the original as a thin wrapper that wires up hooks.
 
 ## Component Tests
 
-- Test files are co-located with their component: `ComponentName.spec.tsx`.
+- Test files are co-located with their component, in its folder: `ComponentName/ComponentName.spec.tsx`, or `ComponentName/ComponentName-tests/` once split (see "Component folders" under [File Organization](#file-organization)). `local/component-companions` requires one or the other for every component in the folder layout.
 - When adding or modifying a UI component, add or update its test to verify rendering behavior and key prop-driven states.
 - Use `@testing-library/react` with `vitest`. Always call `afterEach(cleanup)` (`local/require-rtl-cleanup`).
 - Do not use `.toBeInTheDocument()` (ESLint-enforced) — use `.toBeDefined()` or check `.textContent` instead.

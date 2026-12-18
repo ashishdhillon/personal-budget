@@ -73,8 +73,31 @@ jobs:
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The allowlist step below compares the PR with its merge base.
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm lint
+      # The component-folder allowlist (eslint-rules/component-folder-allowlist.ts)
+      # only shrinks: a new component goes in its own folder, never on the list.
+      # Fails a PR that lists a path its merge base did not. The merge base, not
+      # the base tip: entries main deleted since the PR branched aren't additions.
+      - name: Component allowlist only shrinks
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          file=eslint-rules/component-folder-allowlist.ts
+          entries() { git show "$1:$file" 2>/dev/null | grep -o '"src/[^"]*"' | sort -u; }
+          merge_base="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+          before="$(entries "$merge_base")"
+          added="$(comm -13 <(echo "$before") <(entries "$HEAD_SHA"))"
+          if [ -n "$before" ] && [ -n "$added" ]; then
+            echo "::error file=$file::The allowlist only shrinks. Put these components in folders of their own name instead of listing them:"
+            echo "$added"
+            exit 1
+          fi
 
   format:
     name: Format
