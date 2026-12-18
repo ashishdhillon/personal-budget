@@ -30,6 +30,7 @@ const baseGoal = {
   name: "Monitor",
   targetAmount: 1599,
   fundedAmount: 1599,
+  owedAmount: 0,
   priority: 1,
   kind: "single" as const,
   purchases: [],
@@ -43,6 +44,7 @@ const siblingGoals = [
     name: "Laptop",
     targetAmount: 2499,
     fundedAmount: 1200,
+    owedAmount: 0,
     priority: 2,
     kind: "single" as const,
     purchases: [],
@@ -54,6 +56,7 @@ const siblingGoals = [
     name: "Mechanical Keyboard",
     targetAmount: 350,
     fundedAmount: 100,
+    owedAmount: 0,
     priority: 3,
     kind: "single" as const,
     purchases: [],
@@ -119,6 +122,7 @@ export const PartlySpent: Story = {
       name: "Trip to Lisbon",
       targetAmount: 3000,
       fundedAmount: 1200,
+      owedAmount: 0,
       kind: "multi",
       purchases: [
         {
@@ -158,6 +162,7 @@ export const Closed: Story = {
       name: "Concert tickets",
       targetAmount: 150,
       fundedAmount: 150,
+      owedAmount: 0,
       closedAt: "2026-02-20",
       purchases: [
         { id: "p1", amount: 150, date: "2026-02-20", transactionId: "txn-1" },

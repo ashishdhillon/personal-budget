@@ -19,6 +19,7 @@ function makeProgress(overrides: Partial<GoalProgress> = {}): GoalProgress {
     isFullySpent: false,
     leftToFund: 1800,
     leftToSpend: 2274.5,
+    owedAmount: 0,
     overTargetAmount: 0,
     remainingTarget: 2274.5,
     spentAmount: 725.5,
@@ -209,5 +210,37 @@ describe("GoalPurchaseSummary — still funded beyond the ledger's cash", () => 
   it("counts an overspent ledger as having no cash", () => {
     renderWithCash(-50);
     expect(screen.getByText(COPY.fundedBeyondCash("$0.00"))).toBeDefined();
+  });
+});
+
+describe("GoalPurchaseSummary — owed", () => {
+  const owed = makeProgress({
+    fundedAvailable: 0,
+    owedAmount: 325.5,
+    standing: "owed",
+  });
+
+  it("shows what the goal still owes", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={owed}
+        purchases={[]}
+      />,
+    );
+    expect(figure(COPY.owedLabel)).toBe("$325.50");
+  });
+
+  it("leaves out what is currently funded", () => {
+    render(
+      <GoalPurchaseSummary
+        ledgerCashBalance={10000}
+        purchaseEntries={{}}
+        progress={owed}
+        purchases={[]}
+      />,
+    );
+    expect(screen.queryByText(COPY.fundedLabel)).toBeNull();
   });
 });

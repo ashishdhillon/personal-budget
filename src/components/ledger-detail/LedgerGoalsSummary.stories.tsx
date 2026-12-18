@@ -15,6 +15,7 @@ function makeGoal(
     name,
     targetAmount: 2000,
     fundedAmount,
+    owedAmount: 0,
     priority,
     kind: "single",
     purchases: [],

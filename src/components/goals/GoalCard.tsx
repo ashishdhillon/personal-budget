@@ -14,10 +14,13 @@ import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, type GoalStanding } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
+const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
+
 const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
   funded: GOALS_LIST_COPY.etaFunded,
   funding: GOALS_LIST_COPY.etaPlaceholder,
   overspent: GOALS_LIST_COPY.etaOverspent,
+  owed: GOALS_LIST_COPY.etaOwed,
 };
 
 export interface GoalCardProps {
@@ -48,7 +51,7 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
               className={cn(
                 "shrink-0 text-xs",
                 progress.standing === "overspent"
-                  ? "font-medium text-amber-700 dark:text-amber-400"
+                  ? WARNING_TEXT
                   : "text-muted-foreground",
               )}
             >
@@ -70,6 +73,14 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
             {GOAL_CARD_COPY.closedSpentLabel(
               currencyFormatter.format(progress.spentAmount),
               currencyFormatter.format(goal.targetAmount),
+            )}
+            {progress.owedAmount > 0 && (
+              <>
+                {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
+                {GOAL_CARD_COPY.spentAheadLabel(
+                  currencyFormatter.format(progress.owedAmount),
+                )}
+              </>
             )}
           </p>
         )}

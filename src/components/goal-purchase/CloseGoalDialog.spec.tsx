@@ -19,7 +19,12 @@ function openDialog() {
 describe("CloseGoalDialog", () => {
   it("names the goal it will close", () => {
     render(
-      <CloseGoalDialog goalName="Trip" unspentAmount={0} onClose={vi.fn()} />,
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={0}
+        onClose={vi.fn()}
+      />,
     );
     openDialog();
     expect(
@@ -29,7 +34,12 @@ describe("CloseGoalDialog", () => {
 
   it("says where its unspent funding goes", () => {
     render(
-      <CloseGoalDialog goalName="Trip" unspentAmount={500} onClose={vi.fn()} />,
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={500}
+        onClose={vi.fn()}
+      />,
     );
     openDialog();
     expect(
@@ -39,7 +49,12 @@ describe("CloseGoalDialog", () => {
 
   it("mentions no funding when nothing is unspent", () => {
     render(
-      <CloseGoalDialog goalName="Trip" unspentAmount={0} onClose={vi.fn()} />,
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={0}
+        onClose={vi.fn()}
+      />,
     );
     openDialog();
     expect(
@@ -47,10 +62,45 @@ describe("CloseGoalDialog", () => {
     ).toBeNull();
   });
 
+  it("says an owed goal is still repaid once closed", () => {
+    render(
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={250}
+        unspentAmount={0}
+        onClose={vi.fn()}
+      />,
+    );
+    openDialog();
+    expect(
+      screen.getByText(COPY.owedFunding("$250.00"), { exact: false }),
+    ).toBeDefined();
+  });
+
+  it("mentions no debt when nothing is owed", () => {
+    render(
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={0}
+        onClose={vi.fn()}
+      />,
+    );
+    openDialog();
+    expect(
+      screen.queryByText(COPY.owedFunding("$0.00"), { exact: false }),
+    ).toBeNull();
+  });
+
   it("does nothing until confirmed", () => {
     const onClose = vi.fn();
     render(
-      <CloseGoalDialog goalName="Trip" unspentAmount={0} onClose={onClose} />,
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={0}
+        onClose={onClose}
+      />,
     );
     openDialog();
     expect(onClose).not.toHaveBeenCalled();
@@ -59,7 +109,12 @@ describe("CloseGoalDialog", () => {
   it("closes the goal when confirmed", async () => {
     const onClose = vi.fn();
     render(
-      <CloseGoalDialog goalName="Trip" unspentAmount={0} onClose={onClose} />,
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={0}
+        onClose={onClose}
+      />,
     );
     openDialog();
     fireEvent.click(screen.getByRole("button", { name: COPY.confirmButton }));
@@ -71,7 +126,12 @@ describe("CloseGoalDialog", () => {
   it("shows an error when closing fails", async () => {
     const onClose = vi.fn().mockRejectedValue(new Error("boom"));
     render(
-      <CloseGoalDialog goalName="Trip" unspentAmount={0} onClose={onClose} />,
+      <CloseGoalDialog
+        goalName="Trip"
+        owedAmount={0}
+        unspentAmount={0}
+        onClose={onClose}
+      />,
     );
     openDialog();
     fireEvent.click(screen.getByRole("button", { name: COPY.confirmButton }));

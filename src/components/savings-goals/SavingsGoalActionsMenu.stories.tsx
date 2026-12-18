@@ -12,6 +12,7 @@ const meta: Meta<typeof SavingsGoalActionsMenu> = {
       name: "Vacation",
       targetAmount: 2000,
       fundedAmount: 750,
+      owedAmount: 0,
       priority: 2,
       kind: "single",
       purchases: [],

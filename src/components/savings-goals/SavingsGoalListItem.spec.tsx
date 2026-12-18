@@ -20,6 +20,7 @@ function makeSavingsGoal(
     name: "Emergency Fund",
     targetAmount: 5000,
     fundedAmount: 1000,
+    owedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],

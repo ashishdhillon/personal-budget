@@ -19,6 +19,7 @@ const PROGRESS: GoalProgress = {
   isFullySpent: false,
   leftToFund: 2500,
   leftToSpend: 2600,
+  owedAmount: 0,
   overTargetAmount: 0,
   remainingTarget: 2600,
   spentAmount: 400,

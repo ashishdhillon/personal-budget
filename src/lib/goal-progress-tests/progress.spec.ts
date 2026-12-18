@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { SavingsGoalPurchase } from "@/lib/firebase/schema/savings-goals";
 import {
   computeGoalProgress,
-  goalBarSegments,
   isTargetAboveCashCap,
   targetChangeOutcome,
 } from "@/lib/goal-progress";
@@ -17,6 +16,7 @@ describe("computeGoalProgress", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 1200,
+      owedAmount: 0,
       purchases: [makePurchase(640.1, "a"), makePurchase(59.2, "b")],
     });
 
@@ -27,6 +27,7 @@ describe("computeGoalProgress", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 1200,
+      owedAmount: 0,
       purchases: [makePurchase(700)],
     });
 
@@ -37,26 +38,29 @@ describe("computeGoalProgress", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 1200,
+      owedAmount: 0,
       purchases: [makePurchase(700)],
     });
 
     expect(progress.leftToFund).toBe(1800);
   });
 
-  it("counts a purchase beyond the funding towards the target", () => {
+  it("still has to fund what a purchase beyond the funding owes", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 200,
+      owedAmount: 700,
       purchases: [makePurchase(900)],
     });
 
-    expect(progress.leftToFund).toBe(2100);
+    expect(progress.leftToFund).toBe(2800);
   });
 
   it("has nothing still funded when more was spent than funded", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 200,
+      owedAmount: 0,
       purchases: [makePurchase(900)],
     });
 
@@ -69,6 +73,7 @@ describe("computeGoalProgress standing", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 400,
+      owedAmount: 0,
       purchases: [],
     });
 
@@ -79,26 +84,29 @@ describe("computeGoalProgress standing", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 1000,
+      owedAmount: 0,
       purchases: [],
     });
 
     expect(progress.standing).toBe("funded");
   });
 
-  it("is funded once purchases alone reach the target", () => {
+  it("is owed while purchases reach the target ahead of the funding", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 0,
+      owedAmount: 1000,
       purchases: [makePurchase(1000)],
     });
 
-    expect(progress.standing).toBe("funded");
+    expect(progress.standing).toBe("owed");
   });
 
   it("is funded, not overspent, when funding alone passes the target", () => {
     const progress = computeGoalProgress({
       targetAmount: 1000,
       fundedAmount: 1500,
+      owedAmount: 0,
       purchases: [makePurchase(200)],
     });
 
@@ -109,6 +117,7 @@ describe("computeGoalProgress standing", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 7228.96,
+      owedAmount: 0,
       purchases: [makePurchase(5025.31, "a"), makePurchase(2203.65, "b")],
     });
 
@@ -119,6 +128,7 @@ describe("computeGoalProgress standing", () => {
     const progress = computeGoalProgress({
       targetAmount: 0,
       fundedAmount: 0,
+      owedAmount: 0,
       purchases: [],
     });
 
@@ -131,6 +141,7 @@ describe("computeGoalProgress over target", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 7228.96,
+      owedAmount: 0,
       purchases: [makePurchase(5025.31, "a"), makePurchase(2203.65, "b")],
     });
 
@@ -141,6 +152,7 @@ describe("computeGoalProgress over target", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 2500,
+      owedAmount: 0,
       purchases: [makePurchase(2500)],
     });
 
@@ -153,6 +165,7 @@ describe("computeGoalProgress fully spent", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 3000,
+      owedAmount: 0,
       purchases: [makePurchase(3000)],
     });
 
@@ -163,6 +176,7 @@ describe("computeGoalProgress fully spent", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 7228.96,
+      owedAmount: 0,
       purchases: [makePurchase(7228.96)],
     });
 
@@ -173,6 +187,7 @@ describe("computeGoalProgress fully spent", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 3000,
+      owedAmount: 0,
       purchases: [makePurchase(2999.99)],
     });
 
@@ -183,6 +198,7 @@ describe("computeGoalProgress fully spent", () => {
     const progress = computeGoalProgress({
       targetAmount: 0,
       fundedAmount: 0,
+      owedAmount: 0,
       purchases: [],
     });
 
@@ -195,6 +211,7 @@ describe("computeGoalProgress funded percent", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 1000,
+      owedAmount: 0,
       purchases: [],
     });
 
@@ -205,6 +222,7 @@ describe("computeGoalProgress funded percent", () => {
     const progress = computeGoalProgress({
       targetAmount: 10000,
       fundedAmount: 9999.99,
+      owedAmount: 0,
       purchases: [],
     });
 
@@ -215,6 +233,7 @@ describe("computeGoalProgress funded percent", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 7228.96,
+      owedAmount: 0,
       purchases: [makePurchase(7228.96)],
     });
 
@@ -225,6 +244,7 @@ describe("computeGoalProgress funded percent", () => {
     const progress = computeGoalProgress({
       targetAmount: 0,
       fundedAmount: 0,
+      owedAmount: 0,
       purchases: [],
     });
 
@@ -237,6 +257,7 @@ describe("computeGoalProgress remaining target", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 1200,
+      owedAmount: 0,
       purchases: [makePurchase(700)],
     });
 
@@ -247,6 +268,7 @@ describe("computeGoalProgress remaining target", () => {
     const progress = computeGoalProgress({
       targetAmount: 3000,
       fundedAmount: 3000,
+      owedAmount: 0,
       purchases: [makePurchase(3150.4)],
     });
 
@@ -254,49 +276,11 @@ describe("computeGoalProgress remaining target", () => {
   });
 });
 
-describe("goalBarSegments", () => {
-  it("shows a goal within its target as its funded percent alone", () => {
-    const progress = computeGoalProgress({
-      targetAmount: 3000,
-      fundedAmount: 1200,
-      purchases: [],
-    });
-
-    expect(goalBarSegments(progress, 3000)).toEqual({
-      funded: 40,
-      overspent: 0,
-    });
-  });
-
-  it("spans an overspent goal's bar to what was spent", () => {
-    const progress = computeGoalProgress({
-      targetAmount: 3000,
-      fundedAmount: 6000,
-      purchases: [makePurchase(6000)],
-    });
-
-    expect(goalBarSegments(progress, 3000)).toEqual({
-      funded: 50,
-      overspent: 50,
-    });
-  });
-
-  it("fills a goal with no target and purchases with the overspent segment", () => {
-    const progress = computeGoalProgress({
-      targetAmount: 0,
-      fundedAmount: 40,
-      purchases: [makePurchase(40)],
-    });
-
-    expect(goalBarSegments(progress, 0)).toEqual({ funded: 0, overspent: 100 });
-  });
-});
-
 describe("targetChangeOutcome", () => {
   it("is fully spent when the purchases cover the new target", () => {
     expect(
       targetChangeOutcome(
-        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        { fundedAmount: 900, owedAmount: 0, purchases: [makePurchase(400)] },
         350,
       ),
     ).toBe("fully-spent");
@@ -305,7 +289,7 @@ describe("targetChangeOutcome", () => {
   it("has excess funding when the new target is below the funding", () => {
     expect(
       targetChangeOutcome(
-        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        { fundedAmount: 900, owedAmount: 0, purchases: [makePurchase(400)] },
         800,
       ),
     ).toBe("excess-funding");
@@ -314,7 +298,7 @@ describe("targetChangeOutcome", () => {
   it("is neither when the new target equals the funding", () => {
     expect(
       targetChangeOutcome(
-        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        { fundedAmount: 900, owedAmount: 0, purchases: [makePurchase(400)] },
         900,
       ),
     ).toBeUndefined();
@@ -323,7 +307,7 @@ describe("targetChangeOutcome", () => {
   it("is neither while the new target is above the funding", () => {
     expect(
       targetChangeOutcome(
-        { fundedAmount: 900, purchases: [makePurchase(400)] },
+        { fundedAmount: 900, owedAmount: 0, purchases: [makePurchase(400)] },
         1200,
       ),
     ).toBeUndefined();
@@ -331,7 +315,10 @@ describe("targetChangeOutcome", () => {
 
   it("is never fully spent with nothing spent", () => {
     expect(
-      targetChangeOutcome({ fundedAmount: 0, purchases: [] }, 100),
+      targetChangeOutcome(
+        { fundedAmount: 0, owedAmount: 0, purchases: [] },
+        100,
+      ),
     ).toBeUndefined();
   });
 });

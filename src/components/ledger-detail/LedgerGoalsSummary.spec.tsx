@@ -17,6 +17,7 @@ function makeSavingsGoal(
     name: "Goal",
     targetAmount: 1000,
     fundedAmount: 100,
+    owedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],

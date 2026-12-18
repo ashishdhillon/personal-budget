@@ -10,13 +10,19 @@ export interface BarProps {
    */
   marker?: number;
   /**
-   * A second segment, in the destructive colour, right after `value`: its
-   * width as a percentage of the bar, such as a goal's spending past its
-   * target. `value` and `overspent` together fill at most the whole bar.
+   * A segment in a neutral grey, darker than the track, right after `value`:
+   * its width as a percentage of the bar, such as a goal's spending ahead of
+   * its funding.
+   */
+  owed?: number;
+  /**
+   * A segment in the destructive colour, after `value` and `owed`: its width
+   * as a percentage of the bar, such as a goal's spending past its target.
+   * The segments together fill at most the whole bar.
    */
   overspent?: number;
   "aria-label"?: string;
-  /** Read in place of the percentage, as for a bar with two segments. */
+  /** Read in place of the percentage, as for a bar with several segments. */
   "aria-valuetext"?: string;
 }
 
@@ -26,12 +32,17 @@ export function Bar({
   value,
   className,
   marker,
+  owed = 0,
   overspent = 0,
   "aria-label": ariaLabel,
   "aria-valuetext": ariaValueText,
 }: BarProps) {
   const clampedValue = clamp(value);
-  const overspentWidth = Math.min(clamp(overspent), 100 - clampedValue);
+  const owedWidth = Math.min(clamp(owed), 100 - clampedValue);
+  const overspentWidth = Math.min(
+    clamp(overspent),
+    100 - clampedValue - owedWidth,
+  );
   return (
     <div
       className={cn(
@@ -41,8 +52,8 @@ export function Bar({
     >
       <div
         className={cn(
-          "h-full rounded-full bg-primary transition-all",
-          overspentWidth > 0 && "rounded-r-none",
+          "h-full shrink-0 rounded-full bg-primary transition-all",
+          owedWidth + overspentWidth > 0 && "rounded-r-none",
         )}
         style={{ width: `${clampedValue}%` }}
         role="progressbar"
@@ -52,13 +63,26 @@ export function Bar({
         aria-valuemax={100}
         aria-valuetext={ariaValueText}
       />
+      {owedWidth > 0 && (
+        <div
+          data-testid="bar-owed"
+          aria-hidden="true"
+          className={cn(
+            "h-full rounded-full bg-muted-foreground/60 transition-all min-w-1",
+            clampedValue > 0 && "rounded-l-none border-l-2 border-background",
+            overspentWidth > 0 && "rounded-r-none",
+          )}
+          style={{ width: `${owedWidth}%` }}
+        />
+      )}
       {overspentWidth > 0 && (
         <div
           data-testid="bar-overspent"
           aria-hidden="true"
           className={cn(
-            "h-full rounded-full bg-destructive transition-all",
-            clampedValue > 0 && "rounded-l-none border-l-2 border-background",
+            "h-full rounded-full bg-destructive transition-all min-w-1",
+            clampedValue + owedWidth > 0 &&
+              "rounded-l-none border-l-2 border-background",
           )}
           style={{ width: `${overspentWidth}%` }}
         />

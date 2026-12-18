@@ -46,6 +46,7 @@ const goal = {
   name: "Emergency Fund",
   targetAmount: 10000,
   fundedAmount: 3500,
+  owedAmount: 0,
   priority: 1,
   kind: "single" as const,
   purchases: [],
@@ -206,6 +207,7 @@ export const Funded: Story = {
     goal: {
       ...goal,
       fundedAmount: 10000,
+      owedAmount: 0,
     },
     deleteDialogOpen: false,
   },
@@ -216,17 +218,19 @@ export const Overfunded: Story = {
     goal: {
       ...goal,
       fundedAmount: 11500,
+      owedAmount: 0,
     },
     deleteDialogOpen: false,
   },
 };
 
-/** Purchases past the target: "Overspent", and a red segment past the funded target. */
+/** Funded for purchases past the target: "Overspent", blue past the target, no red. */
 export const Overspent: Story = {
   args: {
     goal: {
       ...goal,
       fundedAmount: 12000,
+      owedAmount: 0,
       purchases: [{ id: "p1", amount: 12000, date: "2026-03-09" }],
     },
     deleteDialogOpen: false,
@@ -238,5 +242,37 @@ export const TargetAboveCashCap: Story = {
     cashCap: 5000,
     goal,
     deleteDialogOpen: false,
+  },
+};
+
+/** Spent ahead of its funding until later deposits fill it. */
+export const Owed: Story = {
+  args: {
+    goal: {
+      ...goal,
+      kind: "multi" as const,
+      fundedAmount: 4000,
+      owedAmount: 6000,
+      purchases: [
+        { id: "p1", amount: 10000, date: "2026-03-09", transactionId: "t1" },
+      ],
+    },
+    deleteDialogOpen: false,
+  },
+};
+
+/** Deleting a goal spent ahead: the dialog says where the shortfall goes. */
+export const OwedDeleting: Story = {
+  args: {
+    goal: {
+      ...goal,
+      kind: "multi" as const,
+      fundedAmount: 4000,
+      owedAmount: 6000,
+      purchases: [
+        { id: "p1", amount: 10000, date: "2026-03-09", transactionId: "t1" },
+      ],
+    },
+    deleteDialogOpen: true,
   },
 };

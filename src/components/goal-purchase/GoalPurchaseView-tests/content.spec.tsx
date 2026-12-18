@@ -25,6 +25,7 @@ function makeGoal(
     name: "Emergency Fund",
     targetAmount: 5000,
     fundedAmount: 1000,
+    owedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],
@@ -195,6 +196,7 @@ const partlySpentGoal = makeGoal({
   kind: "multi",
   targetAmount: 3000,
   fundedAmount: 2500,
+  owedAmount: 0,
   purchases: [
     { id: "p1", amount: 2500, date: "2026-03-09", transactionId: "t" },
   ],

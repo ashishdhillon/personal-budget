@@ -27,6 +27,7 @@ export const NothingSpent: Story = {
       isFullySpent: false,
       leftToFund: 1800,
       leftToSpend: 3000,
+      owedAmount: 0,
       overTargetAmount: 0,
       remainingTarget: 3000,
       spentAmount: 0,
@@ -53,6 +54,7 @@ export const PartlySpent: Story = {
       isFullySpent: false,
       leftToFund: 1800,
       leftToSpend: 2274.5,
+      owedAmount: 0,
       overTargetAmount: 0,
       remainingTarget: 2274.5,
       spentAmount: 725.5,
@@ -92,6 +94,7 @@ export const SpentBeyondFunding: Story = {
       isFullySpent: false,
       leftToFund: 2100,
       leftToSpend: 2100,
+      owedAmount: 0,
       overTargetAmount: 0,
       remainingTarget: 2100,
       spentAmount: 900,
@@ -120,6 +123,7 @@ export const FundedBeyondCash: Story = {
       isFullySpent: false,
       leftToFund: 1800,
       leftToSpend: 2274.5,
+      owedAmount: 0,
       overTargetAmount: 0,
       remainingTarget: 2274.5,
       spentAmount: 725.5,
@@ -152,6 +156,7 @@ export const SpentBeyondTarget: Story = {
       isFullySpent: true,
       leftToFund: 0,
       leftToSpend: 0,
+      owedAmount: 0,
       overTargetAmount: 150,
       remainingTarget: -150,
       spentAmount: 3150,
@@ -159,6 +164,30 @@ export const SpentBeyondTarget: Story = {
     },
     purchases: [
       { id: "p1", amount: 3150, date: "2026-03-09", transactionId: "t1" },
+    ],
+  },
+};
+
+/** Bought ahead of its funding: shows what it still owes. */
+export const Owed: Story = {
+  args: {
+    ledgerCashBalance: 10000,
+    purchaseEntries: { t1: { description: "Airfare" } },
+    progress: {
+      coveredAmount: 450,
+      fundedAvailable: 0,
+      fundedPercent: 37,
+      isFullySpent: true,
+      leftToFund: 750,
+      leftToSpend: 0,
+      owedAmount: 750,
+      overTargetAmount: 0,
+      remainingTarget: 0,
+      spentAmount: 1200,
+      standing: "owed",
+    },
+    purchases: [
+      { id: "p1", amount: 1200, date: "2026-03-09", transactionId: "t1" },
     ],
   },
 };

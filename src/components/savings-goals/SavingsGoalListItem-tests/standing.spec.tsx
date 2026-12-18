@@ -17,6 +17,7 @@ function makeGoal(
     name: "Silverthorne Ski Trip",
     targetAmount: 3000,
     fundedAmount: 1200,
+    owedAmount: 0,
     priority: 1,
     kind: "multi",
     purchases: [],
@@ -27,19 +28,20 @@ function makeGoal(
 
 const overspentGoal = makeGoal({
   fundedAmount: 7228.96,
+  owedAmount: 0,
   purchases: [
     { id: "p1", amount: 5025.31, date: "2026-11-24" },
     { id: "p2", amount: 2203.65, date: "2026-12-16" },
   ],
 });
 
-function renderRow(goal: FundedSavingsGoal) {
+function renderRow(goal: FundedSavingsGoal, deleteDialogOpen = false) {
   render(
     <table>
       <tbody>
         <SavingsGoalListItemView
           goal={goal}
-          deleteDialogOpen={false}
+          deleteDialogOpen={deleteDialogOpen}
           isFirst={true}
           isLast={true}
           prevGoalId={undefined}
@@ -91,13 +93,57 @@ describe("SavingsGoalListItemView — standing", () => {
     ).toBe(true);
   });
 
-  it("shows an overspent goal's spending past its target as a second segment", () => {
+  it("draws a funded overspent goal's spending past its target in blue", () => {
     renderRow(overspentGoal);
-    expect(screen.getByTestId("bar-overspent")).toBeDefined();
+    expect(screen.queryByTestId("bar-overspent")).toBeNull();
   });
 
   it("explains an overspent goal's bar on its label", () => {
     renderRow(overspentGoal);
     expect(screen.getByText(GOAL_OVERSPENT_BAR_COPY.hint)).toBeDefined();
+  });
+});
+
+describe("SavingsGoalListItemView — over target and spent ahead", () => {
+  it("labels the goal overspent, in the warning colour", () => {
+    renderRow(
+      makeGoal({
+        fundedAmount: 400,
+        owedAmount: 1100,
+        purchases: [
+          { amount: 1500, date: "2026-03-09", id: "p1", transactionId: "t1" },
+        ],
+        targetAmount: 1000,
+      }),
+    );
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
+    ).toBeDefined();
+  });
+});
+
+describe("SavingsGoalListItemView — deleting an owed goal", () => {
+  const owedGoal = makeGoal({
+    fundedAmount: 400,
+    owedAmount: 600,
+    purchases: [{ id: "p1", amount: 1000, date: "2026-03-09" }],
+  });
+
+  it("says how far it was spent ahead, in place of the unspent-funding description", () => {
+    renderRow(owedGoal, true);
+    // Matched exactly: the description is this text alone.
+    expect(
+      screen.getByText(
+        SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed("$600.00"),
+      ),
+    ).toBeDefined();
+  });
+
+  it("says nothing of a debt for a goal that owes none", () => {
+    renderRow(makeGoal(), true);
+    // Matched exactly: the description is this sentence alone.
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription),
+    ).toBeDefined();
   });
 });

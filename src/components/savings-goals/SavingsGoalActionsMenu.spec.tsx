@@ -14,6 +14,7 @@ function makeSavingsGoal(): FundedSavingsGoal {
     name: "Vacation",
     targetAmount: 2000,
     fundedAmount: 750,
+    owedAmount: 0,
     priority: 2,
     kind: "single",
     purchases: [],

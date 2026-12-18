@@ -14,6 +14,7 @@ const goal: FundedSavingsGoal = {
   name: "Winter tires",
   targetAmount: 900,
   fundedAmount: 300,
+  owedAmount: 0,
   priority: 1,
   kind: "single",
   purchases: [],

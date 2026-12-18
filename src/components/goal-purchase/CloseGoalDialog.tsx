@@ -18,6 +18,8 @@ import { currencyFormatter } from "@/lib/formatters";
 
 export interface CloseGoalDialogProps {
   goalName: string;
+  /** What the goal owes for its purchases, still repaid once it closes. */
+  owedAmount: number;
   /** Funding the goal has not spent, which closing gives to other goals. */
   unspentAmount: number;
   onClose: () => Promise<void> | void;
@@ -26,6 +28,7 @@ export interface CloseGoalDialogProps {
 /** Closes a goal without recording another purchase, after asking first. */
 export function CloseGoalDialog({
   goalName,
+  owedAmount,
   unspentAmount,
   onClose,
 }: CloseGoalDialogProps) {
@@ -67,6 +70,8 @@ export function CloseGoalDialog({
             {COPY.description(goalName)}
             {unspentAmount > 0 &&
               ` ${COPY.releasedFunding(currencyFormatter.format(unspentAmount))}`}
+            {owedAmount > 0 &&
+              ` ${COPY.owedFunding(currencyFormatter.format(owedAmount))}`}
           </AlertDialogDescription>
           {submitError !== undefined && (
             <p role="alert" className="mt-3 text-sm text-destructive">

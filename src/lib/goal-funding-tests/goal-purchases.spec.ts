@@ -65,17 +65,17 @@ describe("computeMonthlyDepositRate — from the ledger replay", () => {
     ).toBe(100);
   });
 
-  it("counts a goal purchase beyond its funding once, through unassigned money", () => {
-    // Jan 2: $100 in, offered to the goal; a $150 purchase takes the other
-    // $50 from unassigned money. Mar 2's $260 refills that $50 and offers
-    // $210. $310 over 5 months.
+  it("counts all of a deposit that repays a goal owed for a purchase", () => {
+    // Jan 2: $100 in, offered to the goal; a $150 purchase leaves it owed
+    // $50. Mar 2's $260 is all offered to the goals, the owed $50 included.
+    // $360 over 5 months.
     expect(
       rateOf([
         makeTransaction({ amount: 100, date: "2025-01-02" }),
         makeExpense("tx-goal", 150, "2025-01-02", "goal-1"),
         makeTransaction({ amount: 260, date: "2025-03-02", id: "tx-2" }),
       ]),
-    ).toBe(62);
+    ).toBe(72);
   });
 
   it("counts the whole deposit, whatever the cash cap", () => {

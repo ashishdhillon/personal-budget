@@ -26,6 +26,7 @@ function makeSavingsGoal(
     name: "Emergency Fund",
     targetAmount: 5000,
     fundedAmount: 1000,
+    owedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],
@@ -163,6 +164,7 @@ describe("SavingsGoalListView — purchases", () => {
           makeSavingsGoal({
             targetAmount: 3000,
             fundedAmount,
+            owedAmount: Math.max(0, spent - fundedAmount),
             purchases: [
               {
                 id: "p1",
@@ -185,9 +187,16 @@ describe("SavingsGoalListView — purchases", () => {
     expect(screen.getByText("$900.00")).toBeDefined();
   });
 
-  it("shows spending beyond the funding as funded", () => {
+  it("shows only what is funded when more was spent", () => {
     renderGoal(400, 640);
-    expect(screen.getByText("$640.00")).toBeDefined();
+    expect(screen.getByText("$400.00")).toBeDefined();
+  });
+
+  it("labels a goal owed for spending beyond its funding", () => {
+    renderGoal(400, 640);
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel),
+    ).toBeDefined();
   });
 });
 

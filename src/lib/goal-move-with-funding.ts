@@ -45,9 +45,12 @@ function fundingToMove(data: StoredUserData, move: GoalMove): number {
     (id, entry) =>
       firebaseToBudgetLedgerTransaction(id, move.fromLedgerId, entry),
   ).filter((tx) => tx.date <= move.movedAt);
-  const { funded } = computeLedgerGoalFunding(goals, transactions);
-  return computeGoalProgress({ ...goal, fundedAmount: funded[goal.id] ?? 0 })
-    .fundedAvailable;
+  const { funded, owed } = computeLedgerGoalFunding(goals, transactions);
+  return computeGoalProgress({
+    ...goal,
+    fundedAmount: funded[goal.id] ?? 0,
+    owedAmount: owed[goal.id] ?? 0,
+  }).fundedAvailable;
 }
 
 /** `record`, stored after the rest of `date` in its ledger. */

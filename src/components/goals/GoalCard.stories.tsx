@@ -17,6 +17,7 @@ const baseGoal = {
   targetAmount: 10000,
   priority: 1,
   kind: "single" as const,
+  owedAmount: 0,
   purchases: [],
   closedPeriods: [],
 };
@@ -59,6 +60,7 @@ export const Overspent: Story = {
       kind: "multi" as const,
       targetAmount: 3000,
       fundedAmount: 7228.96,
+      owedAmount: 0,
       purchases: [
         { id: "p1", amount: 5025.31, date: "2026-11-24" },
         { id: "p2", amount: 2203.65, date: "2026-12-16" },
@@ -76,6 +78,7 @@ export const FullyFundedSinglePurchase: Story = {
       name: "New Laptop",
       targetAmount: 1500,
       fundedAmount: 1500,
+      owedAmount: 0,
       priority: 2,
       kind: "single" as const,
       purchases: [],
@@ -93,6 +96,7 @@ export const UnfundedHighPriority: Story = {
       name: "Vacation to Japan",
       targetAmount: 5000,
       fundedAmount: 0,
+      owedAmount: 0,
       priority: 1,
       kind: "single" as const,
       purchases: [],
@@ -110,6 +114,7 @@ export const Closed: Story = {
       name: "Concert tickets",
       targetAmount: 150,
       fundedAmount: 150,
+      owedAmount: 0,
       priority: 1,
       kind: "single" as const,
       closedAt: "2026-02-20",
@@ -117,5 +122,41 @@ export const Closed: Story = {
       purchases: [{ id: "p1", amount: 150, date: "2026-02-20" }],
     },
     ledgerName: "Emergency Fund",
+  },
+};
+
+/** Spent before it was fully funded: filled at its own priority. */
+export const Owed: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Flights to Lisbon",
+      kind: "multi" as const,
+      targetAmount: 1200,
+      fundedAmount: 450,
+      owedAmount: 750,
+      purchases: [
+        { id: "p1", amount: 1200, date: "2026-11-24", transactionId: "t1" },
+      ],
+    },
+    ledgerName: "Travel",
+  },
+};
+
+/** Closed while spent ahead: later deposits keep filling it. */
+export const ClosedOwed: Story = {
+  args: {
+    goal: {
+      ...baseGoal,
+      name: "Flights to Lisbon",
+      targetAmount: 1200,
+      fundedAmount: 450,
+      owedAmount: 750,
+      closedAt: "2026-11-24",
+      purchases: [
+        { id: "p1", amount: 1200, date: "2026-11-24", transactionId: "t1" },
+      ],
+    },
+    ledgerName: "Travel",
   },
 };

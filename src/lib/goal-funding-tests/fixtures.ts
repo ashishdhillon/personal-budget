@@ -29,6 +29,7 @@ export function makeGoal(
     name: "Test Goal",
     targetAmount: 1000,
     fundedAmount: 0,
+    owedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],

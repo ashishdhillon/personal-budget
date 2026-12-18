@@ -21,7 +21,7 @@ export const LEDGER_DETAIL_COPY = {
   nextStepsGoalButton: "Add a goal",
   nextStepsTitle: "This ledger is empty",
   overspentNotice: (amount: string) =>
-    `Overspent by ${amount}. Deposits will cover this first.`,
+    `Overspent by ${amount}: this ledger has spent more than it holds.`,
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",

@@ -23,6 +23,7 @@ const goal: FundedSavingsGoal = {
   name: "Vacation",
   targetAmount: 3000,
   fundedAmount: 450,
+  owedAmount: 0,
   priority: 2,
   kind: "multi",
   purchases: [],

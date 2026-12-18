@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  computeLedgerGoalFunding,
-  withGoalFunding,
-} from "@/lib/goal-ledger-funding";
+import { withGoalFunding } from "@/lib/funded-savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
   makeExpense,

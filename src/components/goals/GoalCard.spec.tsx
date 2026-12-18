@@ -20,6 +20,7 @@ function makeGoal(
     name: "Emergency Fund",
     targetAmount: 5000,
     fundedAmount: 1000,
+    owedAmount: 0,
     priority: 2,
     kind: "single",
     purchases: [],
@@ -149,6 +150,7 @@ describe("GoalCard — content", () => {
   describe("when spent past its target", () => {
     const overspent = makeGoal({
       fundedAmount: 7228.96,
+      owedAmount: 0,
       kind: "multi",
       purchases: [
         { id: "p1", amount: 5025.31, date: "2026-11-24" },
@@ -218,6 +220,7 @@ describe("GoalCard — purchases", () => {
         goal={makeGoal({
           targetAmount: 3000,
           fundedAmount: 1200,
+          owedAmount: 0,
           purchases: [
             { id: "p1", amount: 640, date: "2026-03-09", transactionId: "t1" },
           ],
@@ -235,6 +238,7 @@ describe("GoalCard — a closed goal", () => {
   const closed = makeGoal({
     closedAt: "2026-02-20",
     fundedAmount: 5000,
+    owedAmount: 0,
     targetAmount: 5000,
   });
 
@@ -276,6 +280,66 @@ describe("GoalCard — a target above the ledger's cash cap", () => {
     );
     expect(
       screen.queryByText(GOAL_CASH_CAP_WARNING_COPY.label("$9,000.00")),
+    ).toBeNull();
+  });
+});
+
+describe("GoalCard — owed", () => {
+  const purchase = {
+    amount: 5000,
+    date: "2026-03-09",
+    id: "p1",
+    transactionId: "t1",
+  };
+
+  it("says an open goal is owed in its status", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({
+          kind: "multi",
+          owedAmount: 4000,
+          purchases: [purchase],
+        })}
+        ledgerName="Primary"
+      />,
+    );
+    expect(screen.getByText(GOALS_LIST_COPY.etaOwed)).toBeDefined();
+  });
+
+  it("says how much a closed goal spent ahead of its funding", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({
+          closedAt: "2026-03-09",
+          owedAmount: 4000,
+          purchases: [purchase],
+        })}
+        ledgerName="Primary"
+      />,
+    );
+    expect(
+      screen.getByText(GOAL_CARD_COPY.spentAheadLabel("$4,000.00"), {
+        exact: false,
+      }),
+    ).toBeDefined();
+  });
+
+  it("says nothing about spending ahead for a fully funded closed goal", () => {
+    render(
+      <GoalCard
+        goal={makeGoal({
+          closedAt: "2026-03-09",
+          fundedAmount: 5000,
+          owedAmount: 0,
+          purchases: [purchase],
+        })}
+        ledgerName="Primary"
+      />,
+    );
+    expect(
+      screen.queryByText(GOAL_CARD_COPY.spentAheadLabel("").trim(), {
+        exact: false,
+      }),
     ).toBeNull();
   });
 });

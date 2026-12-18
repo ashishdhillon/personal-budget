@@ -51,17 +51,21 @@ export function GoalPurchaseSummary({
   const availableCash = Math.max(0, ledgerCashBalance);
   const figures: SummaryFigure[] = [
     { label: COPY.spentLabel, value: progress.spentAmount },
-    {
-      label: COPY.fundedLabel,
-      value: progress.fundedAvailable,
-      // Spending all of it now would draw on investments or overspend.
-      warning:
-        progress.fundedAvailable > availableCash
-          ? COPY.fundedBeyondCash(currencyFormatter.format(availableCash))
-          : undefined,
-    },
+    // A goal spent ahead of its funding has nothing funded to spend; show by
+    // how much it is ahead.
+    progress.owedAmount > 0
+      ? { label: COPY.owedLabel, value: progress.owedAmount }
+      : {
+          label: COPY.fundedLabel,
+          value: progress.fundedAvailable,
+          // Spending all of it now would draw on investments or overspend.
+          warning:
+            progress.fundedAvailable > availableCash
+              ? COPY.fundedBeyondCash(currencyFormatter.format(availableCash))
+              : undefined,
+        },
     // Past the target, show by how much rather than a negative remainder.
-    progress.standing === "overspent"
+    progress.overTargetAmount > 0
       ? {
           label: COPY.overTargetLabel,
           tone: "warning",

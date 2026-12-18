@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { GOAL_OVERSPENT_BAR_COPY } from "@/components/goals/copy";
+import {
+  GOAL_OVERSPENT_BAR_COPY,
+  GOAL_OWED_COPY,
+} from "@/components/goals/copy";
+import { goalBarParts, goalBarSegments } from "@/components/goals/goal-bar";
+import { goalBarValueText } from "@/components/goals/goal-bar-value-text";
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
@@ -22,11 +27,7 @@ import {
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import {
-  computeGoalProgress,
-  goalBarSegments,
-  isTargetAboveCashCap,
-} from "@/lib/goal-progress";
+import { computeGoalProgress, isTargetAboveCashCap } from "@/lib/goal-progress";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,7 +43,7 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 });
 
 const PROGRESS_LABEL = "whitespace-nowrap font-mono text-xs";
-const OVERSPENT_TEXT = "font-medium text-amber-700 dark:text-amber-400";
+const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
 
 export interface SavingsGoalListItemViewProps {
   /** The ledger's cash cap: a target above it shows a warning. */
@@ -85,7 +86,12 @@ export function SavingsGoalListItemView({
   const progress = computeGoalProgress(goal);
   const { coveredAmount, fundedPercent, standing } = progress;
   const isOverspent = standing === "overspent";
+  const isOwed = progress.owedAmount > 0;
   const segments = goalBarSegments(progress, goal.targetAmount);
+  const valueText = goalBarValueText(
+    goalBarParts(progress, goal.targetAmount),
+    progress.overTargetAmount,
+  );
   const progressLabel =
     standing === "funded"
       ? SAVINGS_GOAL_LIST_ITEM_COPY.fundedLabel
@@ -122,26 +128,44 @@ export function SavingsGoalListItemView({
         {currencyFormatter.format(coveredAmount)}
       </td>
       <td className="px-3 py-3 @xl:px-4">
-        <div className="flex items-center gap-2">
+        {/* "Spent ahead" sits under the bar, not beside it, so it adds no
+            width to this column over a percentage: the goals table already
+            scrolls sideways in a narrow card (#826). */}
+        <div
+          className={cn(
+            "flex",
+            isOwed && !isOverspent
+              ? "flex-col items-start gap-1"
+              : "items-center gap-2",
+          )}
+          data-goal-progress
+        >
           <Bar
             value={segments.funded}
-            overspent={segments.overspent}
-            aria-valuetext={
-              isOverspent
-                ? GOAL_OVERSPENT_BAR_COPY.valueText(
-                    currencyFormatter.format(progress.overTargetAmount),
-                  )
-                : undefined
-            }
+            owed={segments.owed}
+            overspent={segments.owedPastTarget}
+            aria-valuetext={valueText}
             className="min-w-12 max-w-24"
           />
           {isOverspent ? (
+            // Past its target, that is the warning, whatever is still ahead.
             <InfoTooltip
-              label={GOAL_OVERSPENT_BAR_COPY.hint}
+              label={
+                isOwed ? GOAL_OWED_COPY.hint : GOAL_OVERSPENT_BAR_COPY.hint
+              }
               variant="warning"
-              className={cn(PROGRESS_LABEL, OVERSPENT_TEXT)}
+              className={cn(PROGRESS_LABEL, WARNING_TEXT)}
             >
               <span>{SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel}</span>
+            </InfoTooltip>
+          ) : isOwed ? (
+            <InfoTooltip
+              label={GOAL_OWED_COPY.hint}
+              // Wraps onto two lines, so it is never wider than a bar and a
+              // percentage side by side.
+              className="font-mono text-xs text-muted-foreground"
+            >
+              <span>{SAVINGS_GOAL_LIST_ITEM_COPY.owedLabel}</span>
             </InfoTooltip>
           ) : (
             <span className={cn(PROGRESS_LABEL, "text-muted-foreground")}>
@@ -212,7 +236,11 @@ export function SavingsGoalListItemView({
                   {SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmTitle}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
+                  {isOwed
+                    ? SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmOwed(
+                        currencyFormatter.format(progress.owedAmount),
+                      )
+                    : SAVINGS_GOAL_LIST_ITEM_COPY.deleteConfirmDescription}
                 </AlertDialogDescription>
                 <div className="mt-6 flex justify-end gap-3">
                   <AlertDialogClose>

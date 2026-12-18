@@ -34,6 +34,7 @@ function makeGoal(
     name: "Vacation",
     targetAmount: 3000,
     fundedAmount: 900,
+    owedAmount: 0,
     priority: 1,
     kind: "multi",
     closedPeriods: [],

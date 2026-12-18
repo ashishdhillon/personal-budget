@@ -16,6 +16,7 @@ function makeGoal(
     name: "Emergency Fund",
     targetAmount: 1000,
     fundedAmount: 0,
+    owedAmount: 0,
     priority: 1,
     kind: "single",
     purchases: [],
@@ -97,6 +98,7 @@ describe("GoalSiblingProjections — table", () => {
               priority: 2,
               targetAmount: 600,
               fundedAmount: 0,
+              owedAmount: 0,
             }),
           ]}
         />,
@@ -127,6 +129,7 @@ describe("GoalSiblingProjections — table", () => {
               priority: 2,
               targetAmount: 600,
               fundedAmount: 0,
+              owedAmount: 0,
             }),
             makeGoal({
               id: "g3",
@@ -134,6 +137,7 @@ describe("GoalSiblingProjections — table", () => {
               priority: 3,
               targetAmount: 500,
               fundedAmount: 500,
+              owedAmount: 0,
             }),
           ]}
         />,
@@ -167,6 +171,7 @@ describe("GoalSiblingProjections — table", () => {
         priority: 1,
         targetAmount: 1000,
         fundedAmount: 1000,
+        owedAmount: 0,
       });
       render(
         <GoalSiblingProjections
@@ -180,6 +185,7 @@ describe("GoalSiblingProjections — table", () => {
               priority: 2,
               targetAmount: 600,
               fundedAmount: 0,
+              owedAmount: 0,
             }),
           ]}
         />,
@@ -249,6 +255,7 @@ describe("GoalSiblingProjections — table", () => {
               name: "Already Funded",
               targetAmount: 500,
               fundedAmount: 500,
+              owedAmount: 0,
             }),
             makeGoal({ id: "g3", name: "Still Saving", priority: 2 }),
           ]}
@@ -272,6 +279,7 @@ describe("GoalSiblingProjections — table", () => {
               name: "Fully Funded Sibling",
               targetAmount: 500,
               fundedAmount: 500,
+              owedAmount: 0,
             }),
           ]}
         />,
@@ -295,6 +303,7 @@ describe("GoalSiblingProjections — table", () => {
               name: "Paid Off",
               targetAmount: 600,
               fundedAmount: 0,
+              owedAmount: 0,
               purchases: [{ id: "p1", amount: 600, date: "2025-05-01" }],
             }),
             makeGoal({ id: "g3", name: "Still Saving", priority: 2 }),
