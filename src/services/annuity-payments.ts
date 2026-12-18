@@ -28,9 +28,10 @@ export async function getAnnuityPayments(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, (id, entry) =>
-    firebaseToAnnuityPayment(id, annuityId, entry),
+  return parseCollection(
+    `annuityPayments/${annuityId}`,
+    snapshot.val(),
+    (id, entry) => firebaseToAnnuityPayment(id, annuityId, entry),
   );
 }
 

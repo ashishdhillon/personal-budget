@@ -15,7 +15,8 @@ export function useAnnuityPayments(uid: string, annuityId: string) {
     (snapshot) =>
       snapshot.exists()
         ? parseCollection(
-            snapshot.val() as Record<string, unknown>,
+            `annuityPayments/${annuityId}`,
+            snapshot.val(),
             (id, entry) => firebaseToAnnuityPayment(id, annuityId, entry),
           )
         : NO_PAYMENTS,

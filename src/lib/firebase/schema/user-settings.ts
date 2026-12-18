@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import { Posture } from "@/lib/firebase/schema/investments";
-import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 
 const StoredUserSettingsSchema = z.object({
   reconciliationPosture: z.unknown().optional(),
@@ -22,10 +22,11 @@ const PostureSchema = z.enum(Posture);
 // user's choice being lost, so it is reported like any unreadable record.
 function readPosture(stored: unknown): Posture {
   if (stored === undefined) return Posture.Balanced;
-  const posture = PostureSchema.safeParse(stored);
-  if (posture.success) return posture.data;
-  reportUnreadableRecord("settings/reconciliationPosture", posture.error);
-  return Posture.Balanced;
+  return (
+    readOrReport("settings/reconciliationPosture", () =>
+      PostureSchema.parse(stored),
+    ) ?? Posture.Balanced
+  );
 }
 
 export function firebaseToUserSettings(data: unknown): UserSettings {

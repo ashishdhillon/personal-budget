@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -38,17 +39,16 @@ function closedGoalWith(
   transactionId: string,
 ): BudgetLedgerSavingsGoal | undefined {
   for (const [goalId, entry] of Object.entries(goals ?? {})) {
-    try {
-      const goal = firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry);
-      if (
-        goal.closedAt !== undefined &&
-        !isGoalDeleted(goal) &&
-        goal.purchases.some((p) => p.transactionId === transactionId)
-      )
-        return goal;
-    } catch {
-      // A goal the app can't read is left as stored.
-    }
+    // A goal the app can't read is left as stored.
+    const goal = readOrReport(goalId, () =>
+      firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry),
+    );
+    if (
+      goal?.closedAt !== undefined &&
+      !isGoalDeleted(goal) &&
+      goal.purchases.some((p) => p.transactionId === transactionId)
+    )
+      return goal;
   }
   return undefined;
 }

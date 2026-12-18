@@ -41,6 +41,14 @@ export const noRestrictedSyntax = [
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",
   },
+  {
+    // A stored value can be anything, so a cast hides a bad record: one that
+    // isn't the claimed shape throws, or reads as empty with no report.
+    selector:
+      "TSAsExpression[typeAnnotation.type!='TSUnknownKeyword'] > CallExpression[callee.property.name='val'][arguments.length=0], TSAsExpression[typeAnnotation.type!='TSUnknownKeyword'] > LogicalExpression > CallExpression.left[callee.property.name='val'][arguments.length=0]",
+    message:
+      "Don't cast a stored value. Read a collection with `parseCollection` or `storedCollection` (@/lib/firebase/schema/parse-collection), and one record with its `firebaseTo*()` converter in `readOrReport` (@/lib/firebase/read-or-report).",
+  },
 ];
 
 // Story-file superset: the general selectors plus "the only default export is

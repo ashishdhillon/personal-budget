@@ -14,10 +14,7 @@ export function useAnnuities(uid: string) {
     uid ? `users/${uid}/annuities` : undefined,
     (snapshot) =>
       snapshot.exists()
-        ? parseCollection(
-            snapshot.val() as Record<string, unknown>,
-            firebaseToAnnuity,
-          )
+        ? parseCollection("annuities", snapshot.val(), firebaseToAnnuity)
         : NO_ANNUITIES,
   );
 

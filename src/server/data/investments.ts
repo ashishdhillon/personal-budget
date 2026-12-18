@@ -28,7 +28,8 @@ export async function listInvestmentAccounts(
     return [];
   }
   return parseCollection(
-    storedCollection("investmentAccounts", snapshot.val()),
+    "investmentAccounts",
+    snapshot.val(),
     firebaseToInvestmentAccount,
   );
 }
@@ -36,9 +37,7 @@ export async function listInvestmentAccounts(
 /** The user's reconciliation posture; Balanced when unset or unknown. */
 export async function getReconciliationPosture(uid: string): Promise<Posture> {
   const snapshot = await userRef(uid).child("settings").get();
-  const settings = snapshot.exists()
-    ? storedCollection("settings", snapshot.val())
-    : {};
+  const settings = storedCollection("settings", snapshot.val());
   return firebaseToUserSettings({
     reconciliationPosture: settings["reconciliationPosture"],
   }).reconciliationPosture;

@@ -3,6 +3,7 @@ import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { storedCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
@@ -130,12 +131,15 @@ async function linkedPurchases(
 ): Promise<LinkedPurchase[]> {
   const snapshot = await get(goalsRef(uid, ledgerId));
   if (!snapshot.exists()) return [];
-  const goals = snapshot.val() as Record<
-    string,
-    Partial<FirebaseBudgetLedgerSavingsGoal> | null
-  >;
+  const goals = storedCollection(
+    `budgetLedgerSavingsGoals/${ledgerId}`,
+    snapshot.val(),
+  );
   return Object.entries(goals).flatMap(([goalId, goal]) =>
-    Object.entries(goal?.purchases ?? {})
+    Object.entries(
+      (goal as Partial<FirebaseBudgetLedgerSavingsGoal> | null)?.purchases ??
+        {},
+    )
       .filter(([, purchase]) => purchase.transactionId === transactionId)
       .map(([purchaseId]) => ({ goalId, purchaseId })),
   );

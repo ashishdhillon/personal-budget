@@ -1,7 +1,8 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useSavingsGoal } from "@/hooks/use-savings-goal";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();
@@ -16,6 +17,10 @@ vi.mock("firebase/database", () => ({
 
 vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
+}));
+
+vi.mock("@/lib/firebase/unreadable-records", () => ({
+  reportUnreadableRecord: vi.fn(),
 }));
 
 afterEach(() => {
@@ -167,6 +172,37 @@ describe("useSavingsGoal", () => {
       });
 
       expect(result.current.goal).toBeUndefined();
+    });
+
+    describe("with an unreadable goal", () => {
+      beforeEach(() => {
+        mockOnValue.mockImplementation(
+          (_ref: unknown, callback: (snap: unknown) => void) => {
+            callback({
+              exists: () => true,
+              val: () => ({ "ledger-1": { "goal-1": { name: "Broken" } } }),
+            });
+            return mockUnsubscribe;
+          },
+        );
+      });
+
+      it("reads it as not found", () => {
+        const { result } = renderHook(() => useSavingsGoal("uid-1", "goal-1"));
+        expect(result.current).toEqual({
+          error: undefined,
+          goal: undefined,
+          isLoading: false,
+        });
+      });
+
+      it("reports it", () => {
+        renderHook(() => useSavingsGoal("uid-1", "goal-1"));
+        expect(reportUnreadableRecord).toHaveBeenCalledWith(
+          "goal-1",
+          expect.any(Error),
+        );
+      });
     });
 
     it("returns undefined goal when snapshot has no data", async () => {

@@ -33,9 +33,10 @@ export async function getSavingsGoals(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, (id, entry) =>
-    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+  return parseCollection(
+    `budgetLedgerSavingsGoals/${ledgerId}`,
+    snapshot.val(),
+    (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
   );
 }
 

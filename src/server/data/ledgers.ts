@@ -1,5 +1,6 @@
 import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedger,
   budgetLedgerSettingsToFirebase,
@@ -8,10 +9,7 @@ import {
   type FirebaseBudgetLedgerSettings,
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
-import {
-  parseCollection,
-  storedCollection,
-} from "@/lib/firebase/schema/parse-collection";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   latestActivityByLedger,
   type LedgerActivity,
@@ -48,7 +46,8 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
     return [];
   }
   return parseCollection(
-    storedCollection("budgetLedgers", snapshot.val()),
+    "budgetLedgers",
+    snapshot.val(),
     firebaseToBudgetLedger,
   );
 }
@@ -86,6 +85,7 @@ export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
   });
 }
 
+/** The ledger, or `undefined` if there is none or it can't be read. */
 export async function getLedger(
   uid: string,
   id: string,
@@ -94,7 +94,7 @@ export async function getLedger(
   if (!snapshot.exists()) {
     return undefined;
   }
-  return firebaseToBudgetLedger(id, snapshot.val() as FirebaseBudgetLedger);
+  return readOrReport(id, () => firebaseToBudgetLedger(id, snapshot.val()));
 }
 
 export interface LedgerBalance {

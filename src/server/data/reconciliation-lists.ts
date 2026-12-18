@@ -1,8 +1,5 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import {
-  parseCollection,
-  storedCollection,
-} from "@/lib/firebase/schema/parse-collection";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliationAccount,
   type ReconciliationAccount,
@@ -30,7 +27,7 @@ async function listCollection<T>(
   if (!snapshot.exists()) {
     return [];
   }
-  return parseCollection(storedCollection(collection, snapshot.val()), convert);
+  return parseCollection(collection, snapshot.val(), convert);
 }
 
 export function listReconciliationAccounts(

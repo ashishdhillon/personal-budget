@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
@@ -11,6 +12,7 @@ import {
   listAllTransactions,
   listTransactions,
 } from "@/server/data/transactions";
+import { collectUnreadableRecords } from "@/server/unreadable-records-scope";
 
 const child = vi.fn();
 const get = vi.fn();
@@ -137,6 +139,19 @@ describe("listTransactions", () => {
 });
 
 describe("getTransaction", () => {
+  it("returns undefined for a record that can't be read", async () => {
+    get.mockResolvedValue({ exists: () => true, val: () => ({ bad: true }) });
+    expect(await getTransaction("uid-1", "ledger-a", "tx-a")).toBeUndefined();
+  });
+
+  it("names a record that can't be read in the request", async () => {
+    get.mockResolvedValue({ exists: () => true, val: () => ({ bad: true }) });
+    const { keys } = await collectUnreadableRecords("uid-1", () =>
+      getTransaction("uid-1", "ledger-a", "tx-a"),
+    );
+    expect([...keys]).toEqual(["tx-a"]);
+  });
+
   it("returns undefined when the transaction does not exist", async () => {
     get.mockResolvedValue({ exists: () => false });
     expect(

@@ -35,8 +35,7 @@ export async function getAnnuities(uid: string): Promise<Annuity[]> {
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, firebaseToAnnuity);
+  return parseCollection("annuities", snapshot.val(), firebaseToAnnuity);
 }
 
 export async function createAnnuity(

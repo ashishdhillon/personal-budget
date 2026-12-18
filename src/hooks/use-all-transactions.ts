@@ -5,7 +5,10 @@ import {
   type BudgetLedgerTransaction,
   firebaseToBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 
 const NO_TRANSACTIONS: BudgetLedgerTransaction[] = [];
 
@@ -15,15 +18,15 @@ export function useAllTransactions(uid: string) {
     uid ? `users/${uid}/budgetLedgerTransactions` : undefined,
     (snapshot) =>
       snapshot.exists()
-        ? Object.entries(snapshot.val() as Record<string, unknown>).flatMap(
-            ([ledgerId, entries]) =>
-              entries !== null && typeof entries === "object"
-                ? parseCollection(
-                    entries as Record<string, unknown>,
-                    (id, entry) =>
-                      firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
-                  )
-                : [],
+        ? Object.entries(
+            storedCollection("budgetLedgerTransactions", snapshot.val()),
+          ).flatMap(([ledgerId, entries]) =>
+            parseCollection(
+              `budgetLedgerTransactions/${ledgerId}`,
+              entries,
+              (id, entry) =>
+                firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+            ),
           )
         : NO_TRANSACTIONS,
   );

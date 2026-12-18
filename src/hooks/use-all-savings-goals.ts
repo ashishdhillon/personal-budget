@@ -1,7 +1,10 @@
 "use client";
 
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -15,10 +18,13 @@ export function useAllSavingsGoals(uid: string) {
     (snapshot) =>
       snapshot.exists()
         ? Object.entries(
-            snapshot.val() as Record<string, Record<string, unknown>>,
+            storedCollection("budgetLedgerSavingsGoals", snapshot.val()),
           ).flatMap(([ledgerId, ledgerGoals]) =>
-            parseCollection(ledgerGoals, (id, entry) =>
-              firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+            parseCollection(
+              `budgetLedgerSavingsGoals/${ledgerId}`,
+              ledgerGoals,
+              (id, entry) =>
+                firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
             ),
           )
         : NO_GOALS,

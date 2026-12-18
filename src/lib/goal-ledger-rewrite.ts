@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
@@ -88,14 +89,12 @@ export function rewriteLedgerGoals(
   const goals: BudgetLedgerSavingsGoal[] = [];
   const untouched: StoredLedgerGoals = {};
   for (const [goalId, entry] of Object.entries(stored)) {
-    let goal: BudgetLedgerSavingsGoal;
-    try {
-      goal = firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry);
-    } catch {
+    const goal = readOrReport(goalId, () =>
+      firebaseToBudgetLedgerSavingsGoal(goalId, ledgerId, entry),
+    );
+    if (goal === undefined) {
       if (goalId !== removedId) untouched[goalId] = entry;
-      continue;
-    }
-    if (!isGoalDeleted(goal)) {
+    } else if (!isGoalDeleted(goal)) {
       goals.push(goal);
     } else if (goalId === removedId) {
       return undefined;

@@ -16,7 +16,8 @@ export function useReconciliationExpenses(uid: string) {
     parse: (snapshot) =>
       snapshot.exists()
         ? parseCollection(
-            snapshot.val() as Record<string, unknown>,
+            "reconciliationExpenses",
+            snapshot.val(),
             firebaseToReconciliationExpense,
           )
         : NO_EXPENSES,

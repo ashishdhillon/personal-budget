@@ -2,10 +2,10 @@
 
 import { useRealtimeSubscription } from "@/hooks/use-realtime-subscription";
 import {
-  type FirebaseInvestmentAccount,
   firebaseToInvestmentAccount,
   type InvestmentAccount,
 } from "@/lib/firebase/schema/investments";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 
 const NO_ACCOUNTS: InvestmentAccount[] = [];
 
@@ -14,9 +14,11 @@ export function useInvestmentAccounts(uid: string) {
     uid ? `users/${uid}/investmentAccounts` : undefined,
     (snapshot) =>
       snapshot.exists()
-        ? Object.entries(
-            snapshot.val() as Record<string, FirebaseInvestmentAccount>,
-          ).map(([id, entry]) => firebaseToInvestmentAccount(id, entry))
+        ? parseCollection(
+            "investmentAccounts",
+            snapshot.val(),
+            firebaseToInvestmentAccount,
+          )
         : NO_ACCOUNTS,
   );
 

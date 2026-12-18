@@ -1,4 +1,5 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerTransaction,
   firebaseToBudgetLedgerTransaction,
@@ -29,7 +30,8 @@ export async function listTransactions(
     return [];
   }
   return parseCollection(
-    storedCollection(`budgetLedgerTransactions/${ledgerId}`, snapshot.val()),
+    `budgetLedgerTransactions/${ledgerId}`,
+    snapshot.val(),
     (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
   );
 }
@@ -51,12 +53,14 @@ export async function listAllTransactions(
   const ledgers = storedCollection("budgetLedgerTransactions", snapshot.val());
   return Object.entries(ledgers).flatMap(([ledgerId, entries]) =>
     parseCollection(
-      storedCollection(`budgetLedgerTransactions/${ledgerId}`, entries),
+      `budgetLedgerTransactions/${ledgerId}`,
+      entries,
       (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     ),
   );
 }
 
+/** The transaction, or `undefined` if there is none or it can't be read. */
 export async function getTransaction(
   uid: string,
   ledgerId: string,
@@ -66,5 +70,7 @@ export async function getTransaction(
   if (!snapshot.exists()) {
     return undefined;
   }
-  return firebaseToBudgetLedgerTransaction(id, ledgerId, snapshot.val());
+  return readOrReport(id, () =>
+    firebaseToBudgetLedgerTransaction(id, ledgerId, snapshot.val()),
+  );
 }

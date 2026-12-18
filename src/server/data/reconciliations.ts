@@ -1,14 +1,15 @@
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type ClosedMonth,
   closedMonthToFirebase,
 } from "@/lib/firebase/schema/closed-months";
+import { storedCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliation,
   type Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
-import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import {
   patchPaths,
@@ -45,7 +46,7 @@ export async function listOpenMonths(uid: string): Promise<Reconciliation[]> {
     .ref(`users/${uid}/reconciliations`)
     .get();
   if (!snapshot.exists()) return [];
-  const records = snapshot.val() as Record<string, unknown>;
+  const records = storedCollection("reconciliations", snapshot.val());
   return Object.entries(records).flatMap(([key, value]) => {
     const stored = storedReconciliation(key, value);
     return stored === undefined ||
@@ -86,7 +87,7 @@ export async function listHoldingSnapshots(
     .endAt(month)
     .get();
   if (!snapshot.exists()) return [];
-  const records = snapshot.val() as Record<string, unknown>;
+  const records = storedCollection("reconciliations", snapshot.val());
   return Object.entries(records).flatMap(([key, value]) => {
     const saved = storedReconciliation(key, value);
     return saved === undefined ||
@@ -103,12 +104,9 @@ function storedReconciliation(
   month: string,
   data: unknown,
 ): Reconciliation | undefined {
-  try {
-    return firebaseToReconciliation(month, data);
-  } catch (error) {
-    reportUnreadableRecord(`reconciliations/${month}`, error);
-    return undefined;
-  }
+  return readOrReport(`reconciliations/${month}`, () =>
+    firebaseToReconciliation(month, data),
+  );
 }
 
 /**

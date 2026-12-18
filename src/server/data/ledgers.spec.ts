@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
@@ -15,6 +16,7 @@ import {
   listLedgers,
   updateLedger,
 } from "@/server/data/ledgers";
+import { collectUnreadableRecords } from "@/server/unreadable-records-scope";
 
 const child = vi.fn();
 const get = vi.fn();
@@ -170,6 +172,19 @@ describe("listLedgers", () => {
 });
 
 describe("getLedger", () => {
+  it("returns undefined for a record that can't be read", async () => {
+    get.mockResolvedValue({ exists: () => true, val: () => ({ bad: true }) });
+    expect(await getLedger("uid-1", "ledger-a")).toBeUndefined();
+  });
+
+  it("names a record that can't be read in the request", async () => {
+    get.mockResolvedValue({ exists: () => true, val: () => ({ bad: true }) });
+    const { keys } = await collectUnreadableRecords("uid-1", () =>
+      getLedger("uid-1", "ledger-a"),
+    );
+    expect([...keys]).toEqual(["ledger-a"]);
+  });
+
   it("returns undefined when the ledger does not exist", async () => {
     get.mockResolvedValue({ exists: () => false });
     expect(await getLedger("uid-1", "missing")).toBeUndefined();

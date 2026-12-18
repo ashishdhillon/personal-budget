@@ -17,7 +17,8 @@ export function useSavingsGoals(uid: string, ledgerId: string) {
     (snapshot) =>
       snapshot.exists()
         ? parseCollection(
-            snapshot.val() as Record<string, unknown>,
+            `budgetLedgerSavingsGoals/${ledgerId}`,
+            snapshot.val(),
             (id, entry) =>
               firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
           )

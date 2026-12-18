@@ -15,6 +15,7 @@ import {
   type InvestmentAccount,
   investmentAccountToFirebase,
 } from "@/lib/firebase/schema/investments";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 
 function db() {
   return getDatabase(getClientApp());
@@ -35,9 +36,10 @@ export async function getInvestmentAccounts(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, FirebaseInvestmentAccount>;
-  return Object.entries(data).map(([id, entry]) =>
-    firebaseToInvestmentAccount(id, entry),
+  return parseCollection(
+    "investmentAccounts",
+    snapshot.val(),
+    firebaseToInvestmentAccount,
   );
 }
 

@@ -16,7 +16,8 @@ export function useReconciliationAccounts(uid: string) {
     parse: (snapshot) =>
       snapshot.exists()
         ? parseCollection(
-            snapshot.val() as Record<string, unknown>,
+            "reconciliationAccounts",
+            snapshot.val(),
             firebaseToReconciliationAccount,
           )
         : NO_ACCOUNTS,

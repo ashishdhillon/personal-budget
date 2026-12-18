@@ -1,7 +1,8 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 
 const mockUnsubscribe = vi.fn();
 const mockOnValue = vi.fn();
@@ -16,6 +17,10 @@ vi.mock("firebase/database", () => ({
 
 vi.mock("@/lib/firebase/client", () => ({
   getClientApp: vi.fn(() => ({ name: "mock-app" })),
+}));
+
+vi.mock("@/lib/firebase/unreadable-records", () => ({
+  reportUnreadableRecord: vi.fn(),
 }));
 
 afterEach(() => {
@@ -80,6 +85,36 @@ describe("useInvestmentAccounts", () => {
         id: "acct-1",
         name: "Rearguard Brokerage",
         targetPercent: 60,
+      });
+    });
+
+    describe("with an unreadable account", () => {
+      beforeEach(() => {
+        mockOnValue.mockImplementation(
+          (_ref: unknown, callback: (snap: unknown) => void) => {
+            callback({
+              exists: () => true,
+              val: () => ({
+                "acct-1": { name: "Rearguard Brokerage", targetPercent: 60 },
+                "acct-2": { name: "Broken", targetPercent: "40" },
+              }),
+            });
+            return mockUnsubscribe;
+          },
+        );
+      });
+
+      it("keeps the other accounts", () => {
+        const { result } = renderHook(() => useInvestmentAccounts("uid-1"));
+        expect(result.current.accounts.map((a) => a.id)).toEqual(["acct-1"]);
+      });
+
+      it("reports it", () => {
+        renderHook(() => useInvestmentAccounts("uid-1"));
+        expect(reportUnreadableRecord).toHaveBeenCalledWith(
+          "acct-2",
+          expect.any(Error),
+        );
       });
     });
 

@@ -25,6 +25,11 @@ vi.mock("@/hooks/use-realtime-subscription", () => ({
 }));
 
 import { useAllTransactions } from "@/hooks/use-all-transactions";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
+
+vi.mock("@/lib/firebase/unreadable-records", () => ({
+  reportUnreadableRecord: vi.fn(),
+}));
 
 const deposit = {
   type: "deposit",
@@ -37,6 +42,7 @@ const deposit = {
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
 });
 
 describe("useAllTransactions", () => {
@@ -55,6 +61,15 @@ describe("useAllTransactions", () => {
     stored.value = { travel: { a: deposit }, broken: 7 };
     const { result } = renderHook(() => useAllTransactions("uid-1"));
     expect(result.current.transactions).toHaveLength(1);
+  });
+
+  it("reports a ledger entry that isn't a collection", () => {
+    stored.value = { travel: { a: deposit }, broken: 7 };
+    renderHook(() => useAllTransactions("uid-1"));
+    expect(reportUnreadableRecord).toHaveBeenCalledWith(
+      "budgetLedgerTransactions/broken",
+      expect.any(Error),
+    );
   });
 
   it("gives no transactions when nothing is stored", () => {

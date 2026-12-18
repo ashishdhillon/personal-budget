@@ -39,9 +39,10 @@ export async function getTransactions(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, (id, entry) =>
-    firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+  return parseCollection(
+    `budgetLedgerTransactions/${ledgerId}`,
+    snapshot.val(),
+    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
   );
 }
 

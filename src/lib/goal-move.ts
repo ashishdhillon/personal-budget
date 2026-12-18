@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -37,15 +38,14 @@ export type GoalMoveResult =
 
 /**
  * Whether the app can read a stored goal. Goals it can't read are left as
- * stored, as every rewrite of a ledger's goals does.
+ * stored, as every rewrite of a ledger's goals does, and reported.
  */
 function isReadable(goalId: string, entry: unknown): boolean {
-  try {
-    firebaseToBudgetLedgerSavingsGoal(goalId, "", entry);
-    return true;
-  } catch {
-    return false;
-  }
+  return (
+    readOrReport(goalId, () =>
+      firebaseToBudgetLedgerSavingsGoal(goalId, "", entry),
+    ) !== undefined
+  );
 }
 
 /** A stored goal without what only meant something in its old ledger. */

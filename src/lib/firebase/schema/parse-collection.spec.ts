@@ -33,6 +33,7 @@ afterEach(() => {
 describe("parseCollection", () => {
   it("converts every valid record to a domain object", () => {
     const result = parseCollection(
+      "widgets",
       { a: { size: 3 }, b: { size: 7 } },
       makeWidget,
     );
@@ -44,6 +45,7 @@ describe("parseCollection", () => {
 
   it("skips a record whose converter throws and keeps the valid ones", () => {
     const result = parseCollection(
+      "widgets",
       { good: { size: 5 }, bad: { size: "oops" } },
       makeWidget,
     );
@@ -51,7 +53,7 @@ describe("parseCollection", () => {
   });
 
   it("reports the skipped record by its key", () => {
-    parseCollection({ bad: { size: "oops" } }, makeWidget);
+    parseCollection("widgets", { bad: { size: "oops" } }, makeWidget);
     expect(reportUnreadableRecord).toHaveBeenCalledWith(
       "bad",
       expect.any(Error),
@@ -59,8 +61,16 @@ describe("parseCollection", () => {
   });
 
   it("reports nothing when every record reads", () => {
-    parseCollection({ good: { size: 5 } }, makeWidget);
+    parseCollection("widgets", { good: { size: 5 } }, makeWidget);
     expect(reportUnreadableRecord).not.toHaveBeenCalled();
+  });
+
+  it("reports a value that isn't a collection by its path", () => {
+    parseCollection("widgets", 5, makeWidget);
+    expect(reportUnreadableRecord).toHaveBeenCalledExactlyOnceWith(
+      "widgets",
+      expect.any(Error),
+    );
   });
 });
 
@@ -70,7 +80,12 @@ describe("storedCollection", () => {
     expect(storedCollection("widgets", widgets)).toBe(widgets);
   });
 
-  it.each([5, true, "ab"])("reads %j as empty", (value) => {
+  it.each([null, undefined])("reports nothing for %j", (value) => {
+    storedCollection("widgets", value);
+    expect(reportUnreadableRecord).not.toHaveBeenCalled();
+  });
+
+  it.each([5, true, "ab", null, undefined])("reads %j as empty", (value) => {
     expect(storedCollection("widgets", value)).toEqual({});
   });
 

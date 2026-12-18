@@ -25,10 +25,7 @@ export async function listCreditCards(uid: string): Promise<CreditCard[]> {
   if (!snapshot.exists()) {
     return [];
   }
-  return parseCollection(
-    storedCollection("creditCards", snapshot.val()),
-    firebaseToCreditCard,
-  );
+  return parseCollection("creditCards", snapshot.val(), firebaseToCreditCard);
 }
 
 export async function createCreditCard(
@@ -64,13 +61,10 @@ export async function updateCreditCard(
  */
 export async function deleteCreditCard(uid: string, id: string): Promise<void> {
   const snapshot = await userRef(uid).child("reconciliationExpenses").get();
-  const expenses = (snapshot.val() ?? {}) as Record<
-    string,
-    { cardId?: unknown } | null
-  >;
+  const expenses = storedCollection("reconciliationExpenses", snapshot.val());
   const updates: Record<string, unknown> = { [`creditCards/${id}`]: null };
   for (const [expenseId, expense] of Object.entries(expenses)) {
-    if (expense?.cardId === id) {
+    if ((expense as { cardId?: unknown } | null)?.cardId === id) {
       updates[`reconciliationExpenses/${expenseId}/cardId`] = null;
       updates[`reconciliationExpenses/${expenseId}/type`] =
         ReconciliationExpenseType.StatementBalance;

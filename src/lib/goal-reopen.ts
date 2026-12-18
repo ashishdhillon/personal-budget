@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
@@ -58,11 +59,9 @@ function storedExpense(
       ? undefined
       : data.budgetLedgerTransactions?.[ledgerId]?.[transactionId];
   if (transactionId === undefined || entry === undefined) return undefined;
-  try {
-    return firebaseToBudgetLedgerTransaction(transactionId, ledgerId, entry);
-  } catch {
-    return undefined;
-  }
+  return readOrReport(transactionId, () =>
+    firebaseToBudgetLedgerTransaction(transactionId, ledgerId, entry),
+  );
 }
 
 /**

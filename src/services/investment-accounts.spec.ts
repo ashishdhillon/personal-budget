@@ -69,6 +69,19 @@ describe("getInvestmentAccounts", () => {
       targetPercent: 60,
     });
   });
+
+  it("skips an unreadable account and keeps the others", async () => {
+    vi.mocked(get).mockResolvedValue({
+      exists: () => true,
+      val: () => ({
+        "acct-1": { name: "Rearguard Brokerage", targetPercent: 60 },
+        "acct-2": { name: "Broken", targetPercent: "40" },
+      }),
+    } as never);
+
+    const result = await getInvestmentAccounts("uid-1");
+    expect(result.map((account) => account.id)).toEqual(["acct-1"]);
+  });
 });
 
 describe("createInvestmentAccount", () => {

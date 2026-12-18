@@ -17,7 +17,8 @@ export function useTransactions(uid: string, ledgerId: string) {
     (snapshot) =>
       snapshot.exists()
         ? parseCollection(
-            snapshot.val() as Record<string, unknown>,
+            `budgetLedgerTransactions/${ledgerId}`,
+            snapshot.val(),
             (id, entry) =>
               firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
           )

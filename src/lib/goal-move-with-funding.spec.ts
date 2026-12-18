@@ -141,11 +141,13 @@ describe("moveGoalWithFunding — a goal moved away and back", () => {
 
   function replay(data: StoredUserData, ledgerId: string) {
     const goals = parseCollection(
-      data.budgetLedgerSavingsGoals?.[ledgerId] ?? {},
+      "budgetLedgerSavingsGoals",
+      data.budgetLedgerSavingsGoals?.[ledgerId],
       (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
     );
     const transactions = parseCollection(
-      data.budgetLedgerTransactions?.[ledgerId] ?? {},
+      "budgetLedgerTransactions",
+      data.budgetLedgerTransactions?.[ledgerId],
       (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
     );
     return computeLedgerGoalFunding(goals, transactions);
