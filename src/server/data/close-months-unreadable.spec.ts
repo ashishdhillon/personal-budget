@@ -86,34 +86,64 @@ describe("closeEndedMonths over stored records", () => {
   });
 
   describe.each([
-    ["account", "reconciliationAccounts", { "account-1": { name: 1 } }],
-    ["card", "creditCards", { "card-1": { name: 1 } }],
-    [
-      "expense",
-      "reconciliationExpenses",
-      { "expense-1": { name: "Rent", typicalAmount: "5" } },
-    ],
-    ["holding", "investmentAccounts", { "fund-1": { name: 1 } }],
-    ["ledger", "budgetLedgers", { "ledger-1": { name: 1 } }],
-    ["posture", "settings", { reconciliationPosture: "reckless" }],
-    [
-      "transaction",
-      "budgetLedgerTransactions",
-      { "ledger-1": { "tx-1": { ...deposit, amount: "100" } } },
-    ],
-    [
-      "ledger's transactions",
-      "budgetLedgerTransactions",
-      { "ledger-1": "not a list" },
-    ],
-    ["posture of the wrong type", "settings", { reconciliationPosture: 3 }],
-    ["collection of accounts", "reconciliationAccounts", 5],
-    ["collection of cards", "creditCards", true],
-    ["collection of expenses", "reconciliationExpenses", "none"],
-    ["collection of holdings", "investmentAccounts", 5],
-    ["collection of ledgers", "budgetLedgers", true],
-    ["collection of transactions", "budgetLedgerTransactions", "none"],
-  ])("with an unreadable %s", (_name, path, value) => {
+    {
+      key: "account-1",
+      path: "reconciliationAccounts",
+      value: { "account-1": { name: 1 } },
+    },
+    { key: "card-1", path: "creditCards", value: { "card-1": { name: 1 } } },
+    {
+      key: "expense-1",
+      path: "reconciliationExpenses",
+      value: { "expense-1": { name: "Rent", typicalAmount: "5" } },
+    },
+    {
+      key: "fund-1",
+      path: "investmentAccounts",
+      value: { "fund-1": { name: 1 } },
+    },
+    {
+      key: "ledger-1",
+      path: "budgetLedgers",
+      value: { "ledger-1": { name: 1 } },
+    },
+    {
+      key: "tx-1",
+      path: "budgetLedgerTransactions",
+      value: { "ledger-1": { "tx-1": { ...deposit, amount: "100" } } },
+    },
+    {
+      key: "budgetLedgerTransactions/ledger-1",
+      path: "budgetLedgerTransactions",
+      value: { "ledger-1": "not a list" },
+    },
+    {
+      key: "settings/reconciliationPosture",
+      path: "settings",
+      value: { reconciliationPosture: "reckless" },
+    },
+    {
+      key: "settings/reconciliationPosture",
+      path: "settings",
+      value: { reconciliationPosture: 3 },
+    },
+    // A whole collection stored as something else.
+    { key: "budgetLedgers", path: "budgetLedgers", value: true },
+    {
+      key: "budgetLedgerTransactions",
+      path: "budgetLedgerTransactions",
+      value: "none",
+    },
+    { key: "creditCards", path: "creditCards", value: true },
+    { key: "investmentAccounts", path: "investmentAccounts", value: 5 },
+    { key: "reconciliationAccounts", path: "reconciliationAccounts", value: 5 },
+    {
+      key: "reconciliationExpenses",
+      path: "reconciliationExpenses",
+      value: "none",
+    },
+    { key: "settings", path: "settings", value: 5 },
+  ])("with $path stored as $value", ({ key, path, value }) => {
     beforeEach(() => {
       fake.data[path] = value;
     });
@@ -123,8 +153,8 @@ describe("closeEndedMonths over stored records", () => {
       expect(fake.write).not.toHaveBeenCalled();
     });
 
-    it("names it in the request", async () => {
-      expect(await closeMonths()).toHaveLength(1);
+    it(`names ${key} in the request`, async () => {
+      expect(await closeMonths()).toEqual([key]);
     });
   });
 });

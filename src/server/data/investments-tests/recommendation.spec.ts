@@ -122,7 +122,7 @@ describe("getInvestmentsSummary — recommendation", () => {
 
   it("previews the same trade for the chosen posture as it recommends", async () => {
     storeEntries("2026-12", { holdingBalances: { fund: 1500 } });
-    stored["users/uid-1/settings/reconciliationPosture"] = "conservative";
+    stored["users/uid-1/settings"] = { reconciliationPosture: "conservative" };
     expect(await recommendation()).toMatchObject({
       recommendedAmount: -300,
       tradeByPosture: { [Posture.Conservative]: -300 },
@@ -138,7 +138,7 @@ describe("getInvestmentsSummary — recommendation", () => {
 
   it("follows today's posture", async () => {
     storeEntries("2026-12");
-    stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
+    stored["users/uid-1/settings"] = { reconciliationPosture: "aggressive" };
     expect(await recommendation()).toMatchObject({ recommendedAmount: 200 });
   });
 

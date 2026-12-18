@@ -109,7 +109,9 @@ export function PostureCard({
                   disabled={isSaving}
                   focusableWhenDisabled
                   onClick={() => {
-                    if (value !== posture) onPostureChange(value);
+                    // Saves the posture shown too: an unreadable one shows as
+                    // Balanced, so choosing Balanced has to repair it.
+                    onPostureChange(value);
                   }}
                 >
                   {POSTURES[value].label}

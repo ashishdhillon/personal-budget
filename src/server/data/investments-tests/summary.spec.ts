@@ -50,12 +50,12 @@ describe("listInvestmentAccounts", () => {
 
 describe("getReconciliationPosture", () => {
   it("returns the stored posture", async () => {
-    stored["users/uid-1/settings/reconciliationPosture"] = "conservative";
+    stored["users/uid-1/settings"] = { reconciliationPosture: "conservative" };
     expect(await getReconciliationPosture("uid-1")).toBe(Posture.Conservative);
   });
 
   it("falls back to Balanced for a non-string value", async () => {
-    stored["users/uid-1/settings/reconciliationPosture"] = 3;
+    stored["users/uid-1/settings"] = { reconciliationPosture: 3 };
     expect(await getReconciliationPosture("uid-1")).toBe(Posture.Balanced);
   });
 
@@ -97,7 +97,7 @@ describe("getInvestmentsSummary", () => {
   });
 
   it("returns the stored posture alongside the summary", async () => {
-    stored["users/uid-1/settings/reconciliationPosture"] = "aggressive";
+    stored["users/uid-1/settings"] = { reconciliationPosture: "aggressive" };
     const { posture } = await getInvestmentsSummary(
       "uid-1",
       "2026-12",

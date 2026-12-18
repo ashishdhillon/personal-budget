@@ -35,10 +35,11 @@ export async function listInvestmentAccounts(
 
 /** The user's reconciliation posture; Balanced when unset or unknown. */
 export async function getReconciliationPosture(uid: string): Promise<Posture> {
-  const snapshot = await userRef(uid)
-    .child("settings/reconciliationPosture")
-    .get();
+  const snapshot = await userRef(uid).child("settings").get();
+  const settings = snapshot.exists()
+    ? storedCollection("settings", snapshot.val())
+    : {};
   return firebaseToUserSettings({
-    reconciliationPosture: (snapshot.val() as unknown) ?? undefined,
+    reconciliationPosture: settings["reconciliationPosture"],
   }).reconciliationPosture;
 }

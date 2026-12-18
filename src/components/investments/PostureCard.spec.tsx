@@ -159,7 +159,7 @@ describe("PostureCard — choosing a posture", () => {
     expect(onPostureChange).toHaveBeenCalledWith(Posture.Conservative);
   });
 
-  it("ignores a click on the current posture", () => {
+  it("saves the posture shown, which may stand in for an unreadable one", () => {
     const onPostureChange = vi.fn();
     render(
       <PostureCard
@@ -169,7 +169,7 @@ describe("PostureCard — choosing a posture", () => {
       />,
     );
     fireEvent.click(option(POSTURE_CARD_COPY.postureBalanced));
-    expect(onPostureChange).not.toHaveBeenCalled();
+    expect(onPostureChange).toHaveBeenCalledWith(Posture.Balanced);
   });
 
   it("ignores clicks while saving", () => {
