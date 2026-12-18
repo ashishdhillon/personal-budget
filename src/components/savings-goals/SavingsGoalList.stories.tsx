@@ -64,6 +64,21 @@ export const PartiallyFunded: Story = {
   },
 };
 
+/**
+ * The ledger page's 360px goals column: the # column is dropped, the table
+ * scrolls inside its card, and edit and the ⋯ menu stay pinned (#826).
+ */
+export const NarrowCard: Story = {
+  ...PartiallyFunded,
+  decorators: [
+    (Story) => (
+      <div className="w-[360px]">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const FullyFunded: Story = {
   args: {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
