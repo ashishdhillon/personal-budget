@@ -38,4 +38,7 @@ export const First: Story = { args: { prevGoalId: undefined } };
 /** The bottom goal: "Move down" is disabled. */
 export const Last: Story = { args: { nextGoalId: undefined } };
 
+/** A swap is still saving: both moves are disabled until it settles. */
+export const ReorderSaving: Story = { args: { reorderDisabled: true } };
+
 export const Closed: Story = { args: { open: undefined } };

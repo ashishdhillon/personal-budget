@@ -26,6 +26,11 @@ export interface SavingsGoalActionsMenuProps {
   open?: boolean;
   /** The goal ranked just above this one; none for the first goal. */
   prevGoalId: string | undefined;
+  /**
+   * A swap is still saving: both move items are disabled, so a second click
+   * can't send a second swap that undoes the first (#864).
+   */
+  reorderDisabled?: boolean;
 }
 
 /**
@@ -41,7 +46,11 @@ export function SavingsGoalActionsMenu({
   onReorder,
   open,
   prevGoalId,
+  reorderDisabled = false,
 }: SavingsGoalActionsMenuProps) {
+  const swapUpWithId = reorderDisabled ? undefined : prevGoalId;
+  const swapDownWithId = reorderDisabled ? undefined : nextGoalId;
+
   return (
     <DropdownMenuRoot open={open}>
       <DropdownMenuTrigger
@@ -61,10 +70,10 @@ export function SavingsGoalActionsMenu({
             <DropdownMenuItem
               aria-label={`${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`}
               className="gap-2"
-              disabled={prevGoalId === undefined}
+              disabled={swapUpWithId === undefined}
               onClick={() => {
-                if (prevGoalId !== undefined) {
-                  onReorder(goal.id, prevGoalId);
+                if (swapUpWithId !== undefined) {
+                  onReorder(goal.id, swapUpWithId);
                 }
               }}
             >
@@ -74,10 +83,10 @@ export function SavingsGoalActionsMenu({
             <DropdownMenuItem
               aria-label={`${SAVINGS_GOAL_LIST_COPY.moveDownButton} ${goal.name}`}
               className="gap-2"
-              disabled={nextGoalId === undefined}
+              disabled={swapDownWithId === undefined}
               onClick={() => {
-                if (nextGoalId !== undefined) {
-                  onReorder(goal.id, nextGoalId);
+                if (swapDownWithId !== undefined) {
+                  onReorder(goal.id, swapDownWithId);
                 }
               }}
             >

@@ -79,6 +79,18 @@ export const NarrowCard: Story = {
   ],
 };
 
+/**
+ * A swap that never finishes saving: after one move, every goal's move items
+ * stay disabled, so a second click can't undo it (#864).
+ */
+export const ReorderNeverSaves: Story = {
+  ...PartiallyFunded,
+  args: {
+    ...PartiallyFunded.args,
+    onReorder: () => new Promise(() => undefined),
+  },
+};
+
 export const FullyFunded: Story = {
   args: {
     // eslint-disable-next-line @typescript-eslint/no-empty-function

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef, useState } from "react";
+
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
 import { Card } from "@/components/ui/card";
@@ -25,6 +27,24 @@ export function SavingsGoalListView({
   onReorder,
 }: SavingsGoalListViewProps) {
   const sorted = [...goals].sort((a, b) => a.priority - b.priority);
+  // One swap at a time (#864). While a swap saves, the rows still show the
+  // old order, so a second move would undo it or swap with a stale
+  // neighbour. Every goal's move items are disabled until it settles. The
+  // ref turns away a second click even before the disabled state renders.
+  const reorderSavingRef = useRef(false);
+  const [reorderSaving, setReorderSaving] = useState(false);
+
+  async function handleReorder(goalId: string, swapWithId: string) {
+    if (reorderSavingRef.current) return;
+    reorderSavingRef.current = true;
+    setReorderSaving(true);
+    try {
+      await onReorder(goalId, swapWithId);
+    } finally {
+      reorderSavingRef.current = false;
+      setReorderSaving(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -90,7 +110,8 @@ export function SavingsGoalListView({
                       goal={goal}
                       onDelete={onDelete}
                       onEdit={onEdit}
-                      onReorder={onReorder}
+                      onReorder={handleReorder}
+                      reorderDisabled={reorderSaving}
                       isFirst={isFirst}
                       isLast={isLast}
                       prevGoalId={prevGoal?.id}
