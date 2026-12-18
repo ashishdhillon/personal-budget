@@ -7,6 +7,7 @@ import { localPlugin } from "./index.ts";
 import {
   noRestrictedSyntax,
   restrictedImportPaths,
+  storedSchemaNoRestrictedSyntax,
   storyNoRestrictedSyntax,
   testNoRestrictedSyntax,
 } from "./restrictions.ts";
@@ -102,6 +103,14 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
         },
       ],
       "no-restricted-syntax": ["error", ...storyNoRestrictedSyntax],
+    },
+  },
+  {
+    // The schemas that read stored records. Request schemas elsewhere may use
+    // null, which JSON keeps.
+    files: ["src/lib/firebase/schema/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...storedSchemaNoRestrictedSyntax],
     },
   },
   // This repository's own rules (eslint-rules/, registered as `local/*`). Each
