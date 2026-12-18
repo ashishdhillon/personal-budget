@@ -58,6 +58,25 @@ describe("collectUnreadableRecords", () => {
     expect([...keys]).toEqual(["ledger-1"]);
   });
 
+  it("keeps the records of two requests handled at once apart", async () => {
+    const gate = Promise.withResolvers<undefined>();
+    const read = (uid: string, key: string) =>
+      collectUnreadableRecords(uid, async () => {
+        await gate.promise;
+        reportUnreadableRecord(key, new Error("bad"));
+      });
+    const requests = [
+      read("uid-both-a", "ledger-a"),
+      read("uid-both-b", "ledger-b"),
+    ];
+    gate.resolve(undefined);
+    const collected = await Promise.all(requests);
+    expect(collected.map(({ keys }) => [...keys])).toEqual([
+      ["ledger-a"],
+      ["ledger-b"],
+    ]);
+  });
+
   it("returns the work's result", async () => {
     const { result } = await collectUnreadableRecords("uid-result", () => 42);
     expect(result).toBe(42);

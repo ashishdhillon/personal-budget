@@ -22,7 +22,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  setUnreadableRecordsUser(undefined);
   resetUnreadableRecords();
   captureException.mockReset();
   vi.restoreAllMocks();
@@ -180,6 +179,14 @@ describe("setUnreadableRecordsUser", () => {
     setUnreadableRecordsUser("user-c");
     reportUnreadableRecord("expense-1", new Error("bad shape"));
     setUnreadableRecordsUser("user-c");
+    expect(getUnreadableRecordCount()).toBe(1);
+  });
+
+  it("keeps the count when the same user signs out and back in", () => {
+    setUnreadableRecordsUser("user-e");
+    reportUnreadableRecord("expense-1", new Error("bad shape"));
+    setUnreadableRecordsUser(undefined);
+    setUnreadableRecordsUser("user-e");
     expect(getUnreadableRecordCount()).toBe(1);
   });
 

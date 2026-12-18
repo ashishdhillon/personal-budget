@@ -197,11 +197,13 @@ export function resetUnreadableRecords(): void {
 
 /**
  * Tells the browser's store who is signed in. A different user starts from an
- * empty count, and the store's Sentry events name the user, so a report can be
- * traced to the user's data. The uid is an opaque id, not financial data.
+ * empty count; signing out keeps it, since the same user may return to reads
+ * that are still cached and so never count again. The store's Sentry events
+ * name the user, so a report can be traced to the user's data. The uid is an
+ * opaque id, not financial data.
  */
 export function setUnreadableRecordsUser(uid: string | undefined): void {
-  if (uid === signedInUid) return;
+  if (uid === undefined || uid === signedInUid) return;
   signedInUid = uid;
   resetUnreadableRecords();
 }
