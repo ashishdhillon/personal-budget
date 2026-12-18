@@ -1,5 +1,5 @@
 export const UNREADABLE_RECORDS_COPY = {
-  detail: "Nothing was changed or deleted.",
+  detail: "Reading your data didn't change or delete anything.",
   heading: (count: number) =>
     count === 1
       ? "1 record couldn't be read, so some of your data may be missing."
