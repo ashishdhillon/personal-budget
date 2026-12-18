@@ -39,12 +39,16 @@ Each version has one step, in `src/server/data-versions/`, that turns the whole 
 
 A step is frozen once it ships:
 
-- **Plain data in and out.** It never imports the app's schemas or converters, which keep changing. It holds its own copy of the old shape for the records it changes.
+- **Plain data in and out.** It never imports the app's schemas or converters, which keep changing.
 - **Pure.** No clock, no network, no generated ids: the same input always gives the same output.
 - **It can change anything in the tree,** such as moving a collection, splitting a record or filling a field from another record. It copies what it doesn't change, including fields it doesn't know.
-- **A record that was already unreadable passes through untouched,** and the step lists its path. A record is unreadable if it fails the step's copy of the old shape, which is copied from the app's own schema when the version ships, so the two can't disagree. Anything else that goes wrong throws.
+- **What was already unreadable passes through with its content untouched.** If the step moves a collection, the unreadable record moves with it, and the step says which path became which. Anything else that goes wrong throws.
 
-A step that throws for someone may be corrected, as long as its frozen outputs stay the same.
+Each version also has a **saved reader**: a copy of all the app's schemas at that version. While the version is current, a spec keeps the copy in step with the app, so a converter that is loosened to read a bad record updates both. It is frozen when the next version ships. It says which parts of a user's data were unreadable before an upgrade, in every collection, whether or not a step changes it. "Unreadable" means whatever the app reports, which can be part of a record: a month's `closed` snapshot can be unreadable while its inputs are fine.
+
+A step with a mistake in it may be corrected, with its frozen output, so that anyone not yet upgraded gets the right data. Data it has already changed is [repaired separately](#rolling-forward-only).
+
+Two open branches may both add the next version. The first to merge keeps the number, and the other renumbers its step. Reset any account used with an unmerged version before using it with other code, which would take its data for another version of the same number.
 
 ### Running one
 
@@ -59,8 +63,8 @@ An upgrade runs in four parts. The first three are ordinary code in the request:
 
 1. **Read** all of `users/{uid}`.
 2. **Run the steps** on the current folder.
-3. **Check the result.** It must be storable (no `undefined`, `NaN` or forbidden key), and the app's current converters must read every record, except one that was unreadable before and hasn't changed. A passed-through record that the new converters _can_ read also stops the upgrade, because it would be read with the wrong meaning.
-4. **Store it** in one firebase-admin transaction on `users/{uid}`. The callback only compares: if the data is still what part 1 read, it returns the same tree with `data/v{N}` and `meta/dataVersion` added and [old copies past the limit](#how-many-old-copies-to-keep) removed. If not, nothing is stored and the upgrade starts again from part 1.
+3. **Check the result.** It must be storable (no `undefined`, `NaN` or forbidden key, and within the database's depth and path limits). What the app's current converters report as unreadable must be exactly what the saved reader reported before, with paths moved as the steps say. One more means the upgrade broke something; one fewer means old data would now be read with a new meaning.
+4. **Store it** in one firebase-admin transaction on `users/{uid}`. The callback only compares: if the data is still what part 1 read, it returns the same tree with `data/v{N}` and `meta/dataVersion` added and [old copies past the limit](#how-many-old-copies-to-keep) removed. If not, nothing is stored and the upgrade starts again from part 1. After a few tries it gives up like a failed upgrade, and the user can try again.
 
 So an edit saved by a tab meanwhile is picked up and not left behind, and of two servers upgrading at once, the second finds the work done. A plain multi-path update would lose that edit.
 
@@ -68,7 +72,7 @@ The callback does so little because of how the SDK runs it. It is usually called
 
 **If a step or the check fails, nothing is stored.** The user sees a message that their data is safe but couldn't be updated, with buttons to export it and to restore a file. The error goes to Sentry, never with stored values in it. So do the keys of any records that were passed through. The fix is a corrected step in a new release.
 
-One user's data is small (the sample account exports as about 7 KB), so storing it whole is cheap. If an account ever nears the 4 MB export limit, this needs another look.
+One user's data is small (the sample account exports as about 10 KB), so storing it whole is cheap. If an account ever nears the 4 MB export limit, this needs another look.
 
 ## Keeping old code out
 
@@ -102,24 +106,29 @@ The server writes with the Admin SDK, which skips the rules, and its replies are
 - Signing in and out and the test-user route don't go through `withIdentity`, so any tab can still use them.
 - MCP clients send no version. They hold no copy of the app's shapes, and always get the server's.
 
-A request can pass this check on the old server just before the new one upgrades the data, and then save to the old folder. So after a handler or MCP tool that writes, the server reads `meta/dataVersion` again, and returns an error if it has changed, so the user knows to repeat the edit.
+A request can pass this check on the old server just before the new one upgrades the data, and then save to the old folder. So after a handler or MCP tool that writes, the server reads `meta/dataVersion` again. If it isn't the server's own version, the reply is an error saying the change may not have been saved, and to check before repeating it: the upgrade may have included it.
 
 ### Tabs with the version check
 
 The app shell subscribes to `meta/dataVersion` and renders pages only when it matches:
 
-| `meta/dataVersion`         | The tab                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Not loaded yet, or offline | Shows loading.                                                                                                     |
-| Matches (missing means 0)  | Subscribes to the current folder and works as normal.                                                              |
-| Behind                     | Asks the server to upgrade, and waits. Subscriptions stay off (`useRealtimeSubscription` takes an undefined path). |
-| Ahead                      | Stops and asks for a reload. A tab that was open during the upgrade gets here at once, because the value is live.  |
+| `meta/dataVersion`        | The tab                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Not loaded yet            | Shows loading.                                                                                                     |
+| Can't be read             | Uses the version in the server's reply to the same upgrade request, so pages can still load through the API.       |
+| Matches (missing means 0) | Subscribes to the current folder and works as normal.                                                              |
+| Behind                    | Asks the server to upgrade, and waits. Subscriptions stay off (`useRealtimeSubscription` takes an undefined path). |
+| Ahead                     | Stops and asks for a reload. A tab that was open during the upgrade gets here at once, because the value is live.  |
 
-Edits typed but not yet saved in that tab are lost. An edit the database had already accepted is part of the upgrade.
+A tab that loses its connection after that keeps the version it has and stays open.
+
+Edits typed but not yet saved are lost when a tab has to reload. An edit the database had already accepted is part of the upgrade.
 
 ## Rolling forward only
 
-Code older than the data refuses to run, so **a Vercel rollback past an upgrade is not allowed**: it would lock everyone out until it was undone. Reverting the upgrade's PR on `main` is the same thing. Fix a bad release with a new one. If an upgrade itself stored wrong data, the fix is another step, which can read the older copy if it needs the original values.
+Code older than the data refuses to run, so **a Vercel rollback past an upgrade is not allowed**: it would lock everyone out until it was undone. Reverting the upgrade's PR on `main` is the same thing. Fix a bad release with a new one.
+
+If an upgrade itself stored wrong data, correct the step, and repair the accounts it has already changed with a [script](#when-a-migration-script-is-still-the-tool) that takes the original values from the old copy. A later step can't do this: it sees only the current data, and after a restore the old copy may belong to different data.
 
 A rollback between two releases with the same `DATA_VERSION` is safe, as today. A release from before the version check is the exception: it doesn't refuse, and would read and write the version 0 data as if it were current. So the check must be live and settled before the first upgrade ships.
 
@@ -130,19 +139,19 @@ Previews and local servers share the staging database, so code on a branch with 
 - An export (#886) records the data version it was made at, and holds the current folder only. The file's own `version` goes to 2 for this, so releases that don't know about data versions refuse it. A file at `version` 1 holds version 0 data.
 - A restore (#893) refuses an export from a newer data version. An older one is upgraded in memory by the same steps and checked the same way, then stored in the current folder with `meta/dataVersion`, in one transaction on `users/{uid}`. If a step or the check fails, the restore is refused and nothing is stored.
 - **Neither needs the stored data to be upgraded first,** so both still work when an upgrade fails. Export then returns the folder `meta/dataVersion` names.
-- The data now sits two levels deeper, so the nesting limit that a restore checks drops by two.
+- The data now sits two levels deeper, so the nesting and path-length limits that a restore checks shrink to match.
 
 ## Testing
 
 - **Each step** has a frozen input and output: a whole user's data at that version, made from the sample data when the version ships. Specs also cover an unreadable record and a field the step doesn't know, which must both come out unchanged.
-- **The chain** runs from every version's frozen input to the latest, and the app's converters must read every record of the result.
+- **The chain** runs from every version's frozen input to the latest, and the result must pass the same check as a real upgrade, with nothing unreadable.
 - **The upgrade function** is tested for an edit made while it runs, two servers at once, a step that throws, a result that can't be stored, an unreadable record in a collection no step changes, a new user, and data newer than the code. These use the real SDK's transaction, not a mock.
 - **The rules** are tested in the Firebase emulator, which the repo doesn't have yet: writes to the current folder, an old one, a future one, `meta`, the version 0 paths and another user, with and without `meta`. The tests must show that `'v' + 3` is `v3` in a rule, since a wrong answer would block every save.
-- **Before each release with a step,** the owner exports their data, and the step is run on that file locally with a script that only reads the file and prints counts, differences and unreadable records. The unreadable ones must be those the app already reported. The export stays on the owner's machine and out of the repo, the PR and any agent's output.
+- **Before a release whose step changes or moves existing data,** the owner exports their data, and the step is run on that file locally with a script that only reads the file and prints counts, differences and unreadable records. The unreadable ones must be those the app already reported. A step that only copies the data, for a new optional field, doesn't need this. The export stays on the owner's machine and out of the repo, the PR and any agent's output.
 
 ## When a migration script is still the tool
 
-Anything inside one user's data is a step, including moving it between paths, splitting or merging records, and filling in values from other records. A one-off script in `scripts/migrations/` is for what a step can't reach: data outside `users/{uid}`, data that spans users, or a repair made by hand to one account.
+Anything inside one user's data is a step, including moving it between paths, splitting or merging records, and filling in values from other records. A one-off script in `scripts/migrations/` is for what a step can't reach: data outside `users/{uid}`, data that spans users, or a repair to accounts that a faulty step has already changed.
 
 No script is needed for users who haven't opened the app since a change. Their data stays at its old version until they do, so steps are never deleted.
 
@@ -195,10 +204,10 @@ The first upgrade, from version 0 to 1, only moves the data: each collection goe
 **Before it:** #887, #921, #925, #930 and the fix for #899 (so an unreadable record is reported and never overwritten), then #886, #893 and #901 (so there is a backup to restore). Each of the steps below is its own PR:
 
 1. **One place for paths.** All reads and writes build their paths through one helper per SDK, still at version 0. A lint rule blocks a hand-written `users/…` path. Nothing changes for the user.
-2. **The mechanism.** The steps, `ensureDataVersion`, the API check, the app shell's check, and the reload and failure screens, with `DATA_VERSION` still 0. It is tested with made-up steps, and nothing stored changes. It must be live in production before step 4 is merged.
+2. **The mechanism.** The steps, `ensureDataVersion`, the API check, the app shell's check, and the reload and failure screens, with `DATA_VERSION` still 0. It also adds the saved reader for version 0, the spec that compares stored schemas, and the script that tries a step on an export. It is tested with made-up steps, and nothing stored changes. It must be live in production before step 5 is merged.
 3. **Rules tests.** The Firebase emulator in CI, testing today's rules first.
-4. **The move to `data/v1`.** The step leaves out `meta` and `data` themselves. The sample data, test-user setup and staging seed script store `data/v1` and `meta/dataVersion` together. Export and restore record and check the version.
-5. **The rules,** once step 4 is live in production. #893's check that restore mirrors the rules (`rules-mirror.spec.ts`) changes with them. Merging this deploys them to staging, where any branch without step 4 can then no longer save from the browser, so open branches are brought up to date first.
-6. **`AGENTS.md`,** where "Firebase Schema Migrations" points here, with the rules on additive changes and on deleting old data changed as [confirmed](#decisions-to-confirm), and the owner-only manual path from #901 removed.
+4. **`AGENTS.md`,** before the first breaking change. "Firebase Schema Migrations" points here, with the rules on additive changes and on deleting old data changed as [confirmed](#decisions-to-confirm), and the owner-only manual path from #901 removed.
+5. **The move to `data/v1`.** The step leaves out `meta` and `data` themselves. The sample data, test-user setup and staging seed script store `data/v1` and `meta/dataVersion` together. Export and restore record and check the version. [Firebase Realtime Database Schema](database-schema.md) gets the new paths, as it does with every later version.
+6. **The rules,** once step 5 is live in production, with the schema page's security section. #893's check that restore mirrors the rules (`rules-mirror.spec.ts`) changes with them. Merging this deploys them to staging, where any branch without step 5 can then no longer save from the browser, so open branches are brought up to date first.
 
-The rules come after the move because they take access away: deployed first, they would block every save by the code then in production ([Deploying the Database Rules](database-rules-deployment.md#deploying-to-production)). In between, a tab from before the move could still save to the version 0 paths, where nothing reads it any more. So for step 4 the owner exports their data, closes every tab on every device, opens the new release once, checks the figures, and then approves the production rules. No later version needs a rules change of this kind.
+The rules come after the move because they take access away: deployed first, they would block every save by the code then in production ([Deploying the Database Rules](database-rules-deployment.md#deploying-to-production)). In between, a tab from before the move could still save to the version 0 paths, where nothing reads it any more. So for step 5 the owner exports their data, closes every tab on every device, opens the new release once, checks the figures, and then approves the production rules. No later version needs a rules change of this kind.
