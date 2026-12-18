@@ -191,3 +191,8 @@ export const CompletedGoals: Story = {
     );
   },
 };
+
+/** `/goals?ledger=ledger-2`: only Travel Fund's goals, with a way back to all. */
+export const FilteredByLedger: Story = {
+  args: { ...MixedStates.args, ledgerFilter: "ledger-2" },
+};

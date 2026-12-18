@@ -8,6 +8,10 @@ export const GOALS_LIST_COPY = {
   etaFunded: "Funded",
   etaOverspent: "Overspent",
   etaPlaceholder: "—",
+  filterClearLink: "Show all goals",
+  filterEmptyMessage: "No open goals in this ledger.",
+  filterNotice: (ledgerName: string) => `Showing goals in ${ledgerName}`,
+  filterNoticeUnnamed: "Showing one ledger's goals",
   fullyFundedCount: (count: number) => `${String(count)} fully funded`,
   goalCount: (count: number) =>
     count === 1 ? "1 goal" : `${String(count)} goals`,

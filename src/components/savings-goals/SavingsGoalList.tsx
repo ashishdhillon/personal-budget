@@ -11,6 +11,12 @@ export interface SavingsGoalListViewProps {
   /** The ledger's cash cap: targets above it show a warning. */
   cashCap?: number;
   goals: FundedSavingsGoal[];
+  /**
+   * Show only the first this many goals in priority order: a positive whole
+   * number. The last one shown can still move down, swapping with the first
+   * hidden goal.
+   */
+  limit?: number;
   onDelete: (id: string) => void;
   onEdit: (
     id: string,
@@ -22,6 +28,7 @@ export interface SavingsGoalListViewProps {
 export function SavingsGoalListView({
   cashCap,
   goals,
+  limit,
   onDelete,
   onEdit,
   onReorder,
@@ -45,85 +52,78 @@ export function SavingsGoalListView({
       setReorderSaving(false);
     }
   }
+  const shown = limit === undefined ? sorted : sorted.slice(0, limit);
 
-  return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold tracking-tight">
-        {SAVINGS_GOAL_LIST_COPY.title}
-      </h2>
-      {sorted.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">
-          {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
-        </p>
-      ) : (
-        // On the ledger page the goals sit in a 360px column, narrower than
-        // the table, so it scrolls inside its card like the transactions do.
-        // The actions column stays pinned to the card's right edge, so edit
-        // and the menu show without scrolling (#826). The card is a size
-        // container, so the # column follows the card's width, not the
-        // viewport's.
-        <Card className="@container overflow-hidden">
-          <div className="relative overflow-x-auto" data-goals-scroller>
-            <table className="w-full">
-              <thead>
-                <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <th className="hidden px-3 py-3 @xl:px-4 text-center @xl:table-cell">
-                    {SAVINGS_GOAL_LIST_COPY.columnPriority}
-                  </th>
-                  <th className="px-3 py-3 @xl:px-4">
-                    {SAVINGS_GOAL_LIST_COPY.columnName}
-                  </th>
-                  <th className="px-3 py-3 @xl:px-4 text-right">
-                    {SAVINGS_GOAL_LIST_COPY.columnFunded}
-                  </th>
-                  <th className="px-3 py-3 @xl:px-4">
-                    {SAVINGS_GOAL_LIST_COPY.columnProgress}
-                  </th>
-                  {/* Target comes last: what a goal has and how far along it
-                      is matter most (#826 UAT). */}
-                  <th className="px-3 py-3 @xl:px-4 text-right">
-                    {SAVINGS_GOAL_LIST_COPY.columnTarget}
-                  </th>
-                  {/* The actions take no column width with a pointer that can
-                      hover: they float over the row's end (#826 UAT). So the
-                      heading is for screen readers only. On touch screens it
-                      tops the narrow menu column, opaque so scrolled cells
-                      don't show through. */}
-                  <th className="sticky right-0 bg-card bg-linear-to-r from-muted/50 to-muted/50 p-0 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-none [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:shadow-none">
-                    <span className="sr-only">
-                      {SAVINGS_GOAL_LIST_COPY.columnActions}
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((goal, index) => {
-                  const isFirst = index === 0;
-                  const isLast = index === sorted.length - 1;
-                  const prevGoal = isFirst ? undefined : sorted[index - 1];
-                  const nextGoal = isLast ? undefined : sorted[index + 1];
+  return sorted.length === 0 ? (
+    <p className="py-8 text-center text-muted-foreground">
+      {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
+    </p>
+  ) : (
+    // On a phone the card is narrower than the table, so it scrolls
+    // inside its card like the transactions do. The actions column stays
+    // pinned to the card's right edge, so edit and the menu show without
+    // scrolling (#826). The card is a size container, so the # column
+    // follows the card's width, not the viewport's.
+    <Card className="@container overflow-hidden">
+      <div className="relative overflow-x-auto" data-goals-scroller>
+        <table className="w-full">
+          <thead>
+            <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <th className="hidden px-3 py-3 @xl:px-4 text-center @xl:table-cell">
+                {SAVINGS_GOAL_LIST_COPY.columnPriority}
+              </th>
+              <th className="px-3 py-3 @xl:px-4">
+                {SAVINGS_GOAL_LIST_COPY.columnName}
+              </th>
+              <th className="px-3 py-3 @xl:px-4 text-right">
+                {SAVINGS_GOAL_LIST_COPY.columnFunded}
+              </th>
+              <th className="px-3 py-3 @xl:px-4">
+                {SAVINGS_GOAL_LIST_COPY.columnProgress}
+              </th>
+              {/* Target comes last: what a goal has and how far along it
+                  is matter most (#826 UAT). */}
+              <th className="px-3 py-3 @xl:px-4 text-right">
+                {SAVINGS_GOAL_LIST_COPY.columnTarget}
+              </th>
+              {/* The actions take no column width with a pointer that can
+                  hover: they float over the row's end (#826 UAT). So the
+                  heading is for screen readers only. On touch screens it
+                  tops the narrow menu column, opaque so scrolled cells
+                  don't show through. */}
+              <th className="sticky right-0 bg-card bg-linear-to-r from-muted/50 to-muted/50 p-0 shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] [@media(hover:hover)]:w-0 [@media(hover:hover)]:bg-none [@media(hover:hover)]:bg-transparent [@media(hover:hover)]:shadow-none">
+                <span className="sr-only">
+                  {SAVINGS_GOAL_LIST_COPY.columnActions}
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((goal, index) => {
+              const isFirst = index === 0;
+              const isLast = index === sorted.length - 1;
+              const prevGoal = isFirst ? undefined : sorted[index - 1];
+              const nextGoal = isLast ? undefined : sorted[index + 1];
 
-                  return (
-                    <SavingsGoalListItem
-                      key={goal.id}
-                      cashCap={cashCap}
-                      goal={goal}
-                      onDelete={onDelete}
-                      onEdit={onEdit}
-                      onReorder={handleReorder}
-                      reorderDisabled={reorderSaving}
-                      isFirst={isFirst}
-                      isLast={isLast}
-                      prevGoalId={prevGoal?.id}
-                      nextGoalId={nextGoal?.id}
-                    />
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-    </div>
+              return (
+                <SavingsGoalListItem
+                  key={goal.id}
+                  cashCap={cashCap}
+                  goal={goal}
+                  onDelete={onDelete}
+                  onEdit={onEdit}
+                  onReorder={handleReorder}
+                  reorderDisabled={reorderSaving}
+                  isFirst={isFirst}
+                  isLast={isLast}
+                  prevGoalId={prevGoal?.id}
+                  nextGoalId={nextGoal?.id}
+                />
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }

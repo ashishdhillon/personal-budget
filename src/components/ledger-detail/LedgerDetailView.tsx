@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
 import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import type { LoadState } from "@/components/ledger-detail/load-state";
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
-import { SavingsGoalListView } from "@/components/savings-goals";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -194,10 +194,20 @@ export function LedgerDetailView({
           }}
         />
       ) : (
-        // Tablets stack the columns so both tables get the full width. From lg,
-        // minmax(0, 1fr) lets the transaction column shrink below the table's
-        // width, so the table scrolls inside its card instead of widening the page.
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        // The goals come first, so the ledger's priorities show before its
+        // history (#869). Both take the full width.
+        <div className="flex flex-col gap-8">
+          <LedgerGoalsSummary
+            cashCap={ledger?.cashCap}
+            hideList={!showGoals}
+            isLoading={goalsState === "loading" || mayShowNextSteps}
+            openGoals={openGoals}
+            onAddGoal={onAddGoal}
+            onDeleteGoal={onDeleteGoal}
+            onEditGoal={onEditGoal}
+            onReorderGoal={onReorderGoal}
+          />
+
           {showTransactions && (
             <LedgerTransactionListView
               goalNames={
@@ -224,30 +234,6 @@ export function LedgerDetailView({
               onEditTransaction={onEditTransaction}
             />
           )}
-
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold tracking-tight">
-                {LEDGER_DETAIL_COPY.goalsSectionTitle}
-              </h2>
-              <Button variant="outline" size="sm" onClick={onAddGoal}>
-                {LEDGER_DETAIL_COPY.addGoalButton}
-              </Button>
-            </div>
-            {goalsState === "loading" || mayShowNextSteps ? (
-              <Skeleton className="h-24 w-full" />
-            ) : (
-              showGoals && (
-                <SavingsGoalListView
-                  cashCap={ledger?.cashCap}
-                  goals={openGoals}
-                  onDelete={onDeleteGoal}
-                  onEdit={onEditGoal}
-                  onReorder={onReorderGoal}
-                />
-              )
-            )}
-          </div>
         </div>
       )}
     </div>

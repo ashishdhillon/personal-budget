@@ -237,3 +237,51 @@ describe("SavingsGoalListView — pinned actions column", () => {
     expect(focusWarningAt(100).scrollLeft).toBe(0);
   });
 });
+
+describe("SavingsGoalListView — limit", () => {
+  function renderFourGoals(onReorder = vi.fn().mockResolvedValue(undefined)) {
+    render(
+      <SavingsGoalListView
+        goals={[
+          makeSavingsGoal({ id: "a", name: "First", priority: 1 }),
+          makeSavingsGoal({ id: "b", name: "Second", priority: 2 }),
+          makeSavingsGoal({ id: "c", name: "Third", priority: 3 }),
+          makeSavingsGoal({ id: "d", name: "Fourth", priority: 4 }),
+        ]}
+        limit={3}
+        onDelete={vi.fn()}
+        onEdit={vi.fn().mockResolvedValue(undefined)}
+        onReorder={onReorder}
+      />,
+    );
+    return onReorder;
+  }
+
+  it("shows the goals up to the limit", () => {
+    renderFourGoals();
+    expect(screen.getByText("Third")).toBeDefined();
+  });
+
+  it("leaves out goals past the limit", () => {
+    renderFourGoals();
+    expect(screen.queryByText("Fourth")).toBeNull();
+  });
+
+  it("lets the last goal shown swap with the first hidden one", async () => {
+    const onReorder = renderFourGoals();
+    const triggers = screen.getAllByRole("button", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
+    });
+    const lastTrigger = triggers[2];
+    if (lastTrigger === undefined) throw new Error("Expected three menus");
+    fireEvent.click(lastTrigger);
+    fireEvent.click(
+      await screen.findByRole("menuitem", {
+        name: `${SAVINGS_GOAL_LIST_COPY.moveDownButton} Third`,
+      }),
+    );
+    await waitFor(() => {
+      expect(onReorder).toHaveBeenCalledWith("c", "d");
+    });
+  });
+});

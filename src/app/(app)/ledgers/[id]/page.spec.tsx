@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LedgerDetailPage from "@/app/(app)/ledgers/[id]/page";
 import {
   LEDGER_DETAIL_COPY,
+  LEDGER_GOALS_SUMMARY_COPY,
   LEDGER_NOT_FOUND_COPY,
 } from "@/components/ledger-detail/copy";
 
@@ -121,7 +122,7 @@ describe("LedgerDetailPage", () => {
       const actions = [
         LEDGER_DETAIL_COPY.addDepositButton,
         LEDGER_DETAIL_COPY.addExpenseButton,
-        LEDGER_DETAIL_COPY.addGoalButton,
+        LEDGER_GOALS_SUMMARY_COPY.addGoalButton,
       ].filter((name) => screen.queryByRole("button", { name }) !== null);
       expect(actions).toEqual([]);
     });

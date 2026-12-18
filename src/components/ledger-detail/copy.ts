@@ -1,9 +1,7 @@
 export const LEDGER_DETAIL_COPY = {
   addDepositButton: "+ Deposit",
   addExpenseButton: "+ Expense",
-  addGoalButton: "+ Goal",
   breadcrumbParent: "Ledgers",
-  goalsSectionTitle: "Goals in this ledger",
   headerCashCap: (cap: string) => `Cash cap ${cap}`,
   headerGoals: (count: number) =>
     `${String(count)} active ${count === 1 ? "goal" : "goals"}`,
@@ -30,6 +28,12 @@ export const LEDGER_DETAIL_COPY = {
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,
+} as const;
+
+export const LEDGER_GOALS_SUMMARY_COPY = {
+  addGoalButton: "+ Goal",
+  seeAllLink: (count: number) => `See all ${String(count)} goals`,
+  title: "Goals in this ledger",
 } as const;
 
 export const LEDGER_NOT_FOUND_COPY = {
