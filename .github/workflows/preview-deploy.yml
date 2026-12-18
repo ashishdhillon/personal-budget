@@ -52,7 +52,7 @@ jobs:
     if: >-
       contains(github.event.pull_request.labels.*.name, 'preview')
       && !contains(github.event.pull_request.title, '[WIP]')
-    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@59af0cfc8768825c5b48b261117f56ba7cf8d98a # v3.0.3
+    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-preview.yml@a7057272d047547dadedb14761ca383b9cdd9e49 # v3.0.4
     with:
       alias-domain: pr-${{ github.event.pull_request.number }}.preview.budget.reedmartz.com
     secrets: inherit

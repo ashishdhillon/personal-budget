@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   staging:
-    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-staging.yml@59af0cfc8768825c5b48b261117f56ba7cf8d98a # v3.0.3
+    uses: rmartz/vercel-preview-ci/.github/workflows/vercel-staging.yml@a7057272d047547dadedb14761ca383b9cdd9e49 # v3.0.4
     with:
       alias-domain: staging.budget.reedmartz.com
       env-branch: staging
