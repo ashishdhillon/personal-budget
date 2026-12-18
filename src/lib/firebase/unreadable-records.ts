@@ -22,7 +22,7 @@ export const UNREADABLE_RECORDS_HEADER = "x-unreadable-records";
 export const MAX_NAMED_KEYS = 50;
 
 // A shape change can break every record of a kind at once; past this many
-// distinct records a browser session stops sending events (it still counts).
+// events a browser session stops sending them (it still counts the records).
 const MAX_BROWSER_REPORTS = 20;
 
 /** What the server collects while it handles one request or tool call. */
@@ -44,7 +44,10 @@ export function setUnreadableRecordsRequest(
   currentRequest = current;
 }
 
+// Records that Sentry already has, whether the browser or the server sent them.
 const reported = new Set<string>();
+// The events this browser sent, which `MAX_BROWSER_REPORTS` limits.
+let browserReportCount = 0;
 const counted = new Set<string>();
 // The most unreadable records one server response counted. Its header names at
 // most `MAX_NAMED_KEYS` of them, and the browser may count the same records by
@@ -112,8 +115,9 @@ export function reportUnreadableRecord(key: string, error: unknown): void {
     notify();
   }
   // A live subscription re-parses on every change; report each record once.
-  if (reported.has(key) || reported.size >= MAX_BROWSER_REPORTS) return;
+  if (reported.has(key) || browserReportCount >= MAX_BROWSER_REPORTS) return;
   reported.add(key);
+  browserReportCount += 1;
   captureUnreadableRecords(error, [key], signedInUid);
 }
 
@@ -184,6 +188,7 @@ export function subscribeUnreadableRecords(listener: () => void): () => void {
 /** Forgets the records counted so far. */
 export function resetUnreadableRecords(): void {
   reported.clear();
+  browserReportCount = 0;
   counted.clear();
   serverReportedCount = 0;
   generation += 1;

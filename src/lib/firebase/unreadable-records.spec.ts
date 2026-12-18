@@ -148,6 +148,13 @@ describe("noteUnreadableRecords", () => {
     expect(captureException).not.toHaveBeenCalled();
   });
 
+  it("leaves the browser's own event limit untouched", () => {
+    const keys = Array.from({ length: 20 }, (_, i) => `ledger-${String(i)}`);
+    noteUnreadableRecords(headerFor(...keys), unreadableRecordsGeneration());
+    reportUnreadableRecord("annuity-1", new Error("bad"));
+    expect(captureException).toHaveBeenCalledOnce();
+  });
+
   it("ignores a response to a request sent before the count was reset", () => {
     const sentAt = unreadableRecordsGeneration();
     resetUnreadableRecords();

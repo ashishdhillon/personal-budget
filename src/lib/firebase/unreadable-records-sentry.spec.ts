@@ -45,38 +45,41 @@ afterAll(async () => {
 });
 
 // Each error has the same message and stack, as when one shape change breaks
-// many records.
-function captureEach(...reports: { key: string; uid: string }[]): void {
-  for (const { key, uid } of reports) {
+// many records. Waits for each event before capturing the next: the SDK
+// processes events asynchronously and can otherwise deliver them out of order.
+async function captureEach(
+  ...reports: { key: string; uid: string }[]
+): Promise<void> {
+  for (const [index, { key, uid }] of reports.entries()) {
     captureUnreadableRecords(new Error("bad shape"), [key], uid);
+    await vi.waitFor(() => {
+      expect(events).toHaveLength(index + 1);
+    });
   }
 }
 
 describe("captureUnreadableRecords through the Sentry SDK", () => {
   it("sends an event for each record broken in the same way", async () => {
-    captureEach({ key: "r1", uid: "user-a" }, { key: "r2", uid: "user-a" });
-    await vi.waitFor(() => {
-      expect(events.map((event) => event.extra?.["recordKeys"])).toEqual([
-        ["r1"],
-        ["r2"],
-      ]);
-    });
+    await captureEach(
+      { key: "r1", uid: "user-a" },
+      { key: "r2", uid: "user-a" },
+    );
+    expect(events.map((event) => event.extra?.["recordKeys"])).toEqual([
+      ["r1"],
+      ["r2"],
+    ]);
   });
 
   it("sends an event for each user with the same record key", async () => {
-    captureEach({ key: "r3", uid: "user-b" }, { key: "r3", uid: "user-c" });
-    await vi.waitFor(() => {
-      expect(events.map((event) => event.user?.id)).toEqual([
-        "user-b",
-        "user-c",
-      ]);
-    });
+    await captureEach(
+      { key: "r3", uid: "user-b" },
+      { key: "r3", uid: "user-c" },
+    );
+    expect(events.map((event) => event.user?.id)).toEqual(["user-b", "user-c"]);
   });
 
   it("includes the error the record failed with", async () => {
-    captureEach({ key: "r4", uid: "user-d" });
-    await vi.waitFor(() => {
-      expect(events[0]?.exception?.values?.[0]?.value).toContain("bad shape");
-    });
+    await captureEach({ key: "r4", uid: "user-d" });
+    expect(events[0]?.exception?.values?.[0]?.value).toContain("bad shape");
   });
 });
