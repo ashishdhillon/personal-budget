@@ -64,9 +64,9 @@ export const noUnreportedRead = createRule({
         "Require stored records to be read through the helpers that report one that can't be read.",
     },
     messages: {
-      cast: "Don't cast a stored value. Pass it to `parseCollection` or `storedCollection` (@/lib/firebase/schema/parse-collection), or to a converter in `readOrReport` (@/lib/firebase/read-or-report).",
+      cast: "Don't cast a stored value. Pass it to `parseCollection`, `readCollection` or `storedCollection` (@/lib/firebase/schema/parse-collection), or to a converter in `readOrReport` (@/lib/firebase/read-or-report).",
       convert:
-        "Use `{{name}}` inside `parseCollection` (@/lib/firebase/schema/parse-collection) or `readOrReport` (@/lib/firebase/read-or-report), which report a record that can't be read.",
+        "Use `{{name}}` inside `parseCollection` or `readCollection` (@/lib/firebase/schema/parse-collection) or `readOrReport` (@/lib/firebase/read-or-report), which report a record that can't be read.",
     },
     schema: [],
   },

@@ -130,6 +130,14 @@ describe("moveGoalWithFunding — a ledger with a record it can't read", () => {
     expect(moveGoalWithFunding(data, MOVE)).toEqual(refused);
   });
 
+  it("refuses when the unreadable transaction is dated after the move", () => {
+    const data = userData({
+      broken: { ...deposit("2026-06-01", 200), amount: "200" },
+      pay: deposit("2026-01-05", 300),
+    });
+    expect(moveGoalWithFunding(data, MOVE)).toEqual(refused);
+  });
+
   it("refuses when another goal in the old ledger can't be read", () => {
     const data = userData({ pay: deposit("2026-01-05", 300) });
     data.budgetLedgerSavingsGoals = {

@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 
-import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
+import {
+  EDIT_SAVINGS_GOAL_DIALOG_COPY,
+  GOAL_LEDGER_FIELD_COPY,
+} from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
@@ -126,7 +129,16 @@ export const MoveRefused: Story = {
     onSave: () => Promise.reject(new UnreadableLedgerError("ledger-1")),
   },
   play: async ({ canvasElement }) => {
-    const page = await typeTarget(canvasElement, "5000");
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      page.getByRole("button", {
+        name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+      }),
+    );
+    await userEvent.selectOptions(
+      await page.findByLabelText(GOAL_LEDGER_FIELD_COPY.label),
+      "ledger-2",
+    );
     await userEvent.click(
       page.getByRole("button", {
         name: EDIT_SAVINGS_GOAL_DIALOG_COPY.saveButton,
