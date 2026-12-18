@@ -8,6 +8,7 @@ ruleTester.run("no-unreported-read", noUnreportedRead, {
   valid: [
     'parseCollection("goals", snapshot.val(), firebaseToGoal);',
     'parseCollection("goals", value, (id, e) => firebaseToGoal(id, ledgerId, e));',
+    'readCollection("goals", snapshot.val(), firebaseToGoal);',
     "readOrReport(id, () => firebaseToGoal(id, snapshot.val()));",
     "firebaseToUserSettings({ posture: snapshot.val() });",
     "const value = snapshot.val() as unknown;",

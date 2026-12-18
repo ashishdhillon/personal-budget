@@ -6,7 +6,11 @@ import { createRule } from "./create-rule.ts";
 const CONVERTER = /^firebaseTo[A-Z]/;
 // Reads each setting on its own and reports one it can't read itself.
 const REPORTS_ITSELF = new Set(["firebaseToUserSettings"]);
-const REPORTING_HELPERS = new Set(["parseCollection", "readOrReport"]);
+const REPORTING_HELPERS = new Set([
+  "parseCollection",
+  "readCollection",
+  "readOrReport",
+]);
 
 /** True for `snapshot.val()`, also through `!`, `?.`, a logical operator, a ternary or a cast. */
 function isStoredValue(node: TSESTree.Node): boolean {

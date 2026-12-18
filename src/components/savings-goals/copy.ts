@@ -19,6 +19,8 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
     "spent-past-target": (spent: string) =>
       `You've already spent ${spent} on this goal, which is more than this target.`,
   },
+  unreadableLedgerError:
+    "Nothing was saved. This goal can't move to another ledger while some of this ledger's records can't be read, because its funding would be wrong.",
 } as const;
 
 export const GOAL_LEDGER_FIELD_COPY = {

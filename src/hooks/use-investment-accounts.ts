@@ -5,7 +5,7 @@ import {
   firebaseToInvestmentAccount,
   type InvestmentAccount,
 } from "@/lib/firebase/schema/investments";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import { readCollection } from "@/lib/firebase/schema/parse-collection";
 
 interface InvestmentAccountsRead {
   accounts: InvestmentAccount[];
@@ -19,17 +19,12 @@ const NOTHING_READ: InvestmentAccountsRead = {
 };
 
 function readAccounts(value: unknown): InvestmentAccountsRead {
-  const accounts = parseCollection(
+  const { hasUnreadable, records } = readCollection(
     "investmentAccounts",
     value,
     firebaseToInvestmentAccount,
   );
-  // A value that isn't a collection at all is unreadable too.
-  const isCollection = typeof value === "object" && value !== null;
-  return {
-    accounts,
-    hasUnreadable: !isCollection || accounts.length < Object.keys(value).length,
-  };
+  return { accounts: records, hasUnreadable };
 }
 
 export function useInvestmentAccounts(uid: string) {

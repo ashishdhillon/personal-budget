@@ -18,6 +18,7 @@ vi.mock("@/lib/firebase/client", () => ({
 import { push, ref, runTransaction } from "firebase/database";
 
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 import { editSavingsGoal } from "@/services/goal-edit";
 
 function makeGoal(
@@ -158,6 +159,17 @@ describe("editSavingsGoal", () => {
     });
     await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(
       "has purchases",
+    );
+    expect(written()).toBeUndefined();
+  });
+
+  it("refuses to move a goal out of a ledger with an unreadable transaction", async () => {
+    const written = storeGoals({
+      ...stored,
+      budgetLedgerTransactions: { from: { broken: { amount: "200" } } },
+    });
+    await expect(editSavingsGoal("uid-1", makeGoal(), move)).rejects.toThrow(
+      UnreadableLedgerError,
     );
     expect(written()).toBeUndefined();
   });

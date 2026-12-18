@@ -22,6 +22,7 @@ import {
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
 import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
+import { UnreadableLedgerError } from "@/lib/unreadable-ledger-error";
 
 export interface EditSavingsGoalData {
   name: string;
@@ -132,8 +133,12 @@ export function EditSavingsGoalDialog({
       });
       resetForm();
       setOpen(false);
-    } catch {
-      setSubmitError(EDIT_SAVINGS_GOAL_DIALOG_COPY.submitError);
+    } catch (error) {
+      setSubmitError(
+        error instanceof UnreadableLedgerError
+          ? EDIT_SAVINGS_GOAL_DIALOG_COPY.unreadableLedgerError
+          : EDIT_SAVINGS_GOAL_DIALOG_COPY.submitError,
+      );
     } finally {
       setIsSubmitting(false);
     }

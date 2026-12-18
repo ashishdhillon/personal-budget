@@ -19,12 +19,39 @@ export function parseCollection<T>(
   value: unknown,
   convert: (id: string, entry: unknown) => T,
 ): T[] {
-  return Object.entries(storedCollection(path, value)).flatMap(
-    ([id, entry]) => {
-      const record = readOrReport(id, () => convert(id, entry));
-      return record === undefined ? [] : [record];
-    },
-  );
+  return readCollection(path, value, convert).records;
+}
+
+interface CollectionRead<T> {
+  /** Something stored couldn't be read, so `records` leaves it out. */
+  hasUnreadable: boolean;
+  records: T[];
+}
+
+/**
+ * `parseCollection` for a caller that must not act on an incomplete list, such
+ * as one that stores or recommends an amount worked out from it: also says
+ * whether anything was skipped.
+ */
+export function readCollection<T>(
+  path: string,
+  value: unknown,
+  convert: (id: string, entry: unknown) => T,
+): CollectionRead<T> {
+  const entries = Object.entries(storedCollection(path, value));
+  const records = entries.flatMap(([id, entry]) => {
+    const record = readOrReport(id, () => convert(id, entry));
+    return record === undefined ? [] : [record];
+  });
+  return {
+    hasUnreadable: !isCollection(value) || records.length < entries.length,
+    records,
+  };
+}
+
+// Nothing stored is an empty collection.
+function isCollection(value: unknown): boolean {
+  return value === null || value === undefined || typeof value === "object";
 }
 
 /**

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   parseCollection,
+  readCollection,
   storedCollection,
 } from "@/lib/firebase/schema/parse-collection";
 
@@ -72,6 +73,33 @@ describe("parseCollection", () => {
       expect.any(Error),
     );
   });
+});
+
+describe("readCollection", () => {
+  it("returns the records it could read", () => {
+    const { records } = readCollection(
+      "widgets",
+      { good: { size: 5 }, bad: { size: "oops" } },
+      makeWidget,
+    );
+    expect(records).toEqual([{ id: "good", size: 5 }]);
+  });
+
+  it.each([{ good: { size: 5 } }, {}, null, undefined])(
+    "says %j was read whole",
+    (value) => {
+      const { hasUnreadable } = readCollection("widgets", value, makeWidget);
+      expect(hasUnreadable).toBe(false);
+    },
+  );
+
+  it.each([{ good: { size: 5 }, bad: { size: "oops" } }, 5, ""])(
+    "says something in %j couldn't be read",
+    (value) => {
+      const { hasUnreadable } = readCollection("widgets", value, makeWidget);
+      expect(hasUnreadable).toBe(true);
+    },
+  );
 });
 
 describe("storedCollection", () => {

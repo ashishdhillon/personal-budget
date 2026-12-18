@@ -119,6 +119,39 @@ describe("moveGoalWithFunding", () => {
   });
 });
 
+describe("moveGoalWithFunding — a ledger with a record it can't read", () => {
+  const refused = { ok: false, reason: "unreadable-ledger" };
+
+  it("refuses when a transaction in the old ledger can't be read", () => {
+    const data = userData({
+      broken: { ...deposit("2026-01-06", 200), amount: "200" },
+      pay: deposit("2026-01-05", 300),
+    });
+    expect(moveGoalWithFunding(data, MOVE)).toEqual(refused);
+  });
+
+  it("refuses when another goal in the old ledger can't be read", () => {
+    const data = userData({ pay: deposit("2026-01-05", 300) });
+    data.budgetLedgerSavingsGoals = {
+      ...data.budgetLedgerSavingsGoals,
+      from: {
+        ...data.budgetLedgerSavingsGoals?.["from"],
+        broken: { name: "Broken" } as never,
+      },
+    };
+    expect(moveGoalWithFunding(data, MOVE)).toEqual(refused);
+  });
+
+  it("still moves when only the new ledger has one", () => {
+    const data = userData({ pay: deposit("2026-01-05", 300) });
+    data.budgetLedgerTransactions = {
+      ...data.budgetLedgerTransactions,
+      to: { broken: { amount: "200" } },
+    };
+    expect(moveGoalWithFunding(data, MOVE).ok).toBe(true);
+  });
+});
+
 describe("moveGoalWithFunding — a goal moved away and back", () => {
   /** Moves the bike between the ledgers on the move day, `n`th time. */
   function moveAgain(
