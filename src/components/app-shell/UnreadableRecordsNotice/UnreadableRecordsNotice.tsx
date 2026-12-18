@@ -3,7 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
-import { UNREADABLE_RECORDS_COPY } from "@/components/app-shell/copy";
+import { UNREADABLE_RECORDS_COPY } from "@/components/app-shell/UnreadableRecordsNotice/UnreadableRecordsNotice.copy";
 import {
   getUnreadableRecordCount,
   subscribeUnreadableRecords,

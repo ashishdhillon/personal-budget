@@ -1,11 +1,11 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { UNREADABLE_RECORDS_COPY } from "@/components/app-shell/copy";
 import {
   UnreadableRecordsNotice,
   UnreadableRecordsNoticeView,
-} from "@/components/app-shell/UnreadableRecordsNotice";
+} from "@/components/app-shell/UnreadableRecordsNotice/UnreadableRecordsNotice";
+import { UNREADABLE_RECORDS_COPY } from "@/components/app-shell/UnreadableRecordsNotice/UnreadableRecordsNotice.copy";
 import {
   reportUnreadableRecord,
   resetUnreadableRecords,

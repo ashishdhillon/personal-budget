@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { UnreadableRecordsNoticeView } from "@/components/app-shell/UnreadableRecordsNotice";
+import { UnreadableRecordsNoticeView } from "@/components/app-shell/UnreadableRecordsNotice/UnreadableRecordsNotice";
 
 const meta: Meta<typeof UnreadableRecordsNoticeView> = {
   component: UnreadableRecordsNoticeView,
