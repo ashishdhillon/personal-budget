@@ -7,12 +7,14 @@
 export const GOALS_READ = "goals:read";
 export const LEDGERS_READ = "ledgers:read";
 export const LEDGERS_WRITE = "ledgers:write";
+export const RECONCILIATIONS_READ = "reconciliations:read";
 export const TRANSACTIONS_READ = "transactions:read";
 
 export const ALL_SCOPES = [
   GOALS_READ,
   LEDGERS_READ,
   LEDGERS_WRITE,
+  RECONCILIATIONS_READ,
   TRANSACTIONS_READ,
 ] as const;
 
