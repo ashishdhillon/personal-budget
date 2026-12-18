@@ -8,12 +8,16 @@ const CONVERTER = /^firebaseTo[A-Z]/;
 const REPORTS_ITSELF = new Set(["firebaseToUserSettings"]);
 const REPORTING_HELPERS = new Set(["parseCollection", "readOrReport"]);
 
-/** True for `snapshot.val()`, also through `!`, `??`/`||` or another cast. */
+/** True for `snapshot.val()`, also through `!`, `?.`, `??`/`||`, a ternary or a cast. */
 function isStoredValue(node: TSESTree.Node): boolean {
   switch (node.type) {
     case AST_NODE_TYPES.TSAsExpression:
     case AST_NODE_TYPES.TSNonNullExpression:
       return isStoredValue(node.expression);
+    case AST_NODE_TYPES.ChainExpression:
+      return isStoredValue(node.expression);
+    case AST_NODE_TYPES.ConditionalExpression:
+      return isStoredValue(node.consequent) || isStoredValue(node.alternate);
     case AST_NODE_TYPES.LogicalExpression:
       return isStoredValue(node.left);
     case AST_NODE_TYPES.CallExpression:

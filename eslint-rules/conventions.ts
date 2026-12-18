@@ -194,7 +194,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   {
     // Stored records are read through the helpers that report a bad one. The
     // schema modules define those converters and build on each other's; tests
-    // and fixtures read data they wrote themselves.
+    // read data they wrote themselves.
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/lib/firebase/schema/**",

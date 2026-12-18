@@ -31,3 +31,7 @@ export const WithHoldings: Story = {
 export const NoHoldings: Story = {
   args: { ...WithHoldings.args, holdings: [] },
 };
+
+export const UnreadableHoldings: Story = {
+  args: { ...WithHoldings.args, hasUnreadableHolding: true, holdings: [] },
+};

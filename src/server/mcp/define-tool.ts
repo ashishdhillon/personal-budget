@@ -40,7 +40,7 @@ function withUnreadableNote(
 ): CallToolResult {
   if (keys.size === 0) return result;
   const named = [...keys].slice(0, MAX_NAMED_KEYS).join(", ");
-  const text = `${String(keys.size)} stored record(s) exist but couldn't be read, so this result leaves them out: ${named}. Don't recreate them.`;
+  const text = `${String(keys.size)} stored record(s) exist but couldn't be read, so this result may be incomplete or use a default in their place: ${named}. Don't recreate them.`;
   return { ...result, content: [...result.content, { type: "text", text }] };
 }
 

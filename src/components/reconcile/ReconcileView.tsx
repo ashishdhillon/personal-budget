@@ -232,6 +232,7 @@ export function ReconcileView({
                 alreadyInvested={alreadyInvested}
                 fieldSaves={fieldSaves}
                 onRetrySave={onRetrySave}
+                hasUnreadableHolding={hasUnreadableHolding}
                 holdingBalances={holdingBalances}
                 holdings={holdings}
                 onAlreadyInvestedChange={onAlreadyInvestedChange}

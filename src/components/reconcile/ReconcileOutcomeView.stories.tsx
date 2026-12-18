@@ -43,6 +43,24 @@ export const Current: Story = {
   },
 };
 
+export const UnreadableHolding: Story = {
+  args: {
+    ...Current.args,
+    hasUnreadableHolding: true,
+    outcome: {
+      completeness: {
+        isComplete: true,
+        missingAccountIds: [],
+      },
+      estimatedExpenseIds: [],
+      holdingsNeeded: false,
+      missingCardIds: [],
+      missingHoldingIds: [],
+      result: undefined,
+    },
+  },
+};
+
 export const NoLedgers: Story = {
   args: {
     ...Current.args,

@@ -10,6 +10,22 @@ afterEach(cleanup);
 const holdings = [{ id: "h1", name: "Total market", targetPercent: 60 }];
 
 describe("ReconcileInvestmentInputsView", () => {
+  it("doesn't ask for holdings when the only one couldn't be read", () => {
+    render(
+      <ReconcileInvestmentInputsView
+        alreadyInvested={undefined}
+        hasUnreadableHolding
+        holdingBalances={{}}
+        holdings={[]}
+        onAlreadyInvestedChange={() => undefined}
+        onHoldingBalanceChange={() => undefined}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.emptyState),
+    ).toBeNull();
+  });
+
   it("shows a $ beside the already-invested input", () => {
     render(
       <ReconcileInvestmentInputsView

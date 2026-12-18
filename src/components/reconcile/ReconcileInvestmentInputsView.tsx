@@ -24,6 +24,8 @@ export interface ReconcileInvestmentInputsViewProps {
   fieldSaves?: Record<InputFieldKey, FieldSave>;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave?: () => void;
+  /** A holding couldn't be read, so `holdings` leaves it out. */
+  hasUnreadableHolding?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
   onAlreadyInvestedChange: (amount: number | undefined) => void;
@@ -37,6 +39,7 @@ export function ReconcileInvestmentInputsView({
   alreadyInvested,
   fieldSaves = {},
   onRetrySave,
+  hasUnreadableHolding = false,
   holdingBalances,
   holdings,
   onAlreadyInvestedChange,
@@ -49,7 +52,9 @@ export function ReconcileInvestmentInputsView({
     <section className="space-y-3">
       <h3 className="text-sm font-semibold">{COPY.heading}</h3>
       {holdings.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{COPY.emptyState}</p>
+        <p className="text-sm text-muted-foreground">
+          {hasUnreadableHolding ? COPY.unreadableState : COPY.emptyState}
+        </p>
       ) : (
         <ul className="space-y-3">
           {holdings.map((holding) => (

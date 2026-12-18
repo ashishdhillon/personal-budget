@@ -23,6 +23,12 @@ ruleTester.run("no-unreported-read", noUnreportedRead, {
     { code: "entries.map(firebaseToGoal);", errors: convert },
     { code: "const a = snapshot.val() as Goals;", errors: cast },
     { code: "const a = (snapshot.val() ?? {}) as Goals;", errors: cast },
+    { code: "const a = (snapshot.val() || {}) as Goals;", errors: cast },
+    { code: "const a = snapshot?.val() as Goals;", errors: cast },
+    {
+      code: "const a = (snapshot.exists() ? snapshot.val() : {}) as Goals;",
+      errors: cast,
+    },
     { code: "const a = snapshot.val()! as Goals;", errors: cast },
     { code: "const a = snapshot.val() as unknown as Goals;", errors: cast },
   ],

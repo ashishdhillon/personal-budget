@@ -101,6 +101,23 @@ describe("ReconcileView", () => {
     ).toBeDefined();
   });
 
+  it("says why there is no recommendation when a holding can't be read", () => {
+    renderView({
+      hasUnreadableHolding: true,
+      outcome: { ...complete, result: undefined },
+    });
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.unreadableHolding),
+    ).toBeDefined();
+  });
+
+  it("says the holdings couldn't be read in place of an empty list", () => {
+    renderView({ hasUnreadableHolding: true });
+    expect(
+      screen.getByText(RECONCILE_INVESTMENT_INPUTS_VIEW_COPY.unreadableState),
+    ).toBeDefined();
+  });
+
   it("shows the selected month", () => {
     renderView({ month: "2026-05" });
     expect(

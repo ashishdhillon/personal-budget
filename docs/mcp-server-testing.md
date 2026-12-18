@@ -72,7 +72,8 @@ pnpm mcp:smoke call create_ledger '{"name":"Test","cashCap":500}'
 
 Against a dev server on another port, pass `--url http://localhost:<port>/api/mcp`.
 A tool's result arrives as JSON text inside `content[0].text`, so parse it a second
-time to read its fields. The Google auth library's `fromJSON` deprecation warning goes
+time to read its fields. When some stored records couldn't be read, `content[1].text`
+names them. The Google auth library's `fromJSON` deprecation warning goes
 to stderr; put `--silent` before the script name and leave stderr out of saved output to
 keep it parseable: `pnpm --silent mcp:smoke call get_reconciliation '{"month":"2026-10"}' 2>/dev/null`.
 
