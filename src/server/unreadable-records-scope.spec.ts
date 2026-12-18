@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 import {
   collectUnreadableRecords,
+  findUnreadableRecords,
   REPORT_INTERVAL_MS,
 } from "@/server/unreadable-records-scope";
 
@@ -133,5 +134,37 @@ describe("collectUnreadableRecords", () => {
       reportUnreadableRecord("ledger-1", new Error("bad"));
     });
     expect(keys.size).toBe(1);
+  });
+});
+
+describe("findUnreadableRecords", () => {
+  it("names only the records its own work couldn't read", async () => {
+    let found: ReadonlySet<string> = new Set();
+    await collectUnreadableRecords("uid-part", async () => {
+      reportUnreadableRecord("ledger-1", new Error("bad"));
+      ({ keys: found } = await findUnreadableRecords("uid-part", () => {
+        reportUnreadableRecord("ledger-2", new Error("bad"));
+      }));
+    });
+    expect([...found]).toEqual(["ledger-2"]);
+  });
+
+  it("passes them on to the request it is part of", async () => {
+    const { keys } = await collectUnreadableRecords("uid-pass", () =>
+      findUnreadableRecords("uid-pass", () => {
+        reportUnreadableRecord("ledger-1", new Error("bad"));
+      }),
+    );
+    expect([...keys]).toEqual(["ledger-1"]);
+  });
+
+  it("passes them on even when its work throws", async () => {
+    const { keys } = await collectUnreadableRecords("uid-part-throw", () =>
+      findUnreadableRecords("uid-part-throw", () => {
+        reportUnreadableRecord("ledger-1", new Error("bad"));
+        throw new Error("read refused");
+      }).catch(() => undefined),
+    );
+    expect([...keys]).toEqual(["ledger-1"]);
   });
 });

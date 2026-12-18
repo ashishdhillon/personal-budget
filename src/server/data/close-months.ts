@@ -8,6 +8,7 @@ import {
   listOpenMonths,
   writeClosedMonth,
 } from "@/server/data/reconciliations";
+import { findUnreadableRecords } from "@/server/unreadable-records-scope";
 
 /**
  * Keeps every month that has ended in every timezone by `now` as fixed
@@ -16,7 +17,9 @@ import {
  * on every server read of a month, and on a write to a month that has ended
  * before it is refused, so a month closes the first time the app is used
  * after it ends. A month with no inputs is left alone:
- * there is nothing to keep.
+ * there is nothing to keep. A month also stays open while any record its
+ * figures come from can't be read: its snapshot is never recomputed, so it
+ * would keep the wrong figures for good. A later read closes it once they can.
  */
 export async function closeEndedMonths(uid: string, now: Date): Promise<void> {
   // Closing must never fail the read or write it runs before: one that can't
@@ -47,7 +50,15 @@ async function closeMonth(
 ): Promise<void> {
   const bounds = monthBounds(stored.month);
   if (!bounds) return;
-  const live = await deriveLiveMonth(uid, stored.month, bounds);
+  const { keys: unreadable, result: live } = await findUnreadableRecords(
+    uid,
+    () => deriveLiveMonth(uid, stored.month, bounds),
+  );
+  if (unreadable.size > 0) {
+    throw new Error(
+      `${stored.month} stays open: it would leave out ${String(unreadable.size)} record(s) that can't be read`,
+    );
+  }
   await writeClosedMonth(
     uid,
     stored.month,

@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   captureUnreadableRecords,
+  reportUnreadableRecord,
   setUnreadableRecordsRequest,
   type UnreadableRecordsRequest,
 } from "@/lib/firebase/unreadable-records";
@@ -43,6 +44,25 @@ interface CollectedResult<T> {
   /** The keys of the records the work couldn't read. */
   keys: ReadonlySet<string>;
   result: T;
+}
+
+/**
+ * Runs part of a request's work for `uid` and says which records that part
+ * couldn't read, so it can refuse to store a result worked out without them.
+ * They still count as the request's: it reports and names them as usual.
+ */
+export async function findUnreadableRecords<T>(
+  uid: string,
+  work: () => Promise<T> | T,
+): Promise<CollectedResult<T>> {
+  const part: UnreadableRecordsRequest = { errors: new Map(), uid };
+  try {
+    const result = await requests.run(part, work);
+    return { keys: new Set(part.errors.keys()), result };
+  } finally {
+    // Back in the request's own scope, so this reports to the request.
+    for (const [key, error] of part.errors) reportUnreadableRecord(key, error);
+  }
 }
 
 /**
