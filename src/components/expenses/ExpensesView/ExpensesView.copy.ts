@@ -1,15 +1,11 @@
 export const EXPENSES_VIEW_COPY = {
   addExpenseButton: "Add expense",
-  chargedTo: (cardName: string) => `Charged to ${cardName}`,
-  chargedToUnknownCard: "Charged to a card",
   deleteAriaLabel: (name: string) => `Delete ${name}`,
   deleteButton: "Delete",
   editAriaLabel: (name: string) => `Edit ${name}`,
   editButton: "Edit",
   emptyState:
     "No recurring expenses yet. Add your first expense to get started.",
-  expenseDetail: (typeLabel: string, typicalAmount: string) =>
-    `${typeLabel} · ${typicalAmount}`,
   loadError: "Couldn't load your expenses. Refresh the page to try again.",
   loading: "Loading expenses…",
   replacedTypeNote:

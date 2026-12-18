@@ -43,7 +43,6 @@ export const componentFolderAllowlist: readonly string[] = [
   "src/components/currency-input/CurrencyInput.tsx",
   "src/components/expenses/ExpenseCardField.tsx",
   "src/components/expenses/ExpenseFixedField.tsx",
-  "src/components/expenses/ExpensesView.tsx",
   "src/components/goal-purchase/CloseGoalDialog.tsx",
   "src/components/goal-purchase/ClosedGoalNotice.tsx",
   "src/components/goal-purchase/GoalPurchaseForm.tsx",

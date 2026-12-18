@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
 import type { ExpensesViewProps } from "@/components/expenses/ExpensesView";
 import { ExpensesView } from "@/components/expenses/ExpensesView";
-import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView.copy";
-import { EXPENSE_TYPE_COPY } from "@/components/expenses/ExpenseType.copy";
+import { EXPENSES_VIEW_COPY } from "@/components/expenses/ExpensesView/ExpensesView.copy";
 import {
   type ReconciliationExpense,
   ReconciliationExpenseType,
@@ -44,47 +44,34 @@ describe("ExpensesView — list", () => {
     });
     const names = screen
       .getAllByRole("listitem")
-      .map((item) => item.querySelector("span")?.textContent);
+      .map((item) => item.querySelector("a")?.textContent);
     expect(names).toEqual(["Credit card", "Electric"]);
   });
 
-  it.each([
-    ReconciliationExpenseType.NotSetAside,
-    ReconciliationExpenseType.RunningBalance,
-    ReconciliationExpenseType.StatementBalance,
-  ])("shows the type and typical amount of a %s expense", (type) => {
-    renderView({ expenses: [makeExpense({ type, typicalAmount: 1234.5 })] });
+  it("shows each expense's summary", () => {
+    renderView({
+      cards: [{ id: "rewards", name: "Rewards Card" }],
+      expenses: [makeExpense({ cardId: "rewards", typicalAmount: 15 })],
+    });
     expect(
       screen.getByText(
-        EXPENSES_VIEW_COPY.expenseDetail(
-          EXPENSE_TYPE_COPY.labels[type],
-          "$1,234.50",
+        EXPENSE_SUMMARY_COPY.detail(
+          EXPENSE_SUMMARY_COPY.chargedTo("Rewards Card"),
+          "$15.00",
         ),
       ),
     ).toBeDefined();
   });
+
+  it("links each expense to its detail page", () => {
+    renderView({ expenses: [makeExpense({ id: "e2", name: "Electric" })] });
+    expect(
+      screen.getByRole("link", { name: "Electric" }).getAttribute("href"),
+    ).toBe("/expenses/e2");
+  });
 });
 
-describe("ExpensesView — credit cards", () => {
-  it.each([
-    ["names the card", "rewards", EXPENSES_VIEW_COPY.chargedTo("Rewards Card")],
-    ["covers a missing card", "gone", EXPENSES_VIEW_COPY.chargedToUnknownCard],
-  ])("%s an expense is charged to", (_name, cardId, label) => {
-    renderView({
-      cards: [{ id: "rewards", name: "Rewards Card" }],
-      expenses: [
-        makeExpense({
-          cardId,
-          type: ReconciliationExpenseType.NotSetAside,
-          typicalAmount: 15,
-        }),
-      ],
-    });
-    expect(
-      screen.getByText(EXPENSES_VIEW_COPY.expenseDetail(label, "$15.00")),
-    ).toBeDefined();
-  });
-
+describe("ExpensesView — older settings", () => {
   it.each([
     ["shows", ReconciliationExpenseType.RunningBalance, undefined, 1],
     ["shows", ReconciliationExpenseType.NotSetAside, undefined, 1],

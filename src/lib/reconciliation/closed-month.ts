@@ -5,12 +5,9 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  type ReconciliationExpense,
-  ReconciliationExpenseType,
-} from "@/lib/firebase/schema/reconciliation-expenses";
+import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { CASH_TIERS } from "@/lib/reconciliation/cash-tiers";
-import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
+import { countedExpenses } from "@/lib/reconciliation/counted-expenses";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
@@ -28,8 +25,7 @@ export interface ClosedMonthSource {
 /**
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every bill that counts toward a target is
- * kept at the amount the outcome used: the entered one, a fixed expense's own
- * amount, or the expected amount of one never entered, marked estimated.
+ * kept at the amount the outcome used (`countedExpenses`).
  */
 export function buildClosedMonth(
   {
@@ -43,8 +39,6 @@ export function buildClosedMonth(
   }: ClosedMonthSource,
   closedAt: Date,
 ): ClosedMonth {
-  const counted = withFixedAmounts(entries.expenseAmounts, expenses);
-  const estimated = new Set(outcome.estimatedExpenseIds);
   return {
     accounts: accounts
       .filter((a) => CASH_TIERS.has(a.tier))
@@ -60,14 +54,7 @@ export function buildClosedMonth(
       name,
     })),
     closedAt,
-    expenses: expenses
-      .filter((e) => e.type !== ReconciliationExpenseType.NotSetAside)
-      .map(({ id, name, typicalAmount }) => ({
-        amount: counted[id] ?? typicalAmount,
-        estimated: estimated.has(id),
-        id,
-        name,
-      })),
+    expenses: countedExpenses(entries.expenseAmounts, expenses),
     holdings: holdings.map(({ id, name }) => ({
       balance: entries.holdingBalances[id],
       id,

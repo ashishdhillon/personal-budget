@@ -8,26 +8,27 @@ import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
 import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
 import { usePastMonthValues } from "@/hooks/use-past-month-values";
+import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
-import {
-  currentReconciliationMonth,
-  latestReconciliationMonth,
-} from "@/lib/reconciliation/reconciliation-month";
+import { latestReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 import {
   createReconciliationExpense,
   updateReconciliationExpense,
 } from "@/services/reconciliation-expenses";
 
+// One route serves /reconcile and /reconcile/YYYY/MM. Months are stepped through
+// with `history.pushState` (`useReconcileMonth`), because a real navigation would
+// load the page anew and lose edits that failed to save.
 export default function ReconcilePage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<ReconciliationExpense>();
-  const [month, setMonth] = useState(currentReconciliationMonth);
+  const { month, setMonth } = useReconcileMonth();
   const inputs = useReconciliationInputs(uid, month);
   const { shown } = inputs;
   const entries = useMemo(

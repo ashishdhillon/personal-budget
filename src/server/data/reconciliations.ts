@@ -72,6 +72,28 @@ export async function writeClosedMonth(
 }
 
 /**
+ * The months from `first` to `last` that have a record, in order. A malformed
+ * record is skipped.
+ */
+export async function listReconciliations(
+  uid: string,
+  first: string,
+  last: string,
+): Promise<Reconciliation[]> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/reconciliations`)
+    .orderByKey()
+    .startAt(first)
+    .endAt(last)
+    .get();
+  if (!snapshot.exists()) return [];
+  const records = snapshot.val() as Record<string, unknown>;
+  return Object.entries(records).flatMap(
+    ([key, value]) => storedReconciliation(key, value) ?? [],
+  );
+}
+
+/**
  * The holding balances entered for each month up to `month`, partly entered
  * months included, skipping months without any.
  */
