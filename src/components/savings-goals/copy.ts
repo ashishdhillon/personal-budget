@@ -14,8 +14,10 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   targetOutcome: {
     "excess-funding":
       "That's less than the goal's funding. The excess funding will be redistributed to the ledger's other open goals.",
-    "ready-to-close":
-      "That's no more than is already spent, so the goal will be ready to close.",
+    "spent-meets-target": (spent: string) =>
+      `You've already spent ${spent} on this goal, which meets this target.`,
+    "spent-past-target": (spent: string) =>
+      `You've already spent ${spent} on this goal, which is more than this target.`,
   },
 } as const;
 

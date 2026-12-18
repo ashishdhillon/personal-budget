@@ -20,7 +20,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { targetChangeOutcome } from "@/lib/goal-progress";
+import { currencyFormatter } from "@/lib/formatters";
+import { computeGoalProgress, targetChangeOutcome } from "@/lib/goal-progress";
 
 export interface EditSavingsGoalData {
   name: string;
@@ -68,6 +69,8 @@ export function EditSavingsGoalDialog({
     typedTarget !== goal.targetAmount
       ? targetChangeOutcome(goal, typedTarget)
       : undefined;
+  const { spentAmount } = computeGoalProgress(goal);
+  const spent = currencyFormatter.format(spentAmount);
 
   const resetForm = () => {
     setName(goal.name);
@@ -190,9 +193,15 @@ export function EditSavingsGoalDialog({
               {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
             </GoalFieldWarning>
           )}
-          {outcome === "ready-to-close" && (
+          {outcome === "fully-spent" && (
             <p className="-mt-2 text-xs text-muted-foreground">
-              {EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[outcome]}
+              {typedTarget === spentAmount
+                ? EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[
+                    "spent-meets-target"
+                  ](spent)
+                : EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome[
+                    "spent-past-target"
+                  ](spent)}
             </p>
           )}
           {ledgers !== undefined && (

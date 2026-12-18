@@ -293,13 +293,13 @@ describe("goalBarSegments", () => {
 });
 
 describe("targetChangeOutcome", () => {
-  it("is ready to close when the purchases cover the new target", () => {
+  it("is fully spent when the purchases cover the new target", () => {
     expect(
       targetChangeOutcome(
         { fundedAmount: 900, purchases: [makePurchase(400)] },
         350,
       ),
-    ).toBe("ready-to-close");
+    ).toBe("fully-spent");
   });
 
   it("has excess funding when the new target is below the funding", () => {
@@ -329,7 +329,7 @@ describe("targetChangeOutcome", () => {
     ).toBeUndefined();
   });
 
-  it("is never ready to close with nothing spent", () => {
+  it("is never fully spent with nothing spent", () => {
     expect(
       targetChangeOutcome({ fundedAmount: 0, purchases: [] }, 100),
     ).toBeUndefined();

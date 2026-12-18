@@ -40,9 +40,10 @@ export const NoTarget: Story = { args: barArgs(0, 0, 0) };
 
 export const PartlySpent: Story = { args: barArgs(1200, 725.5, 3000) };
 
+/** Purchases used up the target: "Funding target reached", in green, with no prompt to close. */
 export const FullySpent: Story = { args: barArgs(3000, 3000, 3000) };
 
-/** Purchases well past the target: over target, in the warning colour. */
+/** Purchases well past the target: over target in the warning colour, and "Funding target reached" in green. */
 export const Overspent: Story = { args: barArgs(7228.96, 7228.96, 3000) };
 
 export const SlightlyOverspent: Story = { args: barArgs(3150, 3150, 3000) };

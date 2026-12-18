@@ -111,7 +111,7 @@ describe("GoalProgressBar — fully funded indicator", () => {
     ).toBeNull();
   });
 
-  it("says a fully spent goal is ready to close", () => {
+  it("says a fully spent goal reached its funding target, without suggesting closing it", () => {
     renderBar({ fundedAmount: 3000, spentAmount: 3000, targetAmount: 3000 });
     expect(screen.getByText(GOAL_CARD_COPY.fullySpent)).toBeDefined();
   });
@@ -154,9 +154,13 @@ describe("GoalProgressBar — overspent", () => {
     expect(screen.queryByText(GOAL_CARD_COPY.fundedLabel(100))).toBeNull();
   });
 
-  it("does not prompt closing it", () => {
+  it("says it reached its funding target, in green", () => {
     renderBar(overspent);
-    expect(screen.queryByText(GOAL_CARD_COPY.fullySpent)).toBeNull();
+    expect(
+      screen
+        .getByText(GOAL_CARD_COPY.fullySpent)
+        .classList.contains("text-green-600"),
+    ).toBe(true);
   });
 
   it("does not show an amount to go", () => {

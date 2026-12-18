@@ -30,7 +30,7 @@ export const GOAL_CARD_COPY = {
     `${spent} spent of ${target} target`,
   eyebrowSeparator: "·",
   fullyFunded: "Fully funded",
-  fullySpent: "All spent · close it",
+  fullySpent: "Funding target reached",
   fundedLabel: (percent: number) => `${String(percent)}% funded`,
   ofTarget: (target: string) => `of ${target}`,
   overTargetLabel: (amount: string) => `Over target by ${amount}`,

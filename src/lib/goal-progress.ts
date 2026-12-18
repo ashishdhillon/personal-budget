@@ -18,7 +18,11 @@ export interface GoalProgress {
    * the target is reached, so it reads 100 only once it is.
    */
   fundedPercent: number;
-  /** Purchases have used up the target, or gone past it: ready to close. */
+  /**
+   * Purchases have used up the target, or gone past it. Only a fact about the
+   * goal: a goal is done when its owner closes it, so this never means it
+   * should close.
+   */
   isFullySpent: boolean;
   /** What still has to be set aside before the target is reached. */
   leftToFund: number;
@@ -123,7 +127,7 @@ export function goalBarSegments(
 }
 
 /**
- * What a goal would become with a new target: ready to close once its
+ * What a goal would become with a new target: fully spent once its
  * purchases cover the target, else left with excess funding once the target
  * is below its funding (the replay hands the excess to the ledger's other open
  * goals). A target equal to the funding changes nothing worth noting.
@@ -131,10 +135,10 @@ export function goalBarSegments(
 export function targetChangeOutcome(
   goal: Pick<FundedSavingsGoal, "fundedAmount" | "purchases">,
   targetAmount: number,
-): "excess-funding" | "ready-to-close" | undefined {
+): "excess-funding" | "fully-spent" | undefined {
   const progress = computeGoalProgress({ ...goal, targetAmount });
   if (progress.isFullySpent) {
-    return "ready-to-close";
+    return "fully-spent";
   }
   return targetAmount < progress.coveredAmount ? "excess-funding" : undefined;
 }
