@@ -21,6 +21,6 @@ export const SeveralRecords: Story = {
   args: { count: 3 },
 };
 
-export const NoneHidden: Story = {
+export const NoneUnreadable: Story = {
   args: { count: 0 },
 };

@@ -35,12 +35,15 @@ describe("collectUnreadableRecords", () => {
       reportUnreadableRecord("ledger-2", new Error("second"));
       reportUnreadableRecord("ledger-1", new Error("again"));
     });
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(first, {
-      extra: { recordCount: 2, recordKeys: ["ledger-1", "ledger-2"] },
-      fingerprint: ["unreadable-record"],
-      tags: { dataIssue: "unreadable-record" },
-      user: { id: "uid-group" },
-    });
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ stack: first.stack }),
+      {
+        extra: { recordCount: 2, recordKeys: ["ledger-1", "ledger-2"] },
+        fingerprint: ["unreadable-record"],
+        tags: { dataIssue: "unreadable-record" },
+        user: { id: "uid-group" },
+      },
+    );
   });
 
   it("reports nothing when every record read", async () => {
@@ -98,7 +101,7 @@ describe("collectUnreadableRecords", () => {
       reportUnreadableRecord("ledger-2", second);
     });
     expect(captureException).toHaveBeenLastCalledWith(
-      second,
+      expect.objectContaining({ stack: second.stack }),
       expect.objectContaining({
         extra: { recordCount: 1, recordKeys: ["ledger-2"] },
       }),

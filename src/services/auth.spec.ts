@@ -47,6 +47,13 @@ import {
 
 import { getClientAuth } from "@/lib/firebase/client";
 
+function stubSessionResponse(status: number): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status })),
+  );
+}
+
 describe("auth service", () => {
   const mockAuth = { type: "mock-auth" };
   const email = "test@example.com";
@@ -56,10 +63,7 @@ describe("auth service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getClientAuth).mockReturnValue(mockAuth as never);
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response(null, { status: 200 })),
-    );
+    stubSessionResponse(200);
   });
 
   afterEach(() => {
@@ -109,10 +113,7 @@ describe("auth service", () => {
       vi.mocked(signInWithEmailAndPassword).mockResolvedValue(
         mockResult as never,
       );
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(new Response(null, { status: 500 })),
-      );
+      stubSessionResponse(500);
 
       await expect(signIn(email, password)).rejects.toThrow(
         "Failed to establish session",
@@ -126,10 +127,7 @@ describe("auth service", () => {
       vi.mocked(signInWithEmailAndPassword).mockResolvedValue(
         mockResult as never,
       );
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(new Response(null, { status: 500 })),
-      );
+      stubSessionResponse(500);
 
       await signIn(email, password).catch(() => undefined);
 
@@ -242,10 +240,7 @@ describe("auth service", () => {
         user: { uid: "uid-3", getIdToken: vi.fn().mockResolvedValue("tok-3") },
       };
       vi.mocked(signInWithPopup).mockResolvedValue(mockResult as never);
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(new Response(null, { status: 500 })),
-      );
+      stubSessionResponse(500);
 
       await expect(signInWithGoogle()).rejects.toThrow(
         "Failed to establish session",
@@ -257,10 +252,7 @@ describe("auth service", () => {
         user: { uid: "uid-3", getIdToken: vi.fn().mockResolvedValue("tok-3") },
       };
       vi.mocked(signInWithPopup).mockResolvedValue(mockResult as never);
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(new Response(null, { status: 500 })),
-      );
+      stubSessionResponse(500);
 
       await signInWithGoogle().catch(() => undefined);
 
@@ -272,10 +264,7 @@ describe("auth service", () => {
         user: { uid: "uid-3", getIdToken: vi.fn().mockResolvedValue("tok-3") },
       };
       vi.mocked(signInWithPopup).mockResolvedValue(mockResult as never);
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(new Response(null, { status: 500 })),
-      );
+      stubSessionResponse(500);
       vi.mocked(firebaseSignOut).mockRejectedValueOnce(
         new Error("sign-out failed"),
       );

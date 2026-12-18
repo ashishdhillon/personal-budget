@@ -36,11 +36,14 @@ describe("reportUnreadableRecord in the browser", () => {
   it("reports the record's key and error to Sentry, grouped as one issue", () => {
     const error = new Error("bad shape");
     reportUnreadableRecord("expense-1", error);
-    expect(captureException).toHaveBeenCalledWith(error, {
-      extra: { recordCount: 1, recordKeys: ["expense-1"] },
-      fingerprint: ["unreadable-record"],
-      tags: { dataIssue: "unreadable-record" },
-    });
+    expect(captureException).toHaveBeenCalledWith(
+      expect.objectContaining({ stack: error.stack }),
+      {
+        extra: { recordCount: 1, recordKeys: ["expense-1"] },
+        fingerprint: ["unreadable-record"],
+        tags: { dataIssue: "unreadable-record" },
+      },
+    );
   });
 
   it("reports a record once however often it is read", () => {

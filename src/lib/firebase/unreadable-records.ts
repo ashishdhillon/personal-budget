@@ -2,8 +2,8 @@ import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 
 /**
- * Records that exist in Firebase but fail their schema. They are never deleted
- * or overwritten: the read skips them, reports them to Sentry, and counts them
+ * Records that exist in Firebase but fail their schema. Reading one never
+ * deletes or changes it: the read skips it, reports it to Sentry, and counts it
  * so the app can say some of the user's data couldn't be read.
  *
  * Only record keys and the converter's error are reported, never a record's
@@ -65,21 +65,27 @@ function notify(): void {
 /**
  * Sends one Sentry event for records that couldn't be read, grouped under one
  * issue however many records or users it covers.
+ *
+ * Sentry drops an event whose message, stack and fingerprint match the one
+ * before it, and a shape change fails many records with the same error, so the
+ * message names the records and the user. `error` is quoted there rather than
+ * set as the `cause`, which Sentry would compare in place of this message.
  */
 export function captureUnreadableRecords(
   error: unknown,
   keys: readonly string[],
   uid?: string,
 ): void {
-  console.warn(
-    `${String(keys.length)} unreadable Firebase record(s) skipped: ${keys.slice(0, MAX_NAMED_KEYS).join(", ")}`,
-    error,
+  const recordKeys = keys.slice(0, MAX_NAMED_KEYS);
+  const message = `${String(keys.length)} unreadable Firebase record(s) skipped: ${recordKeys.join(", ")}`;
+  console.warn(message, error);
+  const report = new Error(
+    `${message}${uid === undefined ? "" : ` (user ${uid})`}\n${error instanceof Error ? error.message : String(error)}`,
   );
-  Sentry.captureException(error, {
-    extra: {
-      recordCount: keys.length,
-      recordKeys: keys.slice(0, MAX_NAMED_KEYS),
-    },
+  // Point at the converter that failed, not at this function.
+  if (error instanceof Error && error.stack) report.stack = error.stack;
+  Sentry.captureException(report, {
+    extra: { recordCount: keys.length, recordKeys },
     fingerprint: ["unreadable-record"],
     tags: { dataIssue: "unreadable-record" },
     ...(uid !== undefined ? { user: { id: uid } } : {}),

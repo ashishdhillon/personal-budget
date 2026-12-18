@@ -19,10 +19,13 @@ describe("reportUnreadableRecord on the server outside a request", () => {
   it("reports the record to Sentry at once", () => {
     const error = new Error("bad shape");
     reportUnreadableRecord("ledger-1", error);
-    expect(captureException).toHaveBeenCalledWith(error, {
-      extra: { recordCount: 1, recordKeys: ["ledger-1"] },
-      fingerprint: ["unreadable-record"],
-      tags: { dataIssue: "unreadable-record" },
-    });
+    expect(captureException).toHaveBeenCalledWith(
+      expect.objectContaining({ stack: error.stack }),
+      {
+        extra: { recordCount: 1, recordKeys: ["ledger-1"] },
+        fingerprint: ["unreadable-record"],
+        tags: { dataIssue: "unreadable-record" },
+      },
+    );
   });
 });
