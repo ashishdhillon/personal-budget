@@ -16,36 +16,31 @@ import {
  * subtree.
  */
 
-async function listCollection<T>(
-  uid: string,
-  collection: string,
-  convert: (id: string, entry: unknown) => T,
-): Promise<T[]> {
+async function readStored(uid: string, collection: string): Promise<unknown> {
   const snapshot = await getAdminDatabase()
     .ref(`users/${uid}/${collection}`)
     .get();
-  if (!snapshot.exists()) {
-    return [];
-  }
-  return parseCollection(collection, snapshot.val(), convert);
+  return snapshot.exists() ? snapshot.val() : undefined;
 }
 
-export function listReconciliationAccounts(
+export async function listReconciliationAccounts(
   uid: string,
 ): Promise<ReconciliationAccount[]> {
-  return listCollection(
-    uid,
-    "reconciliationAccounts",
+  const path = "reconciliationAccounts";
+  return parseCollection(
+    path,
+    await readStored(uid, path),
     firebaseToReconciliationAccount,
   );
 }
 
-export function listReconciliationExpenses(
+export async function listReconciliationExpenses(
   uid: string,
 ): Promise<ReconciliationExpense[]> {
-  return listCollection(
-    uid,
-    "reconciliationExpenses",
+  const path = "reconciliationExpenses";
+  return parseCollection(
+    path,
+    await readStored(uid, path),
     firebaseToReconciliationExpense,
   );
 }

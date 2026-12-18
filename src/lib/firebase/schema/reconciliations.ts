@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 import { parseIsoTimestamp } from "@/lib/dates";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type ClosedMonth,
   firebaseToClosedMonth,
 } from "@/lib/firebase/schema/closed-months";
-import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
 
 /**
  * A month's reconciliation inputs: the values entered on /reconcile, each saved
@@ -80,12 +80,10 @@ function closedFields(
   data: unknown,
 ): Pick<Reconciliation, "closed" | "closedUnreadable"> {
   if (data === undefined) return {};
-  try {
-    return { closed: firebaseToClosedMonth(data) };
-  } catch (error) {
-    reportUnreadableRecord(`reconciliations/${month}/closed`, error);
-    return { closedUnreadable: true };
-  }
+  const closed = readOrReport(`reconciliations/${month}/closed`, () =>
+    firebaseToClosedMonth(data),
+  );
+  return closed === undefined ? { closedUnreadable: true } : { closed };
 }
 
 export function firebaseToReconciliation(

@@ -1,6 +1,7 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
+import { MAX_NAMED_KEYS } from "@/lib/firebase/unreadable-records";
 import type { McpScope } from "@/server/mcp/scopes";
 import { collectUnreadableRecords } from "@/server/unreadable-records-scope";
 
@@ -30,9 +31,24 @@ function textResult(text: string, isError = false): CallToolResult {
 }
 
 /**
+ * Adds a note naming the records the tool couldn't read, so a client doesn't
+ * take a record it can't see for one that doesn't exist.
+ */
+function withUnreadableNote(
+  result: CallToolResult,
+  keys: ReadonlySet<string>,
+): CallToolResult {
+  if (keys.size === 0) return result;
+  const named = [...keys].slice(0, MAX_NAMED_KEYS).join(", ");
+  const text = `${String(keys.size)} stored record(s) exist but couldn't be read, so this result leaves them out: ${named}. Don't recreate them.`;
+  return { ...result, content: [...result.content, { type: "text", text }] };
+}
+
+/**
  * Registers a tool on the MCP server, wrapping its handler with `withUser`:
  * the uid is read from the verified auth info and passed as the tool context.
- * The result is serialized as JSON text content.
+ * The result is serialized as JSON text content, with a second text block when
+ * some stored records couldn't be read.
  */
 export function defineTool<Shape extends z.ZodRawShape>(
   def: ToolDefinition<Shape>,
@@ -54,11 +70,23 @@ export function defineTool<Shape extends z.ZodRawShape>(
           );
         }
         // Records the tool couldn't read are reported once, naming the user.
-        // Telling the client about them is #890.
-        const { result: data } = await collectUnreadableRecords(uid, () =>
-          def.handler({ uid }, args),
+        // A failure is answered inside the scope, so it names them too: "not
+        // found" may mean "couldn't be read".
+        const { keys, result } = await collectUnreadableRecords(
+          uid,
+          async () => {
+            try {
+              const data = await def.handler({ uid }, args);
+              return textResult(JSON.stringify(data ?? null, null, 2));
+            } catch (error) {
+              return textResult(
+                error instanceof Error ? error.message : String(error),
+                true,
+              );
+            }
+          },
         );
-        return textResult(JSON.stringify(data ?? null, null, 2));
+        return withUnreadableNote(result, keys);
       },
     );
   };

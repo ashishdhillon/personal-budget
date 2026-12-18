@@ -49,7 +49,7 @@ export function useReconciliation(
   // for the network and would make "not loaded" look like "no ledgers".
   const figuresLoading = uid.length > 0 && figuresQuery.isPending;
 
-  const outcome = useMemo(
+  const calculated = useMemo(
     () =>
       calculateReconciliation({
         ...entries,
@@ -62,6 +62,13 @@ export function useReconciliation(
       }),
     [accounts, cards, entries, expenses, holdings, ledgers, posture],
   );
+
+  // Without every holding the investments look short by its balance, and the
+  // recommendation would say to buy it again.
+  const hasUnreadableHolding = holdingsQuery.hasUnreadable;
+  const outcome = hasUnreadableHolding
+    ? { ...calculated, result: undefined }
+    : calculated;
 
   return {
     accounts,
@@ -78,6 +85,8 @@ export function useReconciliation(
     expenses,
     /** The ledgers have loaded and there are none. */
     hasNoLedgers: ledgers?.length === 0,
+    /** A holding couldn't be read, so `outcome` has no result. */
+    hasUnreadableHolding,
     holdings,
     isLoading:
       accountsQuery.isLoading ||

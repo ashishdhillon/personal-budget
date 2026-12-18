@@ -97,6 +97,9 @@ describe("get_reconciliation", () => {
 
   it("fails a month the read can't parse, behind the input schema", async () => {
     vi.mocked(readReconciliationMonth).mockResolvedValue(undefined);
-    await expect(callAs("uid-1", "2026-13")).rejects.toThrow("YYYY-MM");
+    expect(await callAs("uid-1", "2026-13")).toMatchObject({
+      content: [{ text: expect.stringContaining("YYYY-MM") }],
+      isError: true,
+    });
   });
 });

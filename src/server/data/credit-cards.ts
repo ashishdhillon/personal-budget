@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   type CreditCard,
@@ -54,6 +56,10 @@ export async function updateCreditCard(
   return { id, ...input };
 }
 
+// All that deleting a card needs of an expense, so one that is unreadable for
+// another reason is still moved off the card.
+const ChargedToCardSchema = z.object({ cardId: z.string() });
+
 /**
  * Deletes the card and, in the same write, moves the expenses charged to it
  * back to Short-term, so none points at a missing card. Months saved with the
@@ -64,7 +70,7 @@ export async function deleteCreditCard(uid: string, id: string): Promise<void> {
   const expenses = storedCollection("reconciliationExpenses", snapshot.val());
   const updates: Record<string, unknown> = { [`creditCards/${id}`]: null };
   for (const [expenseId, expense] of Object.entries(expenses)) {
-    if ((expense as { cardId?: unknown } | null)?.cardId === id) {
+    if (ChargedToCardSchema.safeParse(expense).data?.cardId === id) {
       updates[`reconciliationExpenses/${expenseId}/cardId`] = null;
       updates[`reconciliationExpenses/${expenseId}/type`] =
         ReconciliationExpenseType.StatementBalance;

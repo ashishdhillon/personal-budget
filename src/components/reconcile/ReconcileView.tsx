@@ -44,6 +44,8 @@ export interface ReconcileViewProps {
   /** Loading any of the data failed. */
   hasError?: boolean;
   hasNoLedgers?: boolean;
+  /** A holding couldn't be read, so there is no recommendation. */
+  hasUnreadableHolding?: boolean;
   holdingBalances: Record<string, number | undefined>;
   holdings: InvestmentAccount[];
   /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
@@ -101,6 +103,7 @@ export function ReconcileView({
   fieldSaves,
   hasError = false,
   hasNoLedgers = false,
+  hasUnreadableHolding = false,
   holdingBalances,
   holdings,
   isLoading = false,
@@ -241,6 +244,7 @@ export function ReconcileView({
             accounts={cashAccounts}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
+            hasUnreadableHolding={hasUnreadableHolding}
             holdings={holdings}
             outcome={outcome}
             posture={posture}

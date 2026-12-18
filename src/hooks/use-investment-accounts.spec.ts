@@ -109,6 +109,11 @@ describe("useInvestmentAccounts", () => {
         expect(result.current.accounts.map((a) => a.id)).toEqual(["acct-1"]);
       });
 
+      it("says one is missing", () => {
+        const { result } = renderHook(() => useInvestmentAccounts("uid-1"));
+        expect(result.current.hasUnreadable).toBe(true);
+      });
+
       it("reports it", () => {
         renderHook(() => useInvestmentAccounts("uid-1"));
         expect(reportUnreadableRecord).toHaveBeenCalledWith(

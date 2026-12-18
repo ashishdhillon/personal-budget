@@ -75,7 +75,14 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
   }
 
   if (!goal) {
-    return null;
+    if (goalLoading) return null;
+    return (
+      <div className="mx-auto w-full max-w-4xl px-4 py-8">
+        <p className="text-center text-destructive">
+          {GOAL_PURCHASE_PAGE_COPY.goalNotFoundMessage}
+        </p>
+      </div>
+    );
   }
 
   const budgetLedger = ledgers.find((l) => l.id === fundedLedgerId);

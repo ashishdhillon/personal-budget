@@ -17,6 +17,8 @@ export interface ReconcileOutcomeViewProps {
   accounts: Pick<ReconciliationAccount, "id" | "name">[];
   cards: Pick<CreditCard, "id" | "name">[];
   hasNoLedgers?: boolean;
+  /** A holding couldn't be read, so there is no recommendation. */
+  hasUnreadableHolding?: boolean;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
   /** The month has closed, so a missing input can no longer be entered. */
   isClosed?: boolean;
@@ -31,6 +33,7 @@ export function ReconcileOutcomeView({
   accounts,
   cards,
   hasNoLedgers = false,
+  hasUnreadableHolding = false,
   holdings,
   isClosed = false,
   outcome,
@@ -51,6 +54,7 @@ export function ReconcileOutcomeView({
           accounts={accounts}
           cards={cards}
           completeness={outcome.completeness}
+          hasUnreadableHolding={hasUnreadableHolding}
           holdings={holdings}
           holdingsNeeded={outcome.holdingsNeeded}
           isClosed={isClosed}

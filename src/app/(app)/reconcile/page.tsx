@@ -81,6 +81,7 @@ export default function ReconcilePage() {
           (isClosing && closing.error !== undefined)
         }
         hasNoLedgers={reconciliation.hasNoLedgers}
+        hasUnreadableHolding={reconciliation.hasUnreadableHolding}
         holdingBalances={shown.holdingBalances}
         holdings={reconciliation.holdings}
         isLoading={

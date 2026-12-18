@@ -197,6 +197,29 @@ describe("updateTransactionAndGoalPurchase", () => {
     expect(updater(null)).toBeNull();
   });
 
+  it("passes over a purchase it can't read", async () => {
+    const purchases = { broken: null, ...storedGoals.trip.purchases };
+    vi.mocked(get).mockImplementation((query) => {
+      const { path } = query as unknown as { path: string };
+      return Promise.resolve({
+        exists: () => true,
+        val: () =>
+          path.includes("budgetLedgerTransactions")
+            ? storedTransactions
+            : { trip: { ...storedGoals.trip, purchases } },
+      } as never);
+    });
+
+    await updateTransactionAndGoalPurchase(
+      "uid-1",
+      "ledger-1",
+      "txn-air",
+      edit,
+    );
+
+    expect(runTransaction).toHaveBeenCalledOnce();
+  });
+
   it("writes no goal for a transaction no purchase links to", async () => {
     await updateTransactionAndGoalPurchase(
       "uid-1",

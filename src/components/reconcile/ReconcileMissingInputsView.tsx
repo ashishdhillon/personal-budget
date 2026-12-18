@@ -10,6 +10,8 @@ export interface ReconcileMissingInputsViewProps {
   accounts: Pick<ReconciliationAccount, "id" | "name">[];
   cards: Pick<CreditCard, "id" | "name">[];
   completeness: DataCompletenessResult;
+  /** A holding couldn't be read, so there is no recommendation. */
+  hasUnreadableHolding?: boolean;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
   /** The ledgers hold investment money but no holdings are set up. */
   holdingsNeeded?: boolean;
@@ -23,6 +25,7 @@ export function ReconcileMissingInputsView({
   accounts,
   cards,
   completeness,
+  hasUnreadableHolding = false,
   holdings,
   holdingsNeeded = false,
   isClosed = false,
@@ -52,7 +55,10 @@ export function ReconcileMissingInputsView({
       {accounts.length > 0 && hasMissingValues && (
         <p className="text-muted-foreground">{text.body}</p>
       )}
-      {holdingsNeeded && (
+      {hasUnreadableHolding && (
+        <p className="text-muted-foreground">{COPY.unreadableHolding}</p>
+      )}
+      {holdingsNeeded && !hasUnreadableHolding && (
         <p className="text-muted-foreground">{text.noHoldings}</p>
       )}
       {missingAccounts.length > 0 && (

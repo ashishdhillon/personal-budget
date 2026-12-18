@@ -14,6 +14,42 @@ const accounts = [
 const holdings = [{ id: "h1", name: "Bonds", targetPercent: 40 }];
 
 describe("ReconcileMissingInputsView", () => {
+  it("says a holding couldn't be read", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{ isComplete: true, missingAccountIds: [] }}
+        hasUnreadableHolding
+        holdings={[]}
+
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.getByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.unreadableHolding),
+    ).toBeDefined();
+  });
+
+  it("doesn't ask for holdings when the only one couldn't be read", () => {
+    render(
+      <ReconcileMissingInputsView
+        accounts={accounts}
+        cards={[]}
+        completeness={{ isComplete: true, missingAccountIds: [] }}
+        hasUnreadableHolding
+        holdings={[]}
+        holdingsNeeded
+        missingCardIds={[]}
+        missingHoldingIds={[]}
+      />,
+    );
+    expect(
+      screen.queryByText(RECONCILE_MISSING_INPUTS_VIEW_COPY.noHoldings),
+    ).toBeNull();
+  });
+
   it("says a closed month ended without the missing values", () => {
     render(
       <ReconcileMissingInputsView

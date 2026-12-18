@@ -1,5 +1,6 @@
 export const GOAL_PURCHASE_PAGE_COPY = {
   errorMessage: "Failed to load goal. Please try again later.",
+  goalNotFoundMessage: "This goal could not be found.",
   ledgerNotFoundMessage: "The associated ledger could not be found.",
 } as const;
 

@@ -1,4 +1,5 @@
 import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
+import { z } from "zod";
 
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
@@ -123,6 +124,13 @@ interface LinkedPurchase {
   purchaseId: string;
 }
 
+// All that finding a linked purchase needs, so one in a goal that is unreadable
+// for another reason still follows its transaction.
+const StoredPurchasesSchema = z.object({
+  purchases: z.record(z.string(), z.unknown()),
+});
+const LinkedPurchaseSchema = z.object({ transactionId: z.string() });
+
 /** The goal purchases, in the ledger's goals, linked to a transaction. */
 async function linkedPurchases(
   uid: string,
@@ -136,11 +144,12 @@ async function linkedPurchases(
     snapshot.val(),
   );
   return Object.entries(goals).flatMap(([goalId, goal]) =>
-    Object.entries(
-      (goal as Partial<FirebaseBudgetLedgerSavingsGoal> | null)?.purchases ??
-        {},
-    )
-      .filter(([, purchase]) => purchase.transactionId === transactionId)
+    Object.entries(StoredPurchasesSchema.safeParse(goal).data?.purchases ?? {})
+      .filter(
+        ([, purchase]) =>
+          LinkedPurchaseSchema.safeParse(purchase).data?.transactionId ===
+          transactionId,
+      )
       .map(([purchaseId]) => ({ goalId, purchaseId })),
   );
 }

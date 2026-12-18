@@ -42,6 +42,21 @@ export const NoAccounts: Story = {
   },
 };
 
+export const UnreadableHolding: Story = {
+  args: {
+    accounts: [{ id: "a1", name: "Checking" }],
+    cards: [],
+    completeness: {
+      isComplete: true,
+      missingAccountIds: [],
+    },
+    hasUnreadableHolding: true,
+    holdings: [{ id: "h1", name: "Bonds" }],
+    missingCardIds: [],
+    missingHoldingIds: [],
+  },
+};
+
 export const HoldingsNeeded: Story = {
   args: {
     accounts: [{ id: "a1", name: "Checking" }],

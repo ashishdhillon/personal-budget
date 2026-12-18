@@ -15,4 +15,6 @@ export const RECONCILE_MISSING_INPUTS_VIEW_COPY = {
   noAccounts: "Add a cash account on the Accounts page to start reconciling.",
   noHoldings:
     "Your ledgers hold investment money. Add your holdings on the Investments page to include them.",
+  unreadableHolding:
+    "One of your investments couldn't be read, so this month's recommendation can't be worked out.",
 } as const;

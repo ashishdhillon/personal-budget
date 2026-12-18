@@ -18,17 +18,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Registers a tool that meets two unreadable records, and calls it as `uid`.
+function skipTwoRecords(): Promise<unknown> {
+  reportUnreadableRecord("ledger-1", new Error("bad shape"));
+  reportUnreadableRecord("ledger-2", new Error("bad shape"));
+  return Promise.resolve({ things: 3 });
+}
+
+// Registers a tool run by `handler`, and calls it as `uid`.
 // The scope remembers what it reported per user, so each test uses its own uid.
-async function callTool(uid: string): Promise<unknown> {
+async function callTool(
+  uid: string,
+  handler = skipTwoRecords,
+): Promise<unknown> {
   const registerTool = vi.fn();
   defineTool({
     description: "Lists things",
-    handler: () => {
-      reportUnreadableRecord("ledger-1", new Error("bad shape"));
-      reportUnreadableRecord("ledger-2", new Error("bad shape"));
-      return Promise.resolve({ things: 3 });
-    },
+    handler,
     inputSchema: z.object({}),
     name: "list_things",
     scopes: [],
@@ -54,8 +59,38 @@ describe("defineTool when a tool can't read some records", () => {
   });
 
   it("still returns the tool's result", async () => {
-    expect(await callTool("uid-mcp-result")).toEqual({
-      content: [{ text: JSON.stringify({ things: 3 }, null, 2), type: "text" }],
+    expect(await callTool("uid-mcp-result")).toMatchObject({
+      content: [{ text: JSON.stringify({ things: 3 }, null, 2) }, {}],
+      isError: false,
+    });
+  });
+
+  it("names them to the client", async () => {
+    expect(await callTool("uid-mcp-note")).toMatchObject({
+      content: [{}, { text: expect.stringContaining("ledger-1, ledger-2") }],
+    });
+  });
+
+  it("names them when the tool fails", async () => {
+    const result = await callTool("uid-mcp-error", () => {
+      reportUnreadableRecord("ledger-1", new Error("bad shape"));
+      return Promise.reject(new Error("Ledger not found: ledger-1"));
+    });
+    expect(result).toMatchObject({
+      content: [
+        { text: "Ledger not found: ledger-1" },
+        { text: expect.stringContaining("couldn't be read") },
+      ],
+      isError: true,
+    });
+  });
+});
+
+describe("defineTool when a tool reads everything", () => {
+  it("returns only the result", async () => {
+    const result = await callTool("uid-mcp-clean", () => Promise.resolve([]));
+    expect(result).toEqual({
+      content: [{ text: "[]", type: "text" }],
       isError: false,
     });
   });

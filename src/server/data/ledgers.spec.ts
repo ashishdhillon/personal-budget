@@ -278,6 +278,17 @@ describe("updateLedger", () => {
     });
   });
 
+  it("refuses to change the cap of a ledger it can't read", async () => {
+    storeLedger({ name: 7, cashCap: 200 });
+    await expect(
+      updateLedger("uid-1", "ledger-a", {
+        cashCap: 500,
+        changedOn: "2026-03-05",
+      }),
+    ).rejects.toThrow("can't be read");
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("records a removed cap's predecessor and clears the cap with null", async () => {
     storeLedger({ name: "Savings", cashCap: 200 });
     await updateLedger("uid-1", "ledger-a", {
