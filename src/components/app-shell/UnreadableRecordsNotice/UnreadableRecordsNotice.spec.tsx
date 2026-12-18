@@ -7,8 +7,11 @@ import {
 } from "@/components/app-shell/UnreadableRecordsNotice/UnreadableRecordsNotice";
 import { UNREADABLE_RECORDS_COPY } from "@/components/app-shell/UnreadableRecordsNotice/UnreadableRecordsNotice.copy";
 import {
+  noteUnreadableRecords,
   reportUnreadableRecord,
   resetUnreadableRecords,
+  unreadableRecordsGeneration,
+  unreadableRecordsHeader,
 } from "@/lib/firebase/unreadable-records";
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -39,6 +42,19 @@ describe("UnreadableRecordsNotice", () => {
     render(<UnreadableRecordsNotice />);
     act(() => {
       reportUnreadableRecord("expense-1", new Error("bad shape"));
+    });
+    expect(screen.getByRole("alert").textContent).toContain(
+      UNREADABLE_RECORDS_COPY.heading(1),
+    );
+  });
+
+  it("appears once a response names a record the server couldn't read", () => {
+    render(<UnreadableRecordsNotice />);
+    act(() => {
+      noteUnreadableRecords(
+        unreadableRecordsHeader(new Set(["ledger-1"])),
+        unreadableRecordsGeneration(),
+      );
     });
     expect(screen.getByRole("alert").textContent).toContain(
       UNREADABLE_RECORDS_COPY.heading(1),
