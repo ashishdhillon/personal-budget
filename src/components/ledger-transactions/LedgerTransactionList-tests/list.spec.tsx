@@ -146,11 +146,13 @@ describe("LedgerTransactionListView", () => {
         />,
       );
 
-      const rows = screen.getAllByRole("row");
-      // Header row + 2 data rows (header is index 0)
-      // Earlier transaction should appear first (oldest first)
-      expect(rows[1]?.textContent).toContain("Earlier");
-      expect(rows[2]?.textContent).toContain("Later");
+      const rows = screen
+        .getAllByRole("row")
+        .filter((row) => row.querySelector("td") !== null);
+      // Newest first (#870).
+      expect(
+        rows.map((row) => row.querySelectorAll("td")[2]?.textContent),
+      ).toEqual(["Later", "Earlier"]);
     });
 
     it("treats expense transactions as subtractions from the running balance", () => {

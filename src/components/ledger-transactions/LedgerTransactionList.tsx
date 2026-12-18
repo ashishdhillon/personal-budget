@@ -5,11 +5,15 @@ import { useState } from "react";
 import { CashCapChangeRow } from "@/components/ledger-transactions/CashCapChangeRow";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
-import { withCashCapChanges } from "@/components/ledger-transactions/history-rows";
+import {
+  groupByMonthNewestFirst,
+  withCashCapChanges,
+} from "@/components/ledger-transactions/history-rows";
 import {
   LedgerTransactionRow,
   type LedgerTransactionRowData,
 } from "@/components/ledger-transactions/LedgerTransactionRow";
+import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -48,6 +52,12 @@ export interface LedgerTransactionListViewProps {
 /** Date, type, description, amount, balance and actions. */
 const COLUMN_COUNT = 6;
 
+/**
+ * How many months of history show at first, and how many more each "Show
+ * earlier months" adds (#870). Months with no rows don't count.
+ */
+export const LEDGER_HISTORY_MONTHS_PER_PAGE = 3;
+
 export function LedgerTransactionListView({
   goalNames,
   closedGoalKinds,
@@ -78,6 +88,12 @@ export function LedgerTransactionListView({
               goalNames !== undefined && goalNames[tx.goalId] === undefined,
           },
   }));
+  const months = groupByMonthNewestFirst(
+    withCashCapChanges(rows, cashCapChanges),
+  );
+  const [monthsShown, setMonthsShown] = useState(
+    LEDGER_HISTORY_MONTHS_PER_PAGE,
+  );
   // Kept once the dialog closes, so its text holds while it animates out.
   const [deleteTarget, setDeleteTarget] = useState<LedgerTransactionRowData>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -159,27 +175,47 @@ export function LedgerTransactionListView({
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {withCashCapChanges(rows, cashCapChanges).map((row) =>
-                  row.kind === "cashCapChange" ? (
-                    <CashCapChangeRow
-                      key={`cash-cap-${row.change.day}`}
-                      change={row.change}
-                      columnCount={COLUMN_COUNT}
-                    />
-                  ) : (
-                    <LedgerTransactionRow
-                      key={row.transaction.id}
-                      transaction={row.transaction}
-                      onDelete={handleDeleteClick}
-                      onEdit={onEditTransaction}
-                    />
-                  ),
-                )}
-              </tbody>
+              {/* Newest first, each month its own row group (#870). */}
+              {months
+                .slice(0, monthsShown)
+                .map(({ month, rows: monthRows }) => (
+                  <tbody key={month}>
+                    <MonthHeaderRow columnCount={COLUMN_COUNT} month={month} />
+                    {monthRows.map((row) =>
+                      row.kind === "cashCapChange" ? (
+                        <CashCapChangeRow
+                          key={`cash-cap-${row.change.day}`}
+                          change={row.change}
+                          columnCount={COLUMN_COUNT}
+                        />
+                      ) : (
+                        <LedgerTransactionRow
+                          key={row.transaction.id}
+                          transaction={row.transaction}
+                          onDelete={handleDeleteClick}
+                          onEdit={onEditTransaction}
+                        />
+                      ),
+                    )}
+                  </tbody>
+                ))}
             </table>
           </div>
         </Card>
+      )}
+
+      {/* Cap changes alone never page: with no transactions the list shows
+          its empty state. */}
+      {!isLoading && transactions.length > 0 && months.length > monthsShown && (
+        <Button
+          className="self-center"
+          variant="outline"
+          onClick={() => {
+            setMonthsShown(monthsShown + LEDGER_HISTORY_MONTHS_PER_PAGE);
+          }}
+        >
+          {LEDGER_TRANSACTION_LIST_COPY.showEarlierMonthsButton}
+        </Button>
       )}
 
       <DeleteTransactionDialog

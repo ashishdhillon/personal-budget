@@ -15,8 +15,8 @@ export interface LedgerActivity {
 
 /**
  * Derive each ledger's latest activity from its transactions: the one that
- * sorts last in `compareLedgerTransactions` order, matching the bottom row of
- * the ledger's transaction list. Ledgers with no transactions have no entry.
+ * sorts last in `compareLedgerTransactions` order, matching the top row of
+ * the ledger's transaction list, which lists newest first. Ledgers with no transactions have no entry.
  */
 export function latestActivityByLedger(
   transactions: BudgetLedgerTransaction[],
