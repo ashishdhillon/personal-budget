@@ -9,7 +9,7 @@ export function useReconciliationPosture(uid: string) {
     uid ? `users/${uid}/settings/reconciliationPosture` : undefined,
     (snapshot) =>
       firebaseToUserSettings({
-        reconciliationPosture: (snapshot.val() as string | null) ?? undefined,
+        reconciliationPosture: (snapshot.val() as unknown) ?? undefined,
       }).reconciliationPosture,
   );
 

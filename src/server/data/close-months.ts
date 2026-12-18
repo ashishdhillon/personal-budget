@@ -1,5 +1,6 @@
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import { MAX_NAMED_KEYS } from "@/lib/firebase/unreadable-records";
 import { buildClosedMonth } from "@/lib/reconciliation/closed-month";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { storedEntries } from "@/lib/reconciliation/stored-entries";
@@ -56,7 +57,7 @@ async function closeMonth(
   );
   if (unreadable.size > 0) {
     throw new Error(
-      `${stored.month} stays open: it would leave out ${String(unreadable.size)} record(s) that can't be read`,
+      `${stored.month} stays open: it would leave out ${String(unreadable.size)} record(s) that can't be read: ${[...unreadable].slice(0, MAX_NAMED_KEYS).join(", ")}`,
     );
   }
   await writeClosedMonth(

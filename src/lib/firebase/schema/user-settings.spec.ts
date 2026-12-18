@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   firebaseToUserSettings,
   userSettingsToFirebase,
 } from "@/lib/firebase/schema/user-settings";
+import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
+
+vi.mock("@/lib/firebase/unreadable-records", () => ({
+  reportUnreadableRecord: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
 
 describe("firebaseToUserSettings", () => {
   it("maps 'aggressive' to Posture.Aggressive", () => {
@@ -38,6 +47,19 @@ describe("firebaseToUserSettings", () => {
       reconciliationPosture: "invalid-posture",
     });
     expect(result.reconciliationPosture).toBe(Posture.Balanced);
+  });
+
+  it("reports an unknown posture", () => {
+    firebaseToUserSettings({ reconciliationPosture: "invalid-posture" });
+    expect(reportUnreadableRecord).toHaveBeenCalledExactlyOnceWith(
+      "settings/reconciliationPosture",
+      expect.any(Error),
+    );
+  });
+
+  it("doesn't report an absent posture", () => {
+    firebaseToUserSettings({});
+    expect(reportUnreadableRecord).not.toHaveBeenCalled();
   });
 });
 
