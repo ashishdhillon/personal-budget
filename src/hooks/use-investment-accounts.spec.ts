@@ -123,6 +123,17 @@ describe("useInvestmentAccounts", () => {
       });
     });
 
+    it("says accounts are missing when the stored value isn't a collection", () => {
+      mockOnValue.mockImplementation(
+        (_ref: unknown, callback: (snap: unknown) => void) => {
+          callback({ exists: () => true, val: () => 5 });
+          return mockUnsubscribe;
+        },
+      );
+      const { result } = renderHook(() => useInvestmentAccounts("uid-1"));
+      expect(result.current.hasUnreadable).toBe(true);
+    });
+
     it("unsubscribes on unmount", () => {
       mockOnValue.mockReturnValue(mockUnsubscribe);
       const { unmount } = renderHook(() => useInvestmentAccounts("uid-1"));

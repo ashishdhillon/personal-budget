@@ -198,7 +198,7 @@ describe("updateTransactionAndGoalPurchase", () => {
   });
 
   it("passes over a purchase it can't read", async () => {
-    const purchases = { broken: null, ...storedGoals.trip.purchases };
+    const purchases = { broken: 7, ...storedGoals.trip.purchases };
     vi.mocked(get).mockImplementation((query) => {
       const { path } = query as unknown as { path: string };
       return Promise.resolve({

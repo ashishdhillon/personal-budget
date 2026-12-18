@@ -22,7 +22,6 @@ describe("ReconcileMissingInputsView", () => {
         completeness={{ isComplete: true, missingAccountIds: [] }}
         hasUnreadableHolding
         holdings={[]}
-
         missingCardIds={[]}
         missingHoldingIds={[]}
       />,

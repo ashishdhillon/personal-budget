@@ -74,6 +74,7 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
       expenses={[]}
       fieldSaves={{}}
       onRetrySave={vi.fn()}
+      hasUnreadableHolding={false}
       holdingBalances={{}}
       holdings={[]}
       latestMonth="2026-12"
