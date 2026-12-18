@@ -106,6 +106,13 @@ describe("closeEndedMonths over stored records", () => {
       "budgetLedgerTransactions",
       { "ledger-1": "not a list" },
     ],
+    ["posture of the wrong type", "settings", { reconciliationPosture: 3 }],
+    ["collection of accounts", "reconciliationAccounts", 5],
+    ["collection of cards", "creditCards", true],
+    ["collection of expenses", "reconciliationExpenses", "none"],
+    ["collection of holdings", "investmentAccounts", 5],
+    ["collection of ledgers", "budgetLedgers", true],
+    ["collection of transactions", "budgetLedgerTransactions", "none"],
   ])("with an unreadable %s", (_name, path, value) => {
     beforeEach(() => {
       fake.data[path] = value;

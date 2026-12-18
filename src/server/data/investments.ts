@@ -4,7 +4,10 @@ import {
   type InvestmentAccount,
   type Posture,
 } from "@/lib/firebase/schema/investments";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import { firebaseToUserSettings } from "@/lib/firebase/schema/user-settings";
 
 /**
@@ -25,7 +28,7 @@ export async function listInvestmentAccounts(
     return [];
   }
   return parseCollection(
-    snapshot.val() as Record<string, unknown>,
+    storedCollection("investmentAccounts", snapshot.val()),
     firebaseToInvestmentAccount,
   );
 }

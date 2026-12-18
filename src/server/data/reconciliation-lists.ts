@@ -1,5 +1,8 @@
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import {
   firebaseToReconciliationAccount,
   type ReconciliationAccount,
@@ -17,21 +20,25 @@ import {
  */
 
 async function listCollection<T>(
-  path: string,
+  uid: string,
+  collection: string,
   convert: (id: string, entry: unknown) => T,
 ): Promise<T[]> {
-  const snapshot = await getAdminDatabase().ref(path).get();
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/${collection}`)
+    .get();
   if (!snapshot.exists()) {
     return [];
   }
-  return parseCollection(snapshot.val() as Record<string, unknown>, convert);
+  return parseCollection(storedCollection(collection, snapshot.val()), convert);
 }
 
 export function listReconciliationAccounts(
   uid: string,
 ): Promise<ReconciliationAccount[]> {
   return listCollection(
-    `users/${uid}/reconciliationAccounts`,
+    uid,
+    "reconciliationAccounts",
     firebaseToReconciliationAccount,
   );
 }
@@ -40,7 +47,8 @@ export function listReconciliationExpenses(
   uid: string,
 ): Promise<ReconciliationExpense[]> {
   return listCollection(
-    `users/${uid}/reconciliationExpenses`,
+    uid,
+    "reconciliationExpenses",
     firebaseToReconciliationExpense,
   );
 }

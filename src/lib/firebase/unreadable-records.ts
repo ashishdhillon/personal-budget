@@ -18,7 +18,7 @@ import { z } from "zod";
 
 export const UNREADABLE_RECORDS_HEADER = "x-unreadable-records";
 
-/** The most keys one Sentry event or one response header names. */
+/** The most keys one Sentry event, response header or log line names. */
 export const MAX_NAMED_KEYS = 50;
 
 // A shape change can break every record of a kind at once; past this many
@@ -29,6 +29,8 @@ const MAX_BROWSER_REPORTS = 20;
 export interface UnreadableRecordsRequest {
   /** Each record it couldn't read, by key, with the first error it met. */
   errors: Map<string, unknown>;
+  /** The request this is part of, which collects the same records. */
+  parent?: UnreadableRecordsRequest;
   /** The signed-in user the request is for. */
   uid: string;
 }
@@ -103,7 +105,11 @@ export function reportUnreadableRecord(key: string, error: unknown): void {
   const request = currentRequest();
   if (request !== undefined) {
     // Reported once, for every record, when the request ends.
-    if (!request.errors.has(key)) request.errors.set(key, error);
+    let scope: UnreadableRecordsRequest | undefined = request;
+    while (scope !== undefined) {
+      if (!scope.errors.has(key)) scope.errors.set(key, error);
+      scope = scope.parent;
+    }
     return;
   }
   if (!isBrowser()) {

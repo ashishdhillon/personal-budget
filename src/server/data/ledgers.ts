@@ -8,7 +8,10 @@ import {
   type FirebaseBudgetLedgerSettings,
   firebaseToBudgetLedger,
 } from "@/lib/firebase/schema/budget-ledgers";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import {
   latestActivityByLedger,
   type LedgerActivity,
@@ -44,8 +47,10 @@ export async function listLedgerRecords(uid: string): Promise<BudgetLedger[]> {
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, firebaseToBudgetLedger);
+  return parseCollection(
+    storedCollection("budgetLedgers", snapshot.val()),
+    firebaseToBudgetLedger,
+  );
 }
 
 export interface LedgerSummary extends BudgetLedger {

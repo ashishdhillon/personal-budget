@@ -4,7 +4,10 @@ import {
   creditCardToFirebase,
   firebaseToCreditCard,
 } from "@/lib/firebase/schema/credit-cards";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
 
 /**
@@ -23,7 +26,7 @@ export async function listCreditCards(uid: string): Promise<CreditCard[]> {
     return [];
   }
   return parseCollection(
-    snapshot.val() as Record<string, unknown>,
+    storedCollection("creditCards", snapshot.val()),
     firebaseToCreditCard,
   );
 }

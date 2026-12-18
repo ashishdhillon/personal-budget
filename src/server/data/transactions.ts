@@ -3,8 +3,10 @@ import {
   type BudgetLedgerTransaction,
   firebaseToBudgetLedgerTransaction,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
-import { reportUnreadableRecord } from "@/lib/firebase/unreadable-records";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 
 /**
  * Server-side transaction reads over the Firebase Admin SDK — the shared layer
@@ -26,9 +28,9 @@ export async function listTransactions(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return parseCollection(data, (id, entry) =>
-    firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+  return parseCollection(
+    storedCollection(`budgetLedgerTransactions/${ledgerId}`, snapshot.val()),
+    (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
   );
 }
 
@@ -46,19 +48,13 @@ export async function listAllTransactions(
   if (!snapshot.exists()) {
     return [];
   }
-  const data = snapshot.val() as Record<string, unknown>;
-  return Object.entries(data).flatMap(([ledgerId, entries]) => {
-    if (entries === null || typeof entries !== "object") {
-      reportUnreadableRecord(
-        `budgetLedgerTransactions/${ledgerId}`,
-        new Error("Expected a collection of transactions"),
-      );
-      return [];
-    }
-    return parseCollection(entries as Record<string, unknown>, (id, entry) =>
-      firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
-    );
-  });
+  const ledgers = storedCollection("budgetLedgerTransactions", snapshot.val());
+  return Object.entries(ledgers).flatMap(([ledgerId, entries]) =>
+    parseCollection(
+      storedCollection(`budgetLedgerTransactions/${ledgerId}`, entries),
+      (id, entry) => firebaseToBudgetLedgerTransaction(id, ledgerId, entry),
+    ),
+  );
 }
 
 export async function getTransaction(

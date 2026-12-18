@@ -158,6 +158,31 @@ describe("findUnreadableRecords", () => {
     expect([...keys]).toEqual(["ledger-1"]);
   });
 
+  it("passes on a record read after another read has failed", async () => {
+    const gate = Promise.withResolvers<undefined>();
+    const { keys } = await collectUnreadableRecords("uid-late", async () => {
+      const readSlowly = async () => {
+        await gate.promise;
+        reportUnreadableRecord("ledger-1", new Error("bad"));
+      };
+      let reading: Promise<void> | undefined;
+      await findUnreadableRecords("uid-late", () => {
+        reading = readSlowly();
+        return Promise.all([reading, Promise.reject(new Error("refused"))]);
+      }).catch(() => undefined);
+      gate.resolve(undefined);
+      await reading;
+    });
+    expect([...keys]).toEqual(["ledger-1"]);
+  });
+
+  it("reports them itself outside a request", async () => {
+    await findUnreadableRecords("uid-alone", () => {
+      reportUnreadableRecord("ledger-1", new Error("bad"));
+    });
+    expect(captureException).toHaveBeenCalledOnce();
+  });
+
   it("passes them on even when its work throws", async () => {
     const { keys } = await collectUnreadableRecords("uid-part-throw", () =>
       findUnreadableRecords("uid-part-throw", () => {

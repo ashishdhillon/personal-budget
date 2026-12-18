@@ -26,3 +26,19 @@ export function parseCollection<T>(
   }
   return result;
 }
+
+/**
+ * The collection stored at `path` (under the user's data), ready for
+ * `parseCollection`. A value that isn't a collection would read as empty or
+ * character by character, so it is reported as unreadable and reads as empty.
+ */
+export function storedCollection(
+  path: string,
+  value: unknown,
+): Record<string, unknown> {
+  if (typeof value === "object" && value !== null) {
+    return value as Record<string, unknown>;
+  }
+  reportUnreadableRecord(path, new Error("Expected a collection of records"));
+  return {};
+}
