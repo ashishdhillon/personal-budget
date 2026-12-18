@@ -14,6 +14,7 @@ const GOAL: FundedSavingsGoal = {
   name: "Vacation",
   targetAmount: 3000,
   fundedAmount: 900,
+  owedAmount: 0,
   priority: 1,
   kind: "multi",
   closedPeriods: [],
@@ -21,6 +22,11 @@ const GOAL: FundedSavingsGoal = {
     { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
   ],
 };
+
+const SPENT_NOTES = [
+  COPY.targetOutcome["spent-meets-target"]("$400.00"),
+  COPY.targetOutcome["spent-past-target"]("$400.00"),
+];
 
 function typeTarget(value: string) {
   render(
@@ -49,17 +55,24 @@ describe("EditSavingsGoalDialog — target note", () => {
     expect(screen.queryByText(COPY.targetOutcome["excess-funding"])).toBeNull();
   });
 
-  it("says the goal will be ready to close", () => {
+  it("says the spending meets a target equal to it", () => {
     typeTarget("400");
     expect(
-      screen.getByText(COPY.targetOutcome["ready-to-close"]),
+      screen.getByText(COPY.targetOutcome["spent-meets-target"]("$400.00")),
+    ).toBeDefined();
+  });
+
+  it("says the spending is more than a target below it", () => {
+    typeTarget("250");
+    expect(
+      screen.getByText(COPY.targetOutcome["spent-past-target"]("$400.00")),
     ).toBeDefined();
   });
 
   it("says nothing while the target stays above the funding", () => {
     typeTarget("2000");
     expect(
-      Object.values(COPY.targetOutcome).filter(
+      [COPY.targetOutcome["excess-funding"], ...SPENT_NOTES].filter(
         (note) => screen.queryByText(note) !== null,
       ),
     ).toEqual([]);

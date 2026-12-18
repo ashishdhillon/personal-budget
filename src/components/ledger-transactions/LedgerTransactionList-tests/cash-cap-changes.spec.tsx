@@ -52,7 +52,8 @@ function renderList(
 afterEach(cleanup);
 
 describe("LedgerTransactionListView — cash cap changes", () => {
-  it("shows a change ahead of the transactions on its day", () => {
+  // Newest first, so the transactions a change governs sit above it (#870).
+  it("shows a change below the transactions on its day", () => {
     renderList(
       [
         makeTransaction({
@@ -66,12 +67,13 @@ describe("LedgerTransactionListView — cash cap changes", () => {
     );
     const rowText = screen
       .getAllByRole("row")
-      .slice(1)
+      .filter((row) => row.closest("tbody") !== null)
+      .filter((row) => row.querySelector('th[scope="rowgroup"]') === null)
       .map((row) => row.textContent);
-    expect(rowText.map((text) => text.includes(changeLabel))).toEqual([
-      false,
-      true,
-      false,
+    expect(rowText).toEqual([
+      expect.stringContaining("Same day"),
+      expect.stringContaining(changeLabel),
+      expect.stringContaining("Before"),
     ]);
   });
 
@@ -83,9 +85,24 @@ describe("LedgerTransactionListView — cash cap changes", () => {
 
   it("spans the change row across every column of the header", () => {
     renderList([makeTransaction()], [change]);
-    expect(screen.getByRole("rowheader").getAttribute("colspan")).toBe(
-      String(screen.getAllByRole("columnheader").length),
+    expect(
+      screen.getByText(changeLabel).closest("th")?.getAttribute("colspan"),
+    ).toBe(String(screen.getAllByRole("columnheader").length));
+  });
+
+  it("never pages cap changes under the empty state", () => {
+    renderList(
+      [],
+      ["2026-01-05", "2026-02-05", "2026-03-05", "2026-04-05"].map((day) => ({
+        ...change,
+        day,
+      })),
     );
+    expect(
+      screen.queryByRole("button", {
+        name: LEDGER_TRANSACTION_LIST_COPY.showEarlierMonthsButton,
+      }),
+    ).toBeNull();
   });
 
   it("keeps the empty state for a ledger without transactions", () => {

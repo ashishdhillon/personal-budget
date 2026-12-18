@@ -23,7 +23,7 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
     expect(funded["trip"]).toBe(500);
   });
 
-  it("raises a goal's funding to cover a purchase beyond it", () => {
+  it("leaves a goal owed for a purchase beyond its funding", () => {
     const { funded } = computeLedgerGoalFunding(
       [trip],
       [
@@ -31,7 +31,7 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
         makeGoalPurchase("trip", "2026-01-03", 400),
       ],
     );
-    expect(funded["trip"]).toBe(400);
+    expect(funded["trip"]).toBe(100);
   });
 
   it("pays a purchase beyond the goal's funding from unassigned money", () => {
@@ -45,9 +45,9 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
     expect(unassigned).toBe(100);
   });
 
-  it("repays an overspending purchase once, through unassigned money", () => {
-    // $400 bought with nothing funded: the next $400 refills the ledger, and
-    // only what comes after funds the goal again.
+  it("repays an overspending purchase once", () => {
+    // $400 bought with nothing funded: the goal owes $400, and later deposits
+    // fund it as any goal below its target.
     const { funded } = computeLedgerGoalFunding(
       [trip],
       [
@@ -71,7 +71,7 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
   });
 
   it("lets a goal that closes on its purchase day take that day's deposits", () => {
-    const { unassigned } = computeLedgerGoalFunding(
+    const { funded } = computeLedgerGoalFunding(
       [{ ...trip, closedAt: "2026-02-01" }, buffer],
       [
         makeDeposit("2026-01-01", 300),
@@ -79,7 +79,7 @@ describe("computeLedgerGoalFunding — goal purchases", () => {
         makeGoalPurchase("trip", "2026-02-01", 500),
       ],
     );
-    expect(unassigned).toBe(-166.67);
+    expect(funded["trip"]).toBe(333.33);
   });
 
   it("treats a purchase for a goal not in the ledger as a plain expense", () => {

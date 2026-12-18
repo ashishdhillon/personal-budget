@@ -20,6 +20,7 @@ const CLOSED: FundedSavingsGoal = {
   name: "Concert",
   targetAmount: 150,
   fundedAmount: 150,
+  owedAmount: 0,
   priority: 1,
   kind: "single",
   closedAt: "2026-02-20",

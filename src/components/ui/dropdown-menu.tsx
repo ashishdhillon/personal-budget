@@ -24,7 +24,7 @@ function DropdownMenuItem({ className, ...props }: Menu.Item.Props) {
   return (
     <Menu.Item
       className={cn(
-        "flex w-full cursor-pointer select-none items-center rounded-md px-3 py-1.5 text-sm outline-none hover:bg-muted data-[highlighted]:bg-muted",
+        "flex w-full cursor-pointer select-none items-center rounded-md px-3 py-1.5 text-sm outline-none hover:bg-muted data-[highlighted]:bg-muted data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:bg-transparent",
         className,
       )}
       {...props}

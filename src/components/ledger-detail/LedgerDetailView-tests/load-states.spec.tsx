@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import {
+  LEDGER_DETAIL_COPY,
+  LEDGER_GOALS_SUMMARY_COPY,
+} from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   baseProps,
@@ -248,7 +251,9 @@ describe("LedgerDetailView — next steps and load states", () => {
         />,
       );
       expect(
-        screen.getByRole("button", { name: LEDGER_DETAIL_COPY.addGoalButton }),
+        screen.getByRole("button", {
+          name: LEDGER_GOALS_SUMMARY_COPY.addGoalButton,
+        }),
       ).toBeDefined();
     });
   });

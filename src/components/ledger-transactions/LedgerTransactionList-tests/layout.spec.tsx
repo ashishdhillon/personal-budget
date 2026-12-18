@@ -37,10 +37,12 @@ function renderList(transactions: BudgetLedgerTransaction[]) {
   );
 }
 
+/** The cells of the `row`th transaction row, counted from 1. */
 function cellsOf(row: number): HTMLTableCellElement[] {
-  return Array.from(
-    screen.getAllByRole("row")[row]?.querySelectorAll("td") ?? [],
-  );
+  const transactionRows = screen
+    .getAllByRole("row")
+    .filter((tr) => tr.querySelector("td") !== null);
+  return Array.from(transactionRows[row - 1]?.querySelectorAll("td") ?? []);
 }
 
 describe("LedgerTransactionListView — narrow rows", () => {

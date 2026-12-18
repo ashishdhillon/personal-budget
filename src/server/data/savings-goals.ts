@@ -5,7 +5,7 @@ import {
   firebaseToBudgetLedgerSavingsGoal,
   type FundedSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
-import { withGoalFunding } from "@/lib/goal-ledger-funding";
+import { withGoalFunding } from "@/lib/funded-savings-goals";
 import { listTransactions } from "@/server/data/transactions";
 
 /**

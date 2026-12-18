@@ -4,10 +4,8 @@ import { useMemo } from "react";
 
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { useTransactions } from "@/hooks/use-transactions";
-import {
-  computeLedgerGoalFunding,
-  shownWithFunding,
-} from "@/lib/goal-ledger-funding";
+import { shownWithFunding } from "@/lib/funded-savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 
 /**
  * A ledger's goals with their funding, derived from the ledger's
@@ -26,7 +24,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     [goals.savingsGoals, transactions.transactions],
   );
   const savingsGoals = useMemo(
-    () => shownWithFunding(goals.savingsGoals, funding.funded),
+    () => shownWithFunding(goals.savingsGoals, funding),
     [goals.savingsGoals, funding],
   );
 

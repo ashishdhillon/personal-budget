@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { useAllSavingsGoals } from "@/hooks/use-all-savings-goals";
 import { useAllTransactions } from "@/hooks/use-all-transactions";
-import { withGoalFunding } from "@/lib/goal-ledger-funding";
+import { withGoalFunding } from "@/lib/funded-savings-goals";
 
 /**
  * Every ledger's goals with their funding, each derived from its own

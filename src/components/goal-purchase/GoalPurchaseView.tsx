@@ -156,6 +156,7 @@ export function GoalPurchaseView({
             {isOpen && (goal.kind === "multi" || goal.purchases.length > 0) && (
               <CloseGoalDialog
                 goalName={goal.name}
+                owedAmount={progress.owedAmount}
                 unspentAmount={progress.fundedAvailable}
                 onClose={onClose}
               />

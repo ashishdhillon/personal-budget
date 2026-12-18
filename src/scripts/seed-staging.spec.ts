@@ -10,7 +10,7 @@ import {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { withGoalFunding } from "@/lib/goal-ledger-funding";
+import { withGoalFunding } from "@/lib/funded-savings-goals";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 
 // The seed script is plain JS run as a subprocess (matching the repo's other

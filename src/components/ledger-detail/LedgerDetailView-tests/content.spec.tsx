@@ -1,7 +1,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import {
+  LEDGER_DETAIL_COPY,
+  LEDGER_GOALS_SUMMARY_COPY,
+} from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   baseProps,
@@ -103,15 +106,15 @@ describe("LedgerDetailView — content", () => {
   describe("goals section", () => {
     it("renders the goals section title", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
-      expect(
-        screen.getByText(LEDGER_DETAIL_COPY.goalsSectionTitle),
-      ).toBeDefined();
+      expect(screen.getByText(LEDGER_GOALS_SUMMARY_COPY.title)).toBeDefined();
     });
 
     it("renders the Add Goal button", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       expect(
-        screen.getByRole("button", { name: LEDGER_DETAIL_COPY.addGoalButton }),
+        screen.getByRole("button", {
+          name: LEDGER_GOALS_SUMMARY_COPY.addGoalButton,
+        }),
       ).toBeDefined();
     });
 

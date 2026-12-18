@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 
+import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals/copy";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog";
 
 const meta: Meta<typeof EditSavingsGoalDialog> = {
@@ -12,6 +14,7 @@ const meta: Meta<typeof EditSavingsGoalDialog> = {
       name: "Emergency Fund",
       targetAmount: 5000,
       fundedAmount: 1000,
+      owedAmount: 0,
       priority: 1,
       kind: "single",
       purchases: [],
@@ -34,11 +37,74 @@ export const HighPriority: Story = {
       name: "Vacation",
       targetAmount: 2000,
       fundedAmount: 500,
+      owedAmount: 0,
       priority: 2,
       kind: "single",
       purchases: [],
       closedPeriods: [],
     },
+  },
+};
+
+/** A goal with $400 spent of its $3,000 target, for the spending notes. */
+const partlySpentGoal = {
+  id: "goal-3",
+  ledgerId: "ledger-1",
+  name: "Vacation",
+  targetAmount: 3000,
+  fundedAmount: 900,
+  owedAmount: 0,
+  priority: 2,
+  kind: "multi" as const,
+  purchases: [
+    { id: "p1", amount: 400, date: "2026-03-09", transactionId: "tx-1" },
+  ],
+  closedPeriods: [],
+};
+
+/** Opens the dialog and types a new target. */
+async function typeTarget(canvasElement: HTMLElement, target: string) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(
+    page.getByRole("button", {
+      name: EDIT_SAVINGS_GOAL_DIALOG_COPY.editGoalButton,
+    }),
+  );
+  const input = await page.findByLabelText(
+    EDIT_SAVINGS_GOAL_DIALOG_COPY.targetAmountLabel,
+  );
+  await userEvent.clear(input);
+  await userEvent.type(input, target);
+  return page;
+}
+
+/** A target equal to what was spent: the spending meets it. */
+export const TargetMeetsSpending: Story = {
+  args: { goal: partlySpentGoal, showTriggerLabel: true },
+  play: async ({ canvasElement }) => {
+    const page = await typeTarget(canvasElement, "400");
+    await expect(
+      page.getByText(
+        EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome["spent-meets-target"](
+          "$400.00",
+        ),
+      ),
+    ).toBeVisible();
+  },
+};
+
+/** A target below what was spent: the spending is more than it. */
+export const TargetBelowSpending: Story = {
+  args: { goal: partlySpentGoal, showTriggerLabel: true },
+  play: async ({ canvasElement }) => {
+    const page = await typeTarget(canvasElement, "250");
+    await expect(
+      page.getByText(
+        EDIT_SAVINGS_GOAL_DIALOG_COPY.targetOutcome["spent-past-target"](
+          "$400.00",
+        ),
+      ),
+    ).toBeVisible();
   },
 };
 

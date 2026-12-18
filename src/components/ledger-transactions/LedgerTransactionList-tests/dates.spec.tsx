@@ -61,7 +61,7 @@ describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
     expect(screen.getByText("Dec 3, 2026")).toBeDefined();
   });
 
-  it("lists same-day transactions in the order they were entered", () => {
+  it("lists same-day transactions newest entry first", () => {
     renderList([
       makeTransaction({
         id: "-Na",
@@ -77,8 +77,8 @@ describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {
     ]);
     const descriptions = screen
       .getAllByRole("row")
-      .slice(1)
+      .filter((row) => row.querySelector("td") !== null)
       .map((row) => row.querySelectorAll("td")[2]?.textContent);
-    expect(descriptions).toEqual(["Groceries", "Paycheck"]);
+    expect(descriptions).toEqual(["Paycheck", "Groceries"]);
   });
 });

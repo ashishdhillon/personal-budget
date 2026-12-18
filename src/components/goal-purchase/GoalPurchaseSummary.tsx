@@ -29,6 +29,15 @@ export interface GoalPurchaseSummaryProps {
   ) => void;
 }
 
+interface SummaryFigure {
+  label: string;
+  /** Show the amount itself in the warning colour. */
+  tone?: "warning";
+  value: number;
+  /** A note on the amount, shown on hover. */
+  warning?: string;
+}
+
 /** What has been spent on a goal, what is currently funded and what is left of its target. */
 export function GoalPurchaseSummary({
   ledgerCashBalance,
@@ -40,19 +49,29 @@ export function GoalPurchaseSummary({
 }: GoalPurchaseSummaryProps) {
   // An overspent ledger has no cash to spend, not a negative amount of it.
   const availableCash = Math.max(0, ledgerCashBalance);
-  const figures = [
+  const figures: SummaryFigure[] = [
     { label: COPY.spentLabel, value: progress.spentAmount },
-    {
-      label: COPY.fundedLabel,
-      value: progress.fundedAvailable,
-      // Spending all of it now would draw on investments or overspend.
-      warning:
-        progress.fundedAvailable > availableCash
-          ? COPY.fundedBeyondCash(currencyFormatter.format(availableCash))
-          : undefined,
-    },
-    // Negative once more has been spent than the target.
-    { label: COPY.remainingTargetLabel, value: progress.remainingTarget },
+    // A goal spent ahead of its funding has nothing funded to spend; show by
+    // how much it is ahead.
+    progress.owedAmount > 0
+      ? { label: COPY.owedLabel, value: progress.owedAmount }
+      : {
+          label: COPY.fundedLabel,
+          value: progress.fundedAvailable,
+          // Spending all of it now would draw on investments or overspend.
+          warning:
+            progress.fundedAvailable > availableCash
+              ? COPY.fundedBeyondCash(currencyFormatter.format(availableCash))
+              : undefined,
+        },
+    // Past the target, show by how much rather than a negative remainder.
+    progress.overTargetAmount > 0
+      ? {
+          label: COPY.overTargetLabel,
+          tone: "warning",
+          value: progress.overTargetAmount,
+        }
+      : { label: COPY.remainingTargetLabel, value: progress.remainingTarget },
   ];
   const rows = purchases.map((purchase) => ({
     ...purchase,
@@ -72,7 +91,8 @@ export function GoalPurchaseSummary({
               <dd
                 className={cn(
                   "font-mono text-lg font-semibold tabular-nums",
-                  figure.value < 0 && "text-destructive",
+                  figure.tone === "warning" &&
+                    "text-amber-700 dark:text-amber-400",
                 )}
               >
                 {figure.warning === undefined ? (
