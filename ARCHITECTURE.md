@@ -71,7 +71,7 @@ project-root/
 
 ### Initialization
 
-Both SDKs are lazily initialized to avoid errors during static builds (CI has no env vars). The template provides product-agnostic app accessors — projects import the specific Firebase products they need (Realtime Database, Firestore, Auth, Storage, etc.) on top of these:
+Both SDKs are lazily initialized to avoid errors during static builds (CI has no Firebase env vars). The template provides product-agnostic app accessors — projects import the specific Firebase products they need (Realtime Database, Firestore, Auth, Storage, etc.) on top of these:
 
 ```typescript
 // Client: src/lib/firebase/client.ts
@@ -208,12 +208,13 @@ Flat config (`eslint.config.js`) with:
 
 **CI checks** (run on every PR):
 
-| Job    | Command             | Purpose                    |
-| ------ | ------------------- | -------------------------- |
-| Tests  | `pnpm test`         | Vitest across all projects |
-| Lint   | `pnpm lint`         | ESLint with zero warnings  |
-| Format | `pnpm format:check` | Prettier check             |
-| Build  | `pnpm build`        | Next.js production build   |
+| Job    | Command                                | Purpose                                          |
+| ------ | -------------------------------------- | ------------------------------------------------ |
+| Tests  | `pnpm test`                            | Vitest across all projects                       |
+| Lint   | `pnpm lint`                            | ESLint with zero warnings                        |
+| Format | `pnpm format:check`                    | Prettier check                                   |
+| Build  | `pnpm build`                           | Next.js production build                         |
+| Build  | `node scripts/check-client-sentry.mjs` | The browser bundle includes Sentry's entry point |
 
 **Claude Code** (`issue_comment`, `pull_request_review_comment`, `issues`): Optional — runs Claude Code action when `@claude` is mentioned in issues/PRs. Requires `ANTHROPIC_API_KEY` secret.
 
