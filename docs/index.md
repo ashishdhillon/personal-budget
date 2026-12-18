@@ -27,4 +27,5 @@ This is a `type` convention, not a closed set — add a new value when none fits
 
 # Design
 
+- [Versioned records and upgrades on read](record-versioning.md) - How stored records change shape after launch: a version on each record, upgrade steps chained on read, when a migration script is still needed, and what happens to a record that can't be read.
 - [Savings Goal Liquidity Planning](savings-goal-liquidity-planning.md) - Purchase-date-aware savings goals that glide funds between investments and cash to hit expected purchase dates without forced sales, via a planning layer that emits a thin liquidity target the reconcile engine executes.
