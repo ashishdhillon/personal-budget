@@ -4,22 +4,13 @@ import { ANNUITY_LIST_COPY } from "@/components/annuities/copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { monthsRemaining } from "@/lib/annuity-term";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
-
-function remainingMonths(startDate: Date, durationMonths: number): number {
-  const now = new Date();
-  const elapsed = Math.max(
-    0,
-    (now.getFullYear() - startDate.getFullYear()) * 12 +
-      (now.getMonth() - startDate.getMonth()),
-  );
-  return Math.max(0, durationMonths - elapsed);
-}
 
 interface AnnuityListViewProps {
   annuities: Annuity[];
@@ -32,6 +23,12 @@ export function AnnuityListView({
   isLoading,
   onNewAnnuity,
 }: AnnuityListViewProps) {
+  const now = new Date();
+  const rows = annuities.map((annuity) => ({
+    annuity,
+    remaining: monthsRemaining(annuity, now),
+  }));
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between">
@@ -70,15 +67,15 @@ export function AnnuityListView({
               </tr>
             </thead>
             <tbody>
-              {annuities.map((annuity) => (
+              {rows.map(({ annuity, remaining }) => (
                 <tr key={annuity.id} className="border-b last:border-0">
                   <td className="px-4 py-3 font-medium">{annuity.name}</td>
                   <td className="px-4 py-3 text-right font-mono">
                     {currencyFormatter.format(annuity.monthlyAmount)}/mo
                   </td>
                   <td className="px-4 py-3 text-right text-muted-foreground">
-                    {annuity.durationMonths !== undefined
-                      ? `${String(remainingMonths(annuity.startDate, annuity.durationMonths))} ${ANNUITY_LIST_COPY.termSuffix}`
+                    {remaining !== undefined
+                      ? `${String(remaining)} ${ANNUITY_LIST_COPY.termSuffix}`
                       : ANNUITY_LIST_COPY.indefiniteTerm}
                   </td>
                 </tr>
