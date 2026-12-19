@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DataRestoreError } from "@/lib/data-export/restore-error";
+import {
+  getUnreadableRecordCount,
+  noteUnreadableRecords,
+  resetUnreadableRecords,
+  unreadableRecordsGeneration,
+  unreadableRecordsHeader,
+} from "@/lib/firebase/unreadable-records";
 import { restoreDataExport } from "@/services/data-restore";
 
 const fetchMock = vi.fn();
@@ -12,6 +19,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   fetchMock.mockReset();
+  resetUnreadableRecords();
 });
 
 async function failureOf(response: Response) {
@@ -23,6 +31,28 @@ async function failureOf(response: Response) {
     return error instanceof DataRestoreError ? error.failure : "other";
   }
 }
+
+function countUnreadableRecord(): void {
+  noteUnreadableRecords(
+    unreadableRecordsHeader(new Set(["expense-1"])),
+    unreadableRecordsGeneration(),
+  );
+}
+
+describe("restoreDataExport and the unreadable record count", () => {
+  it("starts the count again once the data is replaced", async () => {
+    countUnreadableRecord();
+    fetchMock.mockResolvedValue(new Response("{}"));
+    await restoreDataExport("{}");
+    expect(getUnreadableRecordCount()).toBe(0);
+  });
+
+  it("keeps the count when the file is refused", async () => {
+    countUnreadableRecord();
+    await failureOf(new Response("{}", { status: 400 }));
+    expect(getUnreadableRecordCount()).toBe(1);
+  });
+});
 
 describe("restoreDataExport", () => {
   it("posts the file's text to /api/restore as JSON", async () => {
