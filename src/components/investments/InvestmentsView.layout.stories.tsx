@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 
 import { PageContainer } from "@/components/app-shell/PageContainer";
+import { LEDGER_INVESTMENT_TABLE_COPY } from "@/components/investments/copy";
 import { InvestmentsView } from "@/components/investments/InvestmentsView";
 import { CompleteMonth } from "@/components/investments/InvestmentsView.stories";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
@@ -57,7 +58,11 @@ export const Mobile: Story = {
     const page = canvasElement.ownerDocument.documentElement;
     await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
 
-    const table = canvasElement.querySelector("table");
+    const table = within(canvasElement)
+      .getByRole("columnheader", {
+        name: LEDGER_INVESTMENT_TABLE_COPY.columnNetBuySell,
+      })
+      .closest("table");
     const scroller = table?.parentElement;
     const lastFigure = table?.querySelector("tbody tr td:last-child");
     if (!scroller || !lastFigure) throw new Error("Expected a ledger table");
