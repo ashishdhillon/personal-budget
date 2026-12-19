@@ -2,6 +2,7 @@
 
 import { ANNUITY_CARD_COPY } from "@/components/annuities/copy";
 import { calculateRemainingPrincipal } from "@/lib/annuity-math";
+import { monthsRemaining } from "@/lib/annuity-term";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
 
@@ -9,16 +10,6 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
-
-function monthsRemaining(startDate: Date, durationMonths: number): number {
-  const now = new Date();
-  const elapsed = Math.max(
-    0,
-    (now.getFullYear() - startDate.getFullYear()) * 12 +
-      (now.getMonth() - startDate.getMonth()),
-  );
-  return Math.max(0, durationMonths - elapsed);
-}
 
 export interface AnnuityCardProps {
   annuity: Annuity;
@@ -40,10 +31,7 @@ export function AnnuityCard({
       ? ANNUITY_CARD_COPY.monthlyModePVDerivedSublabel
       : ANNUITY_CARD_COPY.monthlyModeFlatSublabel;
 
-  const remaining =
-    annuity.durationMonths !== undefined
-      ? monthsRemaining(annuity.startDate, annuity.durationMonths)
-      : undefined;
+  const remaining = monthsRemaining(annuity, new Date());
 
   const termDisplay =
     remaining !== undefined

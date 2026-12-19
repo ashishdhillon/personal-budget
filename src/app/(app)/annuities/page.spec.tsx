@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AnnuitiesPage from "@/app/(app)/annuities/page";
 import {
@@ -13,11 +13,16 @@ import {
   CREATE_ANNUITY_DIALOG_COPY,
 } from "@/components/annuities/copy";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
-import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
+import {
+  type Annuity,
+  AnnuityMonthlyMode,
+} from "@/lib/firebase/schema/annuities";
 import { createAnnuity } from "@/services/annuities";
 
+const mocks = vi.hoisted(() => ({ annuities: vi.fn() }));
+
 vi.mock("@/hooks/use-annuities", () => ({
-  useAnnuities: () => ({ annuities: [], isLoading: false }),
+  useAnnuities: (): unknown => mocks.annuities(),
 }));
 
 vi.mock("@/hooks/use-annuity-payments", () => ({
@@ -38,6 +43,22 @@ vi.mock("@/hooks/use-update-annuity", () => ({
 
 vi.mock("@/services/annuities", () => ({ createAnnuity: vi.fn() }));
 
+function makeAnnuity(overrides: Partial<Annuity> = {}): Annuity {
+  return {
+    durationMonths: undefined,
+    id: "annuity-1",
+    monthlyAmount: 15.5,
+    monthlyMode: AnnuityMonthlyMode.Flat,
+    name: "Webflix",
+    startDate: new Date(2001, 0, 1),
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  mocks.annuities.mockReturnValue({ annuities: [], isLoading: false });
+});
+
 afterEach(cleanup);
 
 describe("AnnuitiesPage", () => {
@@ -47,6 +68,20 @@ describe("AnnuitiesPage", () => {
       screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
         .textContent,
     ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${ANNUITY_LIST_COPY.title}`);
+  });
+
+  it("leaves a finished annuity out of the summary line", () => {
+    mocks.annuities.mockReturnValue({
+      annuities: [
+        makeAnnuity(),
+        makeAnnuity({ durationMonths: 12, id: "annuity-2", name: "Car Loan" }),
+      ],
+      isLoading: false,
+    });
+    render(<AnnuitiesPage />);
+    expect(
+      screen.getByText(ANNUITY_LIST_COPY.summaryLine(1, "$15.50")),
+    ).toBeDefined();
   });
 
   it("creates an annuity from loan terms with its starting value and rate", async () => {

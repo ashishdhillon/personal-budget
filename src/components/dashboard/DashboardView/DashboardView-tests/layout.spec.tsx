@@ -90,6 +90,23 @@ describe("DashboardView setup areas", () => {
     expect(screen.getByText(COPY.annuitiesMonthly("$435.50"))).toBeDefined();
   });
 
+  it("leaves a finished annuity out of the annuities figures", () => {
+    const startDate = new Date(2001, 0, 1);
+    renderView({
+      annuities: {
+        annuities: [
+          { durationMonths: 12, monthlyAmount: 420, startDate },
+          { durationMonths: undefined, monthlyAmount: 15.5, startDate },
+        ],
+        status: "ready",
+      },
+    });
+    expect(
+      screen.getByText(COPY.annuitiesMonthly("$15.50")).parentElement
+        ?.textContent,
+    ).toContain(COPY.annuitiesActive(1));
+  });
+
   it("names its areas as the navigation does", () => {
     renderView();
     expect(

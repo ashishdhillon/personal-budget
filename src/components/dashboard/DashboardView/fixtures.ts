@@ -75,7 +75,11 @@ export function makeDashboardProps(
       status: "ready",
     },
     annuities: {
-      annuities: [{ monthlyAmount: 420 }, { monthlyAmount: 15.5 }],
+      annuities: [420, 15.5].map((monthlyAmount) => ({
+        durationMonths: undefined,
+        monthlyAmount,
+        startDate: new Date(2025, 5, 1),
+      })),
       status: "ready",
     },
     expenses: { count: 4, status: "ready" },

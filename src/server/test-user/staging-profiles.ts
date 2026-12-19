@@ -194,6 +194,13 @@ export function buildProfiles() {
           startDate: "2024-09-01T00:00:00.000Z",
           durationMonths: 60,
         },
+        // Its term has ended, so it isn't active and adds nothing to the total.
+        "phone-plan": {
+          name: "Phone Plan",
+          monthlyAmount: 35,
+          startDate: "2024-01-15T00:00:00.000Z",
+          durationMonths: 12,
+        },
       },
       reconciliationAccounts: {
         "pursue-checking": {
