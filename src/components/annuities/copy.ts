@@ -43,7 +43,10 @@ export const ANNUITY_LIST_COPY = {
   columnTerm: "Term",
   emptyStateMessage: "You don't have any annuities yet.",
   indefiniteTerm: "Indefinite",
+  loadError: "Couldn't load your annuities. Refresh the page to try again.",
   newAnnuityButton: "New Annuity",
+  paymentsLoadError:
+    "Couldn't load this annuity's payments. Refresh the page to try again.",
   summaryLine: (count: number, total: string) =>
     `${String(count)} active · ${total} / month total`,
   termSuffix: "months",

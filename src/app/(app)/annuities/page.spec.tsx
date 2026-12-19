@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AnnuitiesPage from "@/app/(app)/annuities/page";
 import {
+  ANNUITY_CARD_COPY,
   ANNUITY_LIST_COPY,
   CREATE_ANNUITY_DIALOG_COPY,
 } from "@/components/annuities/copy";
@@ -19,14 +20,14 @@ import {
 } from "@/lib/firebase/schema/annuities";
 import { createAnnuity } from "@/services/annuities";
 
-const mocks = vi.hoisted(() => ({ annuities: vi.fn() }));
+const mocks = vi.hoisted(() => ({ annuities: vi.fn(), payments: vi.fn() }));
 
 vi.mock("@/hooks/use-annuities", () => ({
   useAnnuities: (): unknown => mocks.annuities(),
 }));
 
 vi.mock("@/hooks/use-annuity-payments", () => ({
-  useAnnuityPayments: () => ({ payments: [] }),
+  useAnnuityPayments: (): unknown => mocks.payments(),
 }));
 
 vi.mock("@/hooks/use-auth", () => ({
@@ -57,6 +58,7 @@ function makeAnnuity(overrides: Partial<Annuity> = {}): Annuity {
 
 beforeEach(() => {
   mocks.annuities.mockReturnValue({ annuities: [], isLoading: false });
+  mocks.payments.mockReturnValue({ isLoading: false, payments: [] });
 });
 
 afterEach(cleanup);
@@ -82,6 +84,55 @@ describe("AnnuitiesPage", () => {
     expect(
       screen.getByText(ANNUITY_LIST_COPY.summaryLine(1, "$15.50")),
     ).toBeDefined();
+  });
+
+  it("shows a load error in place of the empty state when the first load fails", () => {
+    mocks.annuities.mockReturnValue({
+      annuities: [],
+      error: new Error("permission_denied"),
+      isLoading: false,
+    });
+    render(<AnnuitiesPage />);
+    expect(screen.getByRole("alert").textContent).toBe(
+      ANNUITY_LIST_COPY.loadError,
+    );
+    expect(screen.queryByText(ANNUITY_LIST_COPY.emptyStateMessage)).toBeNull();
+  });
+
+  it("replaces the annuities with a load error when updates stop", () => {
+    mocks.annuities.mockReturnValue({
+      annuities: [makeAnnuity({ name: "Webflix" })],
+      error: new Error("permission_denied"),
+      isLoading: false,
+    });
+    render(<AnnuitiesPage />);
+    expect(screen.getByRole("alert").textContent).toBe(
+      ANNUITY_LIST_COPY.loadError,
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: ANNUITY_CARD_COPY.selectAriaLabel("Webflix"),
+      }),
+    ).toBeNull();
+  });
+
+  it("shows a load error in place of the payment history when it can't be loaded", () => {
+    mocks.annuities.mockReturnValue({
+      annuities: [makeAnnuity()],
+      isLoading: false,
+    });
+    mocks.payments.mockReturnValue({
+      error: new Error("permission_denied"),
+      isLoading: false,
+      payments: [],
+    });
+    render(<AnnuitiesPage />);
+    expect(screen.getByRole("alert").textContent).toBe(
+      ANNUITY_LIST_COPY.paymentsLoadError,
+    );
+    expect(
+      screen.queryByText(ANNUITY_CARD_COPY.paymentHistoryEmpty),
+    ).toBeNull();
   });
 
   it("creates an annuity from loan terms with its starting value and rate", async () => {
