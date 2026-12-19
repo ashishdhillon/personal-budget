@@ -2,6 +2,7 @@ import {
   onlineManager,
   QueryClient,
   QueryClientProvider,
+  useQueryClient,
 } from "@tanstack/react-query";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
@@ -334,5 +335,29 @@ describe("useReconciliation", () => {
     await waitFor(() => {
       expect(result.current.error).toBe(error);
     });
+  });
+
+  it.each([
+    ["keeps the last figures", "hasNoLedgers", true],
+    ["reports no load error", "error", undefined],
+  ] as const)("%s when a refetch fails", async (_name, key, expected) => {
+    mockGetLedgerMonthFigures
+      .mockResolvedValueOnce([])
+      .mockRejectedValue(new Error("figures failed"));
+    const { result } = renderHook(
+      () => ({
+        client: useQueryClient(),
+        reconciliation: useReconciliation("uid-1", "2026-05", entries),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.reconciliation.isLoading).toBe(false);
+    });
+    void result.current.client.refetchQueries({ queryKey: ["ledger-figures"] });
+    await waitFor(() => {
+      expect(result.current.reconciliation.refreshFailed).toBe(true);
+    });
+    expect(result.current.reconciliation[key]).toBe(expected);
   });
 });

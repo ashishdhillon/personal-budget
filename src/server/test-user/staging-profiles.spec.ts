@@ -10,12 +10,12 @@ describe("the active profile's reconciliations", () => {
     expect(() => firebaseToReconciliation(month, stored)).not.toThrow();
   });
 
-  it("has one closed month", () => {
+  it("has several closed months", () => {
     expect(
       reconciliations.filter(
         ([month, stored]) =>
           firebaseToReconciliation(month, stored).closed !== undefined,
       ),
-    ).toHaveLength(1);
+    ).toHaveLength(9);
   });
 });

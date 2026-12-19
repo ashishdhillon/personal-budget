@@ -48,14 +48,14 @@ describe("ReconcileResultsView investment margin", () => {
     expect(renderMargin(margin)?.textContent).toBe(expected);
   });
 
-  it.each([
-    ["ahead of target", 8850, "text-green-600"],
-    ["short of target", -400, "text-amber-700"],
-  ])("colours a margin %s", (_name, margin, colour) => {
-    expect(renderMargin(margin)?.classList.contains(colour)).toBe(true);
+  it("shows a margin ahead of target in green", () => {
+    expect(renderMargin(8850)?.classList.contains("text-green-600")).toBe(true);
   });
 
-  it("leaves a zero margin in the default colour", () => {
-    expect(renderMargin(0)?.className).toBe("font-medium tabular-nums");
+  it.each([
+    ["short of target", -400],
+    ["of zero", 0],
+  ])("leaves a margin %s in the default colour", (_name, margin) => {
+    expect(renderMargin(margin)?.className).toBe("font-medium tabular-nums");
   });
 });

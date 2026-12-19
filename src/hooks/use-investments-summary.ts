@@ -34,7 +34,7 @@ const NO_DATA: InvestmentsSummaryData = {
  */
 export function useInvestmentsSummary(uid: string) {
   const month = currentReconciliationMonth();
-  const { data, error, failureCount, isLoading } = useQuery({
+  const { data, error, failureCount, isPending } = useQuery({
     queryKey: ["investments-summary", uid, month],
     queryFn: () => getInvestmentsSummary(month),
     enabled: uid.length > 0,
@@ -42,7 +42,9 @@ export function useInvestmentsSummary(uid: string) {
 
   return {
     ...(data ?? NO_DATA),
-    isLoading,
+    // Not react-query's `isLoading`, which is false while a first load is paused
+    // offline and would show the empty figures as real ones.
+    isLoading: uid.length > 0 && isPending,
     loadFailed: error !== null && data === undefined,
     refreshFailed: (error !== null || failureCount > 0) && data !== undefined,
   };

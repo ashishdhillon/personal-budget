@@ -5,92 +5,16 @@ import {
   CLOSE_GOAL_DIALOG_COPY,
   GOAL_PURCHASE_FORM_COPY,
   GOAL_PURCHASE_SUMMARY_COPY,
-  GOAL_PURCHASE_VIEW_COPY,
   GOAL_PURCHASE_WARNING_COPY,
 } from "@/components/goal-purchase/copy";
 import { GoalPurchaseView } from "@/components/goal-purchase/GoalPurchaseView";
+import {
+  makeGoal,
+  referenceDate,
+} from "@/components/goal-purchase/GoalPurchaseView-tests/fixtures";
 import { EDIT_SAVINGS_GOAL_DIALOG_COPY } from "@/components/savings-goals";
-import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
 afterEach(cleanup);
-
-const referenceDate = new Date(2025, 5, 1);
-
-function makeGoal(
-  overrides: Partial<FundedSavingsGoal> = {},
-): FundedSavingsGoal {
-  return {
-    id: "goal-1",
-    ledgerId: "ledger-1",
-    name: "Emergency Fund",
-    targetAmount: 5000,
-    fundedAmount: 1000,
-    owedAmount: 0,
-    priority: 1,
-    kind: "single",
-    purchases: [],
-    closedPeriods: [],
-    ...overrides,
-  };
-}
-
-describe("GoalPurchaseView — header", () => {
-  describe("renders the goal name in the header", () => {
-    it("shows the goal name alongside the header prefix", () => {
-      render(
-        <GoalPurchaseView
-          goal={makeGoal({ name: "New Laptop" })}
-          ledgerCashBalance={10000}
-          ledgerName="Tech Fund"
-          ledgers={[]}
-          purchaseEntries={{}}
-          monthlyAllocation={500}
-          referenceDate={referenceDate}
-          siblingGoals={[]}
-          onClose={vi.fn()}
-          onDeletePurchase={vi.fn()}
-          onEditGoal={vi.fn()}
-          onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
-          onReopen={vi.fn()}
-          onSubmit={vi.fn()}
-        />,
-      );
-      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-        `${GOAL_PURCHASE_VIEW_COPY.headerPrefix} · New Laptop`,
-      );
-    });
-  });
-
-  describe("renders the ledger name and target in the summary line", () => {
-    it("shows the ledger name and target in the summary line", () => {
-      render(
-        <GoalPurchaseView
-          goal={makeGoal({ targetAmount: 10000 })}
-          ledgerCashBalance={20000}
-          ledgerName="Primary"
-          ledgers={[]}
-          purchaseEntries={{}}
-          monthlyAllocation={500}
-          referenceDate={referenceDate}
-          siblingGoals={[]}
-          onClose={vi.fn()}
-          onDeletePurchase={vi.fn()}
-          onEditGoal={vi.fn()}
-          onEditPurchase={vi.fn()}
-          onKindChange={vi.fn()}
-          onReopen={vi.fn()}
-          onSubmit={vi.fn()}
-        />,
-      );
-      expect(
-        screen.getByText(
-          GOAL_PURCHASE_VIEW_COPY.headerSummary("Primary", "$10,000.00"),
-        ),
-      ).toBeDefined();
-    });
-  });
-});
 
 describe("GoalPurchaseView — panels", () => {
   describe("renders the warning panel", () => {

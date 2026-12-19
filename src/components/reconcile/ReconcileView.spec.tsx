@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView.copy";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
@@ -94,6 +95,16 @@ function renderView(props: Partial<ReconcileViewProps> = {}) {
 }
 
 describe("ReconcileView", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    renderView();
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${RECONCILE_VIEW_COPY.pageHeading}`,
+    );
+  });
+
   it("renders the Reconcile heading", () => {
     renderView();
     expect(

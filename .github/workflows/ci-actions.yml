@@ -125,10 +125,15 @@ jobs:
     if: needs.detect-changes.outputs.code_changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    env:
+      # A placeholder, so the last step can look for it in the browser bundle.
+      NEXT_PUBLIC_SENTRY_DSN: https://ci@o0.ingest.sentry.io/0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm build
+      - name: Browser bundle includes Sentry's entry point
+        run: node scripts/check-client-sentry.mjs
 
   # The Storybook story suite and the Storybook build (with its canary render
   # check, scripts/check-storybook-render.mjs) run in the shared

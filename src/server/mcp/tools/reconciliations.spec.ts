@@ -1,11 +1,19 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/server/data/expense-history", () => ({
+  readExpenseHistory: vi.fn(),
+}));
 vi.mock("@/server/data/read-month", () => ({
   readReconciliationMonth: vi.fn(),
 }));
 
 import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationExpenseType } from "@/lib/firebase/schema/reconciliation-expenses";
+import {
+  type ExpenseHistoryRead,
+  readExpenseHistory,
+} from "@/server/data/expense-history";
 import {
   readReconciliationMonth,
   type ReconciliationMonthRead,
@@ -13,7 +21,7 @@ import {
 import { registerReconciliationTools } from "@/server/mcp/tools/reconciliations";
 
 type ToolCallback = (
-  args: { month: string },
+  args: { id?: string; month: string },
   ctx: { http?: { authInfo?: { extra?: Record<string, unknown> } } },
 ) => Promise<CallToolResult>;
 
@@ -35,35 +43,29 @@ interface InputSchema {
   safeParse: (value: unknown) => { success: boolean };
 }
 
-// Registers the tools on a stand-in server and returns how get_reconciliation was registered.
-function getReconciliationRegistration(): unknown[] {
+// Registers the tools on a stand-in server and returns how `name` was registered.
+function registrationOf(name: string): unknown[] {
   const registerTool = vi.fn();
   registerReconciliationTools({ registerTool } as unknown as McpServer);
-  return (
-    registerTool.mock.calls.find(([name]) => name === "get_reconciliation") ??
-    []
-  );
+  return registerTool.mock.calls.find(([tool]) => tool === name) ?? [];
 }
 
-function getReconciliationCallback(): ToolCallback {
-  return getReconciliationRegistration()[2] as ToolCallback;
-}
-
-function getReconciliationInputSchema(): InputSchema {
-  const config = getReconciliationRegistration()[1] as {
-    inputSchema: InputSchema;
-  };
+function inputSchemaOf(name: string): InputSchema {
+  const config = registrationOf(name)[1] as { inputSchema: InputSchema };
   return config.inputSchema;
 }
 
-function callAs(uid: string, month: string): Promise<CallToolResult> {
-  return getReconciliationCallback()(
-    { month },
-    { http: { authInfo: { extra: { uid } } } },
-  );
+function callAs(
+  uid: string,
+  month: string,
+  { id, name = "get_reconciliation" }: { id?: string; name?: string } = {},
+): Promise<CallToolResult> {
+  const callback = registrationOf(name)[2] as ToolCallback;
+  return callback({ id, month }, { http: { authInfo: { extra: { uid } } } });
 }
 
 beforeEach(() => {
+  vi.mocked(readExpenseHistory).mockReset();
   vi.mocked(readReconciliationMonth).mockReset();
 });
 
@@ -90,13 +92,59 @@ describe("get_reconciliation", () => {
     ["rejects month 13", "2026-13", false],
     ["rejects a full date", "2026-11-01", false],
   ])("%s in its input schema", (_name, month, valid) => {
-    expect(getReconciliationInputSchema().safeParse({ month }).success).toBe(
-      valid,
-    );
+    expect(
+      inputSchemaOf("get_reconciliation").safeParse({ month }).success,
+    ).toBe(valid);
   });
 
   it("fails a month the read can't parse, behind the input schema", async () => {
     vi.mocked(readReconciliationMonth).mockResolvedValue(undefined);
     await expect(callAs("uid-1", "2026-13")).rejects.toThrow("YYYY-MM");
+  });
+});
+
+describe("get_expense_history", () => {
+  const history: ExpenseHistoryRead = {
+    average: 131,
+    expense: {
+      id: "electric",
+      name: "Electric Bill",
+      type: ReconciliationExpenseType.StatementBalance,
+      typicalAmount: 120,
+    },
+    months: [{ amount: 131, estimated: false, month: "2026-11" }],
+  };
+  const tool = { id: "electric", name: "get_expense_history" };
+
+  it("reads the caller's expense up to the month", async () => {
+    vi.mocked(readExpenseHistory).mockResolvedValue(history);
+    await callAs("uid-1", "2026-11", tool);
+    expect(vi.mocked(readExpenseHistory).mock.calls[0]?.slice(0, 3)).toEqual([
+      "uid-1",
+      "electric",
+      "2026-11",
+    ]);
+  });
+
+  it("returns what the Expenses page's read returns", async () => {
+    vi.mocked(readExpenseHistory).mockResolvedValue(history);
+    const content = (await callAs("uid-1", "2026-11", tool)).content[0];
+    expect(
+      content?.type === "text" ? JSON.parse(content.text) : undefined,
+    ).toEqual(history);
+  });
+
+  it("rejects month 13 in its input schema", () => {
+    expect(
+      inputSchemaOf("get_expense_history").safeParse({
+        id: "electric",
+        month: "2026-13",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("fails for an expense that doesn't exist", async () => {
+    vi.mocked(readExpenseHistory).mockResolvedValue(undefined);
+    await expect(callAs("uid-1", "2026-11", tool)).rejects.toThrow("electric");
   });
 });

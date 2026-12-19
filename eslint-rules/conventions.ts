@@ -7,6 +7,7 @@ import { localPlugin } from "./index.ts";
 import {
   noRestrictedSyntax,
   restrictedImportPaths,
+  storedSchemaNoRestrictedSyntax,
   storyNoRestrictedSyntax,
   testNoRestrictedSyntax,
 } from "./restrictions.ts";
@@ -132,6 +133,14 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       ],
     },
   },
+  {
+    // The schemas that read stored records. Request schemas elsewhere may use
+    // null, which JSON keeps.
+    files: ["src/lib/firebase/schema/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...storedSchemaNoRestrictedSyntax],
+    },
+  },
   // This repository's own rules (eslint-rules/, registered as `local/*`). Each
   // one turns a piece of recurring review feedback into a lint error: see
   // "Preventing Recurrence" in AGENTS.md before adding prose for a pattern a
@@ -167,8 +176,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   {
     // The dates module is where date formatting and parsing lives; tests,
     // stories and fixtures build known instants from literal inputs. The
-    // staging seed profiles are a fixture that Node runs directly, so they
-    // stay import-free.
+    // staging seed profiles are fixtures that Node runs directly, so they
+    // can't import the dates module.
     files: [
       "src/lib/calendar-day.ts",
       "src/lib/dates/**",
@@ -177,6 +186,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "src/**/*-tests/**",
       "src/**/fixtures.{ts,tsx}",
       "src/server/test-user/staging-profiles.ts",
+      "src/server/test-user/staging-reconciliations.ts",
     ],
     rules: {
       "local/no-ad-hoc-date-format": "off",
