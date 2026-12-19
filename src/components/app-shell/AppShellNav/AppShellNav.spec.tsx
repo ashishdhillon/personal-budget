@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   AppShellNavView,
   deriveInitials,
-} from "@/components/app-shell/AppShellNav";
+} from "@/components/app-shell/AppShellNav/AppShellNav";
 import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 
 afterEach(cleanup);
@@ -77,14 +77,6 @@ describe("AppShellNavView — desktop top nav", () => {
     const link = screen
       .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
       .find((el) => el.getAttribute("href") === "/expenses");
-    expect(link).toBeDefined();
-  });
-
-  it("renders a Profile link pointing to /profile", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
-    const link = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkProfile })
-      .find((el) => el.getAttribute("href") === "/profile");
     expect(link).toBeDefined();
   });
 });
@@ -200,18 +192,6 @@ describe("AppShellNavView — More overflow", () => {
     expect(expensesLink).toBeDefined();
   });
 
-  it("exposes a Profile link inside the More overflow once opened", () => {
-    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
-    fireEvent.click(
-      screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
-    );
-    const dialog = screen.getByRole("dialog");
-    const profileLink = within(dialog)
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkProfile })
-      .find((el) => el.getAttribute("href") === "/profile");
-    expect(profileLink).toBeDefined();
-  });
-
   it("renders the overflow title when opened", () => {
     render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
     fireEvent.click(
@@ -225,8 +205,8 @@ describe("AppShellNavView — More overflow", () => {
 });
 
 describe("AppShellNavView — More tab active-route styling", () => {
-  it("marks the More button as active when pathname is an overflow destination like /profile", () => {
-    render(<AppShellNavView pathname="/profile">content</AppShellNavView>);
+  it("marks the More button as active when pathname is an overflow destination like /accounts", () => {
+    render(<AppShellNavView pathname="/accounts">content</AppShellNavView>);
     const moreBtn = screen.getByRole("button", {
       name: APP_SHELL_COPY.moreLabel,
     });
@@ -285,52 +265,62 @@ describe("AppShellNavView — children render", () => {
   });
 });
 
-describe("AppShellNavView — avatar initials", () => {
-  it("renders the provided avatarInitials in the desktop avatar button", () => {
-    render(
-      <AppShellNavView pathname="/reconcile" avatarInitials="JD">
-        content
-      </AppShellNavView>,
-    );
-    const buttons = screen
-      .getAllByRole("button", { name: APP_SHELL_COPY.userMenuLabel })
-      .filter((el) => el.textContent === "JD");
-    expect(buttons.length).toBeGreaterThan(0);
-  });
+describe("AppShellNavView — profile icon", () => {
+  function getProfileLinks() {
+    return screen.getAllByRole("link", { name: APP_SHELL_COPY.linkProfile });
+  }
 
-  it("renders the provided avatarInitials in the mobile avatar button", () => {
-    render(
-      <AppShellNavView pathname="/reconcile" avatarInitials="AB">
-        content
-      </AppShellNavView>,
-    );
-    const buttons = screen
-      .getAllByRole("button", { name: APP_SHELL_COPY.userMenuLabel })
-      .filter((el) => el.textContent === "AB");
-    expect(buttons.length).toBeGreaterThan(0);
-  });
-
-  it("renders the fallback placeholder when no avatarInitials prop is given", () => {
+  it("opens the profile page from the desktop and mobile headers only", () => {
     render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
-    const buttons = screen.getAllByRole("button", {
-      name: APP_SHELL_COPY.userMenuLabel,
-    });
-    buttons.forEach((btn) => {
-      expect(btn.textContent).toBe(APP_SHELL_COPY.avatarFallback);
-    });
+    expect(getProfileLinks().map((link) => link.getAttribute("href"))).toEqual([
+      "/profile",
+      "/profile",
+    ]);
   });
 
-  it("does not render the hardcoded RM string", () => {
+  it("isn't repeated in the More menu", () => {
+    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    fireEvent.click(
+      screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
+    );
+    expect(
+      within(screen.getByRole("dialog")).queryByRole("link", {
+        name: APP_SHELL_COPY.linkProfile,
+      }),
+    ).toBeNull();
+  });
+
+  it("is marked as the current page on /profile", () => {
+    render(<AppShellNavView pathname="/profile">content</AppShellNavView>);
+    expect(
+      getProfileLinks().map((link) => link.getAttribute("aria-current")),
+    ).toEqual(["page", "page"]);
+  });
+
+  it("isn't marked as the current page elsewhere", () => {
+    render(<AppShellNavView pathname="/ledgers">content</AppShellNavView>);
+    expect(
+      getProfileLinks().map((link) => link.getAttribute("aria-current")),
+    ).toEqual([null, null]);
+  });
+
+  it("shows the user's initials", () => {
     render(
       <AppShellNavView pathname="/reconcile" avatarInitials="JD">
         content
       </AppShellNavView>,
     );
-    const buttons = screen.getAllByRole("button", {
-      name: APP_SHELL_COPY.userMenuLabel,
-    });
-    buttons.forEach((btn) => {
-      expect(btn.textContent).not.toBe("RM");
-    });
+    expect(getProfileLinks().map((link) => link.textContent)).toEqual([
+      "JD",
+      "JD",
+    ]);
+  });
+
+  it("shows a placeholder when there are no initials", () => {
+    render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
+    expect(getProfileLinks().map((link) => link.textContent)).toEqual([
+      APP_SHELL_COPY.avatarFallback,
+      APP_SHELL_COPY.avatarFallback,
+    ]);
   });
 });

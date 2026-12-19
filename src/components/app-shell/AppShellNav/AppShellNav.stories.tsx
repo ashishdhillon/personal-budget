@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { AppShellNavView } from "@/components/app-shell/AppShellNav";
+import { AppShellNavView } from "@/components/app-shell/AppShellNav/AppShellNav";
 
 const meta: Meta<typeof AppShellNavView> = {
   component: AppShellNavView,
@@ -53,9 +53,28 @@ export const Mobile: Story = {
   },
 };
 
+export const DesktopProfileActive: Story = {
+  args: {
+    avatarInitials: "JD",
+    pathname: "/profile",
+    children: placeholderChild,
+  },
+};
+
+export const MobileProfileActive: Story = {
+  args: {
+    avatarInitials: "JD",
+    pathname: "/profile",
+    children: placeholderChild,
+  },
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+  },
+};
+
 export const MobileMoreActive: Story = {
   args: {
-    pathname: "/profile",
+    pathname: "/accounts",
     children: placeholderChild,
   },
   parameters: {

@@ -14,5 +14,4 @@ export const APP_SHELL_COPY = {
   mobileNavLabel: "Mobile navigation",
   moreLabel: "More",
   moreOverflowTitle: "More destinations",
-  userMenuLabel: "Open user menu",
 } as const;

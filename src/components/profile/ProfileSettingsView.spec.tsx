@@ -63,49 +63,15 @@ describe("ProfileSettingsView", () => {
     });
   });
 
-  describe("renders settings rows", () => {
-    it("shows the Display name row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(
-        screen.getByText(PROFILE_SETTINGS_COPY.rowDisplayName),
-      ).toBeDefined();
-    });
-
-    it("shows the Change password row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(
-        screen.getByText(PROFILE_SETTINGS_COPY.rowChangePassword),
-      ).toBeDefined();
-    });
-
-    it("shows the Currency row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(screen.getByText(PROFILE_SETTINGS_COPY.rowCurrency)).toBeDefined();
-    });
-
-    it("shows the Time zone row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(screen.getByText(PROFILE_SETTINGS_COPY.rowTimeZone)).toBeDefined();
-    });
-
-    it("shows the Notifications row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(
-        screen.getByText(PROFILE_SETTINGS_COPY.rowNotifications),
-      ).toBeDefined();
-    });
-
-    it("shows the Sign out row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(screen.getByText(PROFILE_SETTINGS_COPY.rowSignOut)).toBeDefined();
-    });
-  });
-
   describe("Sign out interaction", () => {
-    it("calls onSignOut when the Sign out row is clicked", () => {
+    it("calls onSignOut when Sign Out is clicked", () => {
       const onSignOut = vi.fn();
       render(<ProfileSettingsView {...makeProps({ onSignOut })} />);
-      fireEvent.click(screen.getByText(PROFILE_SETTINGS_COPY.rowSignOut));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: PROFILE_SETTINGS_COPY.signOutButton,
+        }),
+      );
       expect(onSignOut).toHaveBeenCalledOnce();
     });
   });
