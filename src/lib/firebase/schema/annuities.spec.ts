@@ -5,6 +5,7 @@ import {
   annuityToFirebase,
   firebaseToAnnuity,
 } from "@/lib/firebase/schema/annuities";
+import { throughRtdb } from "@/lib/firebase/schema/fixtures";
 
 describe("annuityToFirebase", () => {
   it("serializes presentValue and annualRatePercent for PVDerived annuity", () => {
@@ -110,16 +111,22 @@ describe("firebaseToAnnuity", () => {
     expect(result.startDate).toEqual(new Date("2024-06-15T00:00:00.000Z"));
   });
 
-  it("round-trips durationMonths null/undefined", () => {
+  it("reads back an annuity with no end date as the database stores it", () => {
     const firebase = annuityToFirebase({
       name: "Indefinite",
       monthlyAmount: 100,
-      startDate: new Date(),
+      startDate: new Date("2025-03-01T00:00:00.000Z"),
       durationMonths: undefined,
       monthlyMode: AnnuityMonthlyMode.Flat,
     });
-    const result = firebaseToAnnuity("a-1", firebase);
-    expect(result.durationMonths).toBeUndefined();
+    expect(firebaseToAnnuity("a-1", throughRtdb(firebase))).toEqual({
+      id: "a-1",
+      name: "Indefinite",
+      monthlyAmount: 100,
+      startDate: new Date("2025-03-01T00:00:00.000Z"),
+      durationMonths: undefined,
+      monthlyMode: AnnuityMonthlyMode.Flat,
+    });
   });
 
   it("round-trips date through serialization", () => {

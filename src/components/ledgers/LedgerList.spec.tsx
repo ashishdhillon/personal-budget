@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGERS_PAGE_COPY } from "@/components/ledgers/copy";
 import { LedgerList } from "@/components/ledgers/LedgerList";
 import type { Ledger } from "@/lib/types";
@@ -23,6 +24,22 @@ describe("LedgerList", () => {
   const onNewLedger = vi.fn();
   const onEditLedger = vi.fn().mockResolvedValue(undefined);
   const onDeleteLedger = vi.fn();
+
+  it("has a breadcrumb back to the dashboard", () => {
+    render(
+      <LedgerList
+        ledgers={[]}
+        isLoading={false}
+        onNewLedger={onNewLedger}
+        onEditLedger={onEditLedger}
+        onDeleteLedger={onDeleteLedger}
+      />,
+    );
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${LEDGERS_PAGE_COPY.title}`);
+  });
 
   describe("empty state", () => {
     it("renders the empty state message when there are no ledgers", () => {

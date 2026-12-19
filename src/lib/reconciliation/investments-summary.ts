@@ -25,6 +25,18 @@ export interface InvestmentsSummaryInput {
  */
 export type MissingInput = "balances" | "cashAccounts" | "holdings";
 
+/** What to set up or enter first, for a month that has no result yet. */
+export function findMissingInput({
+  hasCashAccounts,
+  holdingsNeeded,
+}: {
+  hasCashAccounts: boolean;
+  holdingsNeeded: boolean;
+}): MissingInput {
+  if (!hasCashAccounts) return "cashAccounts";
+  return holdingsNeeded ? "holdings" : "balances";
+}
+
 /** Stands in for the recommendation until the month has what it needs. */
 export interface MissingRecommendation {
   missing: MissingInput;
@@ -93,11 +105,7 @@ export function computeInvestmentsSummary({
     recommendation:
       result === undefined
         ? {
-            missing: !hasCashAccounts
-              ? "cashAccounts"
-              : holdingsNeeded
-                ? "holdings"
-                : "balances",
+            missing: findMissingInput({ hasCashAccounts, holdingsNeeded }),
           }
         : {
             holdingSplit: result.holdingAllocations.flatMap(

@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   HOLDING_SPLIT_COPY,
   INVESTMENTS_VIEW_COPY,
@@ -44,6 +45,16 @@ function makeProps(
 }
 
 describe("InvestmentsView — header", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    render(<InvestmentsView {...makeProps()} />);
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${INVESTMENTS_VIEW_COPY.title}`,
+    );
+  });
+
   it("summarizes the total invested across ledgers", () => {
     render(
       <InvestmentsView
@@ -330,7 +341,16 @@ describe("InvestmentsView — refresh failure", () => {
 describe("InvestmentsView — loading state", () => {
   it("does not render the title when isLoading is true", () => {
     render(<InvestmentsView {...makeProps({ isLoading: true })} />);
-    expect(screen.queryByText(INVESTMENTS_VIEW_COPY.title)).toBeNull();
+    expect(
+      screen.queryByRole("heading", { name: INVESTMENTS_VIEW_COPY.title }),
+    ).toBeNull();
+  });
+
+  it("keeps the way back to the dashboard while loading", () => {
+    render(<InvestmentsView {...makeProps({ isLoading: true })} />);
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel }),
+    ).toBeDefined();
   });
 
   it("renders skeleton placeholders when isLoading is true", () => {

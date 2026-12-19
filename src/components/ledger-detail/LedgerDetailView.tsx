@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
 import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
@@ -108,14 +108,12 @@ export function LedgerDetailView({
 
   return (
     <div className="flex flex-col gap-6 px-4 py-8">
-      {/* Breadcrumb */}
-      <nav aria-label="breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/ledgers" className="hover:underline">
-          {LEDGER_DETAIL_COPY.breadcrumbParent}
-        </Link>
-        {" / "}
-        <span className="wrap-anywhere">{ledger?.name ?? ""}</span>
-      </nav>
+      <PageBreadcrumb
+        ancestors={[
+          { href: "/ledgers", label: LEDGER_DETAIL_COPY.breadcrumbParent },
+        ]}
+        current={ledger?.name}
+      />
 
       {/* Header: at phone width the actions wrap below the title. */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">

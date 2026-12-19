@@ -35,7 +35,9 @@ describe("TestUserPage", () => {
   it.each(["https://example.com", "//example.com", "javascript:alert(1)"])(
     "does not return to %s",
     async (next) => {
-      expect(await renderPage(next)).toContain("[walk-1 returns to /ledgers]");
+      expect(await renderPage(next)).toContain(
+        "[walk-1 returns to /dashboard]",
+      );
     },
   );
 

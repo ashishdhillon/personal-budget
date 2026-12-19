@@ -268,6 +268,18 @@ describe("ReconcileResultsView", () => {
     );
   });
 
+  it("shows a cash gap without an alarm colour", () => {
+    render(
+      <ReconcileResultsView
+        holdings={holdings}
+        posture={Posture.Balanced}
+        result={makeResult({ cashGap: 5010 })}
+      />,
+    );
+    const row = screen.getByText(RECONCILE_RESULTS_VIEW_COPY.gap).closest("tr");
+    expect(row?.outerHTML).not.toMatch(/destructive|red-|amber-/);
+  });
+
   it("shows no gap row when there is enough cash", () => {
     render(
       <ReconcileResultsView

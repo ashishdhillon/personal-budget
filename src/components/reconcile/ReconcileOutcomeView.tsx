@@ -24,7 +24,7 @@ export interface ReconcileOutcomeViewProps {
   isClosed?: boolean;
   outcome: ReconciliationOutcome;
   posture: Posture;
-  /** The month's inputs or the cards may be out of date. */
+  /** The ledger figures or cards shown are the last good ones. */
   refreshFailed?: boolean;
 }
 

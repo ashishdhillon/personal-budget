@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   LEDGER_DETAIL_COPY,
   LEDGER_GOALS_SUMMARY_COPY,
@@ -22,10 +23,26 @@ describe("LedgerDetailView — content", () => {
     it("renders a link back to /ledgers", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       const link = screen.getByRole("link", {
-        name: LEDGER_DETAIL_COPY.breadcrumbParent,
+        name: PAGE_BREADCRUMB_COPY.backLabel(
+          LEDGER_DETAIL_COPY.breadcrumbParent,
+        ),
       });
-      expect(link).toBeDefined();
       expect(link.getAttribute("href")).toBe("/ledgers");
+    });
+
+    it("ends with the ledger's name", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger({ name: "Everyday Spending" })}
+        />,
+      );
+      const nav = screen.getByRole("navigation", {
+        name: PAGE_BREADCRUMB_COPY.navLabel,
+      });
+      expect(nav.textContent).toBe(
+        `${PAGE_BREADCRUMB_COPY.dashboard} / ${LEDGER_DETAIL_COPY.breadcrumbParent} / Everyday Spending`,
+      );
     });
   });
 

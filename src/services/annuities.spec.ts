@@ -59,7 +59,6 @@ describe("getAnnuities", () => {
           name: "Webflix",
           monthlyAmount: 15,
           startDate: "2024-01-01T00:00:00.000Z",
-          durationMonths: null,
         },
       }),
     } as never);

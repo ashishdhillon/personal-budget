@@ -4,6 +4,7 @@ import {
   closedMonthToFirebase,
   firebaseToClosedMonth,
 } from "@/lib/firebase/schema/closed-months";
+import { throughRtdb } from "@/lib/firebase/schema/fixtures";
 import {
   makeClosedMonth,
   makeReconciliationResult,
@@ -17,25 +18,6 @@ function undefinedPaths(value: unknown, path = ""): string[] {
   return Object.entries(value).flatMap(([key, v]) =>
     undefinedPaths(v, `${path}/${key}`),
   );
-}
-
-// RTDB stores no undefined value and drops every empty list or object.
-function withoutEmpty(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    const items = value.map(withoutEmpty).filter((v) => v !== undefined);
-    return items.length === 0 ? undefined : items;
-  }
-  if (value !== null && typeof value === "object") {
-    const entries = Object.entries(value)
-      .map(([key, v]) => [key, withoutEmpty(v)] as const)
-      .filter(([, v]) => v !== undefined);
-    return entries.length === 0 ? undefined : Object.fromEntries(entries);
-  }
-  return value;
-}
-
-function throughRtdb(value: unknown): unknown {
-  return withoutEmpty(JSON.parse(JSON.stringify(value)));
 }
 
 describe("closedMonthToFirebase", () => {
