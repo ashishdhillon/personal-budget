@@ -46,7 +46,7 @@ const meta: Meta<typeof LedgerTransactionListView> = {
 export default meta;
 type Story = StoryObj<typeof LedgerTransactionListView>;
 
-/** A raised cap, on a day with a deposit: the change heads that day. */
+/** A raised cap, on a day with a deposit: the change sits below that day. */
 export const CapChanged: Story = {
   args: {
     cashCapChanges: [

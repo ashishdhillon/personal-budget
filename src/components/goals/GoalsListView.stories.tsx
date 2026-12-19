@@ -54,6 +54,7 @@ export const PartiallyFunded: Story = {
         name: "Emergency Fund",
         targetAmount: 10000,
         fundedAmount: 3500,
+        owedAmount: 0,
         priority: 1,
         kind: "single",
         purchases: [],
@@ -65,6 +66,7 @@ export const PartiallyFunded: Story = {
         name: "Vacation to Japan",
         targetAmount: 5000,
         fundedAmount: 1200,
+        owedAmount: 0,
         priority: 2,
         kind: "single",
         purchases: [],
@@ -85,6 +87,7 @@ export const FullyFunded: Story = {
         name: "Emergency Fund",
         targetAmount: 10000,
         fundedAmount: 10000,
+        owedAmount: 0,
         priority: 1,
         kind: "single",
         purchases: [],
@@ -105,6 +108,7 @@ export const MixedStates: Story = {
         name: "Emergency Fund",
         targetAmount: 10000,
         fundedAmount: 10000,
+        owedAmount: 0,
         priority: 1,
         kind: "single",
         purchases: [],
@@ -116,6 +120,7 @@ export const MixedStates: Story = {
         name: "Vacation to Japan",
         targetAmount: 5000,
         fundedAmount: 1200,
+        owedAmount: 0,
         priority: 2,
         kind: "single",
         purchases: [],
@@ -127,6 +132,7 @@ export const MixedStates: Story = {
         name: "New Car",
         targetAmount: 25000,
         fundedAmount: 8000,
+        owedAmount: 0,
         priority: 3,
         kind: "single",
         purchases: [],
@@ -138,6 +144,7 @@ export const MixedStates: Story = {
         name: "Home Renovation",
         targetAmount: 15000,
         fundedAmount: 15000,
+        owedAmount: 0,
         priority: 4,
         kind: "single",
         purchases: [],
@@ -154,6 +161,7 @@ const completedGoals = [
     name: "Concert tickets",
     targetAmount: 150,
     fundedAmount: 150,
+    owedAmount: 0,
     priority: 1,
     kind: "single" as const,
     closedAt: "2026-02-20",
@@ -166,6 +174,7 @@ const completedGoals = [
     name: "Kitchen remodel",
     targetAmount: 8000,
     fundedAmount: 7400,
+    owedAmount: 0,
     priority: 2,
     kind: "multi" as const,
     closedAt: "2026-03-14",
@@ -190,4 +199,9 @@ export const CompletedGoals: Story = {
       }),
     );
   },
+};
+
+/** `/goals?ledger=ledger-2`: only Travel Fund's goals, with a way back to all. */
+export const FilteredByLedger: Story = {
+  args: { ...MixedStates.args, ledgerFilter: "ledger-2" },
 };

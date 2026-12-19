@@ -11,7 +11,17 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { currencyFormatter } from "@/lib/formatters";
-import { computeGoalProgress } from "@/lib/goal-progress";
+import { computeGoalProgress, type GoalStanding } from "@/lib/goal-progress";
+import { cn } from "@/lib/utils";
+
+const WARNING_TEXT = "font-medium text-amber-700 dark:text-amber-400";
+
+const GOAL_CARD_STATUS: Record<GoalStanding, string> = {
+  funded: GOALS_LIST_COPY.etaFunded,
+  funding: GOALS_LIST_COPY.etaPlaceholder,
+  overspent: GOALS_LIST_COPY.etaOverspent,
+  owed: GOALS_LIST_COPY.etaOwed,
+};
 
 export interface GoalCardProps {
   goal: FundedSavingsGoal;
@@ -21,8 +31,7 @@ export interface GoalCardProps {
 }
 
 export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
-  const { coveredAmount, isFullyFunded, spentAmount } =
-    computeGoalProgress(goal);
+  const progress = computeGoalProgress(goal);
   const isOpen = isGoalOpen(goal);
 
   return (
@@ -38,10 +47,15 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
                 ).toUpperCase()}
           </span>
           {isOpen && (
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {isFullyFunded
-                ? GOALS_LIST_COPY.etaFunded
-                : GOALS_LIST_COPY.etaPlaceholder}
+            <span
+              className={cn(
+                "shrink-0 text-xs",
+                progress.standing === "overspent"
+                  ? WARNING_TEXT
+                  : "text-muted-foreground",
+              )}
+            >
+              {GOAL_CARD_STATUS[progress.standing]}
             </span>
           )}
         </div>
@@ -51,15 +65,22 @@ export function GoalCard({ goal, ledgerCashCap, ledgerName }: GoalCardProps) {
         {isOpen ? (
           <GoalProgressBar
             cashCap={ledgerCashCap}
-            fundedAmount={coveredAmount}
-            spentAmount={spentAmount}
+            progress={progress}
             targetAmount={goal.targetAmount}
           />
         ) : (
           <p className="text-sm text-muted-foreground">
             {GOAL_CARD_COPY.closedSpentLabel(
-              currencyFormatter.format(spentAmount),
+              currencyFormatter.format(progress.spentAmount),
               currencyFormatter.format(goal.targetAmount),
+            )}
+            {progress.owedAmount > 0 && (
+              <>
+                {` ${GOAL_CARD_COPY.eyebrowSeparator} `}
+                {GOAL_CARD_COPY.spentAheadLabel(
+                  currencyFormatter.format(progress.owedAmount),
+                )}
+              </>
             )}
           </p>
         )}

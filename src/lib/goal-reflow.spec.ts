@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { allocateDeposit } from "@/lib/goal-allocation";
 import {
+  closedSince,
   isGoalOpenOn,
   type ReflowRecipient,
   reflowToLedgerGoals,
@@ -122,16 +123,52 @@ describe("isGoalOpenOn", () => {
   });
 });
 
-describe("reflowToLedgerGoals — a goal closing that day", () => {
-  it("ranks it ahead of an open goal with the same priority", () => {
+describe("reflowToLedgerGoals — ranks", () => {
+  it("weights by rank order, whatever the gap between priorities", () => {
     expect(
       reflowToLedgerGoals(
         [
-          { id: "open", priority: 2, roomCents: 100_000 },
-          { id: "closing", priority: 2, roomCents: 100_000, isClosing: true },
+          { id: "second", priority: 5, roomCents: 100_000 },
+          { id: "first", priority: 2, roomCents: 100_000 },
         ],
         900,
       ),
-    ).toEqual({ closing: 600, open: 300 });
+    ).toEqual({ first: 600, second: 300 });
+  });
+});
+
+describe("closedSince", () => {
+  const goal = {
+    closedAt: "2026-05-01",
+    closedPeriods: [{ closedAt: "2026-02-01", reopenedAt: "2026-03-01" }],
+    deletedAt: undefined,
+  };
+
+  it("is undefined while the goal is open", () => {
+    expect(closedSince(goal, "2026-01-15")).toBeUndefined();
+  });
+
+  it("is the day of the current closing once it has closed", () => {
+    expect(closedSince(goal, "2026-06-01")).toBe("2026-05-01");
+  });
+
+  it("is the day of an earlier closing within its closed period", () => {
+    expect(closedSince(goal, "2026-02-15")).toBe("2026-02-01");
+  });
+
+  it("is undefined from the day the goal reopened", () => {
+    expect(closedSince(goal, "2026-03-01")).toBeUndefined();
+  });
+
+  it("is undefined from the day the goal was deleted", () => {
+    expect(
+      closedSince({ ...goal, deletedAt: "2026-05-10" }, "2026-05-10"),
+    ).toBeUndefined();
+  });
+
+  it("is the closing day before the goal was deleted", () => {
+    expect(
+      closedSince({ ...goal, deletedAt: "2026-05-10" }, "2026-05-09"),
+    ).toBe("2026-05-01");
   });
 });

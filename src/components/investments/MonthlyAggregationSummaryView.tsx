@@ -7,6 +7,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { currencyFormatter } from "@/lib/formatters";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import { cn } from "@/lib/utils";
 
 export interface MonthlyAggregationSummaryViewProps {
   rows: LedgerMonthFigures[];
@@ -56,11 +57,11 @@ export function MonthlyAggregationSummaryView({
                     {currencyFormatter.format(row.investmentBalance)}
                   </td>
                   <td
-                    className={`px-4 py-2 text-right font-mono ${
-                      row.monthlyInvestmentTarget >= 0
-                        ? "text-green-600 dark:text-green-400"
-                        : "text-red-600 dark:text-red-400"
-                    }`}
+                    className={cn(
+                      "px-4 py-2 text-right font-mono",
+                      row.monthlyInvestmentTarget >= 0 &&
+                        "text-green-600 dark:text-green-400",
+                    )}
                   >
                     {currencyFormatter.format(row.monthlyInvestmentTarget)}
                   </td>

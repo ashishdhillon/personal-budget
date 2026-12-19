@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useSyncExternalStore } from "react";
+import { vi } from "vitest";
 
-import ReconcilePage from "@/app/(app)/reconcile/page";
+import ReconcilePage from "@/app/(app)/reconcile/[[...month]]/page";
+import { reconcileHref } from "@/components/reconcile/reconcile-href";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
 import { RECONCILE_FIXED_EXPENSE_VIEW_COPY } from "@/components/reconcile/ReconcileFixedExpenseView.copy";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -17,6 +20,26 @@ import {
 } from "@/lib/reconciliation/fixtures";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
+// Stands in for the Next.js router, which follows `history.pushState`.
+vi.mock("next/navigation", () => ({
+  usePathname: () =>
+    useSyncExternalStore(onPushState, () => window.location.pathname),
+  useRouter: () => ({ replace: vi.fn() }),
+}));
+
+function onPushState(notify: () => void) {
+  const pushState = window.history.pushState.bind(window.history);
+  const spy = vi
+    .spyOn(window.history, "pushState")
+    .mockImplementation((...args) => {
+      pushState(...args);
+      notify();
+    });
+  return () => {
+    spy.mockRestore();
+  };
+}
+
 export const result = makeReconciliationResult({ recommendedInvestment: 410 });
 
 export function reconciliationState(complete: boolean) {
@@ -25,7 +48,6 @@ export function reconciliationState(complete: boolean) {
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
     cards: [],
-    cardsRefreshFailed: false,
     error: undefined,
     expenses: [],
     hasNoLedgers: false,
@@ -45,6 +67,7 @@ export function reconciliationState(complete: boolean) {
       result: complete ? result : undefined,
     },
     posture: Posture.Balanced,
+    refreshFailed: false,
   };
 }
 
@@ -54,10 +77,15 @@ export function storedState(data: Reconciliation | null) {
 }
 
 /**
- * Renders the page; `rerender` renders it again, as new data would, and
- * `queryClient` is the page's cache.
+ * Renders the page, open on `month` if given; `rerender` renders it again, as
+ * new data would, and `queryClient` is the page's cache.
  */
-export function renderPage() {
+export function renderPage(month?: string) {
+  window.history.replaceState(
+    null,
+    "",
+    month === undefined ? "/reconcile" : reconcileHref(month),
+  );
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });

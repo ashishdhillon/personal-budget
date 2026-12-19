@@ -1,19 +1,79 @@
 import type { FundedSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 
+/**
+ * Where a goal stands against its target: still being funded, funded in full,
+ * owed for purchases made ahead of its funding, or with purchases past its
+ * target. A goal past its target reads as overspent, whether or not it is
+ * still owed; otherwise an owed goal reads as owed until it is repaid. An
+ * overspent goal that is repaid is also covered in full, but it reads as
+ * overspent, never as funded.
+ */
+export type GoalStanding = "funded" | "funding" | "overspent" | "owed";
+
 export interface GoalProgress {
-  /** What the goal has used of its target: funded so far, or spent if more. */
+  /**
+   * What has been set aside for the goal so far, spent or not. A purchase
+   * not in the ledger (planned ahead) also counts as covered.
+   */
   coveredAmount: number;
   /** Set aside for the goal and not yet spent. */
   fundedAvailable: number;
-  isFullyFunded: boolean;
-  /** What still has to be set aside before the target is reached. */
+  /**
+   * The share of the goal's cap (its target, or what it spent if more) that
+   * is covered, as a whole percentage: held at 99 until the goal is funded
+   * and owes nothing, so it reads 100 only then.
+   */
+  fundedPercent: number;
+  /**
+   * Purchases have used up the target, or gone past it. Only a fact about the
+   * goal: a goal is done when its owner closes it, so this never means it
+   * should close.
+   */
+  isFullySpent: boolean;
+  /**
+   * What still has to be set aside: up to the target, or up to what was spent
+   * if more, so it includes anything owed.
+   */
   leftToFund: number;
   /** What is left of the target to spend. */
   leftToSpend: number;
+  /**
+   * What the goal's ledger purchases cost beyond its funding, still to be
+   * repaid from later deposits at its own priority; 0 once repaid.
+   */
+  owedAmount: number;
+  /** How far purchases have gone past the target; 0 until they do. */
+  overTargetAmount: number;
   /** The target less what was spent; negative once spending passes it. */
   remainingTarget: number;
   /** Total of the goal's purchases. */
   spentAmount: number;
+  standing: GoalStanding;
+}
+
+function goalStanding(
+  targetAmount: number,
+  coveredAmount: number,
+  owedAmount: number,
+  overTargetAmount: number,
+): GoalStanding {
+  if (overTargetAmount > 0) return "overspent";
+  if (owedAmount > 0) return "owed";
+  return targetAmount > 0 && coveredAmount >= targetAmount
+    ? "funded"
+    : "funding";
+}
+
+function fundedPercent(
+  standing: GoalStanding,
+  capAmount: number,
+  coveredAmount: number,
+): number {
+  if (standing === "funded") return 100;
+  if (standing === "overspent" && coveredAmount >= capAmount) return 100;
+  return capAmount > 0
+    ? Math.min(99, Math.floor((coveredAmount / capAmount) * 100))
+    : 0;
 }
 
 function roundCents(value: number): number {
@@ -26,42 +86,67 @@ function roundCents(value: number): number {
  *
  * `fundedAmount` counts everything set aside for the goal, spent or not, so a
  * purchase moves money from "funded" to "spent" without changing what is left
- * to fund. Derived funding is never below what was spent: a purchase beyond
- * the goal's funding is paid from the ledger's unassigned money and raises
- * the funding to match. Figures still use the larger of the two, so a
- * purchase not linked to a ledger expense also uses up the target.
+ * to fund. A ledger purchase beyond the goal's funding that unassigned money
+ * couldn't cover leaves the goal owed: its funding stays below what it spent
+ * until later deposits repay it, so the goal is funded up to the larger of
+ * its target and what it spent. What it owes comes from the replay
+ * (`owedAmount`), never from the stored purchases. A purchase not linked to a
+ * ledger expense (planned ahead) is not in the replay, so it counts as
+ * covered rather than owed, and it still uses up the target.
  */
 export function computeGoalProgress(
-  goal: Pick<FundedSavingsGoal, "fundedAmount" | "purchases" | "targetAmount">,
+  goal: Pick<
+    FundedSavingsGoal,
+    "fundedAmount" | "owedAmount" | "purchases" | "targetAmount"
+  >,
 ): GoalProgress {
   const spentAmount = roundCents(
     goal.purchases.reduce((sum, purchase) => sum + purchase.amount, 0),
   );
-  const coveredAmount = Math.max(goal.fundedAmount, spentAmount);
+  const { owedAmount } = goal;
+  // Never below the funding, even while a stored purchase lags the replay.
+  const coveredAmount = roundCents(
+    Math.max(goal.fundedAmount, spentAmount - owedAmount),
+  );
+  const capAmount = Math.max(goal.targetAmount, spentAmount);
+  const remainingTarget = roundCents(goal.targetAmount - spentAmount);
+  const overTargetAmount = Math.max(0, -remainingTarget);
+  const standing = goalStanding(
+    goal.targetAmount,
+    coveredAmount,
+    owedAmount,
+    overTargetAmount,
+  );
   return {
     coveredAmount,
-    fundedAvailable: roundCents(coveredAmount - spentAmount),
-    isFullyFunded: goal.targetAmount > 0 && coveredAmount >= goal.targetAmount,
-    leftToFund: Math.max(0, roundCents(goal.targetAmount - coveredAmount)),
-    leftToSpend: Math.max(0, roundCents(goal.targetAmount - spentAmount)),
-    remainingTarget: roundCents(goal.targetAmount - spentAmount),
+    fundedAvailable: roundCents(
+      Math.max(goal.fundedAmount, spentAmount) - spentAmount,
+    ),
+    fundedPercent: fundedPercent(standing, capAmount, coveredAmount),
+    isFullySpent: spentAmount > 0 && remainingTarget <= 0,
+    leftToFund: Math.max(0, roundCents(capAmount - coveredAmount)),
+    leftToSpend: Math.max(0, remainingTarget),
+    owedAmount,
+    overTargetAmount,
+    remainingTarget,
     spentAmount,
+    standing,
   };
 }
 
 /**
- * What a goal would become with a new target: ready to close once its
+ * What a goal would become with a new target: fully spent once its
  * purchases cover the target, else left with excess funding once the target
  * is below its funding (the replay hands the excess to the ledger's other open
  * goals). A target equal to the funding changes nothing worth noting.
  */
 export function targetChangeOutcome(
-  goal: Pick<FundedSavingsGoal, "fundedAmount" | "purchases">,
+  goal: Pick<FundedSavingsGoal, "fundedAmount" | "owedAmount" | "purchases">,
   targetAmount: number,
-): "excess-funding" | "ready-to-close" | undefined {
+): "excess-funding" | "fully-spent" | undefined {
   const progress = computeGoalProgress({ ...goal, targetAmount });
-  if (progress.spentAmount > 0 && progress.remainingTarget <= 0) {
-    return "ready-to-close";
+  if (progress.isFullySpent) {
+    return "fully-spent";
   }
   return targetAmount < progress.coveredAmount ? "excess-funding" : undefined;
 }

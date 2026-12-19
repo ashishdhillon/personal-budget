@@ -13,6 +13,8 @@ export interface LedgerEventDay {
   /** Deposits that bring a goal's funding along with it (`isGoalTransferIn`). */
   transfersIn: { goalId: string; cents: number }[];
   closingGoalIds: string[];
+  /** Goals deleted that day, which settle any money they still owe. */
+  deletedGoalIds: string[];
 }
 
 function closingDays(goal: BudgetLedgerSavingsGoal): CalendarDay[] {
@@ -83,7 +85,7 @@ function goalArrivingWith(
 
 /**
  * The days a ledger's goal funding can change, in order: days with
- * transactions, goal closings, or goal settings changes
+ * transactions, goal closings or deletions, or goal settings changes
  * (`computeLedgerGoalFunding` replays them).
  */
 export function ledgerEventDays(
@@ -100,6 +102,7 @@ export function ledgerEventDays(
         purchases: [],
         transfersIn: [],
         closingGoalIds: [],
+        deletedGoalIds: [],
       };
       days.set(date, day);
     }
@@ -140,6 +143,8 @@ export function ledgerEventDays(
   for (const goal of goals) {
     for (const date of closingDays(goal))
       dayOf(date).closingGoalIds.push(goal.id);
+    if (goal.deletedAt !== undefined)
+      dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.
     for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
   }

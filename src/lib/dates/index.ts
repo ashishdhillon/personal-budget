@@ -25,4 +25,9 @@ export {
   isIsoMonth,
   shiftIsoMonth,
 } from "@/lib/dates/months";
-export { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates/timestamps";
+export {
+  formatIsoTimestamp,
+  formatLocalFilenameTimestamp,
+  formatUtcFilenameTimestamp,
+  parseIsoTimestamp,
+} from "@/lib/dates/timestamps";

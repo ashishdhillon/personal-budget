@@ -2,10 +2,12 @@ import path from "node:path";
 
 import type { TSESLint } from "@typescript-eslint/utils";
 
+import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
   noRestrictedSyntax,
   restrictedImportPaths,
+  storedSchemaNoRestrictedSyntax,
   storyNoRestrictedSyntax,
   testNoRestrictedSyntax,
 } from "./restrictions.ts";
@@ -103,6 +105,14 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "no-restricted-syntax": ["error", ...storyNoRestrictedSyntax],
     },
   },
+  {
+    // The schemas that read stored records. Request schemas elsewhere may use
+    // null, which JSON keeps.
+    files: ["src/lib/firebase/schema/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...storedSchemaNoRestrictedSyntax],
+    },
+  },
   // This repository's own rules (eslint-rules/, registered as `local/*`). Each
   // one turns a piece of recurring review feedback into a lint error: see
   // "Preventing Recurrence" in AGENTS.md before adding prose for a pattern a
@@ -138,8 +148,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   {
     // The dates module is where date formatting and parsing lives; tests,
     // stories and fixtures build known instants from literal inputs. The
-    // staging seed profiles are a fixture that Node runs directly, so they
-    // stay import-free.
+    // staging seed profiles are fixtures that Node runs directly, so they
+    // can't import the dates module.
     files: [
       "src/lib/calendar-day.ts",
       "src/lib/dates/**",
@@ -148,6 +158,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "src/**/*-tests/**",
       "src/**/fixtures.{ts,tsx}",
       "src/server/test-user/staging-profiles.ts",
+      "src/server/test-user/staging-reconciliations.ts",
     ],
     rules: {
       "local/no-ad-hoc-date-format": "off",
@@ -172,6 +183,35 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "local/require-user-data-transaction": "error",
     },
   },
+  {
+    // Each component lives in a folder of its own name (AGENTS.md, "File
+    // Organization"). ShadCN's generated ui/ keeps its flat layout; stories,
+    // specs and their split folders belong to a component, not components of
+    // their own. Unmoved components wait on the shrinking allowlist.
+    files: ["src/components/**/*.tsx"],
+    ignores: [
+      "src/components/ui/**",
+      "src/**/*.spec.tsx",
+      "src/**/*.stories.tsx",
+      "src/**/*-stories/**",
+      "src/**/*-tests/**",
+    ],
+    plugins: { local: localPlugin },
+    rules: {
+      "local/component-companions": "error",
+      "local/component-folder": [
+        "error",
+        {
+          allowlist: componentFolderAllowlist,
+          root: path.join(import.meta.dirname, ".."),
+        },
+      ],
+    },
+  },
+  // A component that can't have one of its companions (a context provider
+  // with nothing to render, say) turns local/component-companions off for its
+  // file in a block of its own here, with the reason. Never disable it inline,
+  // which would tempt disabling local/component-folder with it.
   {
     files: ["src/**/copy.ts", "src/**/*.copy.ts"],
     plugins: { local: localPlugin },

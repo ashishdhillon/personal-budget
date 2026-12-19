@@ -1,7 +1,9 @@
 "use client";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { GOALS_LIST_COPY } from "@/components/goals/copy";
 import { GoalCard } from "@/components/goals/GoalCard";
+import { GoalsLedgerFilterNotice } from "@/components/goals/GoalsLedgerFilterNotice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,7 +12,7 @@ import {
   type FundedSavingsGoal,
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
-import { computeGoalProgress } from "@/lib/goal-progress";
+import { summarizeOpenGoals } from "@/lib/open-goals";
 
 export interface GoalsListViewProps {
   goals: FundedSavingsGoal[];
@@ -19,6 +21,8 @@ export interface GoalsListViewProps {
   ledgerNames: Record<string, string>;
   isLoading: boolean;
   error?: Error;
+  /** Show only this ledger's goals, as `/goals?ledger=<id>` asks (#869). */
+  ledgerFilter?: string;
 }
 
 interface GoalGridProps {
@@ -56,18 +60,21 @@ export function GoalsListView({
   ledgerNames,
   isLoading,
   error,
+  ledgerFilter,
 }: GoalsListViewProps) {
-  const openGoals = goals.filter(isGoalOpen);
+  const shownGoals =
+    ledgerFilter === undefined
+      ? goals
+      : goals.filter((goal) => goal.ledgerId === ledgerFilter);
+  const { fullyFunded, openGoals } = summarizeOpenGoals(shownGoals);
   // Most recently closed first.
-  const closedGoals = goals
+  const closedGoals = shownGoals
     .filter((g) => !isGoalOpen(g))
     .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
-  const fullyFunded = openGoals.filter(
-    (g) => computeGoalProgress(g).isFullyFunded,
-  ).length;
 
   return (
     <div className="flex flex-col gap-6">
+      <PageBreadcrumb current={GOALS_LIST_COPY.title} />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -123,6 +130,17 @@ export function GoalsListView({
         </div>
       </div>
 
+      {ledgerFilter !== undefined && (
+        <GoalsLedgerFilterNotice
+          // Own keys only, so `?ledger=constructor` names no ledger.
+          ledgerName={
+            Object.hasOwn(ledgerNames, ledgerFilter)
+              ? ledgerNames[ledgerFilter]
+              : undefined
+          }
+        />
+      )}
+
       {error !== undefined ? (
         <p className="py-12 text-center text-destructive">
           {GOALS_LIST_COPY.errorMessage}
@@ -148,7 +166,11 @@ export function GoalsListView({
           </TabsList>
           <TabsPanel value="open">
             <GoalGrid
-              emptyMessage={GOALS_LIST_COPY.emptyStateMessage}
+              emptyMessage={
+                ledgerFilter === undefined
+                  ? GOALS_LIST_COPY.emptyStateMessage
+                  : GOALS_LIST_COPY.filterEmptyMessage
+              }
               goals={openGoals}
               ledgerCashCaps={ledgerCashCaps}
               ledgerNames={ledgerNames}

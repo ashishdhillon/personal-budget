@@ -43,6 +43,18 @@ export const noRestrictedSyntax = [
   },
 ];
 
+// Stored-schema superset: Realtime Database never stores null, it removes the
+// key. A field that only tolerates null therefore rejects the record its own
+// writer saved, and the collection read drops that record.
+export const storedSchemaNoRestrictedSyntax = [
+  ...noRestrictedSyntax,
+  {
+    selector: "CallExpression[callee.property.name=/^(null|nullable)$/]",
+    message:
+      "Realtime Database removes a key written as null, so a stored field can't require one. Use `.nullish()` or `.optional()`.",
+  },
+];
+
 // Story-file superset: the general selectors plus "the only default export is
 // the required `export default meta`".
 export const storyNoRestrictedSyntax = [

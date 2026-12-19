@@ -143,4 +143,14 @@ describe("ledgerEventDays — a moved goal's transfers in", () => {
     const bike = makeGoal({ id: "bike", createdAt: day });
     expect(holderOf([bike], undefined)).toBe("bike");
   });
+
+  it("lists a goal on the day it was deleted", () => {
+    const days = ledgerEventDays(
+      [{ ...trip, closedAt: "2026-02-01", deletedAt: "2026-03-01" }],
+      [makeDeposit("2026-01-05", 300)],
+    );
+    expect(
+      days.find((day) => day.date === "2026-03-01")?.deletedGoalIds,
+    ).toEqual(["trip"]);
+  });
 });

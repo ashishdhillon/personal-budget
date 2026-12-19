@@ -23,13 +23,16 @@ const goal: FundedSavingsGoal = {
   name: "Vacation",
   targetAmount: 3000,
   fundedAmount: 450,
+  owedAmount: 0,
   priority: 2,
   kind: "multi",
   purchases: [],
   closedPeriods: [],
 };
 
-function renderItem(onReorder: (id: string, other: string) => Promise<void>) {
+async function renderItem(
+  onReorder: (id: string, other: string) => Promise<void>,
+) {
   render(
     <table>
       <tbody>
@@ -46,28 +49,34 @@ function renderItem(onReorder: (id: string, other: string) => Promise<void>) {
       </tbody>
     </table>,
   );
+  // Moving lives in the row's ⋯ menu (#826).
   fireEvent.click(
     screen.getByRole("button", {
+      name: SAVINGS_GOAL_LIST_ITEM_COPY.overflowMenuLabel,
+    }),
+  );
+  fireEvent.click(
+    await screen.findByRole("menuitem", {
       name: `${SAVINGS_GOAL_LIST_COPY.moveUpButton} ${goal.name}`,
     }),
   );
 }
 
 describe("SavingsGoalListItem reordering", () => {
-  it("swaps the goal with the one above", () => {
+  it("swaps the goal with the one above", async () => {
     const onReorder = vi.fn().mockResolvedValue(undefined);
-    renderItem(onReorder);
+    await renderItem(onReorder);
     expect(onReorder).toHaveBeenCalledWith("goal-2", "goal-1");
   });
 
   it("shows no error when the reorder succeeds", async () => {
-    renderItem(vi.fn().mockResolvedValue(undefined));
+    await renderItem(vi.fn().mockResolvedValue(undefined));
     await Promise.resolve();
     expect(toast.error).not.toHaveBeenCalled();
   });
 
   it("says so when the reorder fails", async () => {
-    renderItem(vi.fn().mockRejectedValue(new Error("refused")));
+    await renderItem(vi.fn().mockRejectedValue(new Error("refused")));
     await vi.waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(
         SAVINGS_GOAL_LIST_ITEM_COPY.reorderFailedToast,

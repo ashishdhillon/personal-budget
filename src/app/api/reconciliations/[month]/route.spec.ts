@@ -17,6 +17,7 @@ vi.mock("@/server/data/reconciliations", () => ({
 import { GET, PATCH } from "@/app/api/reconciliations/[month]/route";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
+  makeClosedMonth,
   makeReconciliation,
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
@@ -135,6 +136,61 @@ describe("GET /api/reconciliations/[month]", () => {
       outcome: { result: { recommendedInvestment: number } };
     };
     expect(body.outcome.result.recommendedInvestment).toBe(75);
+  });
+
+  it.each([
+    ["nothing was entered", undefined],
+    ["it couldn't close", makeReconciliation({ month: "2026-10" })],
+    [
+      "its snapshot can't be read",
+      { ...makeReconciliation({ month: "2026-10" }), closedUnreadable: true },
+    ],
+  ] as const)(
+    "leaves out the outcome and posture of an ended month when %s",
+    async (_name, inputs) => {
+      deriveWith(inputs);
+      const response = await GET(
+        new NextRequest(`${URL}/2026-10`),
+        context("2026-10"),
+      );
+      const body = (await response.json()) as {
+        outcome?: unknown;
+        posture?: unknown;
+      };
+      expect([body.outcome, body.posture]).toEqual([undefined, undefined]);
+    },
+  );
+
+  it("returns the outcome of a month that closed", async () => {
+    deriveWith({
+      ...makeReconciliation({ month: "2026-10" }),
+      closed: makeClosedMonth(),
+    });
+    const response = await GET(
+      new NextRequest(`${URL}/2026-10`),
+      context("2026-10"),
+    );
+    const body = (await response.json()) as {
+      outcome: { result: { recommendedInvestment: number } };
+    };
+    expect(body.outcome.result.recommendedInvestment).toBe(75);
+  });
+
+  it("returns the posture the outcome is worked out under", async () => {
+    vi.mocked(deriveMonth).mockResolvedValue({
+      hasCashAccounts: true,
+      holdings: [],
+      inputs: undefined,
+      ledgerFigures: [],
+      outcome,
+      posture: Posture.Aggressive,
+    });
+    const response = await GET(
+      new NextRequest(`${URL}/2026-11`),
+      context("2026-11"),
+    );
+    const body = (await response.json()) as { posture: string };
+    expect(body.posture).toBe(Posture.Aggressive);
   });
 
   it("says a month that has ended everywhere has ended", async () => {

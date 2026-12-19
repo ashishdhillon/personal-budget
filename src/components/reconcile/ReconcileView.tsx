@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
 import { ReconcileClosedMonthView } from "@/components/reconcile/ReconcileClosedMonthView";
@@ -131,36 +132,39 @@ export function ReconcileView({
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {RECONCILE_VIEW_COPY.pageHeading}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {RECONCILE_VIEW_COPY.tagline}
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
-          <ReconcileMonthPickerView
-            latestMonth={latestMonth}
-            month={month}
-            onMonthChange={onMonthChange}
-          />
-          {/* Hidden, not removed, on a month that is over, so the month
+      <div className="space-y-6">
+        <PageBreadcrumb current={RECONCILE_VIEW_COPY.pageHeading} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">
+              {RECONCILE_VIEW_COPY.pageHeading}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {RECONCILE_VIEW_COPY.tagline}
+            </p>
+          </div>
+          <div className="flex items-end gap-2">
+            <ReconcileMonthPickerView
+              latestMonth={latestMonth}
+              month={month}
+              onMonthChange={onMonthChange}
+            />
+            {/* Hidden, not removed, on a month that is over, so the month
               arrows stay in place while stepping through months. */}
-          {onNewExpense !== undefined && (
-            <Button
-              type="button"
-              variant="outline"
-              aria-hidden={isMonthOver}
-              className={isMonthOver ? "invisible" : undefined}
-              disabled={isMonthOver}
-              tabIndex={isMonthOver ? -1 : undefined}
-              onClick={onNewExpense}
-            >
-              {RECONCILE_VIEW_COPY.actionNewExpense}
-            </Button>
-          )}
+            {onNewExpense !== undefined && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-hidden={isMonthOver}
+                className={isMonthOver ? "invisible" : undefined}
+                disabled={isMonthOver}
+                tabIndex={isMonthOver ? -1 : undefined}
+                onClick={onNewExpense}
+              >
+                {RECONCILE_VIEW_COPY.actionNewExpense}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import {
   getReconciliation,
   listHoldingSnapshots,
   listOpenMonths,
+  listReconciliations,
   patchReconciliation,
   writeClosedMonth,
 } from "@/server/data/reconciliations";
@@ -137,6 +138,52 @@ describe("listHoldingSnapshots", () => {
     expect(
       (await listHoldingSnapshots("uid-1", "2026-11")).map((s) => s.month),
     ).toEqual(["2026-09"]);
+  });
+});
+
+describe("listReconciliations", () => {
+  const endAt = vi.fn();
+  const orderByKey = vi.fn();
+  const startAt = vi.fn();
+
+  function storeMonths(records: Record<string, unknown>) {
+    ref.mockReturnValue({ orderByKey });
+    orderByKey.mockReturnValue({ startAt });
+    startAt.mockReturnValue({ endAt });
+    endAt.mockReturnValue({ get });
+    get.mockResolvedValue({
+      exists: () => Object.keys(records).length > 0,
+      val: () => records,
+    });
+  }
+
+  it("reads the caller's months in the range", async () => {
+    storeMonths({});
+    await listReconciliations("uid-1", "2025-12", "2026-11");
+    expect([
+      ref.mock.calls[0],
+      startAt.mock.calls[0],
+      endAt.mock.calls[0],
+    ]).toEqual([["users/uid-1/reconciliations"], ["2025-12"], ["2026-11"]]);
+  });
+
+  it("returns nothing when no month has a record", async () => {
+    storeMonths({});
+    expect(await listReconciliations("uid-1", "2025-12", "2026-11")).toEqual(
+      [],
+    );
+  });
+
+  it("returns the stored months, skipping a malformed one", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const october = makeReconciliation({ month: "2026-10" });
+    storeMonths({
+      "2026-09": { alreadyInvestedThisMonth: "not a number" },
+      "2026-10": toStoredReconciliation(october),
+    });
+    expect(await listReconciliations("uid-1", "2025-12", "2026-11")).toEqual([
+      october,
+    ]);
   });
 });
 

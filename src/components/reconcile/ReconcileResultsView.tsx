@@ -40,7 +40,8 @@ export function ReconcileResultsView({
     : COPY.sellHint[
         transfersNeedSale(result) ? "beforeTransfers" : "inAnyOrder"
       ];
-  // Signed and coloured: ahead of the investment target, or short of it.
+  // Signed: ahead of the investment target, or short of it. Being short is
+  // normal, so it gets no warning colour.
   const margin = toCents(result.investmentMargin);
   const figures = [
     {
@@ -52,12 +53,7 @@ export function ReconcileResultsView({
       value: currencyFormatter.format(result.grossInvestmentTarget),
     },
     {
-      className:
-        margin > 0
-          ? "text-green-600 dark:text-green-400"
-          : margin < 0
-            ? "text-amber-700 dark:text-amber-400"
-            : undefined,
+      className: margin > 0 ? "text-green-600 dark:text-green-400" : undefined,
       label: COPY.investmentMargin,
       value: formatSignedCurrency(margin),
     },
@@ -167,7 +163,7 @@ export function ReconcileResultsView({
               </tr>
             ))}
             {hasGap && (
-              <tr className="border-t font-medium text-destructive">
+              <tr className="border-t font-medium">
                 <td className="py-1">{COPY.gap}</td>
                 <td />
                 <td className="py-1 text-right tabular-nums">

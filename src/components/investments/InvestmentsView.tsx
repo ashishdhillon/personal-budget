@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { AllocationDashboardView } from "@/components/investments/AllocationDashboardView";
 import { INVESTMENTS_VIEW_COPY } from "@/components/investments/copy";
 import { HoldingSplitView } from "@/components/investments/HoldingSplitView";
@@ -65,6 +66,7 @@ export function InvestmentsView({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6">
+        <PageBreadcrumb current={INVESTMENTS_VIEW_COPY.title} />
         <div className="h-8 w-48 animate-pulse rounded bg-muted" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="h-32 animate-pulse rounded bg-muted" />
@@ -77,6 +79,7 @@ export function InvestmentsView({
 
   return (
     <div className="flex flex-col gap-6">
+      <PageBreadcrumb current={INVESTMENTS_VIEW_COPY.title} />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
           {INVESTMENTS_VIEW_COPY.title}

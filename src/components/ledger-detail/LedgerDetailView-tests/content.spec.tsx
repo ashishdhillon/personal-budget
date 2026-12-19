@@ -1,7 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import {
+  LEDGER_DETAIL_COPY,
+  LEDGER_GOALS_SUMMARY_COPY,
+} from "@/components/ledger-detail/copy";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   baseProps,
@@ -19,10 +23,26 @@ describe("LedgerDetailView — content", () => {
     it("renders a link back to /ledgers", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       const link = screen.getByRole("link", {
-        name: LEDGER_DETAIL_COPY.breadcrumbParent,
+        name: PAGE_BREADCRUMB_COPY.backLabel(
+          LEDGER_DETAIL_COPY.breadcrumbParent,
+        ),
       });
-      expect(link).toBeDefined();
       expect(link.getAttribute("href")).toBe("/ledgers");
+    });
+
+    it("ends with the ledger's name", () => {
+      render(
+        <LedgerDetailView
+          {...baseProps}
+          ledger={makeLedger({ name: "Everyday Spending" })}
+        />,
+      );
+      const nav = screen.getByRole("navigation", {
+        name: PAGE_BREADCRUMB_COPY.navLabel,
+      });
+      expect(nav.textContent).toBe(
+        `${PAGE_BREADCRUMB_COPY.dashboard} / ${LEDGER_DETAIL_COPY.breadcrumbParent} / Everyday Spending`,
+      );
     });
   });
 
@@ -103,15 +123,15 @@ describe("LedgerDetailView — content", () => {
   describe("goals section", () => {
     it("renders the goals section title", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
-      expect(
-        screen.getByText(LEDGER_DETAIL_COPY.goalsSectionTitle),
-      ).toBeDefined();
+      expect(screen.getByText(LEDGER_GOALS_SUMMARY_COPY.title)).toBeDefined();
     });
 
     it("renders the Add Goal button", () => {
       render(<LedgerDetailView {...baseProps} ledger={makeLedger()} />);
       expect(
-        screen.getByRole("button", { name: LEDGER_DETAIL_COPY.addGoalButton }),
+        screen.getByRole("button", {
+          name: LEDGER_GOALS_SUMMARY_COPY.addGoalButton,
+        }),
       ).toBeDefined();
     });
 
