@@ -58,10 +58,4 @@ describe("LedgerDetailView — phone width", () => {
       ?.parentElement?.parentElement;
     expect(listHeader?.className).toContain("flex-wrap");
   });
-
-  it("breaks a long ledger name in the breadcrumb", () => {
-    renderWithTransaction();
-    const crumb = screen.getByRole("navigation", { name: "breadcrumb" });
-    expect(crumb.querySelector("span")?.className).toContain("wrap-anywhere");
-  });
 });

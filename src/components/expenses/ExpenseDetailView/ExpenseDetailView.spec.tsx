@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { ExpenseDetailView } from "@/components/expenses/ExpenseDetailView";
 import type { ExpenseDetailViewProps } from "@/components/expenses/ExpenseDetailView/ExpenseDetailView";
 import { EXPENSE_DETAIL_VIEW_COPY as COPY } from "@/components/expenses/ExpenseDetailView/ExpenseDetailView.copy";
@@ -54,9 +55,19 @@ describe("ExpenseDetailView — an expense", () => {
     renderView();
     expect(
       screen
-        .getByRole("link", { name: COPY.breadcrumbParent })
+        .getByRole("link", {
+          name: PAGE_BREADCRUMB_COPY.backLabel(COPY.breadcrumbParent),
+        })
         .getAttribute("href"),
     ).toBe("/expenses");
+  });
+
+  it("ends the breadcrumb with the expense's name", () => {
+    renderView();
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(`${COPY.breadcrumbParent} / Gym`);
   });
 
   it("shows the history", () => {

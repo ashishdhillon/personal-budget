@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { EXPENSE_DETAIL_VIEW_COPY as COPY } from "@/components/expenses/ExpenseDetailView/ExpenseDetailView.copy";
 import { ExpenseNotFound } from "@/components/expenses/ExpenseDetailView/ExpenseNotFound";
 import { ExpenseHistorySection } from "@/components/expenses/ExpenseHistorySection";
@@ -36,16 +35,10 @@ export function ExpenseDetailView({
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
       {expense !== undefined && (
         <>
-          <nav
-            aria-label={COPY.breadcrumbLabel}
-            className="text-sm text-muted-foreground"
-          >
-            <Link href="/expenses" className="hover:underline">
-              {COPY.breadcrumbParent}
-            </Link>
-            {" / "}
-            <span className="wrap-anywhere">{expense.name}</span>
-          </nav>
+          <PageBreadcrumb
+            ancestors={[{ href: "/expenses", label: COPY.breadcrumbParent }]}
+            current={expense.name}
+          />
 
           <div>
             <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
