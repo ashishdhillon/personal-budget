@@ -1,7 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LEDGER_NOT_FOUND_COPY } from "@/components/ledger-detail/copy";
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import {
+  LEDGER_DETAIL_COPY,
+  LEDGER_NOT_FOUND_COPY,
+} from "@/components/ledger-detail/copy";
 import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 
 afterEach(cleanup);
@@ -14,12 +18,23 @@ describe("LedgerNotFound", () => {
     ).toBeDefined();
   });
 
+  // The breadcrumb's arrow and the button have the same name.
   it("links back to the Ledgers list", () => {
     render(<LedgerNotFound />);
     expect(
       screen
-        .getByRole("link", { name: LEDGER_NOT_FOUND_COPY.backLink })
-        .getAttribute("href"),
-    ).toBe("/ledgers");
+        .getAllByRole("link", { name: LEDGER_NOT_FOUND_COPY.backLink })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/ledgers", "/ledgers"]);
+  });
+
+  it("keeps the ledger page's breadcrumb", () => {
+    render(<LedgerNotFound />);
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${LEDGER_DETAIL_COPY.breadcrumbParent}`,
+    );
   });
 });

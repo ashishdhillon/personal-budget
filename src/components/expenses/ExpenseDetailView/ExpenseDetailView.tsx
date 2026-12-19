@@ -33,13 +33,13 @@ export function ExpenseDetailView({
 }: ExpenseDetailViewProps) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+      <PageBreadcrumb
+        ancestors={[{ href: "/expenses", label: COPY.breadcrumbParent }]}
+        current={expense?.name}
+      />
+
       {expense !== undefined && (
         <>
-          <PageBreadcrumb
-            ancestors={[{ href: "/expenses", label: COPY.breadcrumbParent }]}
-            current={expense.name}
-          />
-
           <div>
             <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
               {expense.name}

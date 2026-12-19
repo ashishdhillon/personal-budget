@@ -116,7 +116,7 @@ export default function ReconcilePage() {
         outcome={reconciliation.outcome}
         pastMonth={pastMonth.values}
         posture={reconciliation.posture}
-        refreshFailed={reconciliation.cardsRefreshFailed}
+        refreshFailed={reconciliation.refreshFailed}
         saveStatus={{
           status: inputs.saveStatus,
           updatedAt: inputs.updatedAt,

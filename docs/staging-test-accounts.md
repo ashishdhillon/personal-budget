@@ -84,6 +84,11 @@ Good to know:
   nothing) and $1,500 puts them behind. `/investments` works its
   recommendation out from the stored balances and today's setup, so changing
   the posture there shows each posture's explanation at once.
+- **Reach the dashboard's other states through the app.** An expense larger than
+  a ledger's balance overspends it. Purchases above a multi-purchase goal's
+  target put it over target, and may overspend its ledger too. To complete the
+  current month, enter every balance still missing on `/reconcile`: a low
+  checking balance leaves a cash gap, and a high one leaves unallocated cash.
 - **Goal funding is replayed from the ledger,** so a deposit, an edit or a goal
   change shows on the goals at once. Closing, deleting or moving a goal uses up
   one of the sample data's open goals, so reset with **Start with sample data**

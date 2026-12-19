@@ -1,5 +1,6 @@
 export const EXPENSES_VIEW_COPY = {
   addExpenseButton: "Add expense",
+  breadcrumb: "Expenses",
   deleteAriaLabel: (name: string) => `Delete ${name}`,
   deleteButton: "Delete",
   editAriaLabel: (name: string) => `Edit ${name}`,

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
@@ -19,6 +20,16 @@ function makeProps(
 }
 
 describe("ProfileSettingsView", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    render(<ProfileSettingsView {...makeProps()} />);
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${PROFILE_SETTINGS_COPY.title}`,
+    );
+  });
+
   describe("renders the page header", () => {
     it("shows the Profile title", () => {
       render(<ProfileSettingsView {...makeProps()} />);

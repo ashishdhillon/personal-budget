@@ -121,13 +121,13 @@ export function GoalPurchaseView({
 
   return (
     <div className="flex flex-col gap-6">
+      <PageBreadcrumb
+        ancestors={[
+          { href: "/goals", label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent },
+        ]}
+        current={goal.name}
+      />
       <div>
-        <PageBreadcrumb
-          ancestors={[
-            { href: "/goals", label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent },
-          ]}
-          current={goal.name}
-        />
         <h1 className="text-2xl font-semibold tracking-tight">
           {GOAL_PURCHASE_VIEW_COPY.headerPrefix} · {goal.name}
         </h1>

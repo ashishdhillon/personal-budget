@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -42,6 +43,7 @@ export function ProfileSettingsView({
 }: ProfileSettingsViewProps) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+      <PageBreadcrumb current={PROFILE_SETTINGS_COPY.title} />
       <h1 className="text-2xl font-semibold tracking-tight">
         {PROFILE_SETTINGS_COPY.title}
       </h1>

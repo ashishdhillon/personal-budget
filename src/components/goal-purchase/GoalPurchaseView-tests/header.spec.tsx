@@ -64,7 +64,7 @@ describe("GoalPurchaseView — header", () => {
       name: PAGE_BREADCRUMB_COPY.navLabel,
     });
     expect(nav.textContent).toBe(
-      `${GOAL_PURCHASE_VIEW_COPY.breadcrumbParent} / New Laptop`,
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${GOAL_PURCHASE_VIEW_COPY.breadcrumbParent} / New Laptop`,
     );
   });
 

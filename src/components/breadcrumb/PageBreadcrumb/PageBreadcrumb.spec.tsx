@@ -13,6 +13,15 @@ const getNav = () =>
   screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel });
 
 describe("PageBreadcrumb", () => {
+  it("starts at the dashboard", () => {
+    render(<PageBreadcrumb ancestors={[shop]} />);
+    expect(
+      screen
+        .getByRole("link", { name: PAGE_BREADCRUMB_COPY.dashboard })
+        .getAttribute("href"),
+    ).toBe("/dashboard");
+  });
+
   it("points the arrow at the nearest ancestor", () => {
     render(<PageBreadcrumb ancestors={[shop, widgets]} />);
     const arrow = screen.getByRole("link", {
@@ -34,17 +43,31 @@ describe("PageBreadcrumb", () => {
     render(
       <PageBreadcrumb ancestors={[shop, widgets]} current="Blue Widget" />,
     );
-    expect(getNav().textContent).toBe("Shop / Widgets / Blue Widget");
+    expect(getNav().textContent).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / Shop / Widgets / Blue Widget`,
+    );
   });
 
   it("ends with the nearest ancestor when there is no current crumb", () => {
     render(<PageBreadcrumb ancestors={[shop, widgets]} />);
-    expect(getNav().textContent).toBe("Shop / Widgets");
+    expect(getNav().textContent).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / Shop / Widgets`,
+    );
   });
 
-  it("has no arrow on a page with nothing above it", () => {
-    render(<PageBreadcrumb ancestors={[]} current="Shop" />);
-    expect(screen.queryByRole("link")).toBeNull();
+  it("points a top-level page's arrow at the dashboard", () => {
+    render(<PageBreadcrumb current="Shop" />);
+    const arrow = screen.getByRole("link", {
+      name: PAGE_BREADCRUMB_COPY.backLabel(PAGE_BREADCRUMB_COPY.dashboard),
+    });
+    expect(arrow.getAttribute("href")).toBe("/dashboard");
+  });
+
+  it("shows only the dashboard above a top-level page", () => {
+    render(<PageBreadcrumb current="Shop" />);
+    expect(getNav().textContent).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / Shop`,
+    );
   });
 
   // jsdom has no layout, so this pins the class that keeps a long name

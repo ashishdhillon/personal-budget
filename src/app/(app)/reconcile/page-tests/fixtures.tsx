@@ -48,7 +48,6 @@ export function reconciliationState(complete: boolean) {
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
     cards: [],
-    cardsRefreshFailed: false,
     error: undefined,
     expenses: [],
     hasNoLedgers: false,
@@ -68,6 +67,7 @@ export function reconciliationState(complete: boolean) {
       result: complete ? result : undefined,
     },
     posture: Posture.Balanced,
+    refreshFailed: false,
   };
 }
 

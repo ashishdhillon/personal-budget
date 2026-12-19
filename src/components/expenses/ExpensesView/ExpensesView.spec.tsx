@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { EXPENSE_SUMMARY_COPY } from "@/components/expenses/ExpenseSummary/ExpenseSummary.copy";
 import type { ExpensesViewProps } from "@/components/expenses/ExpensesView";
 import { ExpensesView } from "@/components/expenses/ExpensesView";
@@ -38,6 +39,16 @@ function renderView(overrides: Partial<ExpensesViewProps> = {}) {
 }
 
 describe("ExpensesView — list", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    renderView();
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${EXPENSES_VIEW_COPY.breadcrumb}`,
+    );
+  });
+
   it("shows each expense's name", () => {
     renderView({
       expenses: [makeExpense(), makeExpense({ id: "e2", name: "Electric" })],

@@ -16,9 +16,12 @@ import { APP_SHELL_COPY } from "@/components/app-shell/copy";
 afterEach(cleanup);
 
 describe("AppShellNavView — desktop top nav", () => {
-  it("renders the brand wordmark", () => {
+  it("links the brand to the dashboard in the desktop and mobile headers", () => {
     render(<AppShellNavView pathname="/reconcile">content</AppShellNavView>);
-    expect(screen.getAllByText(APP_SHELL_COPY.brand).length).toBeGreaterThan(0);
+    const hrefs = screen
+      .getAllByRole("link", { name: APP_SHELL_COPY.brand })
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(["/dashboard", "/dashboard"]);
   });
 
   it("renders a Reconcile link pointing to /reconcile", () => {

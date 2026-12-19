@@ -16,6 +16,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const TopLevelPage: Story = {
+  args: { ancestors: undefined, current: "Ledgers" },
+};
+
 export const AncestorOnly: Story = {
   args: {
     ancestors: [{ href: "/goals", label: "Goals" }],
@@ -26,8 +30,8 @@ export const AncestorOnly: Story = {
 export const SeveralAncestors: Story = {
   args: {
     ancestors: [
-      { href: "/", label: "Home" },
       { href: "/ledgers", label: "Ledgers" },
+      { href: "/ledgers/house", label: "House" },
     ],
   },
 };

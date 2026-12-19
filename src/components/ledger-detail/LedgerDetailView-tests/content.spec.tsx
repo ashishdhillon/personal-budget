@@ -41,7 +41,7 @@ describe("LedgerDetailView — content", () => {
         name: PAGE_BREADCRUMB_COPY.navLabel,
       });
       expect(nav.textContent).toBe(
-        `${LEDGER_DETAIL_COPY.breadcrumbParent} / Everyday Spending`,
+        `${PAGE_BREADCRUMB_COPY.dashboard} / ${LEDGER_DETAIL_COPY.breadcrumbParent} / Everyday Spending`,
       );
     });
   });

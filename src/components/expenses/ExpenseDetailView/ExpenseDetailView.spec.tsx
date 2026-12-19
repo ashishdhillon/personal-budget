@@ -67,7 +67,9 @@ describe("ExpenseDetailView — an expense", () => {
     expect(
       screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
         .textContent,
-    ).toBe(`${COPY.breadcrumbParent} / Gym`);
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${COPY.breadcrumbParent} / Gym`,
+    );
   });
 
   it("shows the history", () => {
@@ -99,6 +101,18 @@ describe("ExpenseDetailView — an expense", () => {
 });
 
 describe("ExpenseDetailView — no expense", () => {
+  it.each([
+    ["none has the ID", {}],
+    ["the expenses load", { isLoading: true }],
+    ["the expenses failed to load", { hasError: true }],
+  ])("keeps the breadcrumb while %s", (_state, props) => {
+    renderView({ expense: undefined, ...props });
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${COPY.breadcrumbParent}`);
+  });
+
   it("says the expense was not found once the expenses loaded", () => {
     renderView({ expense: undefined });
     expect(notFound()).not.toBeNull();

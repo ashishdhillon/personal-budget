@@ -73,7 +73,7 @@ export function AppShellNavView({
       <header className="hidden border-b bg-card md:flex">
         <nav className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
           <Link
-            href="/reconcile"
+            href="/dashboard"
             className="text-base font-bold tracking-tight"
           >
             {APP_SHELL_COPY.brand}
@@ -118,9 +118,9 @@ export function AppShellNavView({
         >
           <Menu aria-hidden="true" className="size-5" />
         </button>
-        <span className="text-base font-bold tracking-tight">
+        <Link href="/dashboard" className="text-base font-bold tracking-tight">
           {APP_SHELL_COPY.brand}
-        </span>
+        </Link>
         <button
           type="button"
           aria-label={APP_SHELL_COPY.userMenuLabel}
