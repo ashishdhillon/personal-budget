@@ -5,9 +5,6 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { makeSentryBuildOptions } from "./src/lib/sentry-build-options";
 
 const nextConfig: NextConfig = {
-  // Never emit browser-side source maps to the public output directory.
-  // withSentryConfig generates and uploads them internally, then deletes them.
-  productionBrowserSourceMaps: false,
   reactCompiler: true,
   // Bundle firebase-admin instead of loading it as a runtime external (Next
   // externalises it by default). As an external, its jwks-rsa dependency

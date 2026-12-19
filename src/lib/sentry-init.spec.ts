@@ -3,6 +3,7 @@ import { join } from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@sentry/nextjs", () => ({
+  captureRequestError: vi.fn(),
   init: vi.fn(),
 }));
 

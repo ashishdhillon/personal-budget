@@ -14,6 +14,8 @@ export function makeSentryBuildOptions(): SentryBuildOptions {
       // Delete every client source map from the build output, after the upload
       // step and even when nothing was uploaded, so none is ever served to the
       // browser. Leaving this unset would keep any map Sentry did not turn on.
+      // Sentry turns them on itself when it has a token to upload them with, but
+      // only while next.config.ts leaves `productionBrowserSourceMaps` unset (#924).
       delete: true,
     },
 
@@ -29,12 +31,8 @@ export function makeSentryBuildOptions(): SentryBuildOptions {
       );
     },
 
-    webpack: {
-      // Instrument server components for error capture.
-      autoInstrumentAppDirectory: true,
-      autoInstrumentServerFunctions: false,
-      autoInstrumentMiddleware: false,
-      treeshake: { removeDebugLogging: true },
-    },
+    // Not the `webpack` options: this app builds with Turbopack, which ignores
+    // most of them without a warning.
+    bundleSizeOptimizations: { excludeDebugStatements: true },
   };
 }
