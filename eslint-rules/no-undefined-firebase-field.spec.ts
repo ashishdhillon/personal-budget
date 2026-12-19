@@ -33,6 +33,11 @@ ruleTester.run("no-undefined-firebase-field", noUndefinedFirebaseField, {
       errors,
     },
     {
+      // Only `definedOnly` strips unset fields.
+      code: `${loan} declare const schema: { parse<T>(value: T): T }; function loanToFirebase(loan: Loan) { return schema.parse({ rate: loan.rate }); }`,
+      errors,
+    },
+    {
       // The helper strips only the outer object.
       code: `${loan} declare function definedOnly<T>(value: T): T; function loanToFirebase(loan: Loan) { return definedOnly({ terms: { rate: loan.rate } }); }`,
       errors,

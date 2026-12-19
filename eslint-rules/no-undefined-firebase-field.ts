@@ -9,6 +9,15 @@ function mayBeUndefined(type: ts.Type): boolean {
   return parts.some((part) => (part.flags & ts.TypeFlags.Undefined) !== 0);
 }
 
+// `definedOnly` strips the unset fields of the object it is given.
+function isStripped(object: TSESTree.Node): boolean {
+  return (
+    object.parent?.type === AST_NODE_TYPES.CallExpression &&
+    object.parent.callee.type === AST_NODE_TYPES.Identifier &&
+    object.parent.callee.name === "definedOnly"
+  );
+}
+
 function isInFirebaseWriter(node: TSESTree.Node): boolean {
   for (
     let current = node;
@@ -33,9 +42,9 @@ function isInFirebaseWriter(node: TSESTree.Node): boolean {
  * Realtime Database refuses a whole write when any field in it is `undefined`,
  * and an optional field's type (`rate?: number`) accepts `undefined`, so type
  * checking can't catch it. Flags a field that may be `undefined` in an object
- * built by a `*ToFirebase` function. An object passed straight to a call is
- * left alone: that is how a helper that strips unset fields receives it. A
- * spread isn't checked.
+ * built by a `*ToFirebase` function, unless it is passed straight to
+ * `definedOnly`, which strips unset fields. A spread, or a field assigned to an
+ * object afterwards, isn't checked.
  */
 export const noUndefinedFirebaseField = createRule({
   name: "no-undefined-firebase-field",
@@ -56,7 +65,7 @@ export const noUndefinedFirebaseField = createRule({
     return {
       "ObjectExpression > Property"(node: TSESTree.Property) {
         if (
-          node.parent.parent.type === AST_NODE_TYPES.CallExpression ||
+          isStripped(node.parent) ||
           !isInFirebaseWriter(node) ||
           !mayBeUndefined(services.getTypeAtLocation(node.value))
         )
