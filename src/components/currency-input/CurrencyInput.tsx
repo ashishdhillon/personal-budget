@@ -11,6 +11,7 @@ import {
   plainSelection,
   type SelectionRange,
 } from "@/components/currency-input/plain-selection";
+import { selectionBeforeEdit } from "@/components/currency-input/selection-before-edit";
 import { Input, type InputProps } from "@/components/ui/input";
 import { currencyAmountFormatter } from "@/lib/formatters";
 import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
@@ -179,12 +180,15 @@ export function CurrencyInput({
             enter(input.value, amountOf(parsed));
             return;
           }
-          // React puts the refused text back once this returns, which moves
-          // the caret to the end; put it back where the keystroke was.
-          const added = input.value.length - (draft ?? "").length;
-          const caret = Math.max(0, (input.selectionStart ?? 0) - added);
+          // React puts the old text back once this returns, which moves the
+          // caret to the end; put back the caret or selection it had.
+          const selection = selectionBeforeEdit(
+            draft ?? "",
+            input.value,
+            input.selectionStart ?? input.value.length,
+          );
           queueMicrotask(() => {
-            input.setSelectionRange(caret, caret);
+            input.setSelectionRange(...selection);
           });
         }}
         onPaste={(e) => {

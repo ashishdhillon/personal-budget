@@ -219,6 +219,19 @@ describe("CurrencyInput", () => {
     expect([input.value, input.selectionStart]).toEqual(["1234.51", 4]);
   });
 
+  it("keeps the amount selected when the key typed over it is refused", async () => {
+    const input = renderInput({ amount: 115, nonNegative: true });
+    fireEvent.focus(input);
+    // "-" typed over the selected "115".
+    fireEvent.change(input, { target: { selectionStart: 1, value: "-" } });
+    await Promise.resolve();
+    expect([input.value, input.selectionStart, input.selectionEnd]).toEqual([
+      "115",
+      0,
+      3,
+    ]);
+  });
+
   it.each([
     ["after a whole amount", 12, ".345"],
     ["that makes a third decimal digit", 12.3, "45"],
