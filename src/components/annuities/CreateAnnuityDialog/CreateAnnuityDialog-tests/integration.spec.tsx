@@ -146,7 +146,7 @@ describe("CreateAnnuityDialog integration", () => {
     });
   });
 
-  it("refuses a duration of 0", () => {
+  it.each(["0", "6e", "12.5"])("refuses a duration of %s", (duration) => {
     const onSubmit = vi.fn();
     render(
       <CreateAnnuityDialog
@@ -155,7 +155,7 @@ describe("CreateAnnuityDialog integration", () => {
         onSubmit={onSubmit}
       />,
     );
-    fillLoanTerms({ duration: "0" });
+    fillLoanTerms({ duration });
     fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton));
     expect(
       screen.getByText(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError),

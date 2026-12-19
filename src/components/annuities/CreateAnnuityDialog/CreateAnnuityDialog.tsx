@@ -55,8 +55,10 @@ export function CreateAnnuityDialog({
   const pvNum = parseFloat(presentValue);
   const rateNum = parseFloat(annualRate);
   // Blank means no end date.
-  const hasDuration = durationMonths.trim() !== "";
-  const durNum = hasDuration ? parseInt(durationMonths, 10) : undefined;
+  const durNum =
+    durationMonths.trim() === "" ? undefined : Number(durationMonths);
+  const isDurationValid =
+    durNum === undefined || (Number.isInteger(durNum) && durNum > 0);
   const monthlyPreview =
     mode === AnnuityMode.PV &&
     presentValue.trim() !== "" &&
@@ -65,7 +67,7 @@ export function CreateAnnuityDialog({
     pvNum > 0 &&
     !isNaN(rateNum) &&
     rateNum > 0 &&
-    (durNum === undefined || durNum > 0)
+    isDurationValid
       ? calculateMonthlyPayment({
           presentValue: pvNum,
           annualRatePercent: rateNum,
@@ -141,7 +143,7 @@ export function CreateAnnuityDialog({
         resolvedAnnualRate = rate;
       }
 
-      if (durNum !== undefined && !(durNum > 0)) {
+      if (!isDurationValid) {
         setDurationMonthsError(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError);
         valid = false;
       } else {

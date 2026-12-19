@@ -117,9 +117,10 @@ export function CreateAnnuityPVFields({
         </label>
         <input
           id={durationInputId}
-          type="number"
-          min="1"
-          step="1"
+          // A number input reports unfinished text ("6e") as blank, which here
+          // means no end date.
+          type="text"
+          inputMode="numeric"
           value={durationMonths}
           onChange={(e) => {
             onDurationMonthsChange(e.target.value);
