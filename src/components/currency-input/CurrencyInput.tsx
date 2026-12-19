@@ -206,8 +206,10 @@ export function CurrencyInput({
             nonNegative,
             roundToCents: true,
           });
-          if (parsed.kind !== "amount") return;
+          // Text that isn't an amount is refused here too, which leaves the
+          // selection exactly as it was.
           e.preventDefault();
+          if (parsed.kind !== "amount") return;
           enter(parsed.amount.toString(), parsed.amount);
         }}
         onKeyDown={(e) => {

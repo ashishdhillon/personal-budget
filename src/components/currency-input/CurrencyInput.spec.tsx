@@ -244,6 +244,15 @@ describe("CurrencyInput", () => {
     expect(onAmountChange).toHaveBeenCalledWith(12.35);
   });
 
+  it("cancels a paste that isn't an amount, so the selection stays", () => {
+    const input = renderInput({ amount: 115 });
+    fireEvent.focus(input);
+    const allowed = fireEvent.paste(input, {
+      clipboardData: { getData: () => "115 USD" },
+    });
+    expect(allowed).toBe(false);
+  });
+
   it("leaves an empty amount that can't be negative empty on the down arrow", () => {
     const onAmountChange = vi.fn();
     const input = renderInput({ nonNegative: true, onAmountChange });

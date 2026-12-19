@@ -4,7 +4,8 @@ import type { SelectionRange } from "@/components/currency-input/plain-selection
  * What was selected in `before` when an edit turned it into `after`, leaving
  * the caret at `caret`, just past what was entered. Undoing the edit can then
  * restore the selection too: with only a caret, the next digit would be added
- * to an amount it was meant to replace.
+ * to an amount it was meant to replace. Exact for one typed character; longer
+ * text that starts like what it replaced can find a shorter selection.
  */
 export function selectionBeforeEdit(
   before: string,
