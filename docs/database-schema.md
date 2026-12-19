@@ -123,6 +123,20 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
 
 All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`, and [Deploying the Database Rules](database-rules-deployment.md) for how it reaches each project. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
 
+## Data Export File
+
+A signed-in user can download everything under `users/{uid}` from the profile page's **Export my data** button (`GET /api/export`, or the `export_user_data` MCP tool). The file is JSON:
+
+```
+format       "personal-budget-export"
+version      1                       The envelope's version. Bumped only when these fields change, never when the shape of data does.
+exportedAt   string                  ISO 8601 UTC timestamp of the export
+appRelease   string                  Optional. The app release (commit) that wrote the file. It identifies which schema data is in until exports record a data version (#744).
+data         object                  users/{uid} exactly as stored, unparsed, so records the current schema would drop are kept. {} when the user has no data.
+```
+
+An export over 4,000,000 bytes (measured as an escaped JSON string) is refused with 413, below Vercel's 4.5 MB response cap. The envelope is defined in `src/lib/data-export/format.ts`.
+
 ## Design Notes
 
 Whether a breaking change to this schema needs a migration depends on the launch status in the "Firebase Schema Migrations" section of [`AGENTS.md`](../AGENTS.md). Until launch, stored data is ephemeral and a breaking change updates the seed profiles in `src/server/test-user/staging-profiles.ts` to the new shape instead.

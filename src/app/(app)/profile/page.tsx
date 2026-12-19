@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ProfileSettingsView } from "@/components/profile";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "@/services/auth";
+import { downloadDataExport } from "@/services/data-export";
 
 function deriveInitials(displayName: string, email: string): string {
   if (displayName.trim() !== "") {
@@ -43,6 +44,7 @@ export default function ProfilePage() {
       displayName={displayName}
       email={email}
       initials={initials}
+      onExportData={downloadDataExport}
       onSignOut={() => void handleSignOut()}
     />
   );

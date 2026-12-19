@@ -2,6 +2,7 @@
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
+import { DataBackupCard } from "@/components/profile/DataBackupCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -9,6 +10,7 @@ export interface ProfileSettingsViewProps {
   displayName: string;
   email: string;
   initials: string;
+  onExportData: () => Promise<string>;
   onSignOut: () => void;
 }
 
@@ -16,6 +18,7 @@ export function ProfileSettingsView({
   displayName,
   email,
   initials,
+  onExportData,
   onSignOut,
 }: ProfileSettingsViewProps) {
   return (
@@ -40,6 +43,8 @@ export function ProfileSettingsView({
           {PROFILE_SETTINGS_COPY.signOutButton}
         </Button>
       </Card>
+
+      <DataBackupCard onExport={onExportData} />
     </div>
   );
 }
