@@ -13,7 +13,8 @@ import { z } from "zod";
  * read for it: an `/api` response names the server's in its
  * `UNREADABLE_RECORDS_HEADER`, which `fetchApi` passes to
  * `noteUnreadableRecords`. The count lasts for the session: a record that
- * becomes readable again still counts until reload or another user signs in.
+ * becomes readable again still counts until a reload, a restore from an export,
+ * or another user signs in.
  */
 
 export const UNREADABLE_RECORDS_HEADER = "x-unreadable-records";
