@@ -251,4 +251,26 @@ describe("CreateAnnuityDialogView", () => {
       ).toBeDefined();
     });
   });
+
+  describe("no end date note", () => {
+    it.each([
+      { durationMonths: "", shown: 1 },
+      { durationMonths: "60", shown: 0 },
+    ])(
+      "appears $shown times for a duration of '$durationMonths'",
+      ({ durationMonths, shown }) => {
+        render(
+          <CreateAnnuityDialogView
+            {...baseProps}
+            mode={AnnuityMode.PV}
+            durationMonths={durationMonths}
+            monthlyPreview={600}
+          />,
+        );
+        expect(
+          screen.queryAllByText(CREATE_ANNUITY_DIALOG_COPY.noEndDatePreview),
+        ).toHaveLength(shown);
+      },
+    );
+  });
 });

@@ -5,6 +5,7 @@ import type { TSESLint } from "@typescript-eslint/utils";
 import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
+  componentTestNoRestrictedSyntax,
   noRestrictedSyntax,
   restrictedImportPaths,
   storedSchemaNoRestrictedSyntax,
@@ -239,6 +240,12 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
     ],
     rules: {
       "no-restricted-syntax": ["error", ...testNoRestrictedSyntax],
+    },
+  },
+  {
+    files: ["src/**/*.spec.tsx", "src/**/*-tests/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", ...componentTestNoRestrictedSyntax],
     },
   },
   {

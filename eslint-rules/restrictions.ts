@@ -93,3 +93,14 @@ export const testNoRestrictedSyntax = [
       "Do not use `.toBeInTheDocument()`; use `.toBeDefined()` or check `.textContent`.",
   },
 ];
+
+// Component-test superset. Loading a component inside a test counts against
+// that test's timeout, so it fails on a busy machine.
+export const componentTestNoRestrictedSyntax = [
+  ...testNoRestrictedSyntax,
+  {
+    selector: "ImportExpression",
+    message:
+      "Import the component at the top of the file: loading it inside a test counts against the test's timeout.",
+  },
+];

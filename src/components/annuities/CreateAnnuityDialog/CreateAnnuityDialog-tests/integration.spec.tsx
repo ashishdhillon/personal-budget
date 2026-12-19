@@ -129,9 +129,6 @@ describe("CreateAnnuityDialog integration", () => {
       />,
     );
     fillLoanTerms({ duration: "" });
-    expect(
-      screen.getByText(CREATE_ANNUITY_DIALOG_COPY.noEndDatePreview),
-    ).toBeDefined();
     fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton));
 
     await waitFor(() => {
@@ -146,20 +143,44 @@ describe("CreateAnnuityDialog integration", () => {
     });
   });
 
-  it.each(["0", "6e", "12.5"])("refuses a duration of %s", (duration) => {
-    const onSubmit = vi.fn();
+  it.each(["0", "0x10", "12.5", "6e"])(
+    "refuses a duration of %s",
+    (duration) => {
+      const onSubmit = vi.fn();
+      render(
+        <CreateAnnuityDialog
+          open={true}
+          onOpenChange={vi.fn()}
+          onSubmit={onSubmit}
+        />,
+      );
+      fillLoanTerms({ duration });
+      fireEvent.click(
+        screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton),
+      );
+      expect(
+        screen.getByText(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError),
+      ).toBeDefined();
+      expect(onSubmit).not.toHaveBeenCalled();
+    },
+  );
+
+  it("drops the duration error once the duration is cleared", () => {
     render(
       <CreateAnnuityDialog
         open={true}
         onOpenChange={vi.fn()}
-        onSubmit={onSubmit}
+        onSubmit={vi.fn()}
       />,
     );
-    fillLoanTerms({ duration });
+    fillLoanTerms({ duration: "0" });
     fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton));
+    fireEvent.change(
+      screen.getByLabelText(CREATE_ANNUITY_DIALOG_COPY.durationLabel),
+      { target: { value: "" } },
+    );
     expect(
-      screen.getByText(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError),
-    ).toBeDefined();
-    expect(onSubmit).not.toHaveBeenCalled();
+      screen.queryByText(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError),
+    ).toBeNull();
   });
 });
