@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
-import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialogView";
+import { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityDialogView";
 import { AnnuityMode } from "@/components/annuities/types";
 import { calculateMonthlyPayment } from "@/lib/annuity-math";
 import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";

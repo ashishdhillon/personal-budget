@@ -1,10 +1,10 @@
 "use client";
 
 import { CREATE_ANNUITY_DIALOG_COPY } from "@/components/annuities/copy";
-import { CreateAnnuityFlatFields } from "@/components/annuities/CreateAnnuityFlatFields";
-import { CreateAnnuityModeToggle } from "@/components/annuities/CreateAnnuityModeToggle";
-import { CreateAnnuityNameField } from "@/components/annuities/CreateAnnuityNameField";
-import { CreateAnnuityPVFields } from "@/components/annuities/CreateAnnuityPVFields";
+import { CreateAnnuityFlatFields } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityFlatFields";
+import { CreateAnnuityModeToggle } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityModeToggle";
+import { CreateAnnuityNameField } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityNameField";
+import { CreateAnnuityPVFields } from "@/components/annuities/CreateAnnuityDialog/CreateAnnuityPVFields";
 import { AnnuityMode } from "@/components/annuities/types";
 import { Button } from "@/components/ui/button";
 import {

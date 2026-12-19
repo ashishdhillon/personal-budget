@@ -5,10 +5,14 @@ export { AnnuityCard } from "@/components/annuities/AnnuityCard";
 export { AnnuityListView } from "@/components/annuities/AnnuityListView";
 export type { AnnuityPaymentHistoryTableProps } from "@/components/annuities/AnnuityPaymentHistoryTable";
 export { AnnuityPaymentHistoryTable } from "@/components/annuities/AnnuityPaymentHistoryTable";
-export type { CreateAnnuityInput } from "@/components/annuities/CreateAnnuityDialog";
-export { CreateAnnuityDialog } from "@/components/annuities/CreateAnnuityDialog";
-export type { CreateAnnuityDialogViewProps } from "@/components/annuities/CreateAnnuityDialogView";
-export { CreateAnnuityDialogView } from "@/components/annuities/CreateAnnuityDialogView";
+export type {
+  CreateAnnuityDialogViewProps,
+  CreateAnnuityInput,
+} from "@/components/annuities/CreateAnnuityDialog";
+export {
+  CreateAnnuityDialog,
+  CreateAnnuityDialogView,
+} from "@/components/annuities/CreateAnnuityDialog";
 export type { DeleteAnnuityDialogProps } from "@/components/annuities/DeleteAnnuityDialog";
 export { DeleteAnnuityDialog } from "@/components/annuities/DeleteAnnuityDialog";
 export type {
