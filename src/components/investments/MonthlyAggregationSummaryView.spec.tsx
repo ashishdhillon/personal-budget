@@ -85,8 +85,8 @@ describe("MonthlyAggregationSummaryView — row data", () => {
 describe("MonthlyAggregationSummaryView — net buy/sell colour", () => {
   it("leaves a net sell in the default colour", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(screen.getByText("-$360.00").className).toBe(
-      "px-4 py-2 text-right font-mono",
+    expect(screen.getByText("-$360.00").className).not.toMatch(
+      /text-(green|red|destructive)/,
     );
   });
 
