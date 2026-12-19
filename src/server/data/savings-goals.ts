@@ -20,6 +20,39 @@ function ledgerGoalsRef(uid: string, ledgerId: string) {
   );
 }
 
+/**
+ * All savings goals across a user's ledgers, from one read of
+ * `budgetLedgerSavingsGoals`.
+ */
+export async function listAllSavingsGoals(
+  uid: string,
+): Promise<BudgetLedgerSavingsGoal[]> {
+  const snapshot = await getAdminDatabase()
+    .ref(`users/${uid}/budgetLedgerSavingsGoals`)
+    .get();
+  if (!snapshot.exists()) {
+    return [];
+  }
+  const byLedger = snapshot.val() as Record<string, unknown>;
+  const goals: BudgetLedgerSavingsGoal[] = [];
+  for (const [ledgerId, rawLedgerGoals] of Object.entries(byLedger)) {
+    if (
+      typeof rawLedgerGoals !== "object" ||
+      rawLedgerGoals === null ||
+      Array.isArray(rawLedgerGoals)
+    ) {
+      continue;
+    }
+    goals.push(
+      ...parseCollection(
+        rawLedgerGoals as Record<string, unknown>,
+        (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+      ),
+    );
+  }
+  return goals;
+}
+
 export async function listSavingsGoals(
   uid: string,
   ledgerId: string,

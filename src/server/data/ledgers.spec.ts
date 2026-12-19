@@ -40,18 +40,24 @@ afterEach(() => {
 describe("listLedgers", () => {
   const ledgersGet = vi.fn();
   const transactionsGet = vi.fn();
+  const goalsGet = vi.fn();
 
   beforeEach(() => {
     ledgersGet.mockResolvedValue({ exists: () => false });
     transactionsGet.mockResolvedValue({ exists: () => false });
+    goalsGet.mockResolvedValue({ exists: () => false });
     child.mockImplementation((path: string) =>
       path === "budgetLedgers" ? { get: ledgersGet } : refObject,
     );
-    ref.mockImplementation((path: string) =>
-      path.endsWith("/budgetLedgerTransactions")
-        ? { get: transactionsGet }
-        : refObject,
-    );
+    ref.mockImplementation((path: string) => {
+      if (path.endsWith("/budgetLedgerTransactions")) {
+        return { get: transactionsGet };
+      }
+      if (path.endsWith("/budgetLedgerSavingsGoals")) {
+        return { get: goalsGet };
+      }
+      return refObject;
+    });
   });
 
   function storeLedgers(data: Record<string, unknown>) {

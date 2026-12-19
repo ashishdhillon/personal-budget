@@ -18,6 +18,11 @@ import type { UpdateLedgerBody } from "@/lib/ledgers/schema";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import type { CreateLedgerInput } from "@/lib/types";
 import {
+  isGoalDeleted,
+  isGoalOpen,
+} from "@/lib/firebase/schema/savings-goals";
+import { listAllSavingsGoals } from "@/server/data/savings-goals";
+import {
   listAllTransactions,
   listTransactions,
 } from "@/server/data/transactions";
@@ -53,6 +58,8 @@ export interface LedgerSummary extends BudgetLedger {
   investmentBalance: number;
   /** The ledger's most recent transaction; absent when it has none. */
   lastActivity?: LedgerActivity;
+  /** Count of open, non-deleted savings goals for this ledger; absent when none. */
+  goalsCount?: number;
 }
 
 /**
@@ -60,23 +67,35 @@ export interface LedgerSummary extends BudgetLedger {
  * transactions. Reads the ledger records and the transactions subtree once.
  */
 export async function listLedgers(uid: string): Promise<LedgerSummary[]> {
-  const [ledgers, transactions] = await Promise.all([
+  const [ledgers, transactions, goals] = await Promise.all([
     listLedgerRecords(uid),
     listAllTransactions(uid),
+    listAllSavingsGoals(uid),
   ]);
   const activity = latestActivityByLedger(transactions);
   const transactionsByLedger = Map.groupBy(transactions, (tx) => tx.ledgerId);
+  const openGoalsByLedger = new Map<string, number>();
+  for (const goal of goals) {
+    if (!isGoalDeleted(goal) && isGoalOpen(goal)) {
+      openGoalsByLedger.set(
+        goal.ledgerId,
+        (openGoalsByLedger.get(goal.ledgerId) ?? 0) + 1,
+      );
+    }
+  }
   return ledgers.map((ledger) => {
     const { cashBalance, investmentBalance } = calculateLedgerBalance({
       ledger,
       transactions: transactionsByLedger.get(ledger.id) ?? [],
     });
     const lastActivity = activity[ledger.id];
+    const goalsCount = openGoalsByLedger.get(ledger.id) ?? 0;
     return {
       ...ledger,
       cashBalance,
       investmentBalance,
       ...(lastActivity && { lastActivity }),
+      ...(goalsCount > 0 && { goalsCount }),
     };
   });
 }
