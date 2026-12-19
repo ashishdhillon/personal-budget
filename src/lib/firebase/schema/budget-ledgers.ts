@@ -15,7 +15,7 @@ const FirebaseBudgetLedgerSchema = z.object({
   // Optional: an absent (or null) cashCap is a valid "no cash cap" ledger — every
   // deposit stays cash, nothing is invested (e.g. an emergency fund). The domain
   // layer already treats `undefined` this way; the read schema must not drop it.
-  cashCap: z.number().nullable().optional(),
+  cashCap: z.number().nullish(),
   // Keyed by the calendar day each change took effect; see `cashCapOn`.
   priorSettings: z
     .record(calendarDaySchema, FirebaseBudgetLedgerSettingsSchema)

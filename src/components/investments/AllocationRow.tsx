@@ -1,5 +1,6 @@
 "use client";
 
+import { allocationShareText } from "@/components/investments/allocation-share-text";
 import { TARGET_ALLOCATION_COPY } from "@/components/investments/copy";
 import { Bar } from "@/components/ui/bar";
 import { Button } from "@/components/ui/button";
@@ -33,12 +34,7 @@ export function AllocationRow({
   onEdit,
   share,
 }: AllocationRowProps) {
-  const shareText =
-    share === undefined
-      ? month !== undefined && TARGET_ALLOCATION_COPY.noBalance(month)
-      : compareWithTarget
-        ? TARGET_ALLOCATION_COPY.current(share.percent, share.deviation)
-        : TARGET_ALLOCATION_COPY.currentOnly(share.percent);
+  const shareText = allocationShareText({ compareWithTarget, month, share });
 
   return (
     <div className="flex flex-col gap-1">
@@ -86,7 +82,7 @@ export function AllocationRow({
           aria-label={TARGET_ALLOCATION_COPY.currentBarLabel(account.name)}
         />
       )}
-      {shareText !== false && (
+      {shareText !== undefined && (
         <p className="text-xs text-muted-foreground">{shareText}</p>
       )}
     </div>

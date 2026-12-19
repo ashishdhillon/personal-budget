@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,6 +24,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  onlineManager.setOnline(true);
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -104,6 +109,14 @@ describe("useInvestmentsSummary", () => {
     await waitFor(() => {
       expect(result.current.summary).toEqual(data.summary);
     });
+  });
+
+  it("is loading while the first request waits for the network", () => {
+    onlineManager.setOnline(false);
+    const { result } = renderHook(() => useInvestmentsSummary("uid-1"), {
+      wrapper: makeWrapper(),
+    });
+    expect(result.current.isLoading).toBe(true);
   });
 
   it("has not failed while the request is pending", () => {

@@ -41,17 +41,17 @@ describe("middleware", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it("redirects authenticated requests from / to /ledgers", async () => {
+  it("redirects authenticated requests from / to /dashboard", async () => {
     setAuthenticated(true);
 
     const response = await middleware(makeRequest("/", "session-cookie"));
 
     expect(response.headers.get("location")).toBe(
-      "https://example.com/ledgers",
+      "https://example.com/dashboard",
     );
   });
 
-  it("redirects authenticated users from /sign-in directly to /ledgers", async () => {
+  it("redirects authenticated users from /sign-in directly to /dashboard", async () => {
     setAuthenticated(true);
 
     const response = await middleware(
@@ -59,11 +59,11 @@ describe("middleware", () => {
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://example.com/ledgers",
+      "https://example.com/dashboard",
     );
   });
 
-  it("redirects authenticated users from /sign-up directly to /ledgers", async () => {
+  it("redirects authenticated users from /sign-up directly to /dashboard", async () => {
     setAuthenticated(true);
 
     const response = await middleware(
@@ -71,11 +71,11 @@ describe("middleware", () => {
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://example.com/ledgers",
+      "https://example.com/dashboard",
     );
   });
 
-  it("redirects authenticated users from /forgot-password directly to /ledgers", async () => {
+  it("redirects authenticated users from /forgot-password directly to /dashboard", async () => {
     setAuthenticated(true);
 
     const response = await middleware(
@@ -83,7 +83,7 @@ describe("middleware", () => {
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://example.com/ledgers",
+      "https://example.com/dashboard",
     );
   });
 

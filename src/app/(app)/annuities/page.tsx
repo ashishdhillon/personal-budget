@@ -18,12 +18,14 @@ import {
   ANNUITY_LIST_COPY,
   DELETE_ANNUITY_DIALOG_COPY,
 } from "@/components/annuities/copy";
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { useAnnuities } from "@/hooks/use-annuities";
 import { useAnnuityPayments } from "@/hooks/use-annuity-payments";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteAnnuity } from "@/hooks/use-delete-annuity";
 import { useUpdateAnnuity } from "@/hooks/use-update-annuity";
+import { totalMonthlyAmount } from "@/lib/annuity-totals";
 import type { Annuity } from "@/lib/firebase/schema/annuities";
 import { createAnnuity } from "@/services/annuities";
 
@@ -62,7 +64,7 @@ export default function AnnuitiesPage() {
 
   const selectedAnnuity =
     annuities.find((a) => a.id === selectedId) ?? annuities[0];
-  const totalMonthly = annuities.reduce((sum, a) => sum + a.monthlyAmount, 0);
+  const totalMonthly = totalMonthlyAmount(annuities);
 
   const handleCreate = async (data: CreateAnnuityInput) => {
     await createAnnuity(uid, {
@@ -96,6 +98,7 @@ export default function AnnuitiesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
+      <PageBreadcrumb current={ANNUITY_LIST_COPY.title} />
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
