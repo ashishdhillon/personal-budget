@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import {
   DeleteHoldingDialog,
   HoldingDialog,
@@ -63,7 +64,7 @@ export default function InvestmentsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8">
+    <PageContainer>
       <InvestmentsView
         accounts={accounts}
         holdingSnapshot={holdingSnapshot}
@@ -114,6 +115,6 @@ export default function InvestmentsPage() {
           onConfirm={() => deleteOne(deleting.id)}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }

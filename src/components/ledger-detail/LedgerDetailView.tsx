@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGER_DETAIL_COPY } from "@/components/ledger-detail/copy";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
@@ -107,7 +108,7 @@ export function LedgerDetailView({
     ledgerState === "loading" || goalsState === "loading";
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-8">
+    <PageContainer className="flex flex-col gap-6">
       <PageBreadcrumb
         ancestors={[
           { href: "/ledgers", label: LEDGER_DETAIL_COPY.breadcrumbParent },
@@ -234,6 +235,6 @@ export function LedgerDetailView({
           )}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

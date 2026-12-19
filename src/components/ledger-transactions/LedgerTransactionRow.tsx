@@ -7,6 +7,7 @@ import {
   type LedgerTransactionGoalLink,
   LedgerTransactionGoalNote,
 } from "@/components/ledger-transactions/LedgerTransactionGoalNote";
+import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
 import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
 import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
@@ -69,7 +70,7 @@ export function LedgerTransactionRow({
       >
         {formatCurrency(tx.runningBalance)}
       </td>
-      <td className="px-4 py-3 text-right">
+      <td className={cn(PINNED_ACTIONS_CELL, "bg-card text-right")}>
         {!tx.isGoalTransfer && (
           <div className="flex items-center justify-end gap-1">
             {onEdit !== undefined && (

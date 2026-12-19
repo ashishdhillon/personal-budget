@@ -37,6 +37,14 @@ export const noRestrictedSyntax = [
       'No hazard icon inside `InfoTooltip`. Use `variant="warning"`, which shows the warning triangle in place of the info icon.',
   },
   {
+    // The page column is set once, in PageContainer, so pages can't drift
+    // apart (#955).
+    selector:
+      "JSXAttribute[name.name='className'] Literal[value=/\\bmax-w-5xl\\b/]",
+    message:
+      "Wrap the page in `PageContainer` (src/components/app-shell/PageContainer/) instead of setting the page width here.",
+  },
+  {
     // "Use async/await, not `.then()` chains."
     selector: "CallExpression[callee.property.name='then']",
     message: "Use async/await, not `.then()` chains.",

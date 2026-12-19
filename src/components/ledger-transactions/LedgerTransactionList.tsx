@@ -14,6 +14,7 @@ import {
   type LedgerTransactionRowData,
 } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { MonthHeaderRow } from "@/components/ledger-transactions/MonthHeaderRow";
+import { PINNED_ACTIONS_CELL } from "@/components/ledger-transactions/pinned-actions";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,6 +24,7 @@ import type { SavingsGoalKind } from "@/lib/firebase/schema/savings-goals";
 import type { CashCapChange } from "@/lib/ledgers/cash-cap";
 import { isGoalTransfer } from "@/lib/ledgers/goal-purchase";
 import type { ClosedGoalPurchaseDelete } from "@/lib/transaction-delete";
+import { cn } from "@/lib/utils";
 
 export interface LedgerTransactionListViewProps {
   /**
@@ -146,7 +148,11 @@ export function LedgerTransactionListView({
           {LEDGER_TRANSACTION_LIST_COPY.emptyStateMessage}
         </p>
       ) : (
-        <Card className="overflow-hidden">
+        // On a phone the card is narrower than the table. The actions column
+        // stays pinned to the card's right edge, so edit and delete show
+        // without scrolling (#850). The card is a size container, so that
+        // column's styles follow the card's width, not the viewport's.
+        <Card className="@container overflow-hidden">
           {/* relative keeps the sr-only header, which is absolutely positioned,
               inside the scroll area; otherwise it widens the page. */}
           <div className="relative overflow-x-auto">
@@ -168,7 +174,14 @@ export function LedgerTransactionListView({
                   <th className="whitespace-nowrap px-4 py-3 text-right">
                     {LEDGER_TRANSACTION_LIST_COPY.columnBalance}
                   </th>
-                  <th className="px-4 py-3">
+                  {/* The row's half-muted tint, but opaque, so scrolled headings
+                      don't show through. */}
+                  <th
+                    className={cn(
+                      PINNED_ACTIONS_CELL,
+                      "bg-[color-mix(in_srgb,var(--muted),var(--card))]",
+                    )}
+                  >
                     <span className="sr-only">
                       {LEDGER_TRANSACTION_LIST_COPY.columnActions}
                     </span>

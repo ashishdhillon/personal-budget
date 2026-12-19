@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { LedgerList } from "@/components/ledgers/LedgerList";
 import { WithActivity } from "@/components/ledgers/LedgerList.stories";
 
@@ -14,9 +15,9 @@ const meta: Meta<typeof LedgerList> = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <div className="mx-auto w-full max-w-5xl px-4 py-8">
+      <PageContainer>
         <Story />
-      </div>
+      </PageContainer>
     ),
   ],
   args: {

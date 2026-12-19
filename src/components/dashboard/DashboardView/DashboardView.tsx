@@ -1,5 +1,6 @@
 "use client";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import {
   AccountsCard,
   type AccountsCardProps,
@@ -52,7 +53,7 @@ export function DashboardView({
   reconcile,
 }: DashboardViewProps) {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8">
+    <PageContainer className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">
         {DASHBOARD_VIEW_COPY.title}
       </h1>
@@ -65,6 +66,6 @@ export function DashboardView({
         <ExpensesCard {...expenses} />
         <AnnuitiesCard {...annuities} />
       </div>
-    </div>
+    </PageContainer>
   );
 }

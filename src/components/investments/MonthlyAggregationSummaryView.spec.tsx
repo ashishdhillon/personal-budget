@@ -96,6 +96,17 @@ describe("MonthlyAggregationSummaryView — net buy/sell colour", () => {
   });
 });
 
+// happy-dom has no layout, so this pins the Tailwind class. The
+// InvestmentsView Layout story measures the real layout.
+describe("MonthlyAggregationSummaryView — table scrolling", () => {
+  it("scrolls the table inside its own box", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(screen.getByRole("table").parentElement?.className).toContain(
+      "overflow-x-auto",
+    );
+  });
+});
+
 describe("MonthlyAggregationSummaryView — empty state", () => {
   it("renders the empty state message when rows is empty", () => {
     render(<MonthlyAggregationSummaryView rows={[]} />);

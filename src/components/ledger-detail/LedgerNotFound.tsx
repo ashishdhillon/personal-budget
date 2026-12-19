@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   LEDGER_DETAIL_COPY,
@@ -11,7 +12,7 @@ import { Card } from "@/components/ui/card";
 /** Shown in place of the ledger page when no ledger has the page's ID. */
 export function LedgerNotFound() {
   return (
-    <div className="flex flex-col gap-6 px-4 py-8">
+    <PageContainer className="flex flex-col gap-6">
       <PageBreadcrumb
         ancestors={[
           { href: "/ledgers", label: LEDGER_DETAIL_COPY.breadcrumbParent },
@@ -30,6 +31,6 @@ export function LedgerNotFound() {
           {LEDGER_NOT_FOUND_COPY.backLink}
         </Link>
       </Card>
-    </div>
+    </PageContainer>
   );
 }

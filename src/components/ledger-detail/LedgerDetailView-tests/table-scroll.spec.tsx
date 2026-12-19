@@ -39,6 +39,12 @@ describe("LedgerDetailView — table scrolling", () => {
     expect(transactionTable?.parentElement?.className).toContain("relative");
   });
 
+  it("pins the transactions' actions to the right edge of the box", () => {
+    const [transactionTable] = renderTables();
+    const actions = transactionTable?.querySelector("td:last-child");
+    expect(actions?.className).toContain("sticky right-0");
+  });
+
   it("scrolls the goals table inside its own box", () => {
     const [, goalsTable] = renderTables();
     expect(goalsTable?.parentElement?.className).toContain("overflow-x-auto");

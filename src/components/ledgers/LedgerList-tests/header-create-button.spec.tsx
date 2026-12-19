@@ -67,7 +67,7 @@ describe("LedgerList — header create button", () => {
     expect(headerButton()).not.toBeNull();
   });
 
-  it("is shown in the header and the mobile footer once there is a ledger", () => {
+  it("is shown once, in the header, when there is a ledger", () => {
     render(
       <LedgerList
         ledgers={[makeLedger()]}
@@ -81,6 +81,6 @@ describe("LedgerList — header create button", () => {
       screen.getAllByRole("button", {
         name: LEDGERS_PAGE_COPY.newLedgerButton,
       }),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 });

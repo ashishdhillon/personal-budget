@@ -175,13 +175,6 @@ export function LedgerList({
                 ))}
               </ul>
             </Card>
-
-            {/* Sticky footer */}
-            <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4">
-              <Button className="h-11 w-full" onClick={onNewLedger}>
-                {LEDGERS_PAGE_COPY.newLedgerButton}
-              </Button>
-            </div>
           </div>
         </>
       )}

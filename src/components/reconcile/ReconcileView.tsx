@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
@@ -131,7 +132,7 @@ export function ReconcileView({
   const hasInvestmentTierAccounts = cashAccounts.length < accounts.length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
+    <PageContainer className="space-y-8">
       <div className="space-y-6">
         <PageBreadcrumb current={RECONCILE_VIEW_COPY.pageHeading} />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -252,6 +253,6 @@ export function ReconcileView({
           />
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

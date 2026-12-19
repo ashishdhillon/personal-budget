@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PageContainer } from "@/components/app-shell/PageContainer";
 import { CreateLedgerDialogContainer, LedgerList } from "@/components/ledgers";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteLedger } from "@/hooks/use-delete-ledger";
@@ -38,7 +39,7 @@ export default function LedgersPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8">
+    <PageContainer>
       <LedgerList
         ledgers={ledgers}
         hasError={error !== null && ledgers.length === 0}
@@ -58,6 +59,6 @@ export default function LedgersPage() {
           router.push(`/ledgers/${ledgerId}`);
         }}
       />
-    </div>
+    </PageContainer>
   );
 }
