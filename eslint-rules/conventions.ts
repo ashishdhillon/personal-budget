@@ -132,6 +132,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
       "local/no-immediate-return": "error",
       "local/no-nullish-string-conversion": "error",
       "local/no-screaming-case-jsx": "error",
+      "local/no-undefined-firebase-field": "error",
     },
   },
   {

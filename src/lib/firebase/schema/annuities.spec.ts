@@ -30,8 +30,8 @@ describe("annuityToFirebase", () => {
       durationMonths: undefined,
       monthlyMode: AnnuityMonthlyMode.Flat,
     });
-    expect(result.presentValue).toBeUndefined();
-    expect(result.annualRatePercent).toBeUndefined();
+    expect("presentValue" in result).toBe(false);
+    expect("annualRatePercent" in result).toBe(false);
   });
 
   it("serializes date to ISO string", () => {

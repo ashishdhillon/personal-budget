@@ -73,6 +73,9 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
       monthlyAmount     number        Monthly payment or liability amount
       startDate         string        ISO 8601 timestamp; first payment date
       durationMonths    number|absent Total number of months; absent = no end date
+      monthlyMode       string|absent "flat" | "pv-derived" (worked out from a starting value and rate); absent = "flat"
+      presentValue      number|absent Starting value; absent for a flat amount
+      annualRatePercent number|absent Annual interest rate as a percentage (e.g. 5); absent for a flat amount
 
   investmentAccounts/
     {accountId}/

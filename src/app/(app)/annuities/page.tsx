@@ -67,13 +67,7 @@ export default function AnnuitiesPage() {
   const totalMonthly = totalMonthlyAmount(annuities);
 
   const handleCreate = async (data: CreateAnnuityInput) => {
-    await createAnnuity(uid, {
-      name: data.name,
-      monthlyAmount: data.monthlyAmount,
-      monthlyMode: data.monthlyMode,
-      startDate: new Date(),
-      durationMonths: data.durationMonths,
-    });
+    await createAnnuity(uid, { ...data, startDate: new Date() });
   };
 
   const handleSaveEdit = async (data: EditAnnuityInput) => {

@@ -35,12 +35,16 @@ export function annuityToFirebase(
   annuity: Omit<Annuity, "id">,
 ): FirebaseAnnuity {
   return {
-    annualRatePercent: annuity.annualRatePercent,
+    ...(annuity.annualRatePercent !== undefined
+      ? { annualRatePercent: annuity.annualRatePercent }
+      : {}),
     durationMonths: annuity.durationMonths ?? null,
     monthlyAmount: annuity.monthlyAmount,
     monthlyMode: annuity.monthlyMode,
     name: annuity.name,
-    presentValue: annuity.presentValue,
+    ...(annuity.presentValue !== undefined
+      ? { presentValue: annuity.presentValue }
+      : {}),
     startDate: formatIsoTimestamp(annuity.startDate),
   };
 }

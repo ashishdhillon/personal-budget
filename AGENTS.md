@@ -171,7 +171,7 @@ When you add a rule or check:
 
 ## Naming Conventions
 
-- **Firebase schema conversions**: `{domain}ToFirebase()` / `firebaseTo{Domain}()`.
+- **Firebase schema conversions**: `{domain}ToFirebase()` / `firebaseTo{Domain}()`. A `{domain}ToFirebase()` leaves an unset field out instead of setting it to `undefined`, which the database refuses (`local/no-undefined-firebase-field`).
 - **Redux slices**: File suffix `-slice.ts`.
 - **Presentational views**: Components extracted for testability use the `{Component}View` suffix.
 
