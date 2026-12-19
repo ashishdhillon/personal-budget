@@ -16,6 +16,7 @@ function makeProps(
     email: "reed@example.com",
     initials: "RM",
     onExportData: vi.fn(() => Promise.resolve("export.json")),
+    onRestoreData: vi.fn(() => Promise.resolve()),
     onSignOut: vi.fn(),
     ...overrides,
   };

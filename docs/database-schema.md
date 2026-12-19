@@ -123,7 +123,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
 
 All paths under `/users/{uid}/` are readable and writable only by the authenticated user whose UID matches `{uid}`. All other paths deny access by default. See `firebase/database.rules.json`, and [Deploying the Database Rules](database-rules-deployment.md) for how it reaches each project. `reconciliations/{month}` adds a `.validate` rule that the key is a `YYYY-MM` month.
 
-## Data Export File
+## Data Export and Restore
 
 A signed-in user can download everything under `users/{uid}` from the profile page's **Export my data** button (`GET /api/export`, or the `export_user_data` MCP tool). The file is JSON:
 
@@ -136,6 +136,17 @@ data         object                  users/{uid} exactly as stored, unparsed, so
 ```
 
 An export over 4,000,000 bytes (measured as an escaped JSON string) is refused with 413, below Vercel's 4.5 MB response cap. The envelope is defined in `src/lib/data-export/format.ts`.
+
+**Restore** (the profile page's **Restore from a file…**, `POST /api/restore`) replaces everything under the caller's `users/{uid}` with a file's `data`, in one atomic `set`. Only the verified caller's own tree is written, whatever the file contains. The server refuses, without writing, a file that:
+
+- is over 4,000,000 bytes, or isn't sent as `application/json`;
+- holds data whose export would then be over the export limit, measured as export measures it on the data as the database will read it back (an object keyed mostly by small integers comes back as an array), so a restore never leaves the account too large to back up;
+- isn't an export (`format`, an ISO `exportedAt` and an object `data` are required);
+- has a `version` other than 1;
+- has data the database can't store as written: an empty key, a path from `users/{uid}` longer than 768 bytes (allowing 128 bytes for the uid, Firebase Auth's longest), a `__proto__` key (which JavaScript drops when it builds the object), a key containing `. # $ [ ] /` or a control character, a key over 768 bytes, nesting deeper than 30 levels below `users/{uid}`, or a non-finite number;
+- breaks a `.validate` in the database rules, which the Admin SDK would skip: a `reconciliations` key that isn't a `YYYY-MM` month (an array counts, since it is stored as keys `0`, `1`, …). A spec (`src/lib/data-export/rules-mirror.spec.ts`) fails when the rules gain a `.validate` or nested `.write` under `users/$uid` that the parser doesn't check.
+
+`data` is otherwise written exactly as given, so a hand-edited file restores what it says. The checks are in `src/lib/data-export/parse.ts`, and a refusal names the path of the unstorable key or value. Restore is not exposed as an MCP tool.
 
 ## Design Notes
 

@@ -4,6 +4,7 @@ import { DataBackupCard } from "@/components/profile/DataBackupCard";
 import { DataExportTooLargeError } from "@/lib/data-export/format";
 
 const meta: Meta<typeof DataBackupCard> = {
+  args: { onRestore: () => Promise.resolve() },
   component: DataBackupCard,
   title: "Profile/DataBackupCard",
 };

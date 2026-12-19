@@ -16,6 +16,7 @@ export const Default: Story = {
     email: "reed@example.com",
     initials: "RM",
     onExportData: () => Promise.resolve("export.json"),
+    onRestoreData: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSignOut: () => {},
   },
@@ -27,6 +28,7 @@ export const SingleName: Story = {
     email: "alice@example.com",
     initials: "A",
     onExportData: () => Promise.resolve("export.json"),
+    onRestoreData: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSignOut: () => {},
   },
@@ -38,6 +40,7 @@ export const EmailFallback: Story = {
     email: "bob@example.com",
     initials: "B",
     onExportData: () => Promise.resolve("export.json"),
+    onRestoreData: () => Promise.resolve(),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSignOut: () => {},
   },

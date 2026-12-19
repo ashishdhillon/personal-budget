@@ -11,6 +11,7 @@ export interface ProfileSettingsViewProps {
   email: string;
   initials: string;
   onExportData: () => Promise<string>;
+  onRestoreData: (fileText: string) => Promise<void>;
   onSignOut: () => void;
 }
 
@@ -19,6 +20,7 @@ export function ProfileSettingsView({
   email,
   initials,
   onExportData,
+  onRestoreData,
   onSignOut,
 }: ProfileSettingsViewProps) {
   return (
@@ -44,7 +46,7 @@ export function ProfileSettingsView({
         </Button>
       </Card>
 
-      <DataBackupCard onExport={onExportData} />
+      <DataBackupCard onExport={onExportData} onRestore={onRestoreData} />
     </div>
   );
 }

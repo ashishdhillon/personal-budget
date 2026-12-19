@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
+import { RestoreDataSection } from "@/components/profile/RestoreDataSection";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DataExportTooLargeError } from "@/lib/data-export/format";
@@ -13,6 +14,8 @@ export interface DataBackupCardProps {
    * when it could not be downloaded.
    */
   onExport: () => Promise<string>;
+  /** Replaces all of the user's data with an export file's text. */
+  onRestore: (fileText: string) => Promise<void>;
 }
 
 type ExportState =
@@ -23,9 +26,9 @@ type ExportState =
 
 /**
  * The profile page's card for the user's whole data: downloading a snapshot
- * of it (and, next, restoring one).
+ * of it, and restoring one.
  */
-export function DataBackupCard({ onExport }: DataBackupCardProps) {
+export function DataBackupCard({ onExport, onRestore }: DataBackupCardProps) {
   const [state, setState] = useState<ExportState>({ kind: "idle" });
 
   async function handleExport() {
@@ -71,6 +74,7 @@ export function DataBackupCard({ onExport }: DataBackupCardProps) {
           {state.message}
         </p>
       )}
+      <RestoreDataSection onExport={onExport} onRestore={onRestore} />
     </Card>
   );
 }

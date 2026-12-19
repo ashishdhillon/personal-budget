@@ -1,11 +1,13 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { ProfileSettingsView } from "@/components/profile";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "@/services/auth";
 import { downloadDataExport } from "@/services/data-export";
+import { restoreDataExport } from "@/services/data-restore";
 
 function deriveInitials(displayName: string, email: string): string {
   if (displayName.trim() !== "") {
@@ -21,6 +23,7 @@ function deriveInitials(displayName: string, email: string): string {
 export default function ProfilePage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   if (loading || !user) {
     return null;
@@ -29,6 +32,13 @@ export default function ProfilePage() {
   const displayName = user.displayName ?? "";
   const email = user.email ?? "";
   const initials = deriveInitials(displayName, email);
+
+  async function handleRestoreData(fileText: string) {
+    await restoreDataExport(fileText);
+    // Live subscriptions follow the restored data on their own; figures
+    // loaded through the API are refetched.
+    await queryClient.invalidateQueries();
+  }
 
   async function handleSignOut() {
     try {
@@ -45,6 +55,7 @@ export default function ProfilePage() {
       email={email}
       initials={initials}
       onExportData={downloadDataExport}
+      onRestoreData={handleRestoreData}
       onSignOut={() => void handleSignOut()}
     />
   );

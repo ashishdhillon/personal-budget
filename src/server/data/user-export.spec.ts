@@ -11,7 +11,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { DataExportTooLargeError } from "@/lib/data-export/format";
-import { exportUserData, userRootPath } from "@/server/data/user-export";
+import { exportUserData } from "@/server/data/user-export";
 
 const NOW = new Date("2026-12-16T18:00:00.000Z");
 
@@ -22,23 +22,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllEnvs();
-});
-
-describe("userRootPath", () => {
-  it("addresses the user's own tree", () => {
-    expect(userRootPath("uid-1")).toBe("users/uid-1");
-  });
-
-  it("refuses an empty uid, which would address every user", () => {
-    expect(() => userRootPath("")).toThrow();
-  });
-
-  it.each(["a/b", "a.b", "a#b", "a$b", "a[b", "a]b"])(
-    "refuses a uid with a path or key character: %s",
-    (uid) => {
-      expect(() => userRootPath(uid)).toThrow();
-    },
-  );
 });
 
 describe("exportUserData", () => {
