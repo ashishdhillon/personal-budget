@@ -40,7 +40,7 @@ export const noRestrictedSyntax = [
     // The page column is set once, in PageContainer, so pages can't drift
     // apart (#955).
     selector:
-      "JSXAttribute[name.name='className'] Literal[value=/\\bmax-w-5xl\\b/]",
+      "JSXAttribute[name.name='className'] :matches(Literal[value=/\\bmax-w-5xl\\b/], TemplateElement[value.raw=/\\bmax-w-5xl\\b/])",
     message:
       "Wrap the page in `PageContainer` (src/components/app-shell/PageContainer/) instead of setting the page width here.",
   },

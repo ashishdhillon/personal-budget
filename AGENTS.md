@@ -236,6 +236,10 @@ When you add a rule or check:
 - Never use a bare `title` attribute for information (ESLint-blocked on DOM elements). It shows only after a delay, has no visual cue, and never appears on touch screens.
 - An icon-only button names its action with `aria-label`; that is a label, not hover information, and needs no tooltip.
 
+### Page Width
+
+- Wrap a full-width page in `PageContainer` (`src/components/app-shell/PageContainer/`), so every page's breadcrumb and heading start at the same left edge. Setting its width by hand (`max-w-5xl`) is ESLint-blocked. The rule can't see a page with no width at all, so check for one. Pages that are narrower on purpose (Goals, Accounts, Expenses, Profile) set their own width.
+
 ### Component Structure
 
 - Components should have a single JSX return statement. Invalid states should be prevented by the type system or guarded against by the calling component. An early `return null` can be acceptable if the invalid state is infeasible for the parent component to detect, but the component itself should be returned as a single JSX block.

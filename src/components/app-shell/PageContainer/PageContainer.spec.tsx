@@ -16,6 +16,11 @@ describe("PageContainer", () => {
     ).toEqual([true, true, true]);
   });
 
+  it("keeps its width when a page passes another", () => {
+    render(<PageContainer className="max-w-sm">Content</PageContainer>);
+    expect(screen.getByText("Content").className).not.toContain("max-w-sm");
+  });
+
   it("adds the page's own layout classes", () => {
     render(<PageContainer className="flex gap-6">Content</PageContainer>);
     expect(screen.getByText("Content").className).toContain("flex gap-6");

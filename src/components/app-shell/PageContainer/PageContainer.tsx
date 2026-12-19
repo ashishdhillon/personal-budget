@@ -16,9 +16,10 @@ export function PageContainer({ children, className }: PageContainerProps) {
   return (
     <div
       className={cn(
+        className,
+        // Last, so a page's own classes can't change the shared column.
         // eslint-disable-next-line no-restricted-syntax -- The one place that sets the page width.
         "mx-auto w-full max-w-5xl px-4 py-8",
-        className,
       )}
     >
       {children}
