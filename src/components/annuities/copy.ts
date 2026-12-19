@@ -100,7 +100,7 @@ export const CREATE_ANNUITY_DIALOG_COPY = {
   cancelButton: "Cancel",
   creatingButton: "Creating…",
   durationInvalidError: "Duration must be a positive whole number.",
-  durationLabel: "Duration (months)",
+  durationLabel: "Duration (months, optional)",
   durationPlaceholder: "e.g. 60",
   modeFlatButton: "Flat amount",
   modeLoanButton: "Calculate from loan terms",
@@ -110,6 +110,8 @@ export const CREATE_ANNUITY_DIALOG_COPY = {
   nameLabel: "Name",
   namePlaceholder: "e.g. Car loan",
   nameRequiredError: "Name is required.",
+  noEndDatePreview:
+    "Interest only, with no end date: the balance never falls. Enter a duration to pay it off.",
   perMonthSuffix: "/mo",
   presentValueInvalidError: "Starting value must be a positive number.",
   presentValueLabel: "Starting value",

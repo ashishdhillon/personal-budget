@@ -41,13 +41,11 @@ export function AnnuityCard({
   const principalBalance =
     annuity.monthlyMode === AnnuityMonthlyMode.PVDerived &&
     annuity.presentValue !== undefined &&
-    annuity.annualRatePercent !== undefined &&
-    annuity.durationMonths !== undefined &&
-    remaining !== undefined
+    annuity.annualRatePercent !== undefined
       ? calculateRemainingPrincipal({
           annualRatePercent: annuity.annualRatePercent,
           durationMonths: annuity.durationMonths,
-          monthsElapsed: annuity.durationMonths - remaining,
+          monthsElapsed: (annuity.durationMonths ?? 0) - (remaining ?? 0),
           presentValue: annuity.presentValue,
         })
       : undefined;

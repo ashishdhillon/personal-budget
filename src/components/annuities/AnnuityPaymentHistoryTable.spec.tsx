@@ -244,5 +244,30 @@ describe("AnnuityPaymentHistoryTable", () => {
       );
       expect(placeholders.length).toBe(0);
     });
+
+    it("shows each payment as all interest when there is no end date", () => {
+      render(
+        <AnnuityPaymentHistoryTable
+          annuity={makeAnnuity({
+            monthlyMode: AnnuityMonthlyMode.PVDerived,
+            presentValue: 120000,
+            annualRatePercent: 6,
+            durationMonths: undefined,
+          })}
+          payments={[
+            { id: "p1", amount: 600, date: new Date(2024, 0, 15) },
+            { id: "p2", amount: 600, date: new Date(2024, 1, 15) },
+          ]}
+        />,
+      );
+      const cells = screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) =>
+          [...row.querySelectorAll("td")].slice(1).map((td) => td.textContent),
+        );
+      const interestOnly = ["$600.00", "$0.00", "$600.00", "$120,000.00"];
+      expect(cells).toEqual([interestOnly, interestOnly]);
+    });
   });
 });

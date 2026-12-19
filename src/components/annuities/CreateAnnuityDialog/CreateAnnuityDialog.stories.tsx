@@ -71,6 +71,16 @@ export const LoanModeWithPreview: Story = {
   },
 };
 
+export const LoanModeNoEndDate: Story = {
+  args: {
+    mode: AnnuityMode.PV,
+    name: "Endowment",
+    presentValue: "120000",
+    annualRate: "6",
+    monthlyPreview: 600,
+  },
+};
+
 export const LoanModeValidationErrors: Story = {
   args: {
     mode: AnnuityMode.PV,

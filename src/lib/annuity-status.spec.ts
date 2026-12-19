@@ -118,15 +118,17 @@ describe("computeRemainingBalance", () => {
       expect(result).toBeUndefined();
     });
 
-    it("returns undefined when durationMonths is undefined", () => {
+    it("stays at presentValue after a payment when there is no end date", () => {
       const annuity = makeAnnuity({
         monthlyMode: AnnuityMonthlyMode.PVDerived,
         presentValue: 10000,
         annualRatePercent: 5,
         durationMonths: undefined,
       });
-      const result = computeRemainingBalance(annuity, []);
-      expect(result).toBeUndefined();
+      const result = computeRemainingBalance(annuity, [
+        { amount: 41.67, date: new Date(2024, 0, 15) },
+      ]);
+      expect(result).toBe(10000);
     });
   });
 

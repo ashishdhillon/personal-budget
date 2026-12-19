@@ -131,6 +131,27 @@ describe("AnnuityBalanceTrend", () => {
       );
       expect(nowValue?.textContent).not.toBe("$10,000.00");
     });
+
+    it("keeps the Now balance at the presentValue when there is no end date", () => {
+      render(
+        <AnnuityBalanceTrend
+          annuity={makeAnnuity({
+            monthlyMode: AnnuityMonthlyMode.PVDerived,
+            presentValue: 10000,
+            annualRatePercent: 5,
+            durationMonths: undefined,
+          })}
+          payments={[
+            { id: "p1", amount: 41.67, date: new Date(2024, 0, 15) },
+            { id: "p2", amount: 41.67, date: new Date(2024, 1, 15) },
+          ]}
+        />,
+      );
+      expect(
+        screen.getByText(ANNUITY_CARD_COPY.balanceTrendNowLabel)
+          .nextElementSibling?.textContent,
+      ).toBe("$10,000.00");
+    });
   });
 
   describe("renders payments-remaining count in the Payoff cell", () => {

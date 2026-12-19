@@ -39,8 +39,7 @@ function buildRows(
   const isPVDerived =
     annuity.monthlyMode === AnnuityMonthlyMode.PVDerived &&
     annuity.presentValue !== undefined &&
-    annuity.annualRatePercent !== undefined &&
-    annuity.durationMonths !== undefined;
+    annuity.annualRatePercent !== undefined;
 
   let runningBalance = annuity.presentValue;
 
@@ -51,8 +50,7 @@ function buildRows(
     if (
       isPVDerived &&
       annuity.presentValue !== undefined &&
-      annuity.annualRatePercent !== undefined &&
-      annuity.durationMonths !== undefined
+      annuity.annualRatePercent !== undefined
     ) {
       const commonArgs = {
         annualRatePercent: annuity.annualRatePercent,

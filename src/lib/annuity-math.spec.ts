@@ -36,9 +36,40 @@ describe("calculateMonthlyPayment", () => {
     });
     expect(result).toBe(100);
   });
+
+  it("is a month's interest when there is no end date", () => {
+    expect(
+      calculateMonthlyPayment({
+        presentValue: 120000,
+        annualRatePercent: 6,
+        durationMonths: undefined,
+      }),
+    ).toBeCloseTo(600, 8);
+  });
+
+  it("approaches the payment with no end date as the term grows", () => {
+    const terms = { presentValue: 120000, annualRatePercent: 6 };
+    expect(
+      calculateMonthlyPayment({ ...terms, durationMonths: 12000 }),
+    ).toBeCloseTo(
+      calculateMonthlyPayment({ ...terms, durationMonths: undefined }),
+      8,
+    );
+  });
 });
 
 describe("calculateRemainingPrincipal", () => {
+  it("stays at the present value when there is no end date", () => {
+    expect(
+      calculateRemainingPrincipal({
+        presentValue: 10000,
+        annualRatePercent: 5,
+        durationMonths: undefined,
+        monthsElapsed: 240,
+      }),
+    ).toBe(10000);
+  });
+
   it("returns the full present value when 0 payments have been made", () => {
     const result = calculateRemainingPrincipal({
       presentValue: 10000,

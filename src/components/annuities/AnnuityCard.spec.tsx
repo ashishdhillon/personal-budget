@@ -131,6 +131,21 @@ describe("AnnuityCard — principal row", () => {
     expect(screen.getByText(ANNUITY_CARD_COPY.principalLabel)).toBeDefined();
   });
 
+  it("keeps the principal at the starting value when there is no end date", () => {
+    render(
+      <AnnuityCard
+        annuity={makeAnnuity({
+          monthlyMode: AnnuityMonthlyMode.PVDerived,
+          presentValue: 200000,
+          annualRatePercent: 6,
+          durationMonths: undefined,
+          startDate: new Date(2001, 0, 1),
+        })}
+      />,
+    );
+    expect(screen.getByText("$200,000.00")).toBeDefined();
+  });
+
   it("shows the computed principal balance for a future-dated PVDerived annuity", () => {
     // startDate in 2099 → monthsElapsed = 0 → principal = presentValue = $200,000.00
     render(

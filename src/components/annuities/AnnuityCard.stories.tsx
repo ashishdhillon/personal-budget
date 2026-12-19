@@ -71,6 +71,19 @@ export const WithActionsSelected: Story = {
   },
 };
 
+export const PrincipalWithNoEndDate: Story = {
+  args: {
+    annuity: {
+      ...baseAnnuity,
+      name: "Endowment",
+      annualRatePercent: 6,
+      durationMonths: undefined,
+      monthlyAmount: 600,
+      presentValue: 120000,
+    },
+  },
+};
+
 export const WithPrincipal: Story = {
   args: {
     annuity: {

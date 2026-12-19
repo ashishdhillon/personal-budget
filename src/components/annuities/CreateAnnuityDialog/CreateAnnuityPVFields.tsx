@@ -149,6 +149,11 @@ export function CreateAnnuityPVFields({
             {currencyFormatter.format(monthlyPreview)}
             {CREATE_ANNUITY_DIALOG_COPY.perMonthSuffix}
           </p>
+          {durationMonths.trim() === "" && (
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {CREATE_ANNUITY_DIALOG_COPY.noEndDatePreview}
+            </p>
+          )}
         </div>
       )}
     </>

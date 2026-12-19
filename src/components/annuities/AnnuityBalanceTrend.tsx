@@ -31,8 +31,7 @@ export function AnnuityBalanceTrend({
   const nowValue =
     annuity.presentValue !== undefined &&
     annuity.monthlyMode === AnnuityMonthlyMode.PVDerived &&
-    annuity.annualRatePercent !== undefined &&
-    annuity.durationMonths !== undefined
+    annuity.annualRatePercent !== undefined
       ? currencyFormatter.format(
           calculateRemainingPrincipal({
             annualRatePercent: annuity.annualRatePercent,

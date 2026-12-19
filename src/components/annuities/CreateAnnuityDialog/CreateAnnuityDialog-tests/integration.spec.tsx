@@ -13,6 +13,18 @@ import { AnnuityMonthlyMode } from "@/lib/firebase/schema/annuities";
 
 afterEach(cleanup);
 
+function fillLoanTerms({ duration }: { duration: string }) {
+  fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.modeLoanButton));
+  for (const [label, value] of [
+    [CREATE_ANNUITY_DIALOG_COPY.nameLabel, "Endowment"],
+    [CREATE_ANNUITY_DIALOG_COPY.presentValueLabel, "120000"],
+    [CREATE_ANNUITY_DIALOG_COPY.annualRateLabel, "6"],
+    [CREATE_ANNUITY_DIALOG_COPY.durationLabel, duration],
+  ] as const) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+}
+
 describe("CreateAnnuityDialog integration", () => {
   it("calls onSubmit with derived monthly amount in pv mode", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -105,5 +117,49 @@ describe("CreateAnnuityDialog integration", () => {
         presentValue: undefined,
       });
     });
+  });
+
+  it("calculates an interest-only payment when the duration is blank", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <CreateAnnuityDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+    fillLoanTerms({ duration: "" });
+    expect(
+      screen.getByText(CREATE_ANNUITY_DIALOG_COPY.noEndDatePreview),
+    ).toBeDefined();
+    fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({
+        annualRatePercent: 6,
+        durationMonths: undefined,
+        monthlyAmount: 600,
+        monthlyMode: AnnuityMonthlyMode.PVDerived,
+        name: "Endowment",
+        presentValue: 120000,
+      });
+    });
+  });
+
+  it("refuses a duration of 0", () => {
+    const onSubmit = vi.fn();
+    render(
+      <CreateAnnuityDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+    fillLoanTerms({ duration: "0" });
+    fireEvent.click(screen.getByText(CREATE_ANNUITY_DIALOG_COPY.submitButton));
+    expect(
+      screen.getByText(CREATE_ANNUITY_DIALOG_COPY.durationInvalidError),
+    ).toBeDefined();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -72,7 +72,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
       name              string        Display name (e.g. "Webflix")
       monthlyAmount     number        Monthly payment or liability amount
       startDate         string        ISO 8601 timestamp; first payment date
-      durationMonths    number|absent Total number of months; absent = no end date
+      durationMonths    number|absent Total number of months; absent = no end date (with "pv-derived", each payment is the month's interest and the balance never falls)
       monthlyMode       string|absent "flat" | "pv-derived" (worked out from a starting value and rate); absent = "flat"
       presentValue      number|absent Starting value; absent for a flat amount
       annualRatePercent number|absent Annual interest rate as a percentage (e.g. 5); absent for a flat amount

@@ -23,6 +23,7 @@ function countDistinctMonths(payments: AnnuityPaymentLike[]): number {
  *
  * For PV-derived annuities: applies the standard amortisation formula using the
  * count of distinct calendar months in the payment history as `monthsElapsed`.
+ * With no end date, the balance stays at `presentValue`.
  *
  * For flat annuities with a known `presentValue`: returns presentValue minus the
  * sum of all recorded payment amounts, clamped to 0.
@@ -38,10 +39,7 @@ export function computeRemainingBalance(
   }
 
   if (annuity.monthlyMode === AnnuityMonthlyMode.PVDerived) {
-    if (
-      annuity.annualRatePercent === undefined ||
-      annuity.durationMonths === undefined
-    ) {
+    if (annuity.annualRatePercent === undefined) {
       return undefined;
     }
     return calculateRemainingPrincipal({
