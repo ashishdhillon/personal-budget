@@ -99,6 +99,14 @@ Good to know:
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.
+- **To test a record that can't be read,** use **Export my data** on `/profile`,
+  break a value in a copy of the file (a string for an amount, say), and load the
+  copy with **Restore from a file…**. Restoring the original repairs it. An agent
+  can attach the file with Claude in Chrome's `file_upload`, on the hidden file
+  input beside the button.
+- **Each browser signs in separately:** Chrome and the app's built-in browser each
+  need their own click on **Keep existing data**.
+- **There is no dark theme,** so there is nothing to check in dark mode.
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
