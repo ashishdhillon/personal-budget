@@ -28,7 +28,7 @@ describe("configForPhase", () => {
 });
 
 describe("browser source maps", () => {
-  it("leaves productionBrowserSourceMaps unset, since Sentry skips the maps when it is set", () => {
+  it("are left for Sentry to turn on, which it does only while productionBrowserSourceMaps is unset", () => {
     expect(configForPhase(PHASE_PRODUCTION_BUILD)).not.toHaveProperty(
       "productionBrowserSourceMaps",
     );

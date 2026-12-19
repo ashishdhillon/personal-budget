@@ -19,13 +19,14 @@ const nextConfig: NextConfig = {
 const DEV_ONLY_PAGE_EXTENSIONS = ["dev.tsx", "dev.ts"];
 const PAGE_EXTENSIONS = ["tsx", "ts", "jsx", "js"];
 
+// Always a new object, because withSentryConfig changes the one it is given.
 export function configForPhase(phase: string): NextConfig {
   return phase === PHASE_DEVELOPMENT_SERVER
     ? {
         ...nextConfig,
         pageExtensions: [...DEV_ONLY_PAGE_EXTENSIONS, ...PAGE_EXTENSIONS],
       }
-    : nextConfig;
+    : { ...nextConfig };
 }
 
 export default withSentryConfig(configForPhase, makeSentryBuildOptions());

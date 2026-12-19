@@ -20,13 +20,12 @@ export function makeSentryBuildOptions(): SentryBuildOptions {
     },
 
     /**
-     * Swallow source-map upload errors so the build never fails when
-     * SENTRY_AUTH_TOKEN is absent (local dev, forks, CI without the secret).
+     * Log errors from any of Sentry's build steps (creating the release,
+     * uploading source maps, deleting them) without failing the build.
      */
     errorHandler(err) {
-      // Log a warning but do not rethrow — upload failures are non-fatal.
       console.warn(
-        "[sentry] source map upload failed (non-fatal):",
+        "[sentry] release or source map step failed (non-fatal):",
         err.message,
       );
     },
