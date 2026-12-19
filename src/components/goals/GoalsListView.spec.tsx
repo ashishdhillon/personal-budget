@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   GOAL_CASH_CAP_WARNING_COPY,
   GOALS_LIST_COPY,
@@ -40,6 +41,16 @@ const ledgerNames: Record<string, string> = {
 };
 
 describe("GoalsListView — title", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    render(
+      <GoalsListView goals={[]} ledgerNames={ledgerNames} isLoading={false} />,
+    );
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${GOALS_LIST_COPY.title}`);
+  });
+
   describe("renders the page title", () => {
     it("shows the Goals title", () => {
       render(
@@ -49,7 +60,9 @@ describe("GoalsListView — title", () => {
           isLoading={false}
         />,
       );
-      expect(screen.getByText(GOALS_LIST_COPY.title)).toBeDefined();
+      expect(
+        screen.getByRole("heading", { name: GOALS_LIST_COPY.title }),
+      ).toBeDefined();
     });
   });
 });
@@ -75,7 +88,14 @@ describe("GoalsListView — empty state", () => {
           isLoading={false}
         />,
       );
-      expect(screen.queryAllByRole("link").length).toBe(0);
+      const breadcrumb = screen.getByRole("navigation", {
+        name: PAGE_BREADCRUMB_COPY.navLabel,
+      });
+      expect(
+        screen
+          .queryAllByRole("link")
+          .filter((link) => !breadcrumb.contains(link)),
+      ).toEqual([]);
     });
   });
 });

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ClosedGoalNotice } from "@/components/goal-purchase/ClosedGoalNotice";
 import { CloseGoalDialog } from "@/components/goal-purchase/CloseGoalDialog";
 import { GOAL_PURCHASE_VIEW_COPY } from "@/components/goal-purchase/copy";
@@ -121,13 +121,13 @@ export function GoalPurchaseView({
 
   return (
     <div className="flex flex-col gap-6">
+      <PageBreadcrumb
+        ancestors={[
+          { href: "/goals", label: GOAL_PURCHASE_VIEW_COPY.breadcrumbParent },
+        ]}
+        current={goal.name}
+      />
       <div>
-        <Link
-          href="/goals"
-          className="mb-1 text-sm text-muted-foreground hover:underline"
-        >
-          {GOAL_PURCHASE_VIEW_COPY.breadcrumbParent}
-        </Link>
         <h1 className="text-2xl font-semibold tracking-tight">
           {GOAL_PURCHASE_VIEW_COPY.headerPrefix} · {goal.name}
         </h1>

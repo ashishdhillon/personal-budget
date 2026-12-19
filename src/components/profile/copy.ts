@@ -1,12 +1,6 @@
 export const PROFILE_SETTINGS_COPY = {
   accountEyebrow: "ACCOUNT",
-  currencyDefault: "USD",
-  rowChangePassword: "Change password",
-  rowCurrency: "Currency",
-  rowDisplayName: "Display name",
-  rowNotifications: "Notifications",
-  rowSignOut: "Sign out",
-  rowTimeZone: "Time zone",
+  signOutButton: "Sign Out",
   title: "Profile",
 } as const;
 

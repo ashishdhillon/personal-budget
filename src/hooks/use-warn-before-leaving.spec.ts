@@ -107,7 +107,7 @@ describe("useWarnBeforeLeaving on a link to another page", () => {
 
   it("doesn't ask for a link to the same page", () => {
     renderWarning(WARNING);
-    clickLink("/reconcile?month=2026-03");
+    clickLink("/reconcile?view=inputs");
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 

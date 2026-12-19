@@ -73,14 +73,14 @@ export function useReconciliation(
   return {
     accounts,
     cards,
-    cardsRefreshFailed: cardsQuery.refreshFailed,
     error:
       accountsQuery.error ??
       cardsQuery.error ??
       expensesQuery.error ??
       holdingsQuery.error ??
       postureQuery.error ??
-      figuresQuery.error ??
+      // A failed refetch keeps the last figures: see `refreshFailed`.
+      (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
       undefined,
     expenses,
     /** The ledgers have loaded and there are none. */
@@ -103,5 +103,7 @@ export function useReconciliation(
     loadedCards,
     outcome,
     posture,
+    /** The ledger figures or cards shown are the last good ones. */
+    refreshFailed: figuresQuery.isRefetchError || cardsQuery.refreshFailed,
   };
 }

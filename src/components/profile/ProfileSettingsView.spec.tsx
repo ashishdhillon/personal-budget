@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
+import { DATA_BACKUP_COPY } from "@/components/profile/DataBackupCard/DataBackupCard.copy";
 import { ProfileSettingsView } from "@/components/profile/ProfileSettingsView";
 
 afterEach(cleanup);
@@ -13,12 +15,24 @@ function makeProps(
     displayName: "Reed Martz",
     email: "reed@example.com",
     initials: "RM",
+    onExportData: vi.fn(() => Promise.resolve("export.json")),
+    onRestoreData: vi.fn(() => Promise.resolve()),
     onSignOut: vi.fn(),
     ...overrides,
   };
 }
 
 describe("ProfileSettingsView", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    render(<ProfileSettingsView {...makeProps()} />);
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(
+      `${PAGE_BREADCRUMB_COPY.dashboard} / ${PROFILE_SETTINGS_COPY.title}`,
+    );
+  });
+
   describe("renders the page header", () => {
     it("shows the Profile title", () => {
       render(<ProfileSettingsView {...makeProps()} />);
@@ -52,49 +66,26 @@ describe("ProfileSettingsView", () => {
     });
   });
 
-  describe("renders settings rows", () => {
-    it("shows the Display name row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(
-        screen.getByText(PROFILE_SETTINGS_COPY.rowDisplayName),
-      ).toBeDefined();
-    });
-
-    it("shows the Change password row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(
-        screen.getByText(PROFILE_SETTINGS_COPY.rowChangePassword),
-      ).toBeDefined();
-    });
-
-    it("shows the Currency row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(screen.getByText(PROFILE_SETTINGS_COPY.rowCurrency)).toBeDefined();
-    });
-
-    it("shows the Time zone row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(screen.getByText(PROFILE_SETTINGS_COPY.rowTimeZone)).toBeDefined();
-    });
-
-    it("shows the Notifications row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(
-        screen.getByText(PROFILE_SETTINGS_COPY.rowNotifications),
-      ).toBeDefined();
-    });
-
-    it("shows the Sign out row", () => {
-      render(<ProfileSettingsView {...makeProps()} />);
-      expect(screen.getByText(PROFILE_SETTINGS_COPY.rowSignOut)).toBeDefined();
+  describe("Export interaction", () => {
+    it("calls onExportData when Export my data is clicked", () => {
+      const onExportData = vi.fn(() => Promise.resolve("export.json"));
+      render(<ProfileSettingsView {...makeProps({ onExportData })} />);
+      fireEvent.click(
+        screen.getByRole("button", { name: DATA_BACKUP_COPY.exportButton }),
+      );
+      expect(onExportData).toHaveBeenCalledOnce();
     });
   });
 
   describe("Sign out interaction", () => {
-    it("calls onSignOut when the Sign out row is clicked", () => {
+    it("calls onSignOut when Sign Out is clicked", () => {
       const onSignOut = vi.fn();
       render(<ProfileSettingsView {...makeProps({ onSignOut })} />);
-      fireEvent.click(screen.getByText(PROFILE_SETTINGS_COPY.rowSignOut));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: PROFILE_SETTINGS_COPY.signOutButton,
+        }),
+      );
       expect(onSignOut).toHaveBeenCalledOnce();
     });
   });

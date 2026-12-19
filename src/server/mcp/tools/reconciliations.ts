@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { isIsoMonth } from "@/lib/dates";
+import { readExpenseHistory } from "@/server/data/expense-history";
 import { readReconciliationMonth } from "@/server/data/read-month";
 import { defineTool } from "@/server/mcp/define-tool";
 import { RECONCILIATIONS_READ } from "@/server/mcp/scopes";
@@ -31,7 +32,36 @@ const getReconciliationTool = defineTool({
   },
 });
 
-const reconciliationTools = [getReconciliationTool];
+const expenseHistorySchema = z.object({
+  id: z
+    .string()
+    .min(1)
+    .describe(
+      "The recurring expense's id. To find it by name, read a recent closed month with get_reconciliation and match the name in reconciliation.closed.expenses, which is the name it had then. An expense deleted since has no history.",
+    ),
+  month: z
+    .string()
+    .refine(isIsoMonth, MALFORMED_MONTH)
+    .describe("The last month of the history, as YYYY-MM."),
+});
+
+const getExpenseHistoryTool = defineTool({
+  name: "get_expense_history",
+  title: "Get expense history",
+  description:
+    "Get what a recurring expense cost in each of the 12 months ending with month, from those months' reconciliations, as the expense's page, /expenses/{id}, shows it (the page ends with last month). months lists them newest first. amount is what the month counted; it is absent when the month has no reconciliation or didn't count the expense, such as one charged to a credit card. estimated is true when no amount was entered, so the month counted the expected amount. recordedName is the expense's name in that month when it differs from today's. average is the mean of the amounts that weren't estimated, absent if there are none. expense is the expense as it is set up today.",
+  inputSchema: expenseHistorySchema,
+  scopes: [RECONCILIATIONS_READ],
+  handler: async (ctx, { id, month }) => {
+    const read = await readExpenseHistory(ctx.uid, id, month, new Date());
+    if (!read) {
+      throw new Error(`Expense not found: ${id}`);
+    }
+    return read;
+  },
+});
+
+const reconciliationTools = [getExpenseHistoryTool, getReconciliationTool];
 
 export function registerReconciliationTools(server: McpServer): void {
   for (const register of reconciliationTools) {

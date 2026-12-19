@@ -82,6 +82,20 @@ describe("MonthlyAggregationSummaryView — row data", () => {
   });
 });
 
+describe("MonthlyAggregationSummaryView — net buy/sell colour", () => {
+  it("leaves a net sell in the default colour", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(screen.getByText("-$360.00").className).toBe(
+      "px-4 py-2 text-right font-mono",
+    );
+  });
+
+  it("shows a net buy in green", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(screen.getByText("$800.00").className).toContain("text-green-600");
+  });
+});
+
 describe("MonthlyAggregationSummaryView — empty state", () => {
   it("renders the empty state message when rows is empty", () => {
     render(<MonthlyAggregationSummaryView rows={[]} />);

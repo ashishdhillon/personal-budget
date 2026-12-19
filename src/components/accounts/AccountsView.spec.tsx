@@ -6,6 +6,7 @@ import {
   type AccountsViewProps,
 } from "@/components/accounts/AccountsView";
 import { ACCOUNTS_PAGE_COPY } from "@/components/accounts/copy";
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -38,6 +39,14 @@ function renderView(props: Partial<AccountsViewProps> = {}) {
 }
 
 describe("AccountsView", () => {
+  it("has a breadcrumb back to the dashboard", () => {
+    renderView();
+    expect(
+      screen.getByRole("navigation", { name: PAGE_BREADCRUMB_COPY.navLabel })
+        .textContent,
+    ).toBe(`${PAGE_BREADCRUMB_COPY.dashboard} / ${ACCOUNTS_PAGE_COPY.title}`);
+  });
+
   it("shows the Accounts title as an h1 heading", () => {
     renderView();
     expect(

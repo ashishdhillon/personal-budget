@@ -9,7 +9,8 @@ export enum AnnuityMonthlyMode {
 
 const FirebaseAnnuitySchema = z.object({
   annualRatePercent: z.number().optional(),
-  durationMonths: z.number().nullable(),
+  // Absent when there is no end date: the database drops the `null` written.
+  durationMonths: z.number().nullish(),
   monthlyAmount: z.number(),
   monthlyMode: z.enum(AnnuityMonthlyMode).optional(),
   name: z.string(),
